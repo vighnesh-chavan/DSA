@@ -24,7 +24,7 @@ with sync_playwright() as p:
             assert page.locator('#step').inner_text().startswith('Step 1 of ')
             # Run every actual render through button controls.
             page.evaluate("() => {while(!document.getElementById('next').disabled)document.getElementById('next').click()}")
-            assert page.locator('#operation').inner_text().startswith('Returned:')
+            assert page.locator('#operation').inner_text().startswith('Result:')
             page.locator('#reset').click()
             assert page.locator('#step').inner_text().startswith('Step 1 of ')
         page.locator('#theme').click()

@@ -2447,3 +2447,591 @@ def compareVersion(version1,version2):
         right+=1
     return 0
 ''',[({"version1":"1.0","version2":"1.0.0"},0),({"version1":"0.1","version2":"1.1"},-1)],["Why compare revisions numerically rather than lexicographically?","A string such as 10 sorts before 2 lexicographically, but ten is numerically greater."])
+
+add(594,"Find the longest subsequence whose maximum and minimum differ by exactly one.",{"nums":[1,3,2,2,5,2,3,7]},5,
+["All equal values do not qualify.","Values need not be adjacent in the input."],
+"For each candidate lower value, count occurrences of that value and the next integer.",
+"Build a frequency map. Every valid subsequence uses all occurrences of x and x+1; evaluate each consecutive pair of keys.",
+"O(n²) time, O(1) working space.","O(n) expected time and O(u) extra space, u distinct values.",
+'''
+def findLHS(nums):
+    best=0
+    for index,number in enumerate(nums):
+        lower=nums.count(number)
+        upper=nums.count(number+1)
+        if upper:
+            best=max(best,lower+upper)
+    return best
+''','''
+def findLHS(nums):
+    counts={}
+    for index,number in enumerate(nums):
+        counts[number]=counts.get(number,0)+1
+    best=0
+    for number in counts:
+        if number+1 in counts:
+            best=max(best,counts[number]+counts[number+1])
+    return best
+''',[({"nums":[1,1,1]},0),({"nums":[-1,0,0]},3)],["Why require both values?","The difference must be exactly one, not zero."])
+
+add(58,"Return the length of the final word, ignoring trailing spaces.",{"s":"   fly me   to   the moon  "},4,
+["A single word works.","Leading, trailing and repeated spaces are allowed."],
+"Split the string into words and measure the final one.",
+"Scan backward past trailing spaces, then count letters until a space or the beginning.",
+"O(n) time and O(n) split storage.","O(n) worst-case time, O(1) extra space.",
+'''
+def lengthOfLastWord(s):
+    words=s.split()
+    return len(words[-1])
+''','''
+def lengthOfLastWord(s):
+    index=len(s)-1
+    while index>=0 and s[index]==" ":
+        index-=1
+    length=0
+    while index>=0 and s[index]!=" ":
+        length+=1
+        index-=1
+    return length
+''',[({"s":"Hello World"},5),({"s":"a   "},1)],["Why begin from the right?","Only the final word matters, so earlier words need not be inspected."])
+
+add(344,"Reverse the input character list in place.",{"s":["h","e","l","l","o"]},["o","l","l","e","h"],
+["One character is unchanged.","Odd-length strings keep the middle character in place."],
+"Create a reversed copy, then write the copy back into the original list.",
+"Swap the first and last characters, then move the pointers inward until they meet.",
+"O(n) time, O(n) extra space.","O(n) time, O(1) extra space.",
+'''
+def reverseString(s):
+    reversed_copy=s[::-1]
+    s[:]=reversed_copy
+''','''
+def reverseString(s):
+    left,right=0,len(s)-1
+    while left<right:
+        s[left],s[right]=s[right],s[left]
+        left+=1
+        right-=1
+''',[({"s":["a"]},["a"]),({"s":["a","b"]},["b","a"])],["What makes the two-pointer solution in-place?","Each swap uses constant temporary storage and writes to the original list."])
+
+add(345,"Reverse only vowels, keeping consonants and other characters at their original indices.",{"s":"IceCreAm"},"AceCreIm",
+["No vowels leaves the string unchanged.","Uppercase and lowercase vowels both count."],
+"Collect all vowels, reverse their order, and replace only vowel positions.",
+"Use two pointers to locate vowels on opposite ends; swap them and advance inward.",
+"O(n) time, O(n) auxiliary storage for the character list and vowels.","O(n) time, O(n) space for a mutable character list/output; O(1) additional pointer space.",
+'''
+def reverseVowels(s):
+    vowels="aeiouAEIOU"
+    collected=[char for char in s if char in vowels]
+    chars=list(s)
+    for index,char in enumerate(chars):
+        if char in vowels:
+            chars[index]=collected.pop()
+    return "".join(chars)
+''','''
+def reverseVowels(s):
+    vowels="aeiouAEIOU"
+    chars=list(s)
+    left,right=0,len(chars)-1
+    while left<right:
+        if chars[left] not in vowels:
+            left+=1
+        elif chars[right] not in vowels:
+            right-=1
+        else:
+            chars[left],chars[right]=chars[right],chars[left]
+            left+=1
+            right-=1
+    return "".join(chars)
+''',[({"s":"hello"},"holle"),({"s":"rhythm"},"rhythm")],["Why use a list in Python?","Strings are immutable; their individual characters cannot be swapped directly."])
+
+add(557,"Reverse the characters of each word without reversing word order.",{"s":"Let's take LeetCode contest"},"s'teL ekat edoCteeL tsetnoc",
+["A one-character word stays unchanged.","Input words are separated by single spaces."],
+"Split into words, reverse each word, and join using spaces.",
+"Scan for word boundaries and reverse each word in a mutable character array with inward swaps. Spaces stay fixed.",
+"O(n) time, O(n) space for split/output.","O(n) time, O(n) mutable output storage and O(1) extra pointer space; same asymptotic complexity.",
+'''
+def reverseWords(s):
+    words=s.split(" ")
+    answer=[]
+    for index,word in enumerate(words):
+        answer.append(word[::-1])
+    return " ".join(answer)
+''','''
+def reverseWords(s):
+    chars=list(s)
+    start=0
+    for index in range(len(chars)+1):
+        if index==len(chars) or chars[index]==" ":
+            left,right=start,index-1
+            while left<right:
+                chars[left],chars[right]=chars[right],chars[left]
+                left+=1
+                right-=1
+            start=index+1
+    return "".join(chars)
+''',[({"s":"God Ding"},"doG gniD"),({"s":"a"},"a")],["Why reverse at each space?","It marks a completed word, so its characters can be reversed independently."])
+
+add(696,"Count binary substrings with equal-sized adjacent runs of zeros and ones.",{"s":"00110011"},6,
+["All equal bits produce zero valid substrings.","Each qualifying substring has exactly one transition."],
+"At each start, count the initial run, then pair equal-length prefixes from the next run.",
+"Track lengths of previous and current equal-bit runs. Each neighboring pair contributes the smaller run length.",
+"O(n²) worst-case time, O(1) extra space.","O(n) time, O(1) auxiliary space.",
+'''
+def countBinarySubstrings(s):
+    total=0
+    for left in range(len(s)):
+        middle=left
+        while middle<len(s) and s[middle]==s[left]:
+            middle+=1
+        length=middle-left
+        right=middle
+        while right<len(s) and right-middle<length and s[right]!=s[left]:
+            right+=1
+        if right-middle==length:
+            total+=1
+    return total
+''','''
+def countBinarySubstrings(s):
+    previous=0
+    current=1
+    total=0
+    for index in range(1,len(s)):
+        if s[index]==s[index-1]:
+            current+=1
+        else:
+            total+=min(previous,current)
+            previous,current=current,1
+    return total+min(previous,current)
+''',[({"s":"10101"},4),({"s":"000"},0)],["Why min(previous,current)?","Each length from one through the smaller of adjacent runs creates exactly one valid substring."])
+
+add(459,"Determine whether a string can be formed by repeating a smaller substring.",{"s":"abab"},True,
+["Single character cannot be a repetition of a shorter nonempty string.","A period must divide the total length."],
+"Try prefix lengths that divide n, repeat each prefix and compare with the full string.",
+"Use the doubled-string observation: a nontrivial cyclic rotation equals the original exactly when it has a repeating period. Search in doubled string excluding its first and last characters.",
+"O(n²) conservative time bound, O(n) temporary space.","O(n) extra space. Python substring search is implementation-dependent; O(n²) conservative worst-case bound, efficient in practice. KMP gives guaranteed O(n) time.",
+'''
+def repeatedSubstringPattern(s):
+    for length in range(1,len(s)//2+1):
+        if len(s)%length==0:
+            candidate=s[:length]*(len(s)//length)
+            if candidate==s:
+                return True
+    return False
+''','''
+def repeatedSubstringPattern(s):
+    doubled=s+s
+    interior=doubled[1:-1]
+    return s in interior
+''',[({"s":"aba"},False),({"s":"abcabcabc"},True),({"s":"a"},False)],["Why remove the first and last characters of s+s?","They exclude the two trivial occurrences at offsets zero and n."])
+
+add(13,"Convert a valid Roman numeral to its integer value.",{"s":"MCMXCIV"},1994,
+["Smaller symbol before a larger one means subtraction.","The input is guaranteed to be a valid Roman numeral."],
+"Replace the six subtractive combinations with equivalent additive sequences, then sum symbol values.",
+"Compare each symbol with the following one; subtract it when smaller, otherwise add it.",
+"O(n) time for six replacement passes, O(n) temporary string space.","O(n) time and O(1) extra space for fixed symbol mapping.",
+'''
+def romanToInt(s):
+    values={"I":1,"V":5,"X":10,"L":50,"C":100,"D":500,"M":1000}
+    pairs={"IV":"IIII","IX":"VIIII","XL":"XXXX","XC":"LXXXX","CD":"CCCC","CM":"DCCCC"}
+    for pair,expanded in pairs.items():
+        s=s.replace(pair,expanded)
+    total=0
+    for index,char in enumerate(s):
+        total+=values[char]
+    return total
+''','''
+def romanToInt(s):
+    values={"I":1,"V":5,"X":10,"L":50,"C":100,"D":500,"M":1000}
+    total=0
+    for index,char in enumerate(s):
+        value=values[char]
+        if index+1<len(s) and value<values[s[index+1]]:
+            total-=value
+        else:
+            total+=value
+    return total
+''',[({"s":"III"},3),({"s":"LVIII"},58)],["Why compare with the next symbol?","Valid subtractive pairs always put the smaller symbol immediately before the larger."])
+
+add(409,"Find the maximum length of a palindrome constructible using input letters.",{"s":"abccccdd"},7,
+["Case-sensitive letters are distinct.","At most one odd-count letter can occupy the center."],
+"Count letters and use the largest even amount from each frequency; add one center if any odd frequency exists.",
+"Track unmatched characters in a set. Every time a letter repeats, pair it with the waiting occurrence and add two. A leftover letter can be the center.",
+"O(n) expected time, O(u) auxiliary space.","O(n) expected time, O(u) space; u distinct characters. The set avoids a separate frequency aggregation pass.",
+'''
+def longestPalindrome(s):
+    counts={}
+    for index,char in enumerate(s):
+        counts[char]=counts.get(char,0)+1
+    length=0
+    for count in counts.values():
+        length+=count//2*2
+    return length+int(length<len(s))
+''','''
+def longestPalindrome(s):
+    unmatched=set()
+    length=0
+    for index,char in enumerate(s):
+        if char in unmatched:
+            unmatched.remove(char)
+            length+=2
+        else:
+            unmatched.add(char)
+    return length+int(bool(unmatched))
+''',[({"s":"a"},1),({"s":"Aa"},1),({"s":"aabb"},4)],["Why is only one unmatched letter usable?","A palindrome has symmetric pairs and at most one unpaired center."])
+
+add(454,"Count tuples selecting one element from each of four arrays whose sum is zero.",{"nums1":[1,2],"nums2":[-2,-1],"nums3":[-1,2],"nums4":[0,2]},2,
+["Different index selections count separately even if values equal.","No matching combination yields zero."],
+"Enumerate all four index selections and count sums equal to zero.",
+"Count all sums from arrays 1 and 2. For each pair from arrays 3 and 4, find the count of the opposite sum.",
+"O(n⁴) time, O(1) space for n values per array.","O(n²) expected time and O(n²) auxiliary space.",
+'''
+def fourSumCount(nums1,nums2,nums3,nums4):
+    total=0
+    for a in nums1:
+        for b in nums2:
+            for c in nums3:
+                for d in nums4:
+                    if a+b+c+d==0:
+                        total+=1
+    return total
+''','''
+def fourSumCount(nums1,nums2,nums3,nums4):
+    counts={}
+    for a in nums1:
+        for b in nums2:
+            pair_sum=a+b
+            counts[pair_sum]=counts.get(pair_sum,0)+1
+    total=0
+    for c in nums3:
+        for d in nums4:
+            needed=-(c+d)
+            total+=counts.get(needed,0)
+    return total
+''',[({"nums1":[0],"nums2":[0],"nums3":[0],"nums4":[0]},1)],["Why keep pair-sum counts instead of a set?","Many distinct index pairs may produce the same sum, and every combination counts."])
+
+add(2486,"Find the minimum characters that must be appended to s so t becomes a subsequence.",{"s":"coaching","t":"coding"},4,
+["If t is already a subsequence, append zero.","If none of t matches, append all of t."],
+"Test target prefixes from longest to shortest for subsequence membership; append the rest of the longest matching prefix.",
+"Scan s greedily matching the next needed character of t. The unmatched suffix is exactly what must be appended.",
+"O(nm) worst-case time, O(1) extra space; n=|s|, m=|t|.","O(n) time and O(1) auxiliary space.",
+'''
+def appendCharacters(s,t):
+    for length in range(len(t),-1,-1):
+        matched=0
+        for index,char in enumerate(s):
+            if matched<length and char==t[matched]:
+                matched+=1
+        if matched==length:
+            return len(t)-length
+''','''
+def appendCharacters(s,t):
+    matched=0
+    for index,char in enumerate(s):
+        if matched<len(t) and char==t[matched]:
+            matched+=1
+    return len(t)-matched
+''',[({"s":"abcde","t":"a"},0),({"s":"z","t":"abcde"},5)],["Why match greedily from the beginning?","The earliest match leaves maximal source positions for matching later target characters."])
+
+add(1052,"Maximize satisfied customers by suppressing grumpiness for one contiguous minutes-long period.",{"customers":[1,0,1,2,1,1,7,5],"grumpy":[0,1,0,1,0,1,0,1],"minutes":3},16,
+["Already-satisfied customers count regardless of the special window.","A full-length window satisfies everyone."],
+"Compute customers already satisfied, then try each suppression window and sum customers newly saved in it.",
+"Use a fixed-size sliding window of newly recoverable customers. Add new grumpy-minute customers and subtract outgoing ones.",
+"O(n·minutes) time, O(1) extra space.","O(n) time, O(1) extra space.",
+'''
+def maxSatisfied(customers,grumpy,minutes):
+    baseline=sum(c for c,g in zip(customers,grumpy) if not g)
+    best_extra=0
+    for left in range(len(customers)-minutes+1):
+        right=left+minutes-1
+        extra=sum(customers[index]*grumpy[index] for index in range(left,right+1))
+        best_extra=max(best_extra,extra)
+    return baseline+best_extra
+''','''
+def maxSatisfied(customers,grumpy,minutes):
+    baseline=sum(c for c,g in zip(customers,grumpy) if not g)
+    extra=0
+    best_extra=0
+    left=0
+    for right,number in enumerate(customers):
+        extra+=number*grumpy[right]
+        if right-left+1>minutes:
+            extra-=customers[left]*grumpy[left]
+            left+=1
+        if right-left+1==minutes:
+            best_extra=max(best_extra,extra)
+    return baseline+best_extra
+''',[({"customers":[1],"grumpy":[0],"minutes":1},1),({"customers":[2,3],"grumpy":[1,1],"minutes":2},5)],["Why separate baseline and extra?","Customers already satisfied must never be counted twice."])
+
+add(1208,"Find the longest substring transformable from s to t without exceeding maxCost.",{"s":"abcd","t":"bcdf","maxCost":3},3,
+["Equal letters have zero cost.","A single expensive character can force the window to become empty."],
+"Try each start and accumulate character-conversion costs until the limit is exceeded.",
+"Maintain a running window cost. Expand right and shrink from left while cost exceeds the budget.",
+"O(n²) time, O(1) auxiliary space.","O(n) time, O(1) auxiliary space.",
+'''
+def equalSubstring(s,t,maxCost):
+    best=0
+    for left in range(len(s)):
+        cost=0
+        for right in range(left,len(s)):
+            cost+=abs(ord(s[right])-ord(t[right]))
+            if cost>maxCost:
+                break
+            best=max(best,right-left+1)
+    return best
+''','''
+def equalSubstring(s,t,maxCost):
+    left=0
+    cost=0
+    best=0
+    for right in range(len(s)):
+        cost+=abs(ord(s[right])-ord(t[right]))
+        while cost>maxCost:
+            cost-=abs(ord(s[left])-ord(t[left]))
+            left+=1
+        best=max(best,right-left+1)
+    return best
+''',[({"s":"abcd","t":"cdef","maxCost":3},1),({"s":"a","t":"z","maxCost":0},0)],["Why can we shrink based on total cost?","All character-conversion costs are nonnegative; removing a position cannot increase cost."])
+
+add(978,"Find the longest contiguous interval whose comparison signs alternate strictly.",{"arr":[9,4,2,10,7,8,8,1,9]},5,
+["Equal adjacent numbers break turbulence.","A single element is always turbulent."],
+"Start each candidate, extend while comparison signs are nonzero and alternate.",
+"Track lengths of intervals ending with rising and falling comparisons. A rise extends only a falling run, and vice versa; equality resets both.",
+"O(n²) time, O(1) extra space.","O(n) time, O(1) auxiliary space.",
+'''
+def maxTurbulenceSize(arr):
+    best=1
+    for left in range(len(arr)):
+        previous=0
+        for right in range(left+1,len(arr)):
+            sign=(arr[right]>arr[right-1])-(arr[right]<arr[right-1])
+            if sign==0 or sign==previous:
+                break
+            previous=sign
+            best=max(best,right-left+1)
+    return best
+''','''
+def maxTurbulenceSize(arr):
+    rising=falling=1
+    best=1
+    for index in range(1,len(arr)):
+        if arr[index]>arr[index-1]:
+            rising,falling=falling+1,1
+        elif arr[index]<arr[index-1]:
+            rising,falling=1,rising+1
+        else:
+            rising=falling=1
+        best=max(best,rising,falling)
+    return best
+''',[({"arr":[4,8,12,16]},2),({"arr":[100]},1),({"arr":[1,1]},1)],["Why keep two lengths?","The next comparison must have the opposite sign to extend the run."])
+
+add(791,"Reorder s so characters listed in order appear in that relative order; unlisted characters may appear anywhere.",{"order":"cba","s":"abcd"},"cbad",
+["Order characters absent from s add nothing.","Unlisted characters may appear in any order; shown output is one valid answer."],
+"Sort the characters of s with a custom rank; unlisted characters use a later default rank.",
+"Count characters, then emit each ordered character as many times as it occurs, and append the remaining characters.",
+"O(n log n) sorting time plus O(m) ranks, O(n+m) storage.","O(n+m) expected time and O(u+n) storage including output; m=|order|, n=|s|, u distinct chars.",
+'''
+def customSortString(order,s):
+    rank={char:index for index,char in enumerate(order)}
+    chars=sorted(s,key=lambda char:rank.get(char,len(order)))
+    return "".join(chars)
+''','''
+def customSortString(order,s):
+    counts={}
+    for index,char in enumerate(s):
+        counts[char]=counts.get(char,0)+1
+    answer=[]
+    for char in order:
+        answer.append(char*counts.pop(char,0))
+    for char,count in counts.items():
+        answer.append(char*count)
+    return "".join(answer)
+''',[({"order":"bcafg","s":"abcd"},"bcad"),({"order":"a","s":"aaa"},"aaa")],["Why can counts replace sorting?","Only the order of distinct specified letters matters; all copies are emitted together."])
+
+add(12,"Convert an integer from 1 to 3999 into standard Roman numerals.",{"num":1994},"MCMXCIV",
+["Numbers 4, 9, 40, 90, 400 and 900 use subtractive pairs.","The input range excludes zero."],
+"Use precomputed Roman representations for each decimal digit and place value.",
+"Greedily emit the largest allowed symbol or subtractive pair not exceeding the remaining value; repeat until zero.",
+"O(1) fixed input-range time and space, apart from output.","O(1) fixed input-range time and space; more generally proportional to emitted symbols.",
+'''
+def intToRoman(num):
+    thousands=["","M","MM","MMM"]
+    hundreds=["","C","CC","CCC","CD","D","DC","DCC","DCCC","CM"]
+    tens=["","X","XX","XXX","XL","L","LX","LXX","LXXX","XC"]
+    ones=["","I","II","III","IV","V","VI","VII","VIII","IX"]
+    answer=[]
+    for digit,table in [(num//1000,thousands),(num//100%10,hundreds),(num//10%10,tens),(num%10,ones)]:
+        answer.append(table[digit])
+    return "".join(answer)
+''','''
+def intToRoman(num):
+    symbols=[(1000,"M"),(900,"CM"),(500,"D"),(400,"CD"),(100,"C"),(90,"XC"),(50,"L"),(40,"XL"),(10,"X"),(9,"IX"),(5,"V"),(4,"IV"),(1,"I")]
+    answer=[]
+    for value,symbol in symbols:
+        while num>=value:
+            answer.append(symbol)
+            num-=value
+    return "".join(answer)
+''',[({"num":58},"LVIII"),({"num":4},"IV")],["Why include subtractive pairs as symbols?","Greedy selection must choose the conventional subtractive form rather than four or nine repeated symbols."])
+
+add(43,"Multiply two nonnegative decimal strings without converting either whole string to an integer.",{"num1":"123","num2":"456"},"56088",
+["Multiplication by zero returns string zero.","Carries may propagate across multiple positions."],
+"Generate each grade-school partial product as a shifted digit buffer and add it to a running result digit by digit.",
+"Accumulate each digit multiplication directly into result positions i+j and i+j+1; normalize carry as we go. Skip leading zeros in the result.",
+"O(mn+n(m+n)) time for m and n digits, O(m+n) extra space.","O(mn) time and O(m+n) extra space for the output digits.",
+'''
+def multiply(num1,num2):
+    answer=[0]*(len(num1)+len(num2))
+    for right in range(len(num2)-1,-1,-1):
+        partial=[0]*len(answer)
+        carry=0
+        for left in range(len(num1)-1,-1,-1):
+            product=int(num1[left])*int(num2[right])+carry
+            partial[left+right+1]=product%10
+            carry=product//10
+        partial[right]=carry
+        carry=0
+        for index in range(len(answer)-1,-1,-1):
+            total=answer[index]+partial[index]+carry
+            answer[index]=total%10
+            carry=total//10
+    return "".join(map(str,answer)).lstrip("0") or "0"
+''','''
+def multiply(num1,num2):
+    if num1=="0" or num2=="0":
+        return "0"
+    answer=[0]*(len(num1)+len(num2))
+    for left in range(len(num1)-1,-1,-1):
+        for right in range(len(num2)-1,-1,-1):
+            product=int(num1[left])*int(num2[right])
+            total=product+answer[left+right+1]
+            answer[left+right+1]=total%10
+            answer[left+right]+=total//10
+    return "".join(map(str,answer)).lstrip("0")
+''',[({"num1":"2","num2":"3"},"6"),({"num1":"0","num2":"52"},"0"),({"num1":"99","num2":"99"},"9801")],["Why allocate m+n digit positions?","The product of m-digit and n-digit decimal numbers has at most m+n digits."])
+
+add(38,"Generate the nth term of the count-and-say sequence beginning with 1.",{"n":4},"1211",
+["n=1 returns 1.","Describe consecutive runs only, even if the same digit appears elsewhere."],
+"Repeatedly scan the entire previous term and build descriptions with string concatenation.",
+"Group each contiguous run with start/end pointers and collect descriptions in a list before joining.",
+"O(sum Lᵢ²) conservative string concatenation bound, O(max Lᵢ) storage, Lᵢ term lengths.","O(sum Lᵢ) time and O(max Lᵢ) working/output space, Lᵢ term lengths.",
+'''
+def countAndSay(n):
+    term="1"
+    for step in range(1,n):
+        next_term=""
+        left=0
+        while left<len(term):
+            right=left+1
+            while right<len(term) and term[right]==term[left]:
+                right+=1
+            next_term+=str(right-left)+term[left]
+            left=right
+        term=next_term
+    return term
+''','''
+def countAndSay(n):
+    term="1"
+    for step in range(1,n):
+        pieces=[]
+        left=0
+        while left<len(term):
+            right=left+1
+            while right<len(term) and term[right]==term[left]:
+                right+=1
+            pieces.append(str(right-left)+term[left])
+            left=right
+        term="".join(pieces)
+    return term
+''',[({"n":1},"1"),({"n":5},"111221")],["Why not count digits across the whole string?","The description preserves consecutive run order."])
+
+add(2444,"Count contiguous subarrays whose minimum equals minK and maximum equals maxK.",{"nums":[1,3,5,2,7,5],"minK":1,"maxK":5},2,
+["A value outside the allowed range breaks any valid subarray.","If minK=maxK, only runs of that single value qualify."],
+"Extend each starting position, update min/max and count every interval with the required bounds.",
+"Track most recent invalid value and most recent occurrences of both bounds. For each right endpoint, valid starts are after the invalid index and at or before the earlier bound occurrence.",
+"O(n²) time, O(1) auxiliary space.","O(n) time, O(1) auxiliary space.",
+'''
+def countSubarrays(nums,minK,maxK):
+    total=0
+    for left in range(len(nums)):
+        minimum=maximum=nums[left]
+        for right in range(left,len(nums)):
+            minimum=min(minimum,nums[right])
+            maximum=max(maximum,nums[right])
+            if minimum<minK or maximum>maxK:
+                break
+            if minimum==minK and maximum==maxK:
+                total+=1
+    return total
+''','''
+def countSubarrays(nums,minK,maxK):
+    last_invalid=last_min=last_max=-1
+    total=0
+    for right,number in enumerate(nums):
+        if number<minK or number>maxK:
+            last_invalid=right
+        if number==minK:
+            last_min=right
+        if number==maxK:
+            last_max=right
+        total+=max(0,min(last_min,last_max)-last_invalid)
+    return total
+''',[({"nums":[1,1,1],"minK":1,"maxK":1},6),({"nums":[2,2],"minK":1,"maxK":2},0)],["Why take the earlier of last_min and last_max?","Every valid start must include both bound occurrences."])
+
+add(273,"Convert an integer from 0 to 2³¹−1 into US English words.",{"num":1234567},"One Million Two Hundred Thirty Four Thousand Five Hundred Sixty Seven",
+["Zero is special.","Skip empty three-digit groups and avoid extra spaces."],
+"Break into three-digit groups from highest scale to lowest, translating each via a helper.",
+"Process successively smaller chunks using divmod from the least-significant end, attaching the scale only to nonzero chunks, then reverse the chunks.",
+"O(d) time, O(d) output storage with d decimal digits; bounded input has at most 10 digits.","O(d) time, O(d) output storage and O(1) bounded chunk state; no asymptotic improvement.",
+'''
+def numberToWords(num):
+    if num==0:
+        return "Zero"
+    small=["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"]
+    tens=["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"]
+    def chunk_words(value):
+        words=[]
+        if value>=100:
+            words.extend([small[value//100],"Hundred"])
+            value%=100
+        if value>=20:
+            words.append(tens[value//10])
+            value%=10
+        if value:
+            words.append(small[value])
+        return words
+    answer=[]
+    for divisor,scale in [(10**9,"Billion"),(10**6,"Million"),(1000,"Thousand"),(1,"")]:
+        chunk=num//divisor
+        num%=divisor
+        if chunk:
+            answer.extend(chunk_words(chunk))
+            if scale:
+                answer.append(scale)
+    return " ".join(answer)
+''','''
+def numberToWords(num):
+    if num==0:
+        return "Zero"
+    small=["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"]
+    tens=["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"]
+    scales=["","Thousand","Million","Billion"]
+    groups=[]
+    scale_index=0
+    while num:
+        num,chunk=divmod(num,1000)
+        words=[]
+        if chunk:
+            if chunk>=100:
+                words.extend([small[chunk//100],"Hundred"])
+                chunk%=100
+            if chunk>=20:
+                words.append(tens[chunk//10])
+                chunk%=10
+            if chunk:
+                words.append(small[chunk])
+            if scales[scale_index]:
+                words.append(scales[scale_index])
+            groups.append(" ".join(words))
+        scale_index+=1
+    return " ".join(reversed(groups))
+''',[({"num":0},"Zero"),({"num":1000},"One Thousand"),({"num":100001},"One Hundred Thousand One")],["Why skip zero chunks?","They contribute no words or scale name in the English representation."])
