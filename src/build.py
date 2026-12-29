@@ -28,6 +28,15 @@ def run(code,args,id,trace=False):
     def normalize(arg):
         if id in LIST_RETURN_IDS:return serialize_list(arg)
         if id==114:return serialize_tree(inputs["root"])
+        if id in (116,117):
+            out=[];start=arg
+            while start:
+                node=start;next_start=None;seen=set()
+                while node:
+                    assert node not in seen;seen.add(node);out.append(node.val)
+                    next_start=next_start or node.left or node.right;node=node.next
+                out.append("#");start=next_start
+            return out
         if id in TREE_RETURN_IDS:return serialize_tree(arg)
         if id==733:return arg
         if id in (236,235,700):return arg.val if arg else None

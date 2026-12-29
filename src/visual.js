@@ -80,6 +80,7 @@ function treeView(nodes,state,prior){
  const pointers={};for(const [k,v] of Object.entries(state)){if(v?.node)(pointers[v.node]??=[]).push(k)}
  const old=Object.fromEntries((prior||[]).map(n=>[n.id,n]));
  for(let n of nodes){let [x,y]=pos[n.id];for(let c of [n.left,n.right])if(pos[c])out+='<path d="M'+x+' '+y+' L'+pos[c][0]+' '+pos[c][1]+'" stroke="var(--border)" stroke-width="2"/>'}
+ for(let n of nodes){if(n.next&&pos[n.next]){let [x,y]=pos[n.id],[tx,ty]=pos[n.next];out+='<path d="M'+(x+20)+' '+y+' L'+(tx-20)+' '+ty+'" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4"/>'}}
  for(let n of nodes){let [x,y]=pos[n.id],p=pointers[n.id]||[],changed=old[n.id]&&JSON.stringify(old[n.id])!==JSON.stringify(n);out+='<circle cx="'+x+'" cy="'+y+'" r="20" fill="var(--raised)" stroke="'+(changed?'var(--green)':p.length?'var(--accent)':'var(--border)')+'" stroke-width="2"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" font-weight="700">'+esc(n.value)+'</text><text x="'+x+'" y="'+(y+34)+'" text-anchor="middle" font-size="10">'+esc(p.join("/"))+'</text>'}
  return '<div class="muted">Binary tree · highlighted nodes are current references</div><div class="scroller"><svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Binary tree with current node pointers">'+out+'</svg></div>';
 }
@@ -94,9 +95,11 @@ function networkView(nodes,state){
 function graphLesson(data,state){
  let a=data.args,id=data.meta.id,labels=[],edges=[],directed=false;
  if([207,210].includes(id)){labels=Array.from({length:a.numCourses},(_,i)=>i);edges=a.prerequisites.map(([x,y])=>[y,x]);directed=true}
+ else if([1971,310,1319].includes(id)){labels=Array.from({length:a.n},(_,i)=>i);edges=a.edges||a.connections}
  else if(id===684){labels=Array.from({length:a.edges.length},(_,i)=>i+1);edges=a.edges}
  else if(id===743){labels=Array.from({length:a.n},(_,i)=>i+1);edges=a.times;directed=true}
  else if(id===787){labels=Array.from({length:a.n},(_,i)=>i);edges=a.flights;directed=true}
+ else if(id===797){labels=a.graph.map((_,i)=>i);edges=a.graph.flatMap((ns,u)=>ns.map(v=>[u,v]));directed=true}
  else if(id===785){labels=a.graph.map((_,i)=>i);edges=a.graph.flatMap((ns,u)=>ns.filter(v=>u<v).map(v=>[u,v]))}
  else if(id===127){labels=[...new Set([a.beginWord,...a.wordList])];edges=labels.flatMap((x,i)=>labels.slice(i+1).filter(y=>Array.from(x).filter((c,j)=>c!==y[j]).length===1).map(y=>[x,y]))}
  else return "";

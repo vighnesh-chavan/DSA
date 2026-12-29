@@ -68,12 +68,13 @@ class TreeNode:
     registry=[]
     def __init__(self,val=0,left=None,right=None):
         self.val,self.left,self.right=val,left,right
+        self.next=None
         self.uid="t"+str(len(TreeNode.registry))
         TreeNode.registry.append(self)
     def __repr__(self):return self.uid
 
 TREE_IDS={104,543,103,105,199,230,236,98,124,100,101,110,111,112,144,145,94,102,108,226,235,572,617,257,404,501,530,637,700,701,450,113,116,117,129,173,199,222}
-TREE_IDS.discard(0)
+TREE_IDS.update({437,337,116,129,114,297})
 TREE_RETURN_IDS={105,108,226,617,701,450,106,114,297,654,889,1008,1379,701,450,669}
 def tree(values):
     from collections import deque
@@ -96,7 +97,7 @@ def prepare_tree(id,args):
         for k in ('p','q'):args[k]=next(n for n in TreeNode.registry if n.val==args[k])
     return args
 def tree_graph():
-    return [{'id':n.uid,'value':n.val,'left':n.left.uid if n.left else None,'right':n.right.uid if n.right else None} for n in TreeNode.registry]
+    return [{'id':n.uid,'value':n.val,'left':n.left.uid if n.left else None,'right':n.right.uid if n.right else None,'next':n.next.uid if n.next else None} for n in TreeNode.registry]
 def serialize_tree(root):
     from collections import deque
     if not root:return []

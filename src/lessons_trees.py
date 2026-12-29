@@ -1576,3 +1576,753 @@ def largestIsland(grid):
                 best=max(best,1+sum(areas[i] for i in neighbors))
     return best
 ''',[({"grid":[[1,1],[1,1]]},4),({"grid":[[0]]},1)],["Why deduplicate adjacent island IDs?","The same island may touch the flipped cell on multiple sides; its area should be added only once."])
+
+add(108,"Construct a height-balanced BST from a sorted array of unique values.",{"nums":[-10,-3,0,5,9]},[0,-10,5,None,-3,None,9],
+["An empty array forms an empty tree.","Choose one consistent midpoint convention; different valid balanced BSTs are possible."],
+"Recursively choose the middle value and create new slices for the left and right halves.",
+"Pass inclusive index bounds into recursion, constructing nodes without copying subarrays.",
+"O(n log n) time for slices, O(n) transient slice storage plus output.","O(n) time, O(log n) recursion excluding output.",
+'''
+def sortedArrayToBST(nums):
+    if not nums:
+        return None
+    mid=(len(nums)-1)//2
+    root=TreeNode(nums[mid])
+    root.left=sortedArrayToBST(nums[:mid])
+    root.right=sortedArrayToBST(nums[mid+1:])
+    return root
+''','''
+def sortedArrayToBST(nums):
+    def build(left,right):
+        if left>right:
+            return None
+        mid=(left+right)//2
+        root=TreeNode(nums[mid])
+        root.left=build(left,mid-1)
+        root.right=build(mid+1,right)
+        return root
+    return build(0,len(nums)-1)
+''',[({"nums":[1,3]},[1,None,3]),({"nums":[]},[])],["Why choose the midpoint?","It splits the sorted interval into nearly equal smaller and larger halves, yielding both BST order and balanced height."])
+
+add(111,"Find the minimum number of nodes from binary tree root to a leaf.",{"root":[3,9,20,None,None,15,7]},2,
+["A missing child is not a leaf path.","Empty tree has depth zero."],
+"Recursively compute minimum depths, taking the nonempty child's depth when the other is missing.",
+"BFS level by level and return when the first leaf is dequeued.",
+"O(n) time, O(h) recursive stack.","O(n) worst-case time, O(w) queue; may stop before visiting deeper nodes.",
+'''
+def minDepth(root):
+    if not root:
+        return 0
+    left=minDepth(root.left)
+    right=minDepth(root.right)
+    if not root.left or not root.right:
+        return 1+max(left,right)
+    return 1+min(left,right)
+''','''
+def minDepth(root):
+    from collections import deque
+    if not root:
+        return 0
+    queue=deque([(root,1)])
+    while queue:
+        node,depth=queue.popleft()
+        if not node.left and not node.right:
+            return depth
+        if node.left:queue.append((node.left,depth+1))
+        if node.right:queue.append((node.right,depth+1))
+''',[({"root":[2,None,3,None,4]},3),({"root":[]},0)],["Why can BFS return immediately at the first leaf?","All nodes at smaller depths were already processed."])
+
+add(144,"Return the preorder (node, left, right) traversal of a binary tree.",{"root":[1,None,2,3]},[1,2,3],
+["Empty tree returns an empty list.","Visit root before children."],
+"Recursively concatenate root value and left/right traversal sequences.",
+"Use a stack, visiting the popped node and pushing right before left so left is processed first.",
+"O(nh) time for recursive list concatenation, O(h) call stack plus transient copies.","O(n) time, O(h) stack excluding output.",
+'''
+def preorderTraversal(root):
+    if not root:
+        return []
+    return [root.val]+preorderTraversal(root.left)+preorderTraversal(root.right)
+''','''
+def preorderTraversal(root):
+    answer=[]
+    stack=[root] if root else []
+    while stack:
+        node=stack.pop()
+        answer.append(node.val)
+        if node.right:stack.append(node.right)
+        if node.left:stack.append(node.left)
+    return answer
+''',[({"root":[]},[]),({"root":[1,2,3]},[1,2,3])],["Why push right before left?","A stack reverses insertion order; left must be popped first."])
+
+add(145,"Return the postorder (left, right, node) traversal of a binary tree.",{"root":[1,None,2,3]},[3,2,1],
+["Empty tree returns no values.","A node is visited after both children."],
+"Recursively concatenate left result, right result and current value.",
+"Use a stack to visit root-right-left by pushing left before right, then reverse the output to obtain left-right-root.",
+"O(nh) time due to concatenation; O(h) recursion plus transient lists.","O(n) time, O(h) stack excluding output.",
+'''
+def postorderTraversal(root):
+    if not root:
+        return []
+    return postorderTraversal(root.left)+postorderTraversal(root.right)+[root.val]
+''','''
+def postorderTraversal(root):
+    answer=[]
+    stack=[root] if root else []
+    while stack:
+        node=stack.pop()
+        answer.append(node.val)
+        if node.left:stack.append(node.left)
+        if node.right:stack.append(node.right)
+    answer.reverse()
+    return answer
+''',[({"root":[]},[]),({"root":[1,2,3]},[2,3,1])],["Why reverse root-right-left?","Reversing the entire sequence yields left-right-root at every subtree."])
+
+add(257,"Return all root-to-leaf paths formatted with arrows between values.",{"root":[1,2,3,None,5]},["1->2->5","1->3"],
+["Paths must terminate at a leaf.","Single node yields one path."],
+"Copy a string prefix at each recursion step and save it at leaves.",
+"Reuse a list of path values and join only when a leaf is reached; pop on return.",
+"O(nh) character-copy time, O(h²) transient prefixes for bounded-width values.","O(n+P·h) time including path output, O(h) auxiliary path and recursion; P leaves.",
+'''
+def binaryTreePaths(root):
+    answer=[]
+    def visit(node,path):
+        if not node:
+            return
+        path=path+"->"+str(node.val) if path else str(node.val)
+        if not node.left and not node.right:
+            answer.append(path)
+        visit(node.left,path)
+        visit(node.right,path)
+    visit(root,"")
+    return answer
+''','''
+def binaryTreePaths(root):
+    answer=[]
+    path=[]
+    def visit(node):
+        if not node:
+            return
+        path.append(str(node.val))
+        if not node.left and not node.right:
+            answer.append("->".join(path))
+        visit(node.left)
+        visit(node.right)
+        path.pop()
+    visit(root)
+    return answer
+''',[({"root":[1]},["1"])],["Why pop after visiting both children?","The shared path must reflect the parent prefix before entering the next sibling subtree."])
+
+add(1971,"Determine whether an undirected graph contains a path between source and destination.",{"n":3,"edges":[[0,1],[1,2],[2,0]],"source":0,"destination":2},True,
+["Source equal to destination is reachable.","Graph may be disconnected."],
+"Grow a reachable set by repeatedly scanning edges until it stops changing or destination is reached.",
+"Create adjacency lists and traverse from source with DFS, marking each discovered vertex.",
+"O(VE) time for repeated scans, O(V) reachable storage.","O(V+E) time and space.",
+'''
+def validPath(n,edges,source,destination):
+    reached={source}
+    changed=True
+    while changed:
+        changed=False
+        for a,b in edges:
+            if (a in reached)!=(b in reached):
+                reached.update((a,b))
+                changed=True
+        if destination in reached:
+            return True
+    return False
+''','''
+def validPath(n,edges,source,destination):
+    graph=[[] for _ in range(n)]
+    for a,b in edges:
+        graph[a].append(b)
+        graph[b].append(a)
+    stack=[source]
+    visited={source}
+    while stack:
+        node=stack.pop()
+        if node==destination:
+            return True
+        for neighbor in graph[node]:
+            if neighbor not in visited:
+                visited.add(neighbor)
+                stack.append(neighbor)
+    return False
+''',[({"n":6,"edges":[[0,1],[0,2],[3,5],[5,4],[4,3]],"source":0,"destination":5},False),({"n":1,"edges":[],"source":0,"destination":0},True)],["Why keep visited even if only one destination is sought?","Cycles could otherwise cause unlimited revisits."])
+
+add(437,"Count downward paths whose node values sum to targetSum; paths may start and end anywhere.",{"root":[10,5,-3,3,2,None,11,3,-2,None,1],"targetSum":8},3,
+["Paths follow parent-to-child edges only.","Negative and zero values are allowed."],
+"From every node, traverse downward and count every continuation with the required sum.",
+"Maintain prefix-sum frequencies along the current root-to-node path. A prior prefix equal to current-target identifies a matching downward path.",
+"O(nh) time, O(h) stack.","O(n) expected time, O(h) prefix frequency and stack.",
+'''
+def pathSum(root,targetSum):
+    def count(node,remaining):
+        if not node:
+            return 0
+        remaining-=node.val
+        return int(remaining==0)+count(node.left,remaining)+count(node.right,remaining)
+    def search(node):
+        if not node:
+            return 0
+        return count(node,targetSum)+search(node.left)+search(node.right)
+    return search(root)
+''','''
+def pathSum(root,targetSum):
+    counts={0:1}
+    def visit(node,total):
+        if not node:
+            return 0
+        total+=node.val
+        answer=counts.get(total-targetSum,0)
+        counts[total]=counts.get(total,0)+1
+        answer+=visit(node.left,total)+visit(node.right,total)
+        counts[total]-=1
+        if counts[total]==0:
+            del counts[total]
+        return answer
+    return visit(root,0)
+''',[({"root":[1,-1,0],"targetSum":0},2),({"root":[],"targetSum":0},0)],["Why remove the current prefix after recursively exploring children?","A prefix from one branch must not match a path in a sibling branch."])
+
+add(450,"Delete a key from a binary search tree while preserving strict ordering.",{"root":[5,3,6,2,4,None,7],"key":3},[5,4,6,2,None,None,7],
+["Key may be absent.","Deleting a node with no children or one child is straightforward.","Two-child deletion can use the inorder successor."],
+"Search both subtrees without exploiting order until target is found, then apply structural deletion using the successor.",
+"Follow only the BST comparison direction. For two children, copy the smallest value of the right subtree and delete that successor.",
+"O(n) time, O(h) recursion.","O(h) time, O(h) recursion; h height.",
+'''
+def deleteNode(root,key):
+    if not root:
+        return None
+    if root.val!=key:
+        root.left=deleteNode(root.left,key)
+        root.right=deleteNode(root.right,key)
+        return root
+    if not root.left:
+        return root.right
+    if not root.right:
+        return root.left
+    successor=root.right
+    while successor.left:
+        successor=successor.left
+    root.val=successor.val
+    root.right=deleteNode(root.right,successor.val)
+    return root
+''','''
+def deleteNode(root,key):
+    if not root:
+        return None
+    if key<root.val:
+        root.left=deleteNode(root.left,key)
+    elif key>root.val:
+        root.right=deleteNode(root.right,key)
+    else:
+        if not root.left:
+            return root.right
+        if not root.right:
+            return root.left
+        successor=root.right
+        while successor.left:
+            successor=successor.left
+        root.val=successor.val
+        root.right=deleteNode(root.right,successor.val)
+    return root
+''',[({"root":[2,1,3],"key":2},[3,1]),({"root":[],"key":0},[])],["Why choose the smallest node of the right subtree?","Its value is greater than everything in the left subtree and no greater than any remaining right-subtree value."])
+
+add(1584,"Connect all points with minimum total Manhattan edge cost.",{"points":[[0,0],[2,2],[3,10],[5,2],[7,0]]},20,
+["Every pair can be connected.","The minimum spanning tree uses exactly n−1 edges."],
+"Build all pairwise weighted edges, sort and use Kruskal with DSU to choose cheapest cycle-free edges.",
+"Use dense Prim: maintain each outside point's smallest connection cost to the existing tree; repeatedly add the closest one and update costs.",
+"O(n² log n) time, O(n²) edge space.","O(n²) time, O(n) auxiliary space.",
+'''
+def minCostConnectPoints(points):
+    n=len(points)
+    edges=[]
+    for a in range(n):
+        for b in range(a+1,n):
+            cost=abs(points[a][0]-points[b][0])+abs(points[a][1]-points[b][1])
+            edges.append((cost,a,b))
+    edges.sort()
+    parent=list(range(n))
+    def find(node):
+        while node!=parent[node]:
+            parent[node]=parent[parent[node]]
+            node=parent[node]
+        return node
+    total=used=0
+    for cost,a,b in edges:
+        root_a,root_b=find(a),find(b)
+        if root_a!=root_b:
+            parent[root_b]=root_a
+            total+=cost
+            used+=1
+            if used==n-1:
+                break
+    return total
+''','''
+def minCostConnectPoints(points):
+    n=len(points)
+    cost=[float("inf")]*n
+    cost[0]=0
+    used=set()
+    total=0
+    for _ in range(n):
+        node=min((i for i in range(n) if i not in used),key=lambda i:cost[i])
+        used.add(node)
+        total+=cost[node]
+        for neighbor in range(n):
+            if neighbor not in used:
+                distance=abs(points[node][0]-points[neighbor][0])+abs(points[node][1]-points[neighbor][1])
+                cost[neighbor]=min(cost[neighbor],distance)
+    return total
+''',[({"points":[[3,12],[-2,5],[-4,1]]},18),({"points":[[0,0]]},0)],["Why is the minimum edge across the tree/outside cut safe?","The cut property guarantees a minimum spanning tree containing a cheapest crossing edge."])
+
+add(116,"Populate each perfect binary tree node's next pointer to the node directly to its right on the same level.",{"root":[1,2,3,4,5,6,7]},[1,"#",2,3,"#",4,5,6,7,"#"],
+["The tree is perfect: every internal node has two children.","Rightmost nodes have next=null."],
+"Use BFS with a queue. Link each node to the next node within its layer.",
+"Walk levels using already-created next links; connect sibling children and bridge to the next parent's left child.",
+"O(n) time, O(w) queue space.","O(n) time, O(1) extra space.",
+'''
+def connect(root):
+    from collections import deque
+    if not root:
+        return None
+    queue=deque([root])
+    while queue:
+        previous=None
+        for _ in range(len(queue)):
+            node=queue.popleft()
+            if previous:
+                previous.next=node
+            previous=node
+            if node.left:queue.append(node.left)
+            if node.right:queue.append(node.right)
+        previous.next=None
+    return root
+''','''
+def connect(root):
+    level=root
+    while level and level.left:
+        node=level
+        while node:
+            node.left.next=node.right
+            if node.next:
+                node.right.next=node.next.left
+            node=node.next
+        level=level.left
+    return root
+''',[({"root":[]},[]),({"root":[1]},[1,"#"])],["How does the perfect-tree assumption help?","Every internal parent has both children, so crossing next links can directly connect the next parent’s left child."])
+
+add(129,"Sum the decimal numbers represented by every root-to-leaf digit path.",{"root":[1,2,3]},25,
+["Each node value is a digit from 0 through 9.","Only complete root-to-leaf paths contribute."],
+"Build a digit string for each branch and convert it to an integer at leaves.",
+"Carry the numeric prefix; extending by a digit means prefix*10+digit. Sum recursively at leaves.",
+"O(nh) worst-case string-copy/conversion time, O(h²) temporary prefix storage.","O(n) arithmetic operations, O(h) recursion stack (bounded integer values).",
+'''
+def sumNumbers(root):
+    def visit(node,path):
+        if not node:
+            return 0
+        path+=str(node.val)
+        if not node.left and not node.right:
+            return int(path)
+        return visit(node.left,path)+visit(node.right,path)
+    return visit(root,"")
+''','''
+def sumNumbers(root):
+    def visit(node,total):
+        if not node:
+            return 0
+        total=total*10+node.val
+        if not node.left and not node.right:
+            return total
+        return visit(node.left,total)+visit(node.right,total)
+    return visit(root,0)
+''',[({"root":[4,9,0,5,1]},1026),({"root":[0]},0)],["Why multiply prefix by ten before adding the digit?","This shifts all existing digits one decimal place and appends the new digit in the ones place."])
+
+add(337,"Maximize values robbed from a binary tree without robbing directly connected parent and child nodes.",{"root":[3,2,3,None,3,None,1]},7,
+["Skipping one node does not force skipping grandchildren.","Choose independently across disjoint subtrees."],
+"For each node compare robbing it plus grandchildren versus skipping it plus both children; recursively recompute overlapping decisions.",
+"Postorder tree DP returns two values: rob current, skip current. Combine child states in constant time per node.",
+"O(2^n) loose exponential time, O(h) recursion.","O(n) time, O(h) recursion stack.",
+'''
+def rob(root):
+    if not root:
+        return 0
+    take=root.val
+    if root.left:
+        take+=rob(root.left.left)+rob(root.left.right)
+    if root.right:
+        take+=rob(root.right.left)+rob(root.right.right)
+    skip=rob(root.left)+rob(root.right)
+    return max(take,skip)
+''','''
+def rob(root):
+    def visit(node):
+        if not node:
+            return 0,0
+        left_take,left_skip=visit(node.left)
+        right_take,right_skip=visit(node.right)
+        take=node.val+left_skip+right_skip
+        skip=max(left_take,left_skip)+max(right_take,right_skip)
+        return take,skip
+    return max(visit(root))
+''',[({"root":[3,4,5,1,3,None,1]},9),({"root":[1]},1)],["Why return two values instead of the best alone?","The parent may rob itself, in which case each child must supply its skip state."])
+
+add(701,"Insert a new unique value as a leaf in a binary search tree.",{"root":[4,2,7,1,3],"val":5},[4,2,7,1,3,5],
+["Insertion into an empty tree creates the root.","Existing nodes need not be rearranged."],
+"Recursively descend according to BST comparisons, creating the node at the first empty child.",
+"Iteratively walk the search path and attach the new node when the required child is null, avoiding recursion.",
+"O(h) time, O(h) call stack.","O(h) time, O(1) extra space.",
+'''
+def insertIntoBST(root,val):
+    if not root:
+        return TreeNode(val)
+    if val<root.val:
+        root.left=insertIntoBST(root.left,val)
+    else:
+        root.right=insertIntoBST(root.right,val)
+    return root
+''','''
+def insertIntoBST(root,val):
+    if not root:
+        return TreeNode(val)
+    node=root
+    while True:
+        if val<node.val:
+            if not node.left:
+                node.left=TreeNode(val)
+                break
+            node=node.left
+        else:
+            if not node.right:
+                node.right=TreeNode(val)
+                break
+            node=node.right
+    return root
+''',[({"root":[],"val":5},[5]),({"root":[2],"val":1},[2,1])],["Why does insertion preserve BST ordering?","At each ancestor the comparison restricts the new value to the proper subtree interval."])
+
+add(310,"Return roots of an undirected tree that minimize its height.",{"n":4,"edges":[[1,0],[1,2],[1,3]]},[1],
+["A tree has one or two centers.","A single vertex is its own center."],
+"Run BFS from every vertex and measure maximum distance, then keep all roots with minimum height.",
+"Peel all current degree-one leaves in layers until at most two vertices remain. These are the centers.",
+"O(n²) time, O(n) space for tree adjacency and BFS.","O(n) time, O(n) adjacency and queue.",
+'''
+def findMinHeightTrees(n,edges):
+    from collections import deque
+    graph=[[] for _ in range(n)]
+    for a,b in edges:
+        graph[a].append(b)
+        graph[b].append(a)
+    heights=[]
+    for start in range(n):
+        queue=deque([(start,0)])
+        seen={start}
+        height=0
+        while queue:
+            node,depth=queue.popleft()
+            height=max(height,depth)
+            for neighbor in graph[node]:
+                if neighbor not in seen:
+                    seen.add(neighbor)
+                    queue.append((neighbor,depth+1))
+        heights.append(height)
+    return [node for node in range(n) if heights[node]==min(heights)]
+''','''
+def findMinHeightTrees(n,edges):
+    from collections import deque
+    if n==1:
+        return [0]
+    graph=[[] for _ in range(n)]
+    degree=[0]*n
+    for a,b in edges:
+        graph[a].append(b)
+        graph[b].append(a)
+        degree[a]+=1
+        degree[b]+=1
+    leaves=deque(i for i in range(n) if degree[i]==1)
+    remaining=n
+    while remaining>2:
+        layer=len(leaves)
+        remaining-=layer
+        for _ in range(layer):
+            leaf=leaves.popleft()
+            for neighbor in graph[leaf]:
+                degree[neighbor]-=1
+                if degree[neighbor]==1:
+                    leaves.append(neighbor)
+    return sorted(leaves)
+''',[({"n":1,"edges":[]},[0]),({"n":6,"edges":[[3,0],[3,1],[3,2],[3,4],[5,4]]},[3,4])],["Why peel leaves?","Any minimum-height root is a center of the longest path; deleting all leaves shrinks both ends while preserving the center."])
+
+add(752,"Find the fewest wheel turns from 0000 to target without entering any deadend, or -1.",{"deadends":["0001"],"target":"0011"},2,
+["Each of four digits wraps between 0 and 9.","A dead start is impossible."],
+"Run BFS from 0000, generating all eight one-wheel neighbors each step.",
+"Use bidirectional BFS, expanding the smaller frontier and stopping when the two searches meet.",
+"O(10⁴·8) time and O(10⁴) space.","O(10⁴·8) worst-case time and O(10⁴) space; smaller practical expanded frontier.",
+'''
+def openLock(deadends,target):
+    from collections import deque
+    blocked=set(deadends)
+    if "0000" in blocked:
+        return -1
+    queue=deque([("0000",0)])
+    seen={"0000"}
+    while queue:
+        code,turns=queue.popleft()
+        if code==target:
+            return turns
+        for index in range(4):
+            for delta in (-1,1):
+                candidate=code[:index]+str((int(code[index])+delta)%10)+code[index+1:]
+                if candidate not in seen and candidate not in blocked:
+                    seen.add(candidate)
+                    queue.append((candidate,turns+1))
+    return -1
+''','''
+def openLock(deadends,target):
+    blocked=set(deadends)
+    if "0000" in blocked or target in blocked:
+        return -1
+    front={"0000"}
+    back={target}
+    visited_front=set(front)
+    visited_back=set(back)
+    turns=0
+    while front and back:
+        if front&back:
+            return turns
+        if len(front)>len(back):
+            front,back=back,front
+            visited_front,visited_back=visited_back,visited_front
+        following=set()
+        for code in front:
+            for index in range(4):
+                for delta in (-1,1):
+                    candidate=code[:index]+str((int(code[index])+delta)%10)+code[index+1:]
+                    if candidate in blocked or candidate in visited_front:
+                        continue
+                    if candidate in visited_back:
+                        return turns+1
+                    following.add(candidate)
+                    visited_front.add(candidate)
+        front=following
+        turns+=1
+    return -1
+''',[({"deadends":["8888"],"target":"0009"},1),({"deadends":["0000"],"target":"8888"},-1),({"deadends":[],"target":"0000"},0)],["Why expand the smaller frontier?","It reduces the number of states expanded while still exploring each side in BFS layers."])
+
+add(797,"Return all directed paths from vertex 0 to vertex n−1 in a DAG.",{"graph":[[1,2],[3],[3],[]]},[[0,1,3],[0,2,3]],
+["The graph is acyclic.","Different paths may share suffixes."],
+"Recursively build a new path list for each branch and store it upon reaching destination.",
+"Reuse a single path using append/pop to avoid copying every prefix; copy only completed paths.",
+"O(P·n²+V+E) loose path-copy time, O(n²) transient path storage; P output paths.","O(P·n+S) time for path search and output, S visited path-prefix edges; O(n) auxiliary stack.",
+'''
+def allPathsSourceTarget(graph):
+    answer=[]
+    def visit(node,path):
+        path=path+[node]
+        if node==len(graph)-1:
+            answer.append(path)
+            return
+        for neighbor in graph[node]:
+            visit(neighbor,path)
+    visit(0,[])
+    return answer
+''','''
+def allPathsSourceTarget(graph):
+    answer=[]
+    path=[0]
+    def visit(node):
+        if node==len(graph)-1:
+            answer.append(path[:])
+            return
+        for neighbor in graph[node]:
+            path.append(neighbor)
+            visit(neighbor)
+            path.pop()
+    visit(0)
+    return answer
+''',[({"graph":[[1],[]]},[[0,1]])],["Why do we not globally mark a vertex visited?","Different paths may reach the same node, and each distinct prefix must generate its valid suffix paths."])
+
+add(947,"Maximize removable stones when a stone can be removed if another stone shares its row or column.",{"stones":[[0,0],[0,1],[1,0],[1,2],[2,1],[2,2]]},5,
+["Every connected component must leave at least one stone.","Sharing a row or column connects two stones."],
+"Build a graph comparing every pair of stones, count connected components, and return stones minus components.",
+"Union stone indices using maps from row/column to previously encountered index, so each stone needs at most two unions.",
+"O(n²) time and O(n²) adjacency storage.","O(n α(n)) expected time, O(n) maps and DSU.",
+'''
+def removeStones(stones):
+    n=len(stones)
+    graph=[[] for _ in stones]
+    for a in range(n):
+        for b in range(a+1,n):
+            if stones[a][0]==stones[b][0] or stones[a][1]==stones[b][1]:
+                graph[a].append(b)
+                graph[b].append(a)
+    seen=set()
+    components=0
+    for start in range(n):
+        if start in seen:
+            continue
+        components+=1
+        stack=[start]
+        seen.add(start)
+        while stack:
+            node=stack.pop()
+            for neighbor in graph[node]:
+                if neighbor not in seen:
+                    seen.add(neighbor)
+                    stack.append(neighbor)
+    return n-components
+''','''
+def removeStones(stones):
+    n=len(stones)
+    parent=list(range(n))
+    size=[1]*n
+    components=n
+    row_owner={}
+    col_owner={}
+    def find(node):
+        while node!=parent[node]:
+            parent[node]=parent[parent[node]]
+            node=parent[node]
+        return node
+    def union(a,b):
+        nonlocal components
+        a,b=find(a),find(b)
+        if a==b:return
+        if size[a]<size[b]:a,b=b,a
+        parent[b]=a
+        size[a]+=size[b]
+        components-=1
+    for index,(row,col) in enumerate(stones):
+        if row in row_owner:union(index,row_owner[row])
+        else:row_owner[row]=index
+        if col in col_owner:union(index,col_owner[col])
+        else:col_owner[col]=index
+    return n-components
+''',[({"stones":[[0,0]]},0),({"stones":[[0,0],[1,1]]},0)],["Why is one stone per component sufficient?","Choose a spanning tree in the component and repeatedly remove its leaves; each removed stone shares a connection with a remaining parent."])
+
+add(1319,"Find minimum cable moves needed to connect all computers, or -1 if too few cables exist.",{"n":4,"connections":[[0,1],[0,2],[1,2]]},1,
+["At least n−1 cables are necessary.","A redundant cycle edge can be reused to connect components."],
+"Repeatedly grow components by scanning cable endpoints. Count components after verifying cable count.",
+"Use DSU to merge cable endpoints, maintain component count, and return count−1 when at least n−1 cables exist.",
+"O(VE) time, O(V) component storage.","O(E α(V)) amortized time, O(V) parent/size.",
+'''
+def makeConnected(n,connections):
+    if len(connections)<n-1:
+        return -1
+    remaining=set(range(n))
+    components=0
+    while remaining:
+        component={remaining.pop()}
+        components+=1
+        changed=True
+        while changed:
+            changed=False
+            for a,b in connections:
+                if a in component and b in remaining:
+                    remaining.remove(b);component.add(b);changed=True
+                elif b in component and a in remaining:
+                    remaining.remove(a);component.add(a);changed=True
+    return components-1
+''','''
+def makeConnected(n,connections):
+    if len(connections)<n-1:
+        return -1
+    parent=list(range(n))
+    size=[1]*n
+    components=n
+    def find(node):
+        while node!=parent[node]:
+            parent[node]=parent[parent[node]]
+            node=parent[node]
+        return node
+    for a,b in connections:
+        root_a,root_b=find(a),find(b)
+        if root_a!=root_b:
+            if size[root_a]<size[root_b]:
+                root_a,root_b=root_b,root_a
+            parent[root_b]=root_a
+            size[root_a]+=size[root_b]
+            components-=1
+    return components-1
+''',[({"n":6,"connections":[[0,1],[0,2],[0,3],[1,2]]},-1),({"n":1,"connections":[]},0)],["Why are components−1 cable moves enough?","Each moved redundant cable joins two separate components, decreasing their number by one."])
+
+add(332,"Reconstruct the lexicographically smallest itinerary starting at JFK using every directed ticket once.",{"tickets":[["MUC","LHR"],["JFK","MUC"],["SFO","SJC"],["LHR","SFO"]]},["JFK","MUC","LHR","SFO","SJC"],
+["Duplicate tickets are separate edges.","A complete itinerary is guaranteed.","Lexicographic order is among complete routes only."],
+"Sort candidate ticket indices, DFS using unused edges, and return the first complete itinerary.",
+"Use Hierholzer's algorithm with per-airport reverse-sorted destination lists. Pop smallest available edge; append airport only when no outgoing tickets remain, then reverse.",
+"O(E!·E) loose worst-case backtracking time, O(E) path/used.","O(E log E) sorting time, O(E) adjacency and path.",
+'''
+def findItinerary(tickets):
+    ordered=sorted(tickets)
+    used=[False]*len(tickets)
+    path=["JFK"]
+    def visit(airport):
+        if len(path)==len(tickets)+1:
+            return True
+        for index,(source,target) in enumerate(ordered):
+            if not used[index] and source==airport:
+                used[index]=True
+                path.append(target)
+                if visit(target):
+                    return True
+                path.pop()
+                used[index]=False
+        return False
+    visit("JFK")
+    return path
+''','''
+def findItinerary(tickets):
+    graph={}
+    for source,target in sorted(tickets,reverse=True):
+        graph.setdefault(source,[]).append(target)
+    stack=["JFK"]
+    route=[]
+    while stack:
+        airport=stack[-1]
+        if graph.get(airport):
+            stack.append(graph[airport].pop())
+        else:
+            route.append(stack.pop())
+    return route[::-1]
+''',[({"tickets":[["JFK","KUL"],["JFK","NRT"],["NRT","JFK"]]},["JFK","NRT","JFK","KUL"])],["Why append airports on dead ends rather than immediately?","A dead end belongs at the end of the remaining Euler trail; backtracking splices other unused edge circuits before it."])
+
+add(1293,"Find the shortest four-directional grid path from top-left to bottom-right with up to k obstacle eliminations.",{"grid":[[0,0,0],[1,1,0],[0,0,0],[0,1,1],[0,0,0]],"k":1},6,
+["The start and destination are empty.","Reaching the same cell with more remaining eliminations can improve future options."],
+"BFS over full states (row,col,remaining) and retain every distinct state.",
+"BFS with dominance pruning: for each cell track the maximum remaining budget encountered; discard new states with no greater remaining budget.",
+"O(RC(k+1)) time and space.","O(RC(k+1)) worst-case time, O(RC) dominance table plus O(RC(k+1)) worst-case queue; fewer practical states.",
+'''
+def shortestPath(grid,k):
+    from collections import deque
+    rows,cols=len(grid),len(grid[0])
+    queue=deque([(0,0,k,0)])
+    visited={(0,0,k)}
+    while queue:
+        row,col,remaining,steps=queue.popleft()
+        if (row,col)==(rows-1,cols-1):
+            return steps
+        for r,c in ((row-1,col),(row+1,col),(row,col-1),(row,col+1)):
+            if 0<=r<rows and 0<=c<cols:
+                left=remaining-grid[r][c]
+                if left>=0 and (r,c,left) not in visited:
+                    visited.add((r,c,left))
+                    queue.append((r,c,left,steps+1))
+    return -1
+''','''
+def shortestPath(grid,k):
+    from collections import deque
+    rows,cols=len(grid),len(grid[0])
+    best=[[-1]*cols for _ in range(rows)]
+    best[0][0]=k
+    queue=deque([(0,0,k,0)])
+    while queue:
+        row,col,remaining,steps=queue.popleft()
+        if (row,col)==(rows-1,cols-1):
+            return steps
+        for r,c in ((row-1,col),(row+1,col),(row,col-1),(row,col+1)):
+            if 0<=r<rows and 0<=c<cols:
+                left=remaining-grid[r][c]
+                if left>=0 and left>best[r][c]:
+                    best[r][c]=left
+                    queue.append((r,c,left,steps+1))
+    return -1
+''',[({"grid":[[0,1,1],[1,1,1],[1,0,0]],"k":1},-1),({"grid":[[0]],"k":0},0)],["Why is a previously seen cell with at least as much remaining budget dominant?","BFS reached it no later, and its remaining budget can support every future route the new state could take."])
