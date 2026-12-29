@@ -8,8 +8,8 @@ function pointerNames(state,n,i){return Object.keys(state).filter(k=>/^(left|rig
 function cells(value,state,label,windowed){
  let a=typeof value==="string"?Array.from(value):value;
  if(!Array.isArray(a))return "";
- if(a.some(Array.isArray)&&(label==="matrix"||label==="board")){
- let width=a[0].length;return '<div class="muted">'+esc(label)+'</div><div class="scroller"><div class="matrix" style="grid-template-columns:repeat('+width+',minmax(44px,1fr))">'+a.flatMap((row,r)=>row.map((v,c)=>'<span class="value '+(r===state.row&&(c===state.col||state.col===undefined)?'selected':'')+'" title="row '+r+', column '+c+'">'+esc(show(v))+'</span>')).join('')+'</div></div>';
+ if(a.some(Array.isArray)&&(label==="matrix"||label==="board"||label==="grid")){
+ let width=a[0].length;return '<div class="muted">'+esc(label)+'</div><div class="scroller"><div class="matrix" style="grid-template-columns:repeat('+width+',minmax(44px,1fr))">'+a.flatMap((row,r)=>row.map((v,c)=>'<span class="value '+((r===state.row&&(c===state.col||state.col===undefined))||(state.visited||state.used||state.component||[]).some?.(v=>Array.isArray(v)&&v[0]===r&&v[1]===c)?'selected':'')+'" title="row '+r+', column '+c+'">'+esc(show(v))+'</span>')).join('')+'</div></div>';
  }
  return '<div class="muted">'+esc(label)+'</div><div class="scroller"><div class="cells">'+a.map((v,i)=>{let p=pointerNames(state,a.length,i);let win=windowed&&Number.isInteger(state.left)&&Number.isInteger(state.right)&&i>=state.left&&i<=state.right;return '<div class="cell '+(p.length?'selected ':'')+(win?'window':'')+'"><span class="marker">'+esc(p.join(' · '))+'</span><span class="value">'+esc(typeof v==='string'?(v===' '?'␠':v):show(v))+'</span><span class="index">'+i+'</span></div>'}).join('')+'</div></div>';
 }
@@ -72,6 +72,41 @@ function indexGraph(nums,state){
  nums.forEach((v,i)=>{let x=(i+.5)*step,p=["slow","fast","entry"].filter(k=>state[k]===i);out+='<rect x="'+(x-22)+'" y="'+(y-20)+'" width="44" height="40" rx="8" fill="var(--raised)" stroke="'+(p.length?'var(--accent)':'var(--border)')+'" stroke-width="2"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle">'+v+'</text><text x="'+x+'" y="'+(y+38)+'" text-anchor="middle" class="muted">'+i+'</text><text x="'+x+'" y="'+(y+57)+'" text-anchor="middle" font-size="10">'+esc(p.join("/"))+'</text>'});
  return '<div class="muted">Each index points to its stored value</div><div class="scroller"><svg width="'+w+'" height="150" viewBox="0 0 '+w+' 150">'+out+'</svg></div>';
 }
+function treeView(nodes,state,prior){
+ const by=Object.fromEntries(nodes.map(n=>[n.id,n])),child=new Set(nodes.flatMap(n=>[n.left,n.right]).filter(Boolean)),pos={},seen=new Set;let counter=0,maxDepth=0;
+ function visit(id,d){if(!id||seen.has(id))return;seen.add(id);let n=by[id];visit(n.left,d+1);pos[id]=[35+counter++*56,36+d*75];maxDepth=Math.max(maxDepth,d);visit(n.right,d+1)}
+ nodes.filter(n=>!child.has(n.id)).forEach(n=>{visit(n.id,0);counter++});nodes.forEach(n=>visit(n.id,0));
+ let w=Math.max(320,counter*56),h=90+maxDepth*75,out='';
+ const pointers={};for(const [k,v] of Object.entries(state)){if(v?.node)(pointers[v.node]??=[]).push(k)}
+ const old=Object.fromEntries((prior||[]).map(n=>[n.id,n]));
+ for(let n of nodes){let [x,y]=pos[n.id];for(let c of [n.left,n.right])if(pos[c])out+='<path d="M'+x+' '+y+' L'+pos[c][0]+' '+pos[c][1]+'" stroke="var(--border)" stroke-width="2"/>'}
+ for(let n of nodes){let [x,y]=pos[n.id],p=pointers[n.id]||[],changed=old[n.id]&&JSON.stringify(old[n.id])!==JSON.stringify(n);out+='<circle cx="'+x+'" cy="'+y+'" r="20" fill="var(--raised)" stroke="'+(changed?'var(--green)':p.length?'var(--accent)':'var(--border)')+'" stroke-width="2"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" font-weight="700">'+esc(n.value)+'</text><text x="'+x+'" y="'+(y+34)+'" text-anchor="middle" font-size="10">'+esc(p.join("/"))+'</text>'}
+ return '<div class="muted">Binary tree · highlighted nodes are current references</div><div class="scroller"><svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Binary tree with current node pointers">'+out+'</svg></div>';
+}
+function networkView(nodes,state){
+ let w=Math.max(320,nodes.length*46),h=Math.max(260,w*.7),pos={},out='';
+ nodes.forEach((n,i)=>{let a=(i/nodes.length*2-.5)*Math.PI;pos[n.id]=[w/2+(w/2-32)*Math.cos(a),h/2+(h/2-32)*Math.sin(a)]});
+ const active=new Set(Object.values(state).filter(v=>v?.node).map(v=>v.node));let drawn=new Set;
+ for(let n of nodes)for(let v of n.neighbors||[]){if(!pos[v])continue;let key=[n.id,v].sort().join(":");if(drawn.has(key))continue;drawn.add(key);out+='<path d="M'+pos[n.id].join(' ')+' L'+pos[v].join(' ')+'" stroke="var(--border)" stroke-width="2"/>'}
+ for(let n of nodes){let [x,y]=pos[n.id];out+='<circle cx="'+x+'" cy="'+y+'" r="21" fill="var(--raised)" stroke="'+(active.has(n.id)?'var(--accent)':'var(--border)')+'" stroke-width="2"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle">'+esc(n.value)+'</text>'}
+ return '<div class="muted">Network connections</div><div class="scroller"><svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+out+'</svg></div>';
+}
+function graphLesson(data,state){
+ let a=data.args,id=data.meta.id,labels=[],edges=[],directed=false;
+ if([207,210].includes(id)){labels=Array.from({length:a.numCourses},(_,i)=>i);edges=a.prerequisites.map(([x,y])=>[y,x]);directed=true}
+ else if(id===684){labels=Array.from({length:a.edges.length},(_,i)=>i+1);edges=a.edges}
+ else if(id===743){labels=Array.from({length:a.n},(_,i)=>i+1);edges=a.times;directed=true}
+ else if(id===787){labels=Array.from({length:a.n},(_,i)=>i);edges=a.flights;directed=true}
+ else if(id===785){labels=a.graph.map((_,i)=>i);edges=a.graph.flatMap((ns,u)=>ns.filter(v=>u<v).map(v=>[u,v]))}
+ else if(id===127){labels=[...new Set([a.beginWord,...a.wordList])];edges=labels.flatMap((x,i)=>labels.slice(i+1).filter(y=>Array.from(x).filter((c,j)=>c!==y[j]).length===1).map(y=>[x,y]))}
+ else return "";
+ const w=Math.max(320,labels.length*52),h=Math.max(260,w*.72),pos={};labels.forEach((n,i)=>{let a=(i/labels.length*2-.5)*Math.PI;pos[n]=[w/2+(w/2-37)*Math.cos(a),h/2+(h/2-37)*Math.sin(a)]});
+ const current=[state.node,state.course,state.source,state.target,state.neighbor,state.dependent,state.a,state.b,state.word,state.candidate].filter(x=>x!==undefined);
+ let out='<defs><marker id="garr" markerWidth="7" markerHeight="7" refX="7" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="var(--accent)"/></marker></defs>';
+ for(let [u,v,weight] of edges){let [x,y]=pos[u],[tx,ty]=pos[v],d=Math.hypot(tx-x,ty-y)||1,dx=(tx-x)/d,dy=(ty-y)/d;out+='<path d="M'+(x+dx*23)+' '+(y+dy*23)+' L'+(tx-dx*23)+' '+(ty-dy*23)+'" stroke="var(--border)" stroke-width="2" '+(directed?'marker-end="url(#garr)"':'')+'/>';if(weight!==undefined)out+='<text x="'+((x+tx)/2)+'" y="'+((y+ty)/2-4)+'" text-anchor="middle" font-size="12">'+weight+'</text>'}
+ for(let n of labels){let [x,y]=pos[n],color=state.color?.[n],done=(state.completed||state.order||state.seen||[]).includes?.(n);let fill=color===0?'var(--counted)':color===1?'var(--water)':'var(--raised)';out+='<circle cx="'+x+'" cy="'+y+'" r="23" fill="'+fill+'" stroke="'+(current.includes(n)?'var(--accent)':done?'var(--green)':'var(--border)')+'" stroke-width="3"/><text x="'+x+'" y="'+(y+5)+'" font-size="12" text-anchor="middle">'+esc(n)+'</text>';let label=state.distance?.[n]??state.indegree?.[n];if(label!==undefined)out+='<text x="'+x+'" y="'+(y+37)+'" text-anchor="middle" font-size="11">'+esc(label)+'</text>'}
+ return '<div class="muted">'+(directed?'Directed graph':'Undirected graph')+'</div><div class="scroller"><svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+out+'</svg></div>';
+}
 function lesson(data){
  let mode="brute",pos=0,trace;let inspected=5;const windowed=/Sliding Window/.test(data.meta.type)||[3,424,209,76].includes(data.meta.id);
  function render(){
@@ -80,7 +115,9 @@ function lesson(data){
  $("step").textContent="Step "+(pos+1)+" of "+trace.length;$("progress").value=pos;$("progress").max=Math.max(1,trace.length-1);
  $("prev").disabled=pos===0;$("next").disabled=pos===trace.length-1;
  let visual="";
- if(step.graph && step.graph.length)visual=nodeGraph(step.graph,state,trace[pos-1]?.graph);
+ if(step.tree?.length)visual=treeView(step.tree,state,trace[pos-1]?.tree);
+ else if(step.network?.length)visual=networkView(step.network,state);
+ else if(step.graph && step.graph.length)visual=nodeGraph(step.graph,state,trace[pos-1]?.graph);
  else if(data.meta.id===42||data.meta.id===11)visual=waterChart(data.args.height,state,data.meta.id,step);
  else if(data.meta.id===380){visual=cells(state.values||[],state,"Dense values list",false)+cells(data.args.operations,state,"Operation sequence",false);}
  else for(let [key,value] of Object.entries(data.args)){if(Array.isArray(value)||typeof value==="string")visual+=cells(state[key]??value,[875,1011,1482].includes(data.meta.id)?{}:state,key,(windowed||[33,153].includes(data.meta.id))&&key!=="t");}
@@ -96,6 +133,7 @@ function lesson(data){
  if(Array.isArray(state.available)&&data.meta.id===1942)visual+=heapView(state.available,"Available chair numbers");
  if(Array.isArray(state.free))visual+=heapView(state.free,"Available room numbers");
  if(Array.isArray(state.busy))visual+=heapView(state.busy,"Busy rooms · finish times");
+ visual+=graphLesson(data,state);
  if(step.call_path)visual+=recursionView(step.call_path);
  if(Array.isArray(state.heap))visual+=heapView(state.heap,data.meta.id===973?"Max-heap of squared distances":[1046,2208].includes(data.meta.id)?"Max-heap":"Min-heap",[973,1046,2208].includes(data.meta.id));
  if(Array.isArray(state.lower))visual+=heapView(state.lower,"Lower half · max-heap",true);

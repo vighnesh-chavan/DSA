@@ -3,7 +3,7 @@ from collections import deque
 from lessons import LESSONS
 from explain import walkthrough
 from events import event_frames
-from structures import ListNode, Node, LINK_IDS, LIST_RETURN_IDS, prepare, graph, serialize_list, serialize_random
+from structures import *
 ROOT=pathlib.Path(__file__).parent
 roadmap=json.loads((ROOT/'roadmap.json').read_text())
 css=(ROOT/'style.css').read_text()
@@ -14,7 +14,7 @@ def e(v): return html.escape(str(v))
 def dump(v): return json.dumps(v,ensure_ascii=False)
 def clean(v):
     if isinstance(v,__import__('fractions').Fraction):return str(v)
-    if isinstance(v,ListNode):return {"node":v.uid,"value":v.val}
+    if isinstance(v,(ListNode,TreeNode,GraphNode)):return {"node":v.uid,"value":v.val}
     if isinstance(v,dict): return {str(k):clean(value) for k,value in v.items()}
     if isinstance(v,(list,tuple,deque)): return [clean(x) for x in v]
     if isinstance(v,set): return [clean(x) for x in sorted(v,key=repr)]
@@ -22,11 +22,14 @@ def clean(v):
     if isinstance(v,(str,int,float,bool,type(None))):return v
     return None
 def run(code,args,id,trace=False):
-    ns={"ListNode":ListNode,"Node":Node};compiled=compile(code,'lesson.py','exec');exec(compiled,ns)
-    f=next(value for key,value in ns.items() if callable(value) and key not in ("ListNode","Node"))
-    inputs=prepare(id,copy.deepcopy(args)) if id in LINK_IDS else copy.deepcopy(args); original_count=len(ListNode.registry) if id in LINK_IDS else 0; steps=[]; counted=set(); previous=None; root_frame=None
+    ns={"ListNode":ListNode,"Node":GraphNode if id==133 else Node,"TreeNode":TreeNode};compiled=compile(code,'lesson.py','exec');exec(compiled,ns)
+    f=next(value for key,value in ns.items() if callable(value) and key not in ("ListNode","Node","TreeNode"))
+    inputs=prepare(id,copy.deepcopy(args)) if id in LINK_IDS else prepare_tree(id,copy.deepcopy(args)) if id in TREE_IDS or id in TREE_RETURN_IDS else prepare_graph(copy.deepcopy(args)) if id==133 else copy.deepcopy(args); original_count=len(ListNode.registry) if id in LINK_IDS else len(GraphNode.registry) if id==133 else 0; steps=[]; counted=set(); previous=None; root_frame=None
     def normalize(arg):
         if id in LIST_RETURN_IDS:return serialize_list(arg)
+        if id in TREE_RETURN_IDS:return serialize_tree(arg)
+        if id in (236,235,700):return arg.val if arg else None
+        if id==133:return serialize_graph(arg,original_count)
         if id==138:return serialize_random(arg,original_count)
         if id==142:return ListNode.registry.index(arg) if arg else -1
         if id==876:return serialize_list(arg)
@@ -61,6 +64,8 @@ def run(code,args,id,trace=False):
             step={'line':line,'state':state}
             if id==42:step['counted']=sorted(counted)
             if id in LINK_IDS:step['graph']=graph()
+            if id in TREE_IDS or id in TREE_RETURN_IDS:step['tree']=tree_graph()
+            if id==133:step['network']=graph_nodes()
             if frame is not root_frame:
                 call_path=[];walker=frame
                 while walker and walker.f_code.co_filename=='lesson.py':

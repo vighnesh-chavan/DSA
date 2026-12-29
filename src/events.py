@@ -112,6 +112,8 @@ def event_frames(id,kind,code,raw,args,lesson):
     if id==42:frames[0]['counted']=[]
     if raw and 'graph' in raw[0]:
         frames[0]['graph']=raw[0]['graph'];frames[0]['state']=copy.deepcopy(raw[0]['state'])
+    for attr in ('tree','network'):
+        if raw and attr in raw[0]:frames[0][attr]=raw[0][attr];frames[0]['state']=raw[0]['state']
     best_pair=None
     for i,p in enumerate(raw[:-1]):
         line=lines[p['line']-1].strip() if p.get('line') else ''
@@ -119,7 +121,7 @@ def event_frames(id,kind,code,raw,args,lesson):
         matched=next((r for r in rules if norm.startswith(r[0])),None)
         if not matched:continue
         _,title,why=matched
-        is_decision=line.startswith(('if ','elif ','while ','break'))
+        is_decision=line.startswith(('if ','elif ','while ','break','return '))
         take=p if is_decision else raw[i+1]
         state=copy.deepcopy(take['state'])
         # A few checkpoints have stale temporary scan coordinates unrelated to the
@@ -129,6 +131,8 @@ def event_frames(id,kind,code,raw,args,lesson):
         f={'state':state,'title':title,'logic':why,'phase':'action'}
         if is_decision and 'condition' in p:f['decision']=p['condition']
         if 'graph' in take:f['graph']=take['graph']
+        for attr in ('tree','network'):
+            if attr in take:f[attr]=take[attr]
         if 'call_path' in take:f['call_path']=take['call_path']
         if id==42:f['counted']=take.get('counted',[])
         if id==11:
@@ -140,7 +144,7 @@ def event_frames(id,kind,code,raw,args,lesson):
         if id==42:
             idx=state.get('index',state.get('left') if 'left += 1' in (lines[raw[i+1]['line']-1] if raw[i+1].get('line') else '') else state.get('right'))
             f['logic']=f'At index {idx}, count {state.get("water",0)} newly measured unit(s). Running total: {state.get("total_water",0)}. '+why
-        if state_key(state)==state_key(frames[-1]['state']) and f.get('counted')==frames[-1].get('counted') and f.get('graph')==frames[-1].get('graph') and f.get('call_path')==frames[-1].get('call_path'):
+        if state_key(state)==state_key(frames[-1]['state']) and f.get('counted')==frames[-1].get('counted') and f.get('graph')==frames[-1].get('graph') and f.get('call_path')==frames[-1].get('call_path') and f.get('tree')==frames[-1].get('tree') and f.get('network')==frames[-1].get('network'):
             continue
         frames.append(f)
     # Fallback for future lessons without dedicated rules: coalesce into
@@ -159,6 +163,8 @@ def event_frames(id,kind,code,raw,args,lesson):
     final={'state':copy.deepcopy(finish['state']),'phase':'finish','title':'Result','logic':'The search is complete; the best valid answer is shown.','done':True,'result':finish['result']}
     if id==42:final['counted']=finish.get('counted',[])
     if 'graph' in finish:final['graph']=finish['graph']
+    for attr in ('tree','network'):
+        if attr in finish:final[attr]=finish[attr]
     if id==11 and best_pair:
         final['bestPair']=best_pair
         final['state']['left'],final['state']['right']=best_pair
@@ -312,4 +318,30 @@ A.update({
 37:([R('board[row][col]=digit','Try legal Sudoku digit','Place a number absent from the row, column and box.'),R('board[row][col]="."','Undo failed placement','Restore the empty cell when downstream choices fail.')],[R('boxes[box].add','Choose constrained cell digit','Place the legal digit and update all three constraint sets.'),R('board[row][col]="."','Backtrack Sudoku choice','Remove the placement and free its constraints.')]),
 52:([R('ifvalid:','Check complete queen board','Validate all pairwise diagonals.'),R('answer+=','Count safe arrangement','Every queen is safe.')],[R('path.append','Place queen on available bit','Select a column not attacked by prior queens.'),R('path.pop','Backtrack and accumulate count','Return from the selected branch with its number of valid arrangements.')]),
 2402:([R('counts[room]+=','Assign meeting to room','Choose the smallest available room or delay until the earliest free one; record its new finish time.')],[R('heapq.heappush(free','Release meeting room','Move a finished room into the available heap.'),R('counts[room]+=','Book chosen room','Choose the smallest free room or delay to the earliest finish, preserving duration.')]),
+})
+
+A.update({
+104:([R('best=max','Measure visited node depth','Compare this node’s depth with the greatest depth seen.')],[R('return1+max','Return subtree depth','Combine child depths using the larger one plus the current node.')]),
+543:([R('through=height','Measure path through node','Sum the heights of both child subtrees.')],[R('best=max','Update best diameter','The two child heights form a candidate path through this node.')]),
+103:([R('levels[depth].append','Collect node by depth','Record the node in its depth level.'),R('levels[depth].reverse','Reverse alternating level','Reverse values of every odd-indexed level.')],[R('level.append','Record node in current direction','Insert node value on the required end of the current level deque.'),R('answer.append','Complete zigzag level','Save the current level before switching direction.')]),
+105:([R('root.left=buildTree','Build left subtree','Use the inorder root split to recursively create the left segment.'),R('root.right=buildTree','Build right subtree','Create the remaining right segment.')],[R('root=TreeNode','Create next preorder root','Read the next root and use its mapped inorder boundary.'),R('root.left=build','Connect left subtree','Attach the recursive result of the left inorder interval.'),R('root.right=build','Connect right subtree','Attach the recursive result of the right interval.')]),
+199:([R('level.append','Visit node at depth','Read the next BFS node.'),R('answer.append','Record rightmost node','Keep the last visited value of this level.')],[R('answer.append','Record first node at new depth','Right-first traversal reaches the visible node first.'),R('visit(node.right','Explore right branch first','Visit the right side before the left to prioritize visible descendants.')]),
+230:([R('values.append','Collect tree value','Store this node in the unsorted list.'),R('values.sort','Order all values','Sort the values and choose kth smallest.')],[R('stack.append','Descend left','Save node while looking for the smallest remaining value.'),R('remaining-=1','Visit next sorted node','Inorder visitation decreases the number of remaining ranks.')]),
+236:([R('path.append','Extend root-to-target path','Append a node to the current search path.'),R('path.pop','Backtrack from dead end','Remove a node when this branch lacks the target.'),R('answer=a','Record common ancestor','Both root-to-target paths share this node.')],[R('ifnotrootorrootisp','Find a target or empty subtree','Return the target if reached, or null for an absent branch.'),R('ifleftandright','Combine child search results','Two nonnull child results prove this is the lowest common ancestor.')]),
+133:([R('originals.append','Discover original graph node','Remember its identity to avoid visiting cycles again.'),R('copies=','Allocate independent clones','Create one new node per original.'),R('copies[index].neighbors.append','Connect cloned edge','Attach each clone to the clone of its original neighbor.')],[R('clones[current]=','Memoize new clone','Allocate and record the copy before traversing neighbors.'),R('copy.neighbors.append','Attach cloned neighbor','Connect to the already-created or recursively generated clone.')]),
+})
+
+A.update({
+200:([R('islands+=','Start new island','Choose one unassigned land cell as the next island seed.'),R('component.add','Expand island','An adjacent remaining land cell belongs to this component.')],[R('islands+=','Start flood fill','The scan found a land cell not visited by any earlier island.'),R('visited.add','Mark connected land','Discover a new land neighbor and add it to the component.')]),
+207:([R('completed.add','Complete unlocked course','All prerequisites for this course have already finished.')],[R('completed.append','Process zero-indegree course','Remove an available course from the queue.'),R('indegree[dependent]-=','Remove satisfied prerequisite','Decrease each dependent course’s remaining prerequisite count.')]),
+684:([R('seen.add','Explore prior connections','Check whether the new edge endpoints are already joined.'),R('graph[b].append','Accept nonredundant edge','The endpoints were disconnected; add the edge.')],[R('ifroot_a==root_b','Compare component representatives','Equal roots mean this edge closes a cycle.'),R('parent[root_b]=root_a','Merge disjoint components','Attach the smaller component root to the larger one.')]),
+743:([R('distance[target]=candidate','Relax shorter path','The selected edge gives a better distance to its destination.')],[R('cost,node=heapq.heappop','Select cheapest pending vertex','Inspect the smallest tentative distance and ignore stale entries.'),R('distance[neighbor]=candidate','Relax outgoing edge','Update neighbor’s distance when this route is cheaper.')]),
+787:([R('best=min','Evaluate valid route','The destination was reached within the flight limit.'),R('visit(neighbor','Explore another bounded route','Follow an outgoing flight while one flight remains.')],[R('updated[target]=min','Relax flight for current round','Use only the previous round’s costs to respect the edge budget.'),R('distance=updated','Complete one flight round','These are the best costs using at most the increased flight count.')]),
+994:([R('minutes+=','Complete simultaneous infection wave','All newly adjacent fresh oranges rot together.')],[R('grid[r][c]=2','Infect fresh neighbor','A rotten orange reaches an adjacent fresh one.'),R('minutes+=','Complete BFS minute','The current infection wave has finished.')]),
+210:([R('order.append','Schedule unlocked course','Add this eligible course to the completion order.')],[R('order.append','Schedule zero-indegree course','Process one available course.'),R('indegree[dependent]-=','Unlock dependent courses','Remove one satisfied prerequisite.')]),
+785:([R('ifvalid:','Check complete two-color assignment','Every edge must cross between different groups.')],[R('color[start]=0','Start uncolored component','Give this new component its first color.'),R('color[neighbor]=','Color neighbor oppositely','Assign the other color across the selected edge.'),R('elifcolor[neighbor]==color[node]','Check existing neighbor color','Equal colors across an edge disprove bipartiteness.')]),
+98:([R('values.append','Visit next inorder value','Record the next value in expected ascending order.'),R('ifvalues[index]<=values[index-1]','Check strict ordering','A nonincreasing pair violates BST ordering.')],[R('ifnotlower<node.val<upper','Check ancestor bounds','This node must be strictly inside its inherited interval.')]),
+79:([R('path+=board[row][col]','Extend candidate path','Add this cell to the current simple path.'),R('returnpath==word','Check complete word','Compare this full candidate path with the target.')],[R('used.add','Accept matching character','This cell matches the next required letter and is not used.'),R('ifindex==len(word)-1','Check final character','If this is the last required position, the word is found.'),R('used.remove','Backtrack cell','Free the selected cell for other search paths.')]),
+124:([R('through=node.val+gain','Evaluate path through current node','Combine this node with positive child gains.')],[R('best=max','Evaluate path through current node','Update the global maximum using positive left and right gains.')]),
+127:([R('graph[word].append','Connect one-letter neighbors','These dictionary words differ by exactly one position.'),R('word,depth=queue.popleft','Visit BFS word','Inspect the next word at the smallest transformation depth.'),R('seen.add','Discover word','Mark the next reachable word.')],[R('word,depth=queue.popleft','Visit next BFS word','The shortest transformation distance reaches this word.'),R('remaining.remove','Discover one-letter mutation','Remove the new dictionary word from future rediscovery and enqueue it.')]),
 })
