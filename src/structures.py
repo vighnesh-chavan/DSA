@@ -30,6 +30,12 @@ def prepare(id,args):
         head,nodes=chain(args['head']);pos=args.pop('pos')
         if nodes and pos>=0:nodes[-1].next=nodes[pos]
         args['head']=head
+    elif id==160:
+        common,shared=chain(args.pop('common'))
+        a,an=chain(args.pop('prefixA'));b,bn=chain(args.pop('prefixB'))
+        if an:an[-1].next=common
+        if bn:bn[-1].next=common
+        args={'headA':a or common,'headB':b or common}
     else:
         for k,v in list(args.items()):
             if k in ('head','l1','l2','list1','list2','headA','headB') and isinstance(v,list):args[k]=chain(v)[0]

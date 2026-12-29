@@ -23,18 +23,28 @@ def clean(v):
 def run(code,args,id,trace=False):
     ns={"ListNode":ListNode,"Node":Node};compiled=compile(code,'lesson.py','exec');exec(compiled,ns)
     f=next(value for key,value in ns.items() if callable(value) and key not in ("ListNode","Node"))
-    inputs=prepare(id,copy.deepcopy(args)) if id in LINK_IDS else copy.deepcopy(args); original_count=len(ListNode.registry) if id in LINK_IDS else 0; steps=[]; counted=set(); previous=None
+    inputs=prepare(id,copy.deepcopy(args)) if id in LINK_IDS else copy.deepcopy(args); original_count=len(ListNode.registry) if id in LINK_IDS else 0; steps=[]; counted=set(); previous=None; root_frame=None
     def normalize(arg):
         if id in LIST_RETURN_IDS:return serialize_list(arg)
         if id==138:return serialize_random(arg,original_count)
+        if id==142:return ListNode.registry.index(arg) if arg else -1
+        if id==160:
+            if arg is None:return None
+            def identities(head):
+                seen=set()
+                while head and head not in seen:seen.add(head);head=head.next
+                return seen
+            assert arg in identities(inputs["headA"]) & identities(inputs["headB"])
+            return arg.val
         if id in (26,27,443):return [arg,inputs["chars" if id==443 else "nums"][:arg]]
         if id in (48,73,283,88,189,344,75):return inputs[{48:"matrix",73:"matrix",283:"nums",88:"nums1",189:"nums",344:"s",75:"nums"}[id]]
         if id==78:return sorted(arg)
         return arg
     def tracer(frame,event,arg):
-        nonlocal previous
+        nonlocal previous,root_frame
         if frame.f_code.co_filename!='lesson.py':return None
         if frame.f_code.co_name in ('<genexpr>','<listcomp>','<dictcomp>','<setcomp>'):return None
+        if root_frame is None:root_frame=frame
         if event in ('line','return'):
             state=clean({k:v for k,v in frame.f_locals.items() if k!='random'})
             line=frame.f_lineno; statement=code.splitlines()[line-1].strip()
@@ -47,17 +57,17 @@ def run(code,args,id,trace=False):
             step={'line':line,'state':state}
             if id==42:step['counted']=sorted(counted)
             if id in LINK_IDS:step['graph']=graph()
-            if frame.f_code!=f.__code__:
+            if frame is not root_frame:
                 call_path=[];walker=frame
                 while walker and walker.f_code.co_filename=='lesson.py':
-                    if walker.f_code!=f.__code__:
+                    if walker is not root_frame:
                         details={k:v for k,v in walker.f_locals.items() if k in ('path','start','index','opened','closed','remaining','target','node','current','row','col')}
                         call_path.append({'name':walker.f_code.co_name,'values':clean(details)})
                     walker=walker.f_back
                 step['call_path']=list(reversed(call_path))
             if event=='return':
                 step['line']=None
-                if frame.f_code==f.__code__:step.update(done=True,result=clean(normalize(arg)))
+                if frame is root_frame:step.update(done=True,result=clean(normalize(arg)))
             elif re.match(r'^(if|elif|while) ',statement):
                 cond=statement.split(' # ')[0].rstrip(':').split(' ',1)[1]
                 try:

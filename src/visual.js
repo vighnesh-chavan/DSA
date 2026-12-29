@@ -65,6 +65,13 @@ function recursionView(path){
  if(!path?.length)return '';
  return '<div class="muted">Active recursive choices (root → current call)</div><div class="recursion-view">'+path.map((f,i)=>'<div class="recursion-level" style="margin-left:'+Math.min(i,6)*12+'px"><span class="muted">Depth '+i+'</span> <b>'+esc(Object.entries(f.values).map(([k,v])=>k.replace(/_/g," ")+": "+show(v)).join(" · "))+'</b></div>').join('')+'</div>';
 }
+function indexGraph(nums,state){
+ const w=Math.max(340,nums.length*75),y=82,step=w/nums.length;
+ let out='<defs><marker id="edge" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--accent)"/></marker></defs>';
+ nums.forEach((v,i)=>{let x=(i+.5)*step,tx=(v+.5)*step;let d=i===v?'M'+(x-8)+' '+(y-19)+' C'+(x-35)+' 15,'+(x+35)+' 15,'+(x+8)+' '+(y-19):'M'+x+' '+(y-20)+' Q'+((x+tx)/2)+' '+Math.max(2,y-40-Math.abs(v-i)*12)+' '+tx+' '+(y-20);out+='<path d="'+d+'" fill="none" stroke="var(--accent)" marker-end="url(#edge)"/>'});
+ nums.forEach((v,i)=>{let x=(i+.5)*step,p=["slow","fast","entry"].filter(k=>state[k]===i);out+='<rect x="'+(x-22)+'" y="'+(y-20)+'" width="44" height="40" rx="8" fill="var(--raised)" stroke="'+(p.length?'var(--accent)':'var(--border)')+'" stroke-width="2"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle">'+v+'</text><text x="'+x+'" y="'+(y+38)+'" text-anchor="middle" class="muted">'+i+'</text><text x="'+x+'" y="'+(y+57)+'" text-anchor="middle" font-size="10">'+esc(p.join("/"))+'</text>'});
+ return '<div class="muted">Each index points to its stored value</div><div class="scroller"><svg width="'+w+'" height="150" viewBox="0 0 '+w+' 150">'+out+'</svg></div>';
+}
 function lesson(data){
  let mode="brute",pos=0,trace;let inspected=5;const windowed=/Sliding Window/.test(data.meta.type)||[3,424,209,76].includes(data.meta.id);
  function render(){
@@ -76,7 +83,11 @@ function lesson(data){
  if(step.graph && step.graph.length)visual=nodeGraph(step.graph,state,trace[pos-1]?.graph);
  else if(data.meta.id===42||data.meta.id===11)visual=waterChart(data.args.height,state,data.meta.id,step);
  else if(data.meta.id===380){visual=cells(state.values||[],state,"Dense values list",false)+cells(data.args.operations,state,"Operation sequence",false);}
- else for(let [key,value] of Object.entries(data.args)){if(Array.isArray(value)||typeof value==="string")visual+=cells(state[key]??value,data.meta.id===875?{}:state,key,(windowed||[33,153].includes(data.meta.id))&&key!=="t");}
+ else for(let [key,value] of Object.entries(data.args)){if(Array.isArray(value)||typeof value==="string")visual+=cells(state[key]??value,[875,1011,1482].includes(data.meta.id)?{}:state,key,(windowed||[33,153].includes(data.meta.id))&&key!=="t");}
+ if(data.meta.id===287&&mode==="fast")visual+=indexGraph(data.args.nums,state);
+ if(Array.isArray(state.palindrome))visual+=cells(state.palindrome,{row:state.left,col:state.right},"matrix",false);
+ if(data.meta.id===1482&&state.day!==undefined)visual+='<div class="cells">'+data.args.bloomDay.map((x,i)=>'<div class="cell"><span class="value '+(x<=state.day?'window':'')+'">'+(x<=state.day?'✓':'·')+'</span><span class="index">'+x+'</span></div>').join('')+'</div><p>Candidate day '+state.day+' · ready flowers marked ✓</p>';
+ if(data.meta.id===1011&&state.capacity!==undefined){let loads=[[]],load=0;for(const x of data.args.weights){if(load+x>state.capacity){loads.push([]);load=0}loads.at(-1).push(x);load+=x}visual+=loads.map((v,i)=>cells(v,{},"Day "+(i+1)+" · load "+v.reduce((a,b)=>a+b,0),false)).join("");}
  if(step.call_path)visual+=recursionView(step.call_path);
  if(Array.isArray(state.heap))visual+=heapView(state.heap,"Min-heap");
  if(Array.isArray(state.lower))visual+=heapView(state.lower,"Lower half · max-heap",true);

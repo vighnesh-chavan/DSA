@@ -3753,3 +3753,718 @@ def findMedianSortedArrays(nums1,nums2):
         else:
             left=cut1+1
 ''',[({"nums1":[1,2],"nums2":[3,4]},2.5),({"nums1":[],"nums2":[1]},1)],["Why binary search the shorter array?","It minimizes iterations and ensures a complementary partition exists in the other array."])
+
+add(21,"Merge two sorted linked lists into one sorted list.",{"list1":[1,2,4],"list2":[1,3,4]},[1,1,2,3,4,4],
+["Either list may be empty.","Equal values may occur in both lists."],
+"Collect references from both lists, sort by node value, then link the sorted nodes together.",
+"Compare the two current heads. Attach the smaller one to a dummy-headed result, advance only its source pointer, and finally attach the remaining chain.",
+"O((m+n) log(m+n)) time, O(m+n) reference storage.","O(m+n) time, O(1) auxiliary space. m,n are input lengths.",
+'''
+def mergeTwoLists(list1,list2):
+    nodes=[]
+    for head in (list1,list2):
+        while head:
+            nodes.append(head)
+            head=head.next
+    nodes.sort(key=lambda node:node.val)
+    for index in range(len(nodes)-1):
+        nodes[index].next=nodes[index+1]
+    if nodes:
+        nodes[-1].next=None
+    return nodes[0] if nodes else None
+''','''
+def mergeTwoLists(list1,list2):
+    dummy=ListNode(0)
+    tail=dummy
+    while list1 and list2:
+        if list1.val<=list2.val:
+            tail.next=list1
+            list1=list1.next
+        else:
+            tail.next=list2
+            list2=list2.next
+        tail=tail.next
+    tail.next=list1 or list2
+    return dummy.next
+''',[({"list1":[],"list2":[0]},[0]),({"list1":[],"list2":[]},[])],["Why attach the remainder without further comparisons?","It is already sorted and the other list has no remaining candidates."])
+
+add(704,"Find the index of target in an ascending sorted array of distinct integers, or -1.",{"nums":[-1,0,3,5,9,12],"target":9},4,
+["The target may be missing.","Check both ends and one-element arrays."],
+"Inspect every value from left to right until it matches.",
+"Compare target to the middle of the remaining inclusive interval. Discard the left half if target is larger, or the right half if smaller.",
+"O(n) time, O(1) space.","O(log n) time, O(1) space; n is input length.",
+'''
+def search(nums,target):
+    for index,number in enumerate(nums):
+        if number==target:
+            return index
+    return -1
+''','''
+def search(nums,target):
+    left,right=0,len(nums)-1
+    while left<=right:
+        mid=(left+right)//2
+        if nums[mid]==target:
+            return mid
+        if nums[mid]<target:
+            left=mid+1
+        else:
+            right=mid-1
+    return -1
+''',[({"nums":[1],"target":1},0),({"nums":[1,3,5],"target":4},-1)],["Why is mid excluded after a failed comparison?","Its value is already known not to equal the target."])
+
+add(160,"Find the actual shared node where two singly linked lists intersect, or null.",{"prefixA":[4,1],"prefixB":[5,6,1],"common":[8,4,5]},8,
+["Equal values are not sufficient; the node reference must be identical.","Lists can be disjoint or share their first node."],
+"Compare each node in A against every node in B using identity, not value.",
+"Walk A then B with pointer a, and B then A with pointer b. Both walk equal total distances; they meet at the first shared node or null.",
+"O(mn) time, O(1) space.","O(m+n) time, O(1) space; m,n list lengths.",
+'''
+def getIntersectionNode(headA,headB):
+    a=headA
+    while a:
+        b=headB
+        while b:
+            if a is b:
+                return a
+            b=b.next
+        a=a.next
+    return None
+''','''
+def getIntersectionNode(headA,headB):
+    a,b=headA,headB
+    while a is not b:
+        a=a.next if a else headB
+        b=b.next if b else headA
+    return a
+''',[({"prefixA":[1],"prefixB":[1],"common":[]},None),({"prefixA":[],"prefixB":[],"common":[2]},2)],["Why does switching heads cancel the length difference?","Both pointers travel the same concatenated length, so after switching they approach the shared suffix at equal distance."])
+
+add(234,"Check whether a linked list's values read the same forward and backward.",{"head":[1,2,2,1]},True,
+["One node is a palindrome.","Odd lengths have an irrelevant center.","Restore the original list after the check."],
+"Copy values to an array and compare symmetric positions.",
+"Find the midpoint with slow/fast pointers, reverse the second half, compare corresponding nodes, then reverse that half again to restore the list.",
+"O(n) time, O(n) space.","O(n) time, O(1) extra space; n nodes.",
+'''
+def isPalindrome(head):
+    values=[]
+    while head:
+        values.append(head.val)
+        head=head.next
+    return values==values[::-1]
+''','''
+def isPalindrome(head):
+    def reverse(node):
+        previous=None
+        while node:
+            next_node=node.next
+            node.next=previous
+            previous=node
+            node=next_node
+        return previous
+    slow=fast=head
+    while fast.next and fast.next.next:
+        slow=slow.next
+        fast=fast.next.next
+    second=reverse(slow.next)
+    left,right=head,second
+    answer=True
+    while right:
+        if left.val!=right.val:
+            answer=False
+        left=left.next
+        right=right.next
+    slow.next=reverse(second)
+    return answer
+''',[({"head":[1,2]},False),({"head":[1,2,1]},True),({"head":[1]},True)],["Why compare only while right exists?","The reversed second half has floor(n/2) nodes; an odd center does not need comparison."])
+
+add(24,"Swap every adjacent pair of nodes, leaving an unpaired final node unchanged.",{"head":[1,2,3,4,5]},[2,1,4,3,5],
+["Swap node links, not values.","An empty or single-node list is unchanged."],
+"Collect node references, swap consecutive pairs in the reference list, then reconnect.",
+"Use a dummy predecessor. For each complete pair, connect predecessor to second, second to first, and first to the following node.",
+"O(n) time, O(n) space.","O(n) time, O(1) space.",
+'''
+def swapPairs(head):
+    nodes=[]
+    while head:
+        nodes.append(head)
+        head=head.next
+    for index in range(0,len(nodes)-1,2):
+        nodes[index],nodes[index+1]=nodes[index+1],nodes[index]
+    for index in range(len(nodes)-1):
+        nodes[index].next=nodes[index+1]
+    if nodes:
+        nodes[-1].next=None
+    return nodes[0] if nodes else None
+''','''
+def swapPairs(head):
+    dummy=ListNode(0,head)
+    previous=dummy
+    while previous.next and previous.next.next:
+        first=previous.next
+        second=first.next
+        first.next=second.next
+        second.next=first
+        previous.next=second
+        previous=first
+    return dummy.next
+''',[({"head":[]},[]),({"head":[1]},[1])],["Why save both first and second before changing links?","Changing a next reference can otherwise lose the only route to a node."])
+
+add(34,"Return the first and last index of target in a sorted array, or [-1,-1].",{"nums":[5,7,7,8,8,10],"target":8},[3,4],
+["Target may be absent.","Duplicates require both boundaries."],
+"Scan all values, remembering the first match and updating the final match.",
+"Run two boundary searches: first index with value >= target and first index with value > target. If target exists, the second boundary minus one is its last index.",
+"O(n) time, O(1) space.","O(log n) time, O(1) space.",
+'''
+def searchRange(nums,target):
+    first=last=-1
+    for index,number in enumerate(nums):
+        if number==target:
+            if first==-1:
+                first=index
+            last=index
+    return [first,last]
+''','''
+def searchRange(nums,target):
+    def boundary(strict):
+        left,right=0,len(nums)
+        while left<right:
+            mid=(left+right)//2
+            if nums[mid]<target or (strict and nums[mid]==target):
+                left=mid+1
+            else:
+                right=mid
+        return left
+    first=boundary(False)
+    if first==len(nums) or nums[first]!=target:
+        return [-1,-1]
+    return [first,boundary(True)-1]
+''',[({"nums":[],"target":0},[-1,-1]),({"nums":[2,2,2],"target":2},[0,2])],["Why use an exclusive right boundary?","It permits the insertion position len(nums) when every value is smaller than the boundary."])
+
+add(2,"Add two nonnegative integers represented by linked digits in reverse order.",{"l1":[2,4,3],"l2":[5,6,4]},[7,0,8],
+["Unequal lengths are valid.","A final carry creates an extra node.","Zero is represented by one zero node."],
+"Read each list as an integer using decimal place weights. Add the integers and form a reversed-digit result.",
+"Walk both lists together, adding corresponding digits and the carry; emit total mod 10 and carry total div 10 until both inputs and carry are exhausted.",
+"O(m+n) digit visits, but large-integer arithmetic may be superlinear; O(m+n) digits of intermediate storage.","O(max(m,n)) time, O(1) extra space excluding result.",
+'''
+def addTwoNumbers(l1,l2):
+    def number(node):
+        total=0
+        place=1
+        while node:
+            total+=node.val*place
+            place*=10
+            node=node.next
+        return total
+    total=number(l1)+number(l2)
+    dummy=ListNode()
+    tail=dummy
+    for digit in reversed(str(total)):
+        tail.next=ListNode(int(digit))
+        tail=tail.next
+    return dummy.next
+''','''
+def addTwoNumbers(l1,l2):
+    dummy=ListNode()
+    tail=dummy
+    carry=0
+    while l1 or l2 or carry:
+        digit1=l1.val if l1 else 0
+        digit2=l2.val if l2 else 0
+        total=digit1+digit2+carry
+        carry,digit=divmod(total,10)
+        tail.next=ListNode(digit)
+        tail=tail.next
+        l1=l1.next if l1 else None
+        l2=l2.next if l2 else None
+    return dummy.next
+''',[({"l1":[9,9],"l2":[1]},[0,0,1]),({"l1":[0],"l2":[0]},[0])],["Why continue when both list pointers are null?","A nonzero carry still represents a required digit."])
+
+add(142,"Return the node where a linked-list cycle begins, or null. The displayed output is its zero-based input position.",{"head":[3,2,0,-4],"pos":1},1,
+["Acyclic lists return null (displayed as -1).","The cycle may start at the first node."],
+"Store visited node identities. The first repeated node is the cycle entry.",
+"Use Floyd's slow/fast pointers to meet inside the cycle. Reset one to the head; advance both one step at a time until they meet at the cycle entry.",
+"O(n) time, O(n) space.","O(n) time, O(1) space.",
+'''
+def detectCycle(head):
+    seen=set()
+    while head:
+        if head in seen:
+            return head
+        seen.add(head)
+        head=head.next
+    return None
+''','''
+def detectCycle(head):
+    slow=fast=head
+    while fast and fast.next:
+        slow=slow.next
+        fast=fast.next.next
+        if slow is fast:
+            entry=head
+            while entry is not slow:
+                entry=entry.next
+                slow=slow.next
+            return entry
+    return None
+''',[({"head":[1,2],"pos":0},0),({"head":[1],"pos":-1},-1)],["Why reset one pointer to head?","At the meeting, the remaining distance around the cycle to its entry is congruent to the head-to-entry distance modulo cycle length."])
+
+add(143,"Reorder a list as L0 → Ln → L1 → Ln−1 → … by changing links.",{"head":[1,2,3,4,5]},[1,5,2,4,3],
+["Odd lengths leave the middle at the end.","Never change node values."],
+"Collect references, alternate from both ends into a new ordering, then reconnect.",
+"Find the midpoint, cut the list, reverse its second half and interleave the two chains.",
+"O(n) time, O(n) space.","O(n) time, O(1) auxiliary space.",
+'''
+def reorderList(head):
+    nodes=[]
+    current=head
+    while current:
+        nodes.append(current)
+        current=current.next
+    ordered=[]
+    left,right=0,len(nodes)-1
+    while left<=right:
+        ordered.append(nodes[left])
+        if left<right:
+            ordered.append(nodes[right])
+        left+=1
+        right-=1
+    for index in range(len(ordered)-1):
+        ordered[index].next=ordered[index+1]
+    if ordered:
+        ordered[-1].next=None
+    return head
+''','''
+def reorderList(head):
+    slow=fast=head
+    while fast.next and fast.next.next:
+        slow=slow.next
+        fast=fast.next.next
+    second=slow.next
+    slow.next=None
+    previous=None
+    while second:
+        next_node=second.next
+        second.next=previous
+        previous=second
+        second=next_node
+    first,second=head,previous
+    while second:
+        next_first,next_second=first.next,second.next
+        first.next=second
+        second.next=next_first
+        first,second=next_first,next_second
+    return head
+''',[({"head":[1,2,3,4]},[1,4,2,3]),({"head":[1]},[1])],["Why split the list before reversing?","The first half must terminate; otherwise old links can form a cycle during interleaving."])
+
+add(148,"Sort a singly linked list in ascending order.",{"head":[4,2,1,3]},[1,2,3,4],
+["Empty and single-node lists are sorted.","Duplicates and negative values are valid."],
+"Collect references, sort them by node value and reconnect.",
+"Split into two lists with slow/fast pointers, recursively sort each half, then merge sorted halves by changing links.",
+"O(n log n) time, O(n) storage.","O(n log n) time, O(log n) recursion stack; iterative bottom-up merging can achieve O(1) auxiliary space.",
+'''
+def sortList(head):
+    nodes=[]
+    while head:
+        nodes.append(head)
+        head=head.next
+    nodes.sort(key=lambda node:node.val)
+    for index in range(len(nodes)-1):
+        nodes[index].next=nodes[index+1]
+    if nodes:
+        nodes[-1].next=None
+    return nodes[0] if nodes else None
+''','''
+def sortList(head):
+    def merge(left,right):
+        dummy=ListNode()
+        tail=dummy
+        while left and right:
+            if left.val<=right.val:
+                tail.next=left
+                left=left.next
+            else:
+                tail.next=right
+                right=right.next
+            tail=tail.next
+        tail.next=left or right
+        return dummy.next
+    if not head or not head.next:
+        return head
+    slow,fast=head,head.next
+    while fast and fast.next:
+        slow=slow.next
+        fast=fast.next.next
+    right=slow.next
+    slow.next=None
+    return merge(sortList(head),sortList(right))
+''',[({"head":[]},[]),({"head":[-1,5,3,4,0]},[-1,0,3,4,5])],["Why is merge sort suited to linked lists?","It needs sequential access and merges by changing links; random indexing is unnecessary."])
+
+add(150,"Evaluate a valid reverse Polish notation expression using integer arithmetic.",{"tokens":["2","1","+","3","*"]},9,
+["Subtraction and division operand order matters.","Division truncates toward zero."],
+"Repeatedly find an operator with its two immediately preceding reduced operands, replace the three items with the computed result.",
+"Scan tokens once; push operands and pop the right operand then left operand when encountering an operator.",
+"O(n²) time for repeated scans and list shifts, O(n) space.","O(n) time, O(n) stack; n tokens.",
+'''
+def evalRPN(tokens):
+    work=tokens[:]
+    while len(work)>1:
+        for index,operator in enumerate(work):
+            if operator in ("+","-","*","/"):
+                left,right=int(work[index-2]),int(work[index-1])
+                if operator=="+": value=left+right
+                elif operator=="-": value=left-right
+                elif operator=="*": value=left*right
+                else: value=(abs(left)//abs(right))*(1 if left*right>=0 else -1)
+                work[index-2:index+1]=[str(value)]
+                break
+    return int(work[0])
+''','''
+def evalRPN(tokens):
+    stack=[]
+    for index,token in enumerate(tokens):
+        if token not in ("+","-","*","/"):
+            stack.append(int(token))
+        else:
+            right=stack.pop()
+            left=stack.pop()
+            if token=="+": value=left+right
+            elif token=="-": value=left-right
+            elif token=="*": value=left*right
+            else: value=(abs(left)//abs(right))*(1 if left*right>=0 else -1)
+            stack.append(value)
+    return stack[0]
+''',[({"tokens":["4","13","5","/","+"]},6),({"tokens":["-7","3","/"]},-2)],["Which operand is popped first?","The right operand, because it was pushed later."])
+
+add(162,"Return any peak index, whose value exceeds its immediate neighbors.",{"nums":[1,2,3,1]},2,
+["Adjacent values are distinct.","Treat nonexistent neighbors as negative infinity."],
+"Scan until finding a number larger than both neighbors.",
+"Compare middle and its right neighbor. An uphill edge guarantees a peak on the right; a downhill edge guarantees one at or to the left of middle.",
+"O(n) time, O(1) space.","O(log n) time, O(1) space.",
+'''
+def findPeakElement(nums):
+    for index,number in enumerate(nums):
+        left=nums[index-1] if index else -float("inf")
+        right=nums[index+1] if index+1<len(nums) else -float("inf")
+        if number>left and number>right:
+            return index
+''','''
+def findPeakElement(nums):
+    left,right=0,len(nums)-1
+    while left<right:
+        mid=(left+right)//2
+        if nums[mid]<nums[mid+1]:
+            left=mid+1
+        else:
+            right=mid
+    return left
+''',[({"nums":[1]},0),({"nums":[3,2,1]},0),({"nums":[1,2,3]},2)],["Why is an uphill edge enough?","Following the rise eventually reaches a decline or the right boundary, giving a peak."])
+
+add(287,"Find the repeated integer in an immutable array of n+1 entries in [1,n].",{"nums":[1,3,4,2,2]},2,
+["Only one distinct value repeats, possibly more than twice.","Do not alter the input."],
+"Compare every pair of indices until their values match.",
+"Treat each value as the next index. The duplicate is the entry of a cycle reached from index zero; find it with Floyd's two phases.",
+"O(n²) time, O(1) space.","O(n) time, O(1) space.",
+'''
+def findDuplicate(nums):
+    for left in range(len(nums)):
+        for right in range(left+1,len(nums)):
+            if nums[left]==nums[right]:
+                return nums[left]
+''','''
+def findDuplicate(nums):
+    slow=fast=0
+    while True:
+        slow=nums[slow]
+        fast=nums[nums[fast]]
+        if slow==fast:
+            break
+    entry=0
+    while entry!=slow:
+        entry=nums[entry]
+        slow=nums[slow]
+    return entry
+''',[({"nums":[3,1,3,4,2]},3),({"nums":[2,2,2,2,2]},2)],["Why does the cycle entry identify a duplicate?","It has incoming paths from both the tail and within the cycle, so at least two array positions contain its index."])
+
+add(1011,"Find the minimum ship capacity that transports packages in order within days.",{"weights":[1,2,3,4,5,6,7,8,9,10],"days":5},15,
+["Capacity must fit the heaviest package.","Package order cannot change.","One day requires the total weight."],
+"Try every capacity from largest package through total weight. Greedily fill each day and return the first feasible capacity.",
+"Feasibility is monotonic. Binary search between maximum package and total weight, evaluating days required by greedy loading.",
+"O(n(S-M+1)) time, O(1) space; S total weight, M maximum.","O(n log(S-M+1)) time, O(1) space.",
+'''
+def shipWithinDays(weights,days):
+    for capacity in range(max(weights),sum(weights)+1):
+        needed=1
+        load=0
+        for weight in weights:
+            if load+weight>capacity:
+                needed+=1
+                load=0
+            load+=weight
+        if needed<=days:
+            return capacity
+''','''
+def shipWithinDays(weights,days):
+    left,right=max(weights),sum(weights)
+    while left<right:
+        capacity=(left+right)//2
+        needed=1
+        load=0
+        for weight in weights:
+            if load+weight>capacity:
+                needed+=1
+                load=0
+            load+=weight
+        if needed<=days:
+            right=capacity
+        else:
+            left=capacity+1
+    return left
+''',[({"weights":[3,2,2,4,1,4],"days":3},6),({"weights":[1,2,3],"days":1},6)],["Why greedily load each day?","Taking the longest prefix that fits never increases the minimum number of days needed for the remainder."])
+
+add(17,"Return all letter combinations represented by digits 2 through 9.",{"digits":"23"},["ad","ae","af","bd","be","bf","cd","ce","cf"],
+["An empty input returns an empty list.","Digits 7 and 9 have four letters."],
+"Expand a list of partial strings by taking its Cartesian product with the letters of the next digit.",
+"Use depth-first backtracking. Append one letter for the current digit, explore all later choices, then remove it to try another letter.",
+"O(n·4^n) worst-case time and space including output and intermediate strings.","O(n·4^n) worst-case output time, O(n) auxiliary path and stack excluding output.",
+'''
+def letterCombinations(digits):
+    if not digits:
+        return []
+    letters={"2":"abc","3":"def","4":"ghi","5":"jkl","6":"mno","7":"pqrs","8":"tuv","9":"wxyz"}
+    answer=[""]
+    for digit in digits:
+        expanded=[]
+        for prefix in answer:
+            for char in letters[digit]:
+                expanded.append(prefix+char)
+        answer=expanded
+    return answer
+''','''
+def letterCombinations(digits):
+    if not digits:
+        return []
+    letters={"2":"abc","3":"def","4":"ghi","5":"jkl","6":"mno","7":"pqrs","8":"tuv","9":"wxyz"}
+    answer=[]
+    path=[]
+    def backtrack(index):
+        if index==len(digits):
+            answer.append("".join(path))
+            return
+        for char in letters[digits[index]]:
+            path.append(char)
+            backtrack(index+1)
+            path.pop()
+    backtrack(0)
+    return answer
+''',[({"digits":""},[]),({"digits":"7"},["p","q","r","s"])],["Why is the time exponential?","Each digit independently contributes three or four letter choices; every combination must be generated."])
+
+add(39,"Return all unique combinations of positive distinct candidates summing to target; candidates may repeat.",{"candidates":[2,3,6,7],"target":7},[[2,2,3],[7]],
+["Reuse of a candidate is allowed.","Do not emit permutations of the same combination.","An impossible sum returns no combinations."],
+"Enumerate each candidate's possible count, from zero to target divided by that candidate, and retain combinations whose weighted sum equals target.",
+"Sort candidates and backtrack with a nondecreasing index. Stop when a candidate exceeds the remaining sum; recurse with the same index to permit reuse.",
+"O(k·product(floor(T/c)+1)) time for k candidates, target T; O(k+T/min(c)) space excluding output.","Exponential output/search time, bounded by O(k^(T/min(c)+1)); O(T/min(c)) recursion/path excluding output.",
+'''
+def combinationSum(candidates,target):
+    from itertools import product
+    candidates=sorted(candidates)
+    answer=[]
+    ranges=[range(target//c+1) for c in candidates]
+    for counts in product(*ranges):
+        total=sum(c*count for c,count in zip(candidates,counts))
+        if total==target:
+            combination=[]
+            for c,count in zip(candidates,counts):
+                combination.extend([c]*count)
+            answer.append(combination)
+    return sorted(answer)
+''','''
+def combinationSum(candidates,target):
+    candidates=sorted(candidates)
+    answer=[]
+    path=[]
+    def backtrack(start,remaining):
+        if remaining==0:
+            answer.append(path[:])
+            return
+        for index in range(start,len(candidates)):
+            number=candidates[index]
+            if number>remaining:
+                break
+            path.append(number)
+            backtrack(index,remaining-number)
+            path.pop()
+    backtrack(0,target)
+    return answer
+''',[({"candidates":[2,3,5],"target":8},[[2,2,2,2],[2,3,3],[3,5]]),({"candidates":[2],"target":1},[])],["Why recurse using index rather than index+1?","The selected candidate may be reused; restricting earlier indices prevents duplicate permutations."])
+
+add(46,"Generate all permutations of distinct integers.",{"nums":[1,2,3]},[[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]],
+["Every element must appear exactly once.","Input values are distinct."],
+"Enumerate all length-n sequences of input elements, then reject sequences repeating any element.",
+"Backtrack using a set of already chosen values. Only unused values extend the current path, and a full-length path is a permutation.",
+"O(n·n^n) time, O(n) auxiliary space excluding output.","O(n·n!) time including output; O(n) path, set and call stack excluding output.",
+'''
+def permute(nums):
+    from itertools import product
+    answer=[]
+    for choices in product(nums,repeat=len(nums)):
+        if len(set(choices))==len(nums):
+            answer.append(list(choices))
+    return answer
+''','''
+def permute(nums):
+    answer=[]
+    path=[]
+    used=set()
+    def backtrack():
+        if len(path)==len(nums):
+            answer.append(path[:])
+            return
+        for number in nums:
+            if number in used:
+                continue
+            path.append(number)
+            used.add(number)
+            backtrack()
+            used.remove(number)
+            path.pop()
+    backtrack()
+    return answer
+''',[({"nums":[0,1]},[[0,1],[1,0]]),({"nums":[1]},[[1]])],["Why remove a value from used after the recursive call?","The next sibling branch must be allowed to choose that value independently."])
+
+add(1482,"Find the earliest day to make m bouquets of k adjacent bloomed flowers, or -1.",{"bloomDay":[1,10,3,10,2],"m":3,"k":1},3,
+["If m*k exceeds n, impossible.","Only adjacent flowers form each bouquet.","A flower can be used once."],
+"Try each distinct bloom day in ascending order and count how many disjoint adjacent groups of k are available.",
+"Feasibility grows monotonically with day. Binary search the earliest feasible day while greedily counting completed bouquets.",
+"O(n²+n log n) time, O(n) distinct days; n flowers.","O(n log(D+1)) time, O(1) space; D=max(bloomDay)-min(bloomDay).",
+'''
+def minDays(bloomDay,m,k):
+    if m*k>len(bloomDay):
+        return -1
+    for day in sorted(set(bloomDay)):
+        bouquets=consecutive=0
+        for bloom in bloomDay:
+            consecutive=consecutive+1 if bloom<=day else 0
+            if consecutive==k:
+                bouquets+=1
+                consecutive=0
+        if bouquets>=m:
+            return day
+''','''
+def minDays(bloomDay,m,k):
+    if m*k>len(bloomDay):
+        return -1
+    left,right=min(bloomDay),max(bloomDay)
+    while left<right:
+        day=(left+right)//2
+        bouquets=consecutive=0
+        for bloom in bloomDay:
+            consecutive=consecutive+1 if bloom<=day else 0
+            if consecutive==k:
+                bouquets+=1
+                consecutive=0
+        if bouquets>=m:
+            right=day
+        else:
+            left=day+1
+    return left
+''',[({"bloomDay":[1,10,3,10,2],"m":3,"k":2},-1),({"bloomDay":[7,7,7,7,12,7,7],"m":2,"k":3},12)],["Why reset consecutive when a bouquet is made?","Its flowers are consumed and cannot overlap with the next bouquet."])
+
+add(131,"Partition a string into substrings that are all palindromes.",{"s":"aab"},[["a","a","b"],["aa","b"]],
+["Single characters are palindromes.","Different split positions yield different partitions."],
+"Enumerate every split mask over n−1 gaps, construct its pieces, and keep only partitions whose pieces are palindromes.",
+"Precompute palindromic substrings in a boolean table, then backtrack only through valid next pieces.",
+"O(n·2^(n−1)) time, O(n) extra space excluding results.","O(n²+n·2^(n−1)) time including potential output, O(n²) table plus O(n) stack.",
+'''
+def partition(s):
+    answer=[]
+    for mask in range(1<<(len(s)-1)):
+        parts=[]
+        start=0
+        for index in range(len(s)-1):
+            if mask&(1<<index):
+                parts.append(s[start:index+1])
+                start=index+1
+        parts.append(s[start:])
+        if all(piece==piece[::-1] for piece in parts):
+            answer.append(parts)
+    return sorted(answer)
+''','''
+def partition(s):
+    n=len(s)
+    palindrome=[[False]*n for _ in range(n)]
+    for left in range(n-1,-1,-1):
+        for right in range(left,n):
+            palindrome[left][right]=s[left]==s[right] and (right-left<2 or palindrome[left+1][right-1])
+    answer=[]
+    path=[]
+    def backtrack(start):
+        if start==n:
+            answer.append(path[:])
+            return
+        for end in range(start,n):
+            if palindrome[start][end]:
+                path.append(s[start:end+1])
+                backtrack(end+1)
+                path.pop()
+    backtrack(0)
+    return answer
+''',[({"s":"a"},[["a"]]),({"s":"aaa"},[["a","a","a"],["a","aa"],["aa","a"],["aaa"]])],["Why fill the table from larger left indices downward?","The interior substring uses left+1, so its result must already be available."])
+
+add(224,"Evaluate an expression of integers, plus, minus and parentheses, including unary minus.",{"s":"(1+(4+5+2)-3)+(6+8)"},23,
+["Spaces can appear anywhere around tokens.","Unary minus may precede a number or parenthesis.","Nested parentheses must preserve outer signs."],
+"Reduce each innermost parenthesized expression to its integer result, and finally evaluate the resulting flat signed sum.",
+"Scan once with a running subtotal and sign. When entering parentheses save outer subtotal and sign on a stack; when leaving, combine the inner subtotal with the saved context.",
+"O(n²) time due to repeated string scans and replacements, O(n) intermediate space.","O(n) token-processing time, O(n) stack; n expression length.",
+'''
+def calculate(s):
+    def flat(expression):
+        total=0
+        sign=1
+        index=0
+        while index<len(expression):
+            char=expression[index]
+            if char=="+":
+                index+=1
+            elif char=="-":
+                sign=-sign
+                index+=1
+            else:
+                start=index
+                while index<len(expression) and expression[index].isdigit():
+                    index+=1
+                total+=sign*int(expression[start:index])
+                sign=1
+        return total
+    expression=s.replace(" ","")
+    while ")" in expression:
+        right=expression.index(")")
+        left=expression.rfind("(",0,right)
+        value=flat(expression[left+1:right])
+        expression=expression[:left]+str(value)+expression[right+1:]
+    return flat(expression)
+''','''
+def calculate(s):
+    stack=[]
+    total=0
+    sign=1
+    index=0
+    while index<len(s):
+        char=s[index]
+        if char.isdigit():
+            start=index
+            while index<len(s) and s[index].isdigit():
+                index+=1
+            total+=sign*int(s[start:index])
+            continue
+        if char=="+":
+            sign=1
+        elif char=="-":
+            sign=-1
+        elif char=="(":
+            stack.append((total,sign))
+            total,sign=0,1
+        elif char==")":
+            outer,outer_sign=stack.pop()
+            total=outer+outer_sign*total
+        index+=1
+    return total
+''',[({"s":" 2-1 + 2 "},3),({"s":"-(2-3)"},1),({"s":"1-(-2)"},3)],["Why save both total and sign before '('?","The inner expression starts a new subtotal, but its final value must be added or subtracted from the earlier outer subtotal."])
