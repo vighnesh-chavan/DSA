@@ -1,4 +1,5 @@
 import copy, html, json, pathlib, re, sys, random
+from collections import deque
 from lessons import LESSONS
 ROOT=pathlib.Path(__file__).parent
 roadmap=json.loads((ROOT/'roadmap.json').read_text())
@@ -10,7 +11,7 @@ def e(v): return html.escape(str(v))
 def dump(v): return json.dumps(v,ensure_ascii=False)
 def clean(v):
     if isinstance(v,dict): return {str(k):clean(value) for k,value in v.items()}
-    if isinstance(v,(list,tuple)): return [clean(x) for x in v]
+    if isinstance(v,(list,tuple,deque)): return [clean(x) for x in v]
     if isinstance(v,set): return [clean(x) for x in sorted(v,key=repr)]
     if isinstance(v,(str,int,float,bool,type(None))):return v
     return None
@@ -33,7 +34,7 @@ def run(code,args,id,trace=False):
             step={'line':line,'state':state}
             if id==42:step['counted']=sorted(counted)
             if event=='return':
-                step.update(done=True,result=clean([arg,inputs["nums"][:arg]] if id==26 else inputs[{48:"matrix",73:"matrix",283:"nums",88:"nums1",189:"nums"}[id]] if id in (48,73,283,88,189) else arg),line=None)
+                step.update(done=True,result=clean([arg,inputs["chars" if id==443 else "nums"][:arg]] if id in (26,27,443) else inputs[{48:"matrix",73:"matrix",283:"nums",88:"nums1",189:"nums"}[id]] if id in (48,73,283,88,189) else arg),line=None)
             elif re.match(r'^(if|elif|while) ',statement):
                 cond=statement.split(' # ')[0].rstrip(':').split(' ',1)[1]
                 try: step['condition']=bool(eval(cond,frame.f_globals,frame.f_locals))
@@ -45,7 +46,7 @@ def run(code,args,id,trace=False):
     if trace:sys.settrace(tracer)
     try: result=f(**inputs)
     finally:sys.settrace(None)
-    if id==26:result=[result,inputs['nums'][:result]]
+    if id in (26,27,443):result=[result,inputs['chars' if id==443 else 'nums'][:result]]
     if id in (48,73,283,88,189):result=inputs[{48:'matrix',73:'matrix',283:'nums',88:'nums1',189:'nums'}[id]]
     return result,steps
 def filename(row):return f"{row['sheet'][0].lower()}-{row['serial']:02d}-{row['id']}.html"
@@ -66,7 +67,7 @@ def lesson_page(row,lesson):
     nav='<nav class="nav"><a href="../index.html">← Roadmap</a>'+ (f'<a href="{filename(lessons[i+1])}">Next: {e(lessons[i+1]["title"])} →</a>' if i+1<len(lessons) else '')+'</nav>'
     goal=header(f'{row["sheet"]} · {row["group"]} · Sr no. {row["serial"]} · LC #{id}',row['title'],row['difficulty']+' · '+row['type'])
     example='<div class="example"><b>Input</b><br><code>'+e(dump(lesson['args']))+'</code><br><b>Expected output</b><br><code>'+e(dump(lesson['expected']))+'</code></div>'
-    if id==26: example += "<p class=muted>Tests display [returned k, mutated nums[:k]]. The function itself returns k.</p>"
+    if id in (26,27,443): example += "<p class=muted>Tests display [returned k, mutated array[:k]]. The function itself returns k.</p>"
     special='<p class="muted">The blue areas represent the water that physically exists before any calculation. Dark blue indicates indices already processed.</p>' if id==42 else ''
     visual=f'''<section><h2>Interactive dry run</h2>{special}<div class="toolbar"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div><div id="visual"></div><div class="toolbar"><button id="prev">Previous</button><button id="next">Next</button><button id="reset">Reset</button><span class="spacer"></span><small id="step" aria-live="polite"></small></div><progress id="progress"></progress><div class="operation" id="operation" aria-live="polite"></div><p class="muted" id="change"></p><div class="state" id="state"></div><details><summary>Python line-by-line trace</summary><pre class="trace-code" id="traceCode"></pre></details><p class="muted">Each checkpoint is recorded from an actual Python execution. The highlighted line runs next; the state shows the values before it runs.</p></section>'''
     edges='<section><h2>Edge cases</h2><ul>'+''.join('<li>'+e(x)+'</li>' for x in lesson['edges'])+'</ul></section>'
