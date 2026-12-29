@@ -13,6 +13,7 @@ OUT.mkdir(exist_ok=True)
 def e(v): return html.escape(str(v))
 def dump(v): return json.dumps(v,ensure_ascii=False)
 def clean(v):
+    if isinstance(v,__import__('fractions').Fraction):return str(v)
     if isinstance(v,ListNode):return {"node":v.uid,"value":v.val}
     if isinstance(v,dict): return {str(k):clean(value) for k,value in v.items()}
     if isinstance(v,(list,tuple,deque)): return [clean(x) for x in v]
@@ -28,6 +29,7 @@ def run(code,args,id,trace=False):
         if id in LIST_RETURN_IDS:return serialize_list(arg)
         if id==138:return serialize_random(arg,original_count)
         if id==142:return ListNode.registry.index(arg) if arg else -1
+        if id==876:return serialize_list(arg)
         if id==160:
             if arg is None:return None
             def identities(head):

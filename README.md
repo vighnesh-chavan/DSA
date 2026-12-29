@@ -12,7 +12,8 @@ An interactive, offline-friendly Python interview study project based on the Pro
 - **A. Basics → Group E:** all 20 lessons authored and test-checked.
 - **B. Intermediate → Group A:** all 20 lessons authored and test-checked.
 - **B. Intermediate → Group B:** all 20 lessons authored and test-checked.
-- **Next:** B. Intermediate → Group C, followed by the remaining groups, C. Trees & Graphs and D. Advanced.
+- **B. Intermediate → Group C:** all 20 lessons authored and test-checked.
+- **Next:** B. Intermediate → Group D, followed by the remaining groups, C. Trees & Graphs and D. Advanced.
 - Pending problems are listed, not labeled as completed. Personal studied status is stored in the browser, not synced to a spreadsheet.
 
 ## Study

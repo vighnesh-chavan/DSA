@@ -4468,3 +4468,711 @@ def calculate(s):
         index+=1
     return total
 ''',[({"s":" 2-1 + 2 "},3),({"s":"-(2-3)"},1),({"s":"1-(-2)"},3)],["Why save both total and sign before '('?","The inner expression starts a new subtotal, but its final value must be added or subtracted from the earlier outer subtotal."])
+
+add(232,"Implement a FIFO queue using only stacks.",{"operations":[["push",1],["push",2],["peek"],["pop"],["empty"]]},[None,None,1,1,False],
+["Queue removal is first in, first out.","Peek does not remove an element."],
+"Keep queue front at the top of one stack; on push, move all existing elements to a temporary stack, insert the new value, and restore them.",
+"Use an input stack for pushes and an output stack for pops. Transfer the entire input stack only when output is empty.",
+"Push O(n), pop/peek O(1), O(n) space.","Amortized O(1) each operation, O(n) space; a single transfer can take O(n).",
+'''
+def simulate_queue(operations):
+    stack=[]
+    results=[]
+    for operation in operations:
+        action=operation[0]
+        if action=="push":
+            temporary=[]
+            while stack:
+                temporary.append(stack.pop())
+            stack.append(operation[1])
+            while temporary:
+                stack.append(temporary.pop())
+            results.append(None)
+        elif action=="pop":
+            results.append(stack.pop())
+        elif action=="peek":
+            results.append(stack[-1])
+        else:
+            results.append(not stack)
+    return results
+''','''
+def simulate_queue(operations):
+    incoming=[]
+    outgoing=[]
+    results=[]
+    for operation in operations:
+        action=operation[0]
+        if action=="push":
+            incoming.append(operation[1])
+            results.append(None)
+        elif action=="empty":
+            results.append(not incoming and not outgoing)
+        else:
+            if not outgoing:
+                while incoming:
+                    outgoing.append(incoming.pop())
+            results.append(outgoing.pop() if action=="pop" else outgoing[-1])
+    return results
+''',[({"operations":[["empty"],["push",3],["pop"],["empty"]]},[True,None,3,True])],["Why is the transfer amortized constant time?","Each element moves from incoming to outgoing at most once before being removed."])
+
+add(83,"Remove repeated values from a sorted linked list, keeping one original node per value.",{"head":[1,1,2,3,3]},[1,2,3],
+["The list may be empty.","Equal values are contiguous."],
+"Collect references to the first node of each distinct value, then reconnect them.",
+"Walk the sorted list; if current and next share a value, bypass next. Otherwise advance current.",
+"O(n) time, O(n) references.","O(n) time, O(1) auxiliary space.",
+'''
+def deleteDuplicates(head):
+    unique=[]
+    current=head
+    while current:
+        if not unique or unique[-1].val!=current.val:
+            unique.append(current)
+        current=current.next
+    for index in range(len(unique)-1):
+        unique[index].next=unique[index+1]
+    if unique:
+        unique[-1].next=None
+    return unique[0] if unique else None
+''','''
+def deleteDuplicates(head):
+    current=head
+    while current and current.next:
+        if current.val==current.next.val:
+            current.next=current.next.next
+        else:
+            current=current.next
+    return head
+''',[({"head":[]},[]),({"head":[2,2,2]},[2])],["Why not advance after removing a duplicate?","The new next node may have the same value too."])
+
+add(876,"Return the middle node of a linked list; for even lengths return the second middle. Output shows the suffix from that node.",{"head":[1,2,3,4,5,6]},[4,5,6],
+["An even list has two candidate middle nodes.","One node is its own middle."],
+"Count nodes, then advance floor(n/2) links from the head.",
+"Start slow and fast at head. Advance slow one link and fast two links until fast reaches the end.",
+"O(n) time, O(1) space, two traversals.","O(n) time, O(1) space, one traversal.",
+'''
+def middleNode(head):
+    length=0
+    current=head
+    while current:
+        length+=1
+        current=current.next
+    middle=head
+    for index in range(length//2):
+        middle=middle.next
+    return middle
+''','''
+def middleNode(head):
+    slow=fast=head
+    while fast and fast.next:
+        slow=slow.next
+        fast=fast.next.next
+    return slow
+''',[({"head":[1,2,3,4,5]},[3,4,5]),({"head":[1]},[1])],["Why is the even result the second middle?","Fast completes n/2 two-link moves, so slow takes n/2 one-link moves from index zero."])
+
+add(225,"Implement a LIFO stack using FIFO queues.",{"operations":[["push",1],["push",2],["top"],["pop"],["empty"]]},[None,None,2,2,False],
+["Top does not remove an item.","Stack pop removes the most recent push."],
+"Queue new elements normally. For pop/top, move all but the newest into another queue, then retrieve the newest and rebuild.",
+"Rotate a single queue after each push, moving older elements behind the new item so newest stays at the front.",
+"Push O(1), pop/top O(n), O(n) space.","Push O(n), pop/top O(1), O(n) space; tradeoff for frequently reading the top.",
+'''
+def simulate_stack(operations):
+    from collections import deque
+    queue=deque()
+    results=[]
+    for operation in operations:
+        action=operation[0]
+        if action=="push":
+            queue.append(operation[1])
+            results.append(None)
+        elif action=="empty":
+            results.append(not queue)
+        else:
+            temporary=deque()
+            while len(queue)>1:
+                temporary.append(queue.popleft())
+            value=queue.popleft()
+            if action=="top":
+                temporary.append(value)
+            queue=temporary
+            results.append(value)
+    return results
+''','''
+def simulate_stack(operations):
+    from collections import deque
+    queue=deque()
+    results=[]
+    for operation in operations:
+        action=operation[0]
+        if action=="push":
+            queue.append(operation[1])
+            for index in range(len(queue)-1):
+                queue.append(queue.popleft())
+            results.append(None)
+        elif action=="pop":
+            results.append(queue.popleft())
+        elif action=="top":
+            results.append(queue[0])
+        else:
+            results.append(not queue)
+    return results
+''',[({"operations":[["empty"],["push",9],["pop"],["empty"]]},[True,None,9,True])],["Why rotate len(queue)-1 times?","Exactly the older items must move behind the newly enqueued one."])
+
+add(35,"Return the target index or its sorted insertion position.",{"nums":[1,3,5,6],"target":2},1,
+["Target smaller than every value returns zero.","Target larger than all values returns len(nums)."],
+"Scan for the first number greater than or equal to target.",
+"Binary search the lower boundary: move left forward past values smaller than target, otherwise move right to mid.",
+"O(n) time, O(1) space.","O(log n) time, O(1) space.",
+'''
+def searchInsert(nums,target):
+    for index,number in enumerate(nums):
+        if number>=target:
+            return index
+    return len(nums)
+''','''
+def searchInsert(nums,target):
+    left,right=0,len(nums)
+    while left<right:
+        mid=(left+right)//2
+        if nums[mid]<target:
+            left=mid+1
+        else:
+            right=mid
+    return left
+''',[({"nums":[1,3,5,6],"target":7},4),({"nums":[1,3,5,6],"target":5},2)],["Why not return mid immediately for an equal value?","Keeping the lower-bound invariant handles both present and missing targets uniformly."])
+
+add(69,"Return the floor of the square root of a nonnegative integer x.",{"x":26},5,
+["Zero and one are their own square root.","For non-perfect squares return the lower integer."],
+"Increase candidate from zero until the next square would exceed x.",
+"Binary search for the largest candidate whose square is at most x.",
+"O(sqrt(x)) time, O(1) space.","O(log(x+1)) time, O(1) space.",
+'''
+def mySqrt(x):
+    candidate=0
+    while (candidate+1)*(candidate+1)<=x:
+        candidate+=1
+    return candidate
+''','''
+def mySqrt(x):
+    left,right=0,x
+    best=0
+    while left<=right:
+        mid=(left+right)//2
+        square=mid*mid
+        if square<=x:
+            best=mid
+            left=mid+1
+        else:
+            right=mid-1
+    return best
+''',[({"x":0},0),({"x":16},4)],["Why can we discard larger candidates when mid² exceeds x?","Squaring nonnegative integers is monotonic."])
+
+add(92,"Reverse nodes from one-based position left through right inclusive.",{"head":[1,2,3,4,5],"left":2,"right":4},[1,4,3,2,5],
+["If left equals right, no change.","The reversed segment may include the first or last node."],
+"Collect all node references, reverse the selected slice, then reconnect.",
+"Find the predecessor of the segment. Repeatedly remove the node after the segment's original first node and insert it directly after the predecessor.",
+"O(n) time, O(n) references.","O(n) time, O(1) auxiliary space.",
+'''
+def reverseBetween(head,left,right):
+    nodes=[]
+    current=head
+    while current:
+        nodes.append(current)
+        current=current.next
+    nodes[left-1:right]=reversed(nodes[left-1:right])
+    for index in range(len(nodes)-1):
+        nodes[index].next=nodes[index+1]
+    if nodes:
+        nodes[-1].next=None
+    return nodes[0] if nodes else None
+''','''
+def reverseBetween(head,left,right):
+    dummy=ListNode(0,head)
+    previous=dummy
+    for index in range(left-1):
+        previous=previous.next
+    current=previous.next
+    for index in range(right-left):
+        moved=current.next
+        current.next=moved.next
+        moved.next=previous.next
+        previous.next=moved
+    return dummy.next
+''',[({"head":[5],"left":1,"right":1},[5]),({"head":[1,2,3],"left":1,"right":3},[3,2,1])],["Why does current stay fixed during the loop?","It becomes the reversed segment's tail; its next always points at the next node to move forward."])
+
+add(71,"Simplify an absolute Unix path by removing redundant separators, current and parent components.",{"path":"/a/./b/../../c/"}, "/c",
+["Repeated slashes collapse.","Parent steps cannot go above root.","Names like ... are ordinary directory names."],
+"Split the path into components and repeatedly delete empty, dot, or parent-plus-predecessor components.",
+"Use a stack: ignore empty/dot, pop for parent if possible, otherwise push the name. Join the remaining components.",
+"O(n²) time due to repeated list removal, O(n) space.","O(n) time, O(n) space; n characters.",
+'''
+def simplifyPath(path):
+    parts=path.split("/")
+    index=0
+    while index<len(parts):
+        if parts[index] in ("","."):
+            parts.pop(index)
+        elif parts[index]=="..":
+            parts.pop(index)
+            if index:
+                parts.pop(index-1)
+                index-=1
+        else:
+            index+=1
+    return "/"+"/".join(parts)
+''','''
+def simplifyPath(path):
+    stack=[]
+    for part in path.split("/"):
+        if part in ("","."):
+            continue
+        if part=="..":
+            if stack:
+                stack.pop()
+        else:
+            stack.append(part)
+    return "/"+"/".join(stack)
+''',[({"path":"/../"},"/"),({"path":"/...//a/"},"/.../a")],["Why ignore .. at an empty stack?","The stack represents root when empty; Unix simplification never moves above root."])
+
+add(1249,"Remove the minimum number of parentheses to make a string valid while preserving other characters.",{"s":"lee(t(c)o)de)"}, "lee(t(c)o)de",
+["Unmatched leading closers and trailing openers must be removed.","Non-parenthesis characters are never deleted."],
+"Scan to find the first unmatched closer, or the last unmatched opener; delete it and repeat until balanced.",
+"Store indices of unmatched opening parentheses on a stack. Mark unmatched closers, then mark any openings remaining; join unmarked characters.",
+"O(n²) time for repeated scans/deletions, O(n) space.","O(n) time, O(n) space.",
+'''
+def minRemoveToMakeValid(s):
+    chars=list(s)
+    while True:
+        balance=0
+        bad=-1
+        for index,char in enumerate(chars):
+            if char=="(":
+                balance+=1
+            elif char==")":
+                balance-=1
+                if balance<0:
+                    bad=index
+                    break
+        if bad>=0:
+            chars.pop(bad)
+        elif balance>0:
+            for index in range(len(chars)-1,-1,-1):
+                if chars[index]=="(":
+                    chars.pop(index)
+                    break
+        else:
+            return "".join(chars)
+''','''
+def minRemoveToMakeValid(s):
+    stack=[]
+    removed=set()
+    for index,char in enumerate(s):
+        if char=="(":
+            stack.append(index)
+        elif char==")":
+            if stack:
+                stack.pop()
+            else:
+                removed.add(index)
+    removed.update(stack)
+    return "".join(char for index,char in enumerate(s) if index not in removed)
+''',[({"s":"a)b(c)d"},"ab(c)d"),({"s":"))(("},"")],["Why is removal of an unmatched closer necessary?","No earlier opener exists to match it, and later openers cannot repair the prefix."])
+
+add(40,"Find unique combinations summing to target, using each candidate occurrence at most once.",{"candidates":[10,1,2,7,6,1,5],"target":8},[[1,1,6],[1,2,5],[1,7],[2,6]],
+["Input contains duplicates.","Each index may be used once.","Combinations cannot repeat."],
+"Enumerate subsets by bitmask, sort each target-sum subset and deduplicate with a set.",
+"Sort and backtrack from a start index. Skip equal candidates at the same depth, stop when value exceeds remaining target, and recurse with index+1.",
+"O(n·2^n+n log n) time when candidates are sorted first, O(n) working space plus unique output.","O(n·2^n) worst-case time, O(n) recursion/path excluding output.",
+'''
+def combinationSum2(candidates,target):
+    candidates=sorted(candidates)
+    unique=set()
+    for mask in range(1<<len(candidates)):
+        subset=[number for index,number in enumerate(candidates) if mask&(1<<index)]
+        if sum(subset)==target:
+            unique.add(tuple(subset))
+    return [list(group) for group in sorted(unique)]
+''','''
+def combinationSum2(candidates,target):
+    candidates=sorted(candidates)
+    answer=[]
+    path=[]
+    def backtrack(start,remaining):
+        if remaining==0:
+            answer.append(path[:])
+            return
+        for index in range(start,len(candidates)):
+            if index>start and candidates[index]==candidates[index-1]:
+                continue
+            number=candidates[index]
+            if number>remaining:
+                break
+            path.append(number)
+            backtrack(index+1,remaining-number)
+            path.pop()
+    backtrack(0,target)
+    return answer
+''',[({"candidates":[2,5,2,1,2],"target":5},[[1,2,2],[5]]),({"candidates":[3],"target":2},[])],["Why skip duplicates at the same depth only?","Choosing an identical sibling creates the same future combinations; choosing a later duplicate deeper is valid when distinct occurrences are available."])
+
+add(61,"Rotate a linked list to the right by k positions.",{"head":[1,2,3,4,5],"k":2},[4,5,1,2,3],
+["k may exceed list length.","An empty list or a full rotation is unchanged."],
+"Collect references, rotate the reference array by k modulo length, then reconnect.",
+"Count length and find tail. Reduce k modulo length, connect tail to head temporarily, and cut the link after the new tail at position n-k-1.",
+"O(n) time, O(n) references.","O(n) time, O(1) space.",
+'''
+def rotateRight(head,k):
+    nodes=[]
+    while head:
+        nodes.append(head)
+        head=head.next
+    if not nodes:
+        return None
+    k%=len(nodes)
+    nodes=nodes[-k:]+nodes[:-k] if k else nodes
+    for index in range(len(nodes)-1):
+        nodes[index].next=nodes[index+1]
+    nodes[-1].next=None
+    return nodes[0]
+''','''
+def rotateRight(head,k):
+    if not head:
+        return None
+    tail=head
+    length=1
+    while tail.next:
+        tail=tail.next
+        length+=1
+    k%=length
+    if k==0:
+        return head
+    tail.next=head
+    new_tail=head
+    for index in range(length-k-1):
+        new_tail=new_tail.next
+    new_head=new_tail.next
+    new_tail.next=None
+    return new_head
+''',[({"head":[0,1,2],"k":4},[2,0,1]),({"head":[],"k":4},[])],["Why use k modulo length?","A full-length rotation puts every node back in its original position."])
+
+add(82,"Remove all values that occur more than once in a sorted linked list.",{"head":[1,2,3,3,4,4,5]},[1,2,5],
+["Unlike LC 83, repeated values disappear entirely.","All nodes may be removed."],
+"Count occurrences and collect only nodes with frequency one, then reconnect.",
+"Use a dummy predecessor. Scan consecutive equal nodes; if the run has duplicates, bypass the entire run, otherwise advance the predecessor.",
+"O(n) time, O(n) map/references.","O(n) time, O(1) auxiliary space.",
+'''
+def deleteDuplicates(head):
+    counts={}
+    current=head
+    while current:
+        counts[current.val]=counts.get(current.val,0)+1
+        current=current.next
+    unique=[]
+    current=head
+    while current:
+        if counts[current.val]==1:
+            unique.append(current)
+        current=current.next
+    for index in range(len(unique)-1):
+        unique[index].next=unique[index+1]
+    if unique:
+        unique[-1].next=None
+    return unique[0] if unique else None
+''','''
+def deleteDuplicates(head):
+    dummy=ListNode(0,head)
+    previous=dummy
+    current=head
+    while current:
+        if current.next and current.val==current.next.val:
+            duplicate=current.val
+            while current and current.val==duplicate:
+                current=current.next
+            previous.next=current
+        else:
+            previous=current
+            current=current.next
+    return dummy.next
+''',[({"head":[1,1,1,2,3]},[2,3]),({"head":[2,2]},[])],["Why use a dummy node?","A duplicate run can begin at the first node, so a predecessor is needed even before the head."])
+
+add(86,"Partition a linked list around x while preserving relative order within both partitions.",{"head":[1,4,3,2,5,2],"x":3},[1,2,2,4,3,5],
+["Values equal to x belong to the second partition.","Either partition may be empty."],
+"Collect node references into two arrays by value, concatenate them and reconnect.",
+"Maintain two dummy-headed chains. Detach each original node and append to the appropriate chain; connect the smaller chain to the larger chain at the end.",
+"O(n) time, O(n) references.","O(n) time, O(1) space.",
+'''
+def partition(head,x):
+    smaller=[]
+    larger=[]
+    while head:
+        if head.val<x:
+            smaller.append(head)
+        else:
+            larger.append(head)
+        head=head.next
+    nodes=smaller+larger
+    for index in range(len(nodes)-1):
+        nodes[index].next=nodes[index+1]
+    if nodes:
+        nodes[-1].next=None
+    return nodes[0] if nodes else None
+''','''
+def partition(head,x):
+    small_dummy=ListNode()
+    large_dummy=ListNode()
+    small_tail,large_tail=small_dummy,large_dummy
+    current=head
+    while current:
+        next_node=current.next
+        current.next=None
+        if current.val<x:
+            small_tail.next=current
+            small_tail=current
+        else:
+            large_tail.next=current
+            large_tail=current
+        current=next_node
+    small_tail.next=large_dummy.next
+    return small_dummy.next
+''',[({"head":[2,1],"x":2},[1,2]),({"head":[],"x":1},[])],["Why append rather than prepend?","Appending preserves original order within each partition."])
+
+add(445,"Add two integers represented as forward-order linked digits, without mutating the input lists.",{"l1":[7,2,4,3],"l2":[5,6,4]},[7,8,0,7],
+["Different lengths and a final carry are possible.","Do not reverse the original lists."],
+"Convert each list into an integer, add them and create result nodes in forward digit order.",
+"Copy digits into stacks, pop from the least-significant end, and prepend each computed digit to the result.",
+"O(m+n) digit visits, but large-integer arithmetic may be superlinear; O(m+n) intermediate digit storage.","O(m+n) time and O(m+n) auxiliary stack space; m,n list lengths.",
+'''
+def addTwoNumbers(l1,l2):
+    def value(node):
+        total=0
+        while node:
+            total=10*total+node.val
+            node=node.next
+        return total
+    total=value(l1)+value(l2)
+    dummy=ListNode()
+    tail=dummy
+    for digit in str(total):
+        tail.next=ListNode(int(digit))
+        tail=tail.next
+    return dummy.next
+''','''
+def addTwoNumbers(l1,l2):
+    first=[]
+    second=[]
+    while l1:
+        first.append(l1.val)
+        l1=l1.next
+    while l2:
+        second.append(l2.val)
+        l2=l2.next
+    head=None
+    carry=0
+    while first or second or carry:
+        total=carry+(first.pop() if first else 0)+(second.pop() if second else 0)
+        carry,digit=divmod(total,10)
+        head=ListNode(digit,head)
+    return head
+''',[({"l1":[9,9],"l2":[1]},[1,0,0]),({"l1":[0],"l2":[0]},[0])],["Why prepend result digits?","The stacks provide least-significant digits first, while the result is stored most significant first."])
+
+add(735,"Simulate asteroid collisions; magnitude is size and sign is direction.",{"asteroids":[5,10,-5]},[5,10],
+["Only positive followed by negative can collide.","Equal magnitudes destroy both.","A surviving negative asteroid may collide repeatedly."],
+"Repeatedly scan for an adjacent positive/negative pair, resolve it and restart until no collision remains.",
+"Use a stack of survivors. For an incoming negative asteroid, compare repeatedly with positive top; pop smaller, remove both if equal, or discard incoming if smaller.",
+"O(n²) time due to repeated scans/shifts, O(n) space.","O(n) time, O(n) stack.",
+'''
+def asteroidCollision(asteroids):
+    survivors=asteroids[:]
+    while True:
+        collision=False
+        for index in range(len(survivors)-1):
+            left,right=survivors[index:index+2]
+            if left>0 and right<0:
+                if left>-right:
+                    survivors.pop(index+1)
+                elif left<-right:
+                    survivors.pop(index)
+                else:
+                    del survivors[index:index+2]
+                collision=True
+                break
+        if not collision:
+            return survivors
+''','''
+def asteroidCollision(asteroids):
+    stack=[]
+    for asteroid in asteroids:
+        alive=True
+        while alive and stack and stack[-1]>0>asteroid:
+            if stack[-1]<-asteroid:
+                stack.pop()
+            elif stack[-1]==-asteroid:
+                stack.pop()
+                alive=False
+            else:
+                alive=False
+        if alive:
+            stack.append(asteroid)
+    return stack
+''',[({"asteroids":[8,-8]},[]),({"asteroids":[10,2,-5]},[10]),({"asteroids":[-2,-1,1,2]},[-2,-1,1,2])],["Why is each asteroid popped at most once?","After destruction it never participates in a later collision."])
+
+add(853,"Count car fleets arriving at a target; cars cannot pass and merge when catching a fleet.",{"target":12,"position":[10,8,0,5,3],"speed":[2,4,1,1,3]},3,
+["Cars with equal arrival times merge.","Positions are distinct.","A faster trailing car cannot pass a slower lead fleet."],
+"Order cars by distance to target; maintain explicit fleet representatives by scanning existing groups and determining whether the trailing car catches one.",
+"Sort cars from closest to farthest. Track the latest fleet arrival time; a new fleet forms only when the next car's free-arrival time is strictly greater.",
+"O(n²+n log n) time with explicit fleet scans, O(n) space.","O(n log n) sorting time, O(n) sorting storage, O(1) scan storage.",
+'''
+def carFleet(target,position,speed):
+    from fractions import Fraction
+    cars=sorted(zip(position,speed),reverse=True)
+    fleets=[]
+    for pos,velocity in cars:
+        time=Fraction(target-pos,velocity)
+        joined=False
+        for arrival in reversed(fleets):
+            if time<=arrival:
+                joined=True
+        if not joined:
+            fleets.append(time)
+    return len(fleets)
+''','''
+def carFleet(target,position,speed):
+    from fractions import Fraction
+    cars=sorted(zip(position,speed),reverse=True)
+    fleets=0
+    latest=Fraction(0)
+    for pos,velocity in cars:
+        time=Fraction(target-pos,velocity)
+        if time>latest:
+            fleets+=1
+            latest=time
+    return fleets
+''',[({"target":10,"position":[3],"speed":[3]},1),({"target":100,"position":[0,2,4],"speed":[4,2,1]},1)],["Why compare to the fleet time rather than each speed?","Arrival time captures whether a trailing car can reach the lead fleet before or at the target; the fleet moves as its slowest constraint."])
+
+add(81,"Check whether a target exists in a rotated sorted array that may contain duplicates.",{"nums":[2,5,6,0,0,1,2],"target":0},True,
+["Duplicates can obscure the sorted half.","All-equal input can force linear time."],
+"Scan each element for equality.",
+"Use rotated binary search. When left, mid, and right all equal, shrink both ends; otherwise find the sorted half and keep the half that can contain target.",
+"O(n) time, O(1) space.","O(log n) when comparisons distinguish halves; O(n) worst case with duplicates, O(1) space.",
+'''
+def search(nums,target):
+    for index,number in enumerate(nums):
+        if number==target:
+            return True
+    return False
+''','''
+def search(nums,target):
+    left,right=0,len(nums)-1
+    while left<=right:
+        mid=(left+right)//2
+        if nums[mid]==target:
+            return True
+        if nums[left]==nums[mid]==nums[right]:
+            left+=1
+            right-=1
+        elif nums[left]<=nums[mid]:
+            if nums[left]<=target<nums[mid]:
+                right=mid-1
+            else:
+                left=mid+1
+        else:
+            if nums[mid]<target<=nums[right]:
+                left=mid+1
+            else:
+                right=mid-1
+    return False
+''',[({"nums":[2,5,6,0,0,1,2],"target":3},False),({"nums":[1,0,1,1,1],"target":0},True)],["Why may duplicate-heavy input lose logarithmic performance?","Equal boundaries can hide the rotation point; shrinking one position at a time may be necessary."])
+
+add(90,"Return every unique subset of integers, where input may contain duplicates.",{"nums":[1,2,2]},[[],[1],[1,2],[1,2,2],[2],[2,2]],
+["Include the empty set.","Repeated input values can produce identical subsets."],
+"Sort, enumerate selections by bitmask, and store tuples in a set to deduplicate.",
+"Sort then backtrack through increasing indices, skipping equal values at the same recursion depth.",
+"O(n·2^n+n log n) time, O(n·2^n) worst-case output/set space.","O(n·2^n) worst-case output time, O(n) auxiliary stack and path excluding output.",
+'''
+def subsetsWithDup(nums):
+    nums=sorted(nums)
+    unique=set()
+    for mask in range(1<<len(nums)):
+        subset=tuple(number for index,number in enumerate(nums) if mask&(1<<index))
+        unique.add(subset)
+    return [list(subset) for subset in sorted(unique)]
+''','''
+def subsetsWithDup(nums):
+    nums=sorted(nums)
+    answer=[]
+    path=[]
+    def backtrack(start):
+        answer.append(path[:])
+        for index in range(start,len(nums)):
+            if index>start and nums[index]==nums[index-1]:
+                continue
+            path.append(nums[index])
+            backtrack(index+1)
+            path.pop()
+    backtrack(0)
+    return answer
+''',[({"nums":[0]},[[],[0]]),({"nums":[2,2]},[[],[2],[2,2]])],["Why skip equal sibling choices but allow equal deeper choices?","Sibling choices represent the same subset branch, while a deeper choice uses a separate occurrence."])
+
+add(973,"Return k points with the smallest squared Euclidean distances to the origin.",{"points":[[1,3],[-2,2],[2,-2]],"k":2},[[-2,2],[2,-2]],
+["Squaring is sufficient; no square root is required.","Tied output order may vary."],
+"Sort all points by squared distance, then take the first k.",
+"Maintain a max-heap of k closest points by storing negative squared distances. Remove the farthest when the heap exceeds k.",
+"O(n log n) time, O(n) sorted storage.","O(n log k) time, O(k) heap space; n points.",
+'''
+def kClosest(points,k):
+    ranked=sorted(points,key=lambda p:p[0]*p[0]+p[1]*p[1])
+    return sorted(ranked[:k])
+''','''
+def kClosest(points,k):
+    import heapq
+    heap=[]
+    for index,(x,y) in enumerate(points):
+        distance=x*x+y*y
+        heapq.heappush(heap,(-distance,index,x,y))
+        if len(heap)>k:
+            heapq.heappop(heap)
+    return sorted([[x,y] for _,_,x,y in heap])
+''',[({"points":[[3,3],[5,-1],[-2,4]],"k":2},[[-2,4],[3,3]])],["Why keep a max-heap?","The farthest of the retained points is the next one to remove when a closer point appears."])
+
+add(51,"Place n queens on an n×n board so no two attack each other.",{"n":4},[[".Q..","...Q","Q...","..Q."],["..Q.","Q...","...Q",".Q.."]],
+["Each row and column has exactly one queen.","Both diagonal families must be unique.","n=2 and n=3 have no solution."],
+"Enumerate all permutations of column positions, which guarantee unique rows and columns, and reject any pair on the same diagonal.",
+"Backtrack row by row, maintaining used columns and both diagonal sets. Reject conflicting placements immediately and undo valid choices after exploring.",
+"O(n!·n²) time for pairwise checks, O(n) extra space excluding output.","O(n!·n) search upper bound scanning columns, O(n) auxiliary path/sets excluding boards.",
+'''
+def solveNQueens(n):
+    from itertools import permutations
+    answer=[]
+    for cols in permutations(range(n)):
+        valid=True
+        for row in range(n):
+            for other in range(row):
+                if abs(row-other)==abs(cols[row]-cols[other]):
+                    valid=False
+        if valid:
+            answer.append(["."*col+"Q"+"."*(n-col-1) for col in cols])
+    return answer
+''','''
+def solveNQueens(n):
+    columns=set()
+    descending=set()
+    ascending=set()
+    path=[]
+    answer=[]
+    def backtrack(row):
+        if row==n:
+            answer.append(["."*col+"Q"+"."*(n-col-1) for col in path])
+            return
+        for col in range(n):
+            if col in columns or row-col in descending or row+col in ascending:
+                continue
+            path.append(col)
+            columns.add(col)
+            descending.add(row-col)
+            ascending.add(row+col)
+            backtrack(row+1)
+            path.pop()
+            columns.remove(col)
+            descending.remove(row-col)
+            ascending.remove(row+col)
+    backtrack(0)
+    return answer
+''',[({"n":1},[["Q"]]),({"n":2},[])],["Why identify diagonals by row-col and row+col?","Cells on the same descending diagonal share their difference, and cells on the same ascending diagonal share their sum."])

@@ -52,7 +52,7 @@ function nodeGraph(nodes,state,prior){
  return '<div class="muted">Linked nodes · arrows show real references</div><div class="scroller"><svg class="node-graph" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Linked nodes and their pointer arrows">'+out+'</svg></div><p class="muted">Blue: next link · dashed green: random link · gray: previous link. Green outline: changed node.</p>';
 }
 function heapView(values,label,negate=false){
- let a=values.map(x=>Array.isArray(x)?x[0]:negate?-x:x),n=a.length;
+ let a=values.map(x=>Array.isArray(x)?(negate?-x[0]:x[0]):negate?-x:x),n=a.length;
  if(!n)return '<div class="muted">'+esc(label)+' · empty</div>';
  let depth=Math.floor(Math.log2(n))+1,w=Math.max(270,2**(depth-1)*58),h=depth*65+28;
  const xy=i=>{let d=Math.floor(Math.log2(i+1)),k=i-(2**d-1);return [w*(k+.5)/2**d,28+d*65]};
@@ -88,8 +88,9 @@ function lesson(data){
  if(Array.isArray(state.palindrome))visual+=cells(state.palindrome,{row:state.left,col:state.right},"matrix",false);
  if(data.meta.id===1482&&state.day!==undefined)visual+='<div class="cells">'+data.args.bloomDay.map((x,i)=>'<div class="cell"><span class="value '+(x<=state.day?'window':'')+'">'+(x<=state.day?'✓':'·')+'</span><span class="index">'+x+'</span></div>').join('')+'</div><p>Candidate day '+state.day+' · ready flowers marked ✓</p>';
  if(data.meta.id===1011&&state.capacity!==undefined){let loads=[[]],load=0;for(const x of data.args.weights){if(load+x>state.capacity){loads.push([]);load=0}loads.at(-1).push(x);load+=x}visual+=loads.map((v,i)=>cells(v,{},"Day "+(i+1)+" · load "+v.reduce((a,b)=>a+b,0),false)).join("");}
+ if(data.meta.id===51){let cols=state.path||state.cols||[],n=data.args.n;visual+='<div class="matrix" style="grid-template-columns:repeat('+n+',minmax(28px,1fr))">'+Array.from({length:n*n},(_,i)=>{let r=Math.floor(i/n),c=i%n;return '<span class="value '+(cols[r]===c?'selected':(r+c)%2?'window':'')+'">'+(cols[r]===c?'♛':'·')+'</span>'}).join('')+'</div>';}
  if(step.call_path)visual+=recursionView(step.call_path);
- if(Array.isArray(state.heap))visual+=heapView(state.heap,"Min-heap");
+ if(Array.isArray(state.heap))visual+=heapView(state.heap,data.meta.id===973?"Max-heap of squared distances":"Min-heap",data.meta.id===973);
  if(Array.isArray(state.lower))visual+=heapView(state.lower,"Lower half · max-heap",true);
  if(Array.isArray(state.upper))visual+=heapView(state.upper,"Upper half · min-heap");
  if(data.meta.id===875&&state.hours!==undefined)visual+='<div class="example">Candidate speed: <b>'+esc(state.speed??state.mid)+'</b> bananas/hour · Hours needed: <b>'+esc(state.hours)+'</b> / '+esc(data.args.h)+'</div>';
@@ -103,7 +104,7 @@ function lesson(data){
  const human=k=>k.replace(/_/g," ");
  let working=Object.entries(state).filter(([k,v])=>!Object.hasOwn(data.args,k)||JSON.stringify(v)!==JSON.stringify(data.args[k])).filter(([k,v])=>v!==null&&!["m","n","delta_row","delta_col","original","directions"].includes(k));
  function mini(v,k){
-   if(Array.isArray(v) && ["stack","min_stack"].includes(k))return '<div class="stack-top">TOP</div><div class="stack-view">'+[...v].reverse().map(x=>'<span>'+esc(show(x))+'</span>').join("")+'</div>';
+   if(Array.isArray(v) && ["stack","min_stack","incoming","outgoing"].includes(k))return '<div class="stack-top">TOP</div><div class="stack-view">'+[...v].reverse().map(x=>'<span>'+esc(show(x))+'</span>').join("")+'</div>';
    if(Array.isArray(v)) return '<div class="mini-list">'+v.map(x=>'<span>'+esc(typeof x==="string"?x:show(x))+'</span>').join("")+'</div>';
    if(v && typeof v==="object")return '<div class="mini-map">'+Object.entries(v).map(([k,v])=>'<span><b>'+esc(k)+'</b><i>'+esc(show(v))+'</i></span>').join("")+'</div>';
    return '<span class="metric">'+esc(show(v))+'</span>';
