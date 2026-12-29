@@ -647,3 +647,597 @@ def minWindow(s, t):
     return "" if best_length > len(s) else s[best_start:best_start + best_length]
 ''',[({"s":"a","t":"aa"},""),({"s":"aaab","t":"aab"},"aab"),({"s":"a","t":"a"},"a")],
 ["When does satisfied decrease?","Only when removing a required character whose count was exactly at its required threshold."])
+
+add(387,"Return the index of the first character that occurs exactly once, or -1.",{"s":"loveleetcode"},2,
+["No unique character returns -1.","If every character is unique, return 0."],
+"Check each character's count in the whole string; stop at the first count of one.",
+"Count each character once, then scan the original order for the first frequency of one.",
+"O(n²) time, O(1) extra space.","O(n) expected time, O(1) extra space for the fixed alphabet.",
+'''
+def firstUniqChar(s):
+    for index, char in enumerate(s):
+        if s.count(char) == 1:
+            return index
+    return -1
+''','''
+def firstUniqChar(s):
+    counts = {}
+    for index, char in enumerate(s):
+        counts[char] = counts.get(char, 0) + 1
+    for index, char in enumerate(s):
+        if counts[char] == 1:
+            return index
+    return -1
+''',[({"s":"aabb"},-1),({"s":"z"},0)],["Why iterate the original string again?","The required result is the earliest index, not just any unique character."])
+
+add(217,"Determine if at least one value appears twice.",{"nums":[1,2,3,1]},True,
+["A single value gives False.","Negative numbers and zero are ordinary set keys."],
+"Compare every distinct pair of indices.",
+"Remember earlier values in a set; if the current number is already present, a duplicate exists.",
+"O(n²) time, O(1) space.","O(n) expected time, O(n) auxiliary space.",
+'''
+def containsDuplicate(nums):
+    for left in range(len(nums)):
+        for right in range(left + 1, len(nums)):
+            if nums[left] == nums[right]:
+                return True
+    return False
+''','''
+def containsDuplicate(nums):
+    seen = set()
+    for index, number in enumerate(nums):
+        if number in seen:
+            return True
+        seen.add(number)
+    return False
+''',[({"nums":[1]},False),({"nums":[-1,0,-1]},True)],["What does the set represent?","Exactly the values inspected before the current iteration."])
+
+add(283,"Move all zeros to the end in place, preserving relative order of nonzero values.",{"nums":[0,1,0,3,12]},[1,3,12,0,0],
+["All zeros remain zeros.","No zeros: input is unchanged."],
+"Collect nonzero values separately, then write them back followed by zeros. This uses extra space.",
+"Use a write pointer to place each nonzero value as it is read. Fill the rest with zeros; nonzero order is preserved because read visits left to right.",
+"O(n) time and O(n) auxiliary space.","O(n) time, O(1) auxiliary space.",
+'''
+def moveZeroes(nums):
+    nonzero = []
+    for index, number in enumerate(nums):
+        if number != 0:
+            nonzero.append(number)
+    nums[:] = nonzero + [0] * (len(nums) - len(nonzero))
+''','''
+def moveZeroes(nums):
+    write = 0
+    for read in range(len(nums)):
+        if nums[read] != 0:
+            nums[write] = nums[read]
+            write += 1
+    while write < len(nums):
+        nums[write] = 0
+        write += 1
+''',[({"nums":[0,0]},[0,0]),({"nums":[1,2]},[1,2])],["Why is overwriting nums[write] safe?","write never gets ahead of read; unprocessed entries are not overwritten."])
+
+add(88,"Merge sorted nums2 into nums1 in place, using the trailing reserved slots in nums1.",{"nums1":[1,2,3,0,0,0],"m":3,"nums2":[2,5,6],"n":3},[1,2,2,3,5,6],
+["m=0: copy all nums2 values.","n=0: nums1 already contains the answer.","Zero can be a real value within the first m entries."],
+"Copy nums1's valid part, concatenate nums2 and sort. This ignores the opportunity to merge sorted arrays.",
+"Fill the destination from right to left, choosing the larger of the two unmerged tail values. Reserved slots mean we never overwrite needed nums1 elements.",
+"O((m+n) log(m+n)) time and O(m+n) auxiliary space.","O(m+n) time and O(1) auxiliary space; m,n are valid lengths.",
+'''
+def merge(nums1, m, nums2, n):
+    nums1[:] = sorted(nums1[:m] + nums2)
+''','''
+def merge(nums1, m, nums2, n):
+    left = m - 1
+    right = n - 1
+    write = m + n - 1
+    while right >= 0:
+        if left >= 0 and nums1[left] > nums2[right]:
+            nums1[write] = nums1[left]
+            left -= 1
+        else:
+            nums1[write] = nums2[right]
+            right -= 1
+        write -= 1
+''',[({"nums1":[0],"m":0,"nums2":[1],"n":1},[1]),({"nums1":[1],"m":1,"nums2":[],"n":0},[1])],["Why stop when right is negative?","All nums2 elements have been placed; remaining nums1 elements already occupy correct positions."])
+
+add(169,"Return the value occurring more than half the time; a majority is guaranteed.",{"nums":[2,2,1,1,1,2,2]},2,
+["A single element is the majority.","The majority need not be the largest numerical value."],
+"Count the occurrences of every candidate until one exceeds n//2.",
+"Boyer–Moore cancels pairs of different values. A strict majority cannot be totally cancelled, so the surviving candidate is the answer.",
+"O(n²) time, O(1) auxiliary space.","O(n) time and O(1) auxiliary space.",
+'''
+def majorityElement(nums):
+    for index, number in enumerate(nums):
+        count = nums.count(number)
+        if count > len(nums) // 2:
+            return number
+''','''
+def majorityElement(nums):
+    candidate = None
+    count = 0
+    for index, number in enumerate(nums):
+        if count == 0:
+            candidate = number
+        if number == candidate:
+            count += 1
+        else:
+            count -= 1
+    return candidate
+''',[({"nums":[7]},7),({"nums":[3,3,4]},3)],["Would we need verification without the guarantee?","Yes. A final count is needed to prove the survivor has a strict majority."])
+
+add(14,"Find the longest prefix shared by every string.",{"strs":["flower","flow","flight"]},"fl",
+["An empty word forces an empty prefix.","One word returns itself."],
+"Compare characters column by column across all strings until the first mismatch or a string ends.",
+"Find the lexicographically smallest and largest strings. All strings between them share their common prefix; compare only these two boundary words.",
+"O(n(k+1)) time, O(k) working space for prefix; n words, k shortest length.","O(nL) worst-case time to compare extremes (L maximum length), O(1) working space excluding output. This is an alternative, not an asymptotic improvement.",
+'''
+def longestCommonPrefix(strs):
+    prefix = []
+    for index, char in enumerate(strs[0]):
+        for word in strs:
+            if index >= len(word) or word[index] != char:
+                return "".join(prefix)
+        prefix.append(char)
+    return "".join(prefix)
+''','''
+def longestCommonPrefix(strs):
+    smallest = min(strs)
+    largest = max(strs)
+    index = 0
+    while index < len(smallest) and index < len(largest) and smallest[index] == largest[index]:
+        index += 1
+    return smallest[:index]
+''',[({"strs":["dog","racecar","car"]},""),({"strs":[""]},""),({"strs":["abc"]},"abc")],["Why are lexicographic extremes sufficient?","Any word lacking their shared prefix would sort outside their interval."])
+
+add(28,"Return the first starting index of needle in haystack, or -1.",{"haystack":"sadbutsad","needle":"sad"},0,
+["Needle longer than haystack returns -1.","Overlapping pattern prefixes should not be discarded blindly."],
+"Try every possible start and compare needle with each candidate slice.",
+"KMP builds a longest-proper-prefix/suffix table. When a mismatch happens, reuse the already matched suffix instead of moving the haystack index backward.",
+"O((n-m+1)m) worst-case time, O(m) temporary slice space when n≥m.","O(n+m) time and O(m) extra space; n haystack length, m needle length.",
+'''
+def strStr(haystack, needle):
+    for index in range(len(haystack) - len(needle) + 1):
+        if haystack[index:index + len(needle)] == needle:
+            return index
+    return -1
+''','''
+def strStr(haystack, needle):
+    if not needle:
+        return 0
+    lps = [0] * len(needle)
+    length = 0
+    index = 1
+    while index < len(needle):
+        if needle[index] == needle[length]:
+            length += 1
+            lps[index] = length
+            index += 1
+        elif length:
+            length = lps[length - 1]
+        else:
+            index += 1
+    matched = 0
+    for index, char in enumerate(haystack):
+        while matched and char != needle[matched]:
+            matched = lps[matched - 1]
+        if char == needle[matched]:
+            matched += 1
+        if matched == len(needle):
+            return index - matched + 1
+    return -1
+''',[({"haystack":"leetcode","needle":"leeto"},-1),({"haystack":"abababca","needle":"ababca"},2)],["What does lps[i] store?","Length of the longest proper prefix of needle[0:i+1] that is also its suffix."])
+
+add(167,"Find two numbers in a sorted array that sum to target. Return their 1-based indices.",{"numbers":[2,7,11,15],"target":9},[1,2],
+["Indices are one-based, unlike Two Sum.","Duplicates may form the unique solution."],
+"Inspect all pairs and return the matching indices plus one.",
+"Start at both ends. If sum is too small, even the largest right cannot make the current left work; move left. If too large, move right.",
+"O(n²) time, O(1) auxiliary space.","O(n) time, O(1) extra space.",
+'''
+def twoSum(numbers, target):
+    for left in range(len(numbers)):
+        for right in range(left + 1, len(numbers)):
+            if numbers[left] + numbers[right] == target:
+                return [left + 1, right + 1]
+''','''
+def twoSum(numbers, target):
+    left, right = 0, len(numbers) - 1
+    while left < right:
+        total = numbers[left] + numbers[right]
+        if total == target:
+            return [left + 1, right + 1]
+        if total < target:
+            left += 1
+        else:
+            right -= 1
+''',[({"numbers":[2,3,4],"target":6},[1,3]),({"numbers":[-1,0],"target":-1},[1,2])],["Why can we avoid a hash map?","Sorted order lets each comparison safely eliminate one remaining boundary."])
+
+add(189,"Rotate nums to the right by k steps in place.",{"nums":[1,2,3,4,5,6,7],"k":3},[5,6,7,1,2,3,4],
+["k larger than n wraps around.","k=0 or k multiple of n leaves array unchanged."],
+"Move the last value to the front k mod n times. Each front insertion shifts the list.",
+"After reducing k modulo n, reverse the full array, then reverse the first k values and the remaining n-k values separately. This swaps the two blocks and restores their internal order.",
+"O(n·(k mod n)) time and O(1) auxiliary space (ignoring list resize capacity).","O(n) time and O(1) auxiliary space.",
+'''
+def rotate(nums, k):
+    for step in range(k % len(nums)):
+        last = nums.pop()
+        nums.insert(0, last)
+''','''
+def rotate(nums, k):
+    k %= len(nums)
+    nums.reverse()
+    left, right = 0, k - 1
+    while left < right:
+        nums[left], nums[right] = nums[right], nums[left]
+        left += 1
+        right -= 1
+    left, right = k, len(nums) - 1
+    while left < right:
+        nums[left], nums[right] = nums[right], nums[left]
+        left += 1
+        right -= 1
+''',[({"nums":[-1,-100,3,99],"k":2},[3,99,-1,-100]),({"nums":[1],"k":9},[1])],["Why reverse each block after the full reverse?","The full reverse swaps the blocks but reverses their internal order; the block reversals restore it."])
+
+add(36,"Validate a partially filled 9×9 Sudoku board; dots are empty and only uniqueness matters.",{"board":[list(x) for x in ["53..7....","6..195...",".98....6.","8...6...3","4..8.3..1","7...2...6",".6....28.","...419..5","....8..79"]]},True,
+["Dots never count as duplicates.","A valid partial board need not be solvable.","A repeated digit in any row, column or 3×3 box invalidates the board."],
+"Check each row, each column and each box separately with sets.",
+"Traverse cells once and insert each digit into its row, column and box set. Reject a repeated digit before insertion. Box index is (r//3,c//3).",
+"O(81) time and O(9) temporary space for the fixed board.","O(81) time and O(81) space; both are constants for a fixed 9×9 board. Single pass trades space for simpler state.",
+'''
+def isValidSudoku(board):
+    for row in range(9):
+        values = [v for v in board[row] if v != "."]
+        if len(values) != len(set(values)):
+            return False
+    for col in range(9):
+        values = [board[row][col] for row in range(9) if board[row][col] != "."]
+        if len(values) != len(set(values)):
+            return False
+    for box_row in range(0, 9, 3):
+        for box_col in range(0, 9, 3):
+            values = [board[row][col] for row in range(box_row, box_row + 3) for col in range(box_col, box_col + 3) if board[row][col] != "."]
+            if len(values) != len(set(values)):
+                return False
+    return True
+''','''
+def isValidSudoku(board):
+    rows = [set() for _ in range(9)]
+    cols = [set() for _ in range(9)]
+    boxes = [set() for _ in range(9)]
+    for row in range(9):
+        for col in range(9):
+            digit = board[row][col]
+            if digit == ".":
+                continue
+            box = (row // 3) * 3 + col // 3
+            if digit in rows[row] or digit in cols[col] or digit in boxes[box]:
+                return False
+            rows[row].add(digit)
+            cols[col].add(digit)
+            boxes[box].add(digit)
+    return True
+''',[({"board":[list("11.......")]+[list(".........") for _ in range(8)]},False),({"board":[list(".........") for _ in range(9)]},True)],["Why not check whether the puzzle has a full solution?","The task validates constraints of already-filled cells, not solvability."])
+
+add(438,"Return all starting indices where a substring is an anagram of p.",{"s":"cbaebabacd","p":"abc"},[0,6],
+["If p is longer than s, no window fits.","Repeated characters in p require repeated occurrences."],
+"Sort every length-m substring and compare it with sorted p.",
+"Maintain a frequency vector for the window of length m. Add the entering character and remove the outgoing character. Compare counts to target after each full window.",
+"O((n-m+1)m log m) time, O(m) extra space when n≥m.","O(n+m) time and O(1) auxiliary space for 26 lowercase letters; n=|s|, m=|p|.",
+'''
+def findAnagrams(s, p):
+    target = sorted(p)
+    answer = []
+    for left in range(len(s) - len(p) + 1):
+        right = left + len(p) - 1
+        if sorted(s[left:right + 1]) == target:
+            answer.append(left)
+    return answer
+''','''
+def findAnagrams(s, p):
+    required = [0] * 26
+    counts = [0] * 26
+    for char in p:
+        required[ord(char) - 97] += 1
+    answer = []
+    left = 0
+    for right, char in enumerate(s):
+        counts[ord(char) - 97] += 1
+        if right - left + 1 > len(p):
+            counts[ord(s[left]) - 97] -= 1
+            left += 1
+        if right - left + 1 == len(p) and counts == required:
+            answer.append(left)
+    return answer
+''',[({"s":"abab","p":"ab"},[0,1,2]),({"s":"a","p":"ab"},[])],["Why remove exactly one character when the window exceeds m?","Every iteration adds exactly one character, so the window needs at most one removal."])
+
+add(525,"Find the longest contiguous binary subarray containing equal numbers of 0 and 1.",{"nums":[0,1,0,0,1,1,0]},6,
+["All zeros or all ones → zero.","A balanced prefix starting at index 0 must be considered."],
+"Extend every start, treating zero as -1 and one as +1. Balance zero means equal counts.",
+"Store the earliest index for each running balance. If a balance repeats, the interval between those prefixes has net zero. Keep the earliest occurrence for maximum length.",
+"O(n²) time and O(1) auxiliary space.","O(n) expected time and O(n) auxiliary space.",
+'''
+def findMaxLength(nums):
+    max_length = 0
+    for left in range(len(nums)):
+        balance = 0
+        for right in range(left, len(nums)):
+            balance += 1 if nums[right] == 1 else -1
+            if balance == 0:
+                max_length = max(max_length, right - left + 1)
+    return max_length
+''','''
+def findMaxLength(nums):
+    first_index = {0: -1}
+    balance = 0
+    max_length = 0
+    for index, number in enumerate(nums):
+        balance += 1 if number == 1 else -1
+        if balance in first_index:
+            max_length = max(max_length, index - first_index[balance])
+        else:
+            first_index[balance] = index
+    return max_length
+''',[({"nums":[0,1]},2),({"nums":[0,0]},0),({"nums":[0,1,0]},2)],["Why preserve the earliest index?","It gives the longest possible interval for a repeated balance."])
+
+add(713,"Count contiguous subarrays whose product is strictly less than k; all values are positive.",{"nums":[10,5,2,6],"k":100},8,
+["k≤1 yields zero, because each product is at least 1.","A product equal to k is not counted."],
+"Extend each possible start, multiplying values until the product reaches k.",
+"Maintain a window product below k by removing left values while needed. Every suffix of the resulting valid window is also valid, so add its length for this right endpoint.",
+"O(n²) time, O(1) auxiliary space.","O(n) time and O(1) auxiliary space.",
+'''
+def numSubarrayProductLessThanK(nums, k):
+    total = 0
+    for left in range(len(nums)):
+        product = 1
+        for right in range(left, len(nums)):
+            product *= nums[right]
+            if product >= k:
+                break
+            total += 1
+    return total
+''','''
+def numSubarrayProductLessThanK(nums, k):
+    if k <= 1:
+        return 0
+    left = 0
+    product = 1
+    total = 0
+    for right, number in enumerate(nums):
+        product *= number
+        while product >= k:
+            product //= nums[left]
+            left += 1
+        total += right - left + 1
+    return total
+''',[({"nums":[1,2,3],"k":0},0),({"nums":[2,2],"k":4},2),({"nums":[1,1,1],"k":2},6)],["Why add right-left+1?","Every possible starting index within a valid positive-product window forms a valid suffix ending at right."])
+
+add(567,"Return whether s2 contains any permutation of s1 as a contiguous substring.",{"s1":"ab","s2":"eidbaooo"},True,
+["If target is longer than source, return False.","Target duplicates must be counted."],
+"Compare sorted target with each equal-length substring.",
+"Use a fixed-length frequency window in s2 and compare counts with s1. Equal vectors imply a permutation.",
+"O((n-m+1)m log m) time for n≥m, O(m) extra space.","O(n+m) time and O(1) auxiliary space for the fixed alphabet.",
+'''
+def checkInclusion(s1, s2):
+    target = sorted(s1)
+    for left in range(len(s2) - len(s1) + 1):
+        right = left + len(s1) - 1
+        if sorted(s2[left:right + 1]) == target:
+            return True
+    return False
+''','''
+def checkInclusion(s1, s2):
+    required = [0] * 26
+    counts = [0] * 26
+    for char in s1:
+        required[ord(char) - 97] += 1
+    left = 0
+    for right, char in enumerate(s2):
+        counts[ord(char) - 97] += 1
+        if right - left + 1 > len(s1):
+            counts[ord(s2[left]) - 97] -= 1
+            left += 1
+        if right - left + 1 == len(s1) and counts == required:
+            return True
+    return False
+''',[({"s1":"ab","s2":"eidboaoo"},False),({"s1":"aa","s2":"baa"},True)],["How does this differ from finding all anagrams?","It stops immediately when the first matching frequency window is found."])
+
+add(152,"Find the maximum product of a non-empty contiguous subarray.",{"nums":[2,3,-2,4]},6,
+["Zero separates product runs.","Two negatives may produce a large positive product.","A single negative value is the answer when alone."],
+"Extend every start, multiplying each new value, and remember the greatest product.",
+"Track both maximum and minimum products ending at the current index. A negative value swaps which previous extreme can become the maximum. Also consider starting anew at this index.",
+"O(n²) time and O(1) extra space.","O(n) time and O(1) extra space.",
+'''
+def maxProduct(nums):
+    max_product = nums[0]
+    for left in range(len(nums)):
+        product = 1
+        for right in range(left, len(nums)):
+            product *= nums[right]
+            max_product = max(max_product, product)
+    return max_product
+''','''
+def maxProduct(nums):
+    current_max = current_min = nums[0]
+    max_product = nums[0]
+    for index in range(1, len(nums)):
+        number = nums[index]
+        previous_max = current_max
+        previous_min = current_min
+        current_max = max(number, previous_max * number, previous_min * number)
+        current_min = min(number, previous_max * number, previous_min * number)
+        max_product = max(max_product, current_max)
+    return max_product
+''',[({"nums":[-2,0,-1]},0),({"nums":[-2,3,-4]},24),({"nums":[-3]},-3)],["Why keep the minimum product too?","A negative multiplier turns the most negative product into a potentially largest positive product."])
+
+add(73,"If a matrix cell is zero, set its entire row and column to zero in place.",{"matrix":[[1,1,1],[1,0,1],[1,1,1]]},[[1,0,1],[0,0,0],[1,0,1]],
+["Remember original zero locations before modifying anything.","First row and first column need independent flags."],
+"Find all original zero rows and columns using sets, then clear matching positions.",
+"Use the first row and column as marker storage and remember whether they originally contained zero. Mark interior zeros, clear the interior by markers, then clear the first row and column if necessary.",
+"O(mn) time and O(m+n) auxiliary space.","O(mn) time, O(1) auxiliary space; m rows and n columns.",
+'''
+def setZeroes(matrix):
+    zero_rows, zero_cols = set(), set()
+    for row in range(len(matrix)):
+        for col in range(len(matrix[0])):
+            if matrix[row][col] == 0:
+                zero_rows.add(row)
+                zero_cols.add(col)
+    for row in range(len(matrix)):
+        for col in range(len(matrix[0])):
+            if row in zero_rows or col in zero_cols:
+                matrix[row][col] = 0
+''','''
+def setZeroes(matrix):
+    m, n = len(matrix), len(matrix[0])
+    first_row_zero = 0 in matrix[0]
+    first_col_zero = any(matrix[row][0] == 0 for row in range(m))
+    for row in range(1, m):
+        for col in range(1, n):
+            if matrix[row][col] == 0:
+                matrix[row][0] = 0
+                matrix[0][col] = 0
+    for row in range(1, m):
+        for col in range(1, n):
+            if matrix[row][0] == 0 or matrix[0][col] == 0:
+                matrix[row][col] = 0
+    if first_row_zero:
+        for col in range(n):
+            matrix[0][col] = 0
+    if first_col_zero:
+        for row in range(m):
+            matrix[row][0] = 0
+''',[({"matrix":[[0,1],[1,1]]},[[0,0],[0,1]]),({"matrix":[[1,2]]},[[1,2]])],["Why not clear each zero row immediately?","Newly written zeros would be mistaken for original zeros and incorrectly clear more rows or columns."])
+
+add(54,"Return matrix elements in clockwise spiral order.",{"matrix":[[1,2,3],[4,5,6],[7,8,9]]},[1,2,3,6,9,8,7,4,5],
+["Single row or column must not be repeated.","Non-square matrices have different row and column bounds."],
+"Simulate movement using direction vectors and a visited set; turn when the next cell is outside or already visited.",
+"Maintain top, bottom, left and right boundaries. Walk each side of the remaining rectangle, shrink bounds, and check that the next side still exists.",
+"O(mn) time, O(mn) auxiliary visited storage excluding the output.","O(mn) time, O(1) extra space excluding output.",
+'''
+def spiralOrder(matrix):
+    m, n = len(matrix), len(matrix[0])
+    directions = [(0,1),(1,0),(0,-1),(-1,0)]
+    direction = 0
+    row, col = 0, 0
+    visited = set()
+    answer = []
+    for step in range(m * n):
+        answer.append(matrix[row][col])
+        visited.add((row,col))
+        delta_row, delta_col = directions[direction]
+        next_row, next_col = row + delta_row, col + delta_col
+        if not (0 <= next_row < m and 0 <= next_col < n) or (next_row,next_col) in visited:
+            direction = (direction + 1) % 4
+            delta_row, delta_col = directions[direction]
+        row += delta_row
+        col += delta_col
+    return answer
+''','''
+def spiralOrder(matrix):
+    top, bottom = 0, len(matrix) - 1
+    left, right = 0, len(matrix[0]) - 1
+    answer = []
+    while top <= bottom and left <= right:
+        for col in range(left, right + 1):
+            answer.append(matrix[top][col])
+        top += 1
+        for row in range(top, bottom + 1):
+            answer.append(matrix[row][right])
+        right -= 1
+        if top <= bottom:
+            for col in range(right, left - 1, -1):
+                answer.append(matrix[bottom][col])
+            bottom -= 1
+        if left <= right:
+            for row in range(bottom, top - 1, -1):
+                answer.append(matrix[row][left])
+            left += 1
+    return answer
+''',[({"matrix":[[1,2,3]]},[1,2,3]),({"matrix":[[1],[2],[3]]},[1,2,3])],["Why check bounds before bottom and left traversals?","The remaining rectangle may already be empty after traversing its top or right side."])
+
+add(74,"Search a matrix whose rows are sorted and each row begins after the previous row's last value.",{"matrix":[[1,3,5,7],[10,11,16,20],[23,30,34,60]],"target":16},True,
+["Target may be outside the entire value range.","One row or column still obeys global sorted order."],
+"Scan every cell and stop on a match.",
+"Treat the matrix as a flat sorted array. A flat index maps to row=mid//n and col=mid%n. Binary-search that virtual sequence without copying it.",
+"O(mn) time; O(1) auxiliary space.","O(log(mn)) time and O(1) auxiliary space; m rows, n columns.",
+'''
+def searchMatrix(matrix, target):
+    for row in range(len(matrix)):
+        for col in range(len(matrix[0])):
+            if matrix[row][col] == target:
+                return True
+    return False
+''','''
+def searchMatrix(matrix, target):
+    m, n = len(matrix), len(matrix[0])
+    left, right = 0, m * n - 1
+    while left <= right:
+        mid = (left + right) // 2
+        row, col = mid // n, mid % n
+        value = matrix[row][col]
+        if value == target:
+            return True
+        if value < target:
+            left = mid + 1
+        else:
+            right = mid - 1
+    return False
+''',[({"matrix":[[1,3],[5,7]],"target":4},False),({"matrix":[[1]],"target":1},True)],["Why does binary search apply to the flattened indices?","The row boundary rule makes the entire row-major sequence globally sorted."])
+
+add(151,"Reverse word order in a string and normalize spaces to single separators.",{"s":"  the sky   is blue  "},"blue is sky the",
+["Leading, trailing and repeated spaces are removed.","A one-word string returns that word."],
+"Parse words left to right into a list, reverse their order, and join with one space.",
+"Scan from the right, skip spaces, locate the previous word's start and append it directly. In Python both approaches require linear output/storage; split-join is usually preferred.",
+"O(n) time and O(n) auxiliary/output space.","O(n) time and O(n) space for words/output; n is the input length. No asymptotic improvement over split-join.",
+'''
+def reverseWords(s):
+    words = s.split()
+    words.reverse()
+    return " ".join(words)
+''','''
+def reverseWords(s):
+    words = []
+    right = len(s) - 1
+    while right >= 0:
+        while right >= 0 and s[right] == " ":
+            right -= 1
+        if right < 0:
+            break
+        left = right
+        while left >= 0 and s[left] != " ":
+            left -= 1
+        words.append(s[left + 1:right + 1])
+        right = left
+    return " ".join(words)
+''',[({"s":" hello world "},"world hello"),({"s":"a"},"a")],["Why collect words rather than reversing individual characters?","The problem changes only word order, not the letters inside each word."])
+
+add(1004,"Return the longest consecutive sequence of ones after flipping at most k zeros.",{"nums":[1,1,1,0,0,0,1,1,1,1,0],"k":2},6,
+["k=0: find the longest existing run of ones.","If k covers all zeros, the entire array fits."],
+"Extend every start until the number of zeros exceeds k; keep the maximum valid length.",
+"Track zeros in a sliding window. Expand right, and while zeros exceed k, shrink left. Record valid window lengths.",
+"O(n²) time and O(1) auxiliary space.","O(n) time, O(1) auxiliary space.",
+'''
+def longestOnes(nums, k):
+    max_length = 0
+    for left in range(len(nums)):
+        zeros = 0
+        for right in range(left, len(nums)):
+            if nums[right] == 0:
+                zeros += 1
+            if zeros > k:
+                break
+            max_length = max(max_length, right - left + 1)
+    return max_length
+''','''
+def longestOnes(nums, k):
+    left = 0
+    zeros = 0
+    max_length = 0
+    for right, number in enumerate(nums):
+        if number == 0:
+            zeros += 1
+        while zeros > k:
+            if nums[left] == 0:
+                zeros -= 1
+            left += 1
+        max_length = max(max_length, right - left + 1)
+    return max_length
+''',[({"nums":[0,0,0],"k":1},1),({"nums":[1,0,1,1],"k":0},2)],["What is the window invariant?","After shrinking, the window contains at most k zeros, so flipping them makes it all ones."])

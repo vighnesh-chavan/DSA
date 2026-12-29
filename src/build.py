@@ -33,7 +33,7 @@ def run(code,args,id,trace=False):
             step={'line':line,'state':state}
             if id==42:step['counted']=sorted(counted)
             if event=='return':
-                step.update(done=True,result=clean(inputs['matrix'] if id==48 else arg),line=None)
+                step.update(done=True,result=clean(inputs[{48:"matrix",73:"matrix",283:"nums",88:"nums1",189:"nums"}[id]] if id in (48,73,283,88,189) else arg),line=None)
             elif re.match(r'^(if|elif|while) ',statement):
                 cond=statement.split(' # ')[0].rstrip(':').split(' ',1)[1]
                 try: step['condition']=bool(eval(cond,frame.f_globals,frame.f_locals))
@@ -45,7 +45,7 @@ def run(code,args,id,trace=False):
     if trace:sys.settrace(tracer)
     try: result=f(**inputs)
     finally:sys.settrace(None)
-    if id==48:result=inputs['matrix']
+    if id in (48,73,283,88,189):result=inputs[{48:'matrix',73:'matrix',283:'nums',88:'nums1',189:'nums'}[id]]
     return result,steps
 def filename(row):return f"{row['sheet'][0].lower()}-{row['serial']:02d}-{row['id']}.html"
 def shell(title,body,script=''):
