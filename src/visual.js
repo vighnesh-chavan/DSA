@@ -68,7 +68,7 @@ function lesson(data){
  let changed=Object.keys(state).filter(k=>JSON.stringify(state[k])!==JSON.stringify(prev[k])&&!Object.hasOwn(data.args,k));
  $("state").innerHTML=Object.entries(state).filter(([k,v])=>!Object.hasOwn(data.args,k)||JSON.stringify(v)!==JSON.stringify(data.args[k])).map(([k,v])=>'<div class="'+(changed.includes(k)?'changed':'')+'"><b>'+esc(k)+'</b><code>'+esc(show(v))+'</code></div>').join("")||'<div class="muted">Initial state — no local variables assigned yet.</div>';
  let line=step.line?code[step.line-1]:"";
- $("operation").innerHTML=step.done?'<b class="answer">Returned: '+esc(show(step.result))+'</b>':'<b>Next operation</b><p><code>'+esc(line?.trim()||"Initialize function")+'</code></p><p>'+esc(explain(line,step))+'</p>';
+ $("operation").innerHTML=step.done?'<b class="answer">Returned: '+esc(show(step.result))+'</b>':'<b>Next logic step</b><p><code>'+esc(line?.trim()||"Initialize function")+'</code></p><p>'+esc(data[mode].logic?.[step.line-1]||explain(line,step))+'</p>'+(step.condition!==undefined?'<p><b>Condition:</b> '+(step.condition?'true — follow this branch':'false — skip this branch / finish loop')+'</p>':'');
  $("change").textContent=pos===0?"Ready to execute the first statement.":changed.length?"Changed: "+changed.map(k=>k+" = "+show(state[k])).join(" · "):"No tracked variable changed on the previous statement.";
  $("traceCode").innerHTML=code.map((l,i)=>'<span class="trace-line '+(i+1===step.line?'active':'')+'"><span class="ln">'+(i+1)+'</span>'+esc(l)+'</span>').join("");
  let active=$("traceCode").querySelector(".active");if(active){let parent=$("traceCode");parent.scrollTop=Math.max(0,active.offsetTop-parent.offsetTop-parent.clientHeight/2)}
