@@ -1241,3 +1241,592 @@ def longestOnes(nums, k):
         max_length = max(max_length, right - left + 1)
     return max_length
 ''',[({"nums":[0,0,0],"k":1},1),({"nums":[1,0,1,1],"k":0},2)],["What is the window invariant?","After shrinking, the window contains at most k zeros, so flipping them makes it all ones."])
+
+add(303,"Support repeated inclusive range-sum queries on an immutable array.",{"nums":[-2,0,3,-5,2,-1],"queries":[[0,2],[2,5],[0,5]]},[1,-1,-3],
+["Single-element range returns that value.","Negative values do not change the prefix difference rule."],
+"Sum each requested range directly by visiting its values.",
+"Precompute prefix sums with an initial zero. For inclusive [left,right], subtract prefix[left] from prefix[right+1]. Each query then costs constant time.",
+"O(qn) worst-case query time, O(1) extra space excluding output; q queries, n values.","O(n) preprocessing, O(1) per query, O(n) space. Total O(n+q).",
+'''
+def sum_ranges(nums, queries):
+    answer = []
+    for left, right in queries:
+        current_sum = 0
+        for index in range(left, right + 1):
+            current_sum += nums[index]
+        answer.append(current_sum)
+    return answer
+''','''
+def sum_ranges(nums, queries):
+    prefix = [0]
+    for index, number in enumerate(nums):
+        prefix.append(prefix[-1] + number)
+    answer = []
+    for left, right in queries:
+        answer.append(prefix[right + 1] - prefix[left])
+    return answer
+''',[({"nums":[5],"queries":[[0,0]]},[5])],["Why keep prefix[0]=0?","It naturally handles a range starting at index zero without special cases."])
+
+add(268,"Find the sole missing integer from 0 through n, given n distinct values.",{"nums":[3,0,1]},2,
+["Missing number may be 0 or n.","Input values are distinct by guarantee."],
+"Check every candidate 0 through n against the list.",
+"XOR all indices and values along with n. Equal numbers cancel because x XOR x = 0 and 0 XOR x = x.",
+"O(n²) time, O(1) auxiliary space.","O(n) time, O(1) auxiliary space.",
+'''
+def missingNumber(nums):
+    for number in range(len(nums) + 1):
+        if number not in nums:
+            return number
+''','''
+def missingNumber(nums):
+    missing = len(nums)
+    for index, number in enumerate(nums):
+        missing ^= index ^ number
+    return missing
+''',[({"nums":[0,1]},2),({"nums":[1]},0)],["Why initialize with n?","The loop visits indices 0 to n-1, so n must also appear in the expected range."])
+
+add(680,"Determine if deleting at most one character can make s a palindrome.",{"s":"abca"},True,
+["Already a palindrome → True.","At the first mismatch either conflicting endpoint could be the removable character."],
+"Check the original string and every possible one-character deletion.",
+"Move two pointers inward. At the first mismatch, try skipping left or right and verify each remaining interval; no other deletion can repair that mismatch.",
+"O(n²) time, O(n) auxiliary space for candidate strings.","O(n) time, O(1) auxiliary space using index scans.",
+'''
+def validPalindrome(s):
+    if s == s[::-1]:
+        return True
+    for index in range(len(s)):
+        candidate = s[:index] + s[index + 1:]
+        if candidate == candidate[::-1]:
+            return True
+    return False
+''','''
+def validPalindrome(s):
+    left, right = 0, len(s) - 1
+    while left < right and s[left] == s[right]:
+        left += 1
+        right -= 1
+    if left >= right:
+        return True
+    for skip_left in (True, False):
+        low = left + int(skip_left)
+        high = right - int(not skip_left)
+        while low < high and s[low] == s[high]:
+            low += 1
+            high -= 1
+        if low >= high:
+            return True
+    return False
+''',[({"s":"aba"},True),({"s":"abc"},False)],["Why only check two deletion candidates?","The first mismatch must be fixed by deleting one of its conflicting endpoints."])
+
+add(383,"Determine whether ransomNote can be constructed using characters of magazine, each occurrence at most once.",{"ransomNote":"aa","magazine":"aab"},True,
+["Repeated letters require separate occurrences.","A shorter magazine cannot supply a longer note."],
+"Keep available magazine letters in a list and remove one matching occurrence for each note character.",
+"Count magazine characters, then consume a count for each required note character. Fail when none remains.",
+"O(mn) worst-case time due to scans/removals; O(m) extra space; m magazine length, n note length.","O(m+n) expected time, O(1) auxiliary space for lowercase alphabet.",
+'''
+def canConstruct(ransomNote, magazine):
+    available = list(magazine)
+    for index, char in enumerate(ransomNote):
+        if char not in available:
+            return False
+        available.remove(char)
+    return True
+''','''
+def canConstruct(ransomNote, magazine):
+    counts = {}
+    for char in magazine:
+        counts[char] = counts.get(char, 0) + 1
+    for index, char in enumerate(ransomNote):
+        if counts.get(char, 0) == 0:
+            return False
+        counts[char] -= 1
+    return True
+''',[({"ransomNote":"aa","magazine":"ab"},False),({"ransomNote":"a","magazine":"b"},False)],["Why decrease a count after each match?","An individual magazine character occurrence cannot be reused."])
+
+add(205,"Determine if two strings have a one-to-one character mapping preserving order.",{"s":"egg","t":"add"},True,
+["One source cannot map to two targets.","Two different source letters cannot map to one target."],
+"For each index compare equality relationships with all earlier positions.",
+"Maintain dictionaries in both directions. Any conflicting mapping invalidates the bijection.",
+"O(n²) time, O(1) auxiliary space.","O(n) expected time and O(u) extra space for u distinct characters.",
+'''
+def isIsomorphic(s, t):
+    if len(s) != len(t):
+        return False
+    for index in range(len(s)):
+        for other in range(index):
+            if (s[index] == s[other]) != (t[index] == t[other]):
+                return False
+    return True
+''','''
+def isIsomorphic(s, t):
+    if len(s) != len(t):
+        return False
+    forward = {}
+    backward = {}
+    for index, (source, target) in enumerate(zip(s,t)):
+        if source in forward and forward[source] != target:
+            return False
+        if target in backward and backward[target] != source:
+            return False
+        forward[source] = target
+        backward[target] = source
+    return True
+''',[({"s":"foo","t":"bar"},False),({"s":"ab","t":"aa"},False),({"s":"paper","t":"title"},True)],["What does the reverse map prevent?","It prevents two distinct source characters mapping to the same target."])
+
+add(724,"Find the leftmost index where the sum to its left equals the sum to its right.",{"nums":[1,7,3,6,5,6]},3,
+["An endpoint may be a pivot because the empty side sums to zero.","Return -1 if no pivot exists."],
+"Compute left and right sums for every index independently.",
+"Precompute total sum, then maintain a running left sum. Derive right sum as total-left-current.",
+"O(n²) time, O(n) temporary slice space.","O(n) time, O(1) auxiliary space.",
+'''
+def pivotIndex(nums):
+    for index in range(len(nums)):
+        left_sum = sum(nums[:index])
+        right_sum = sum(nums[index + 1:])
+        if left_sum == right_sum:
+            return index
+    return -1
+''','''
+def pivotIndex(nums):
+    total = sum(nums)
+    left_sum = 0
+    for index, number in enumerate(nums):
+        right_sum = total - left_sum - number
+        if left_sum == right_sum:
+            return index
+        left_sum += number
+    return -1
+''',[({"nums":[1,2,3]},-1),({"nums":[2,1,-1]},0)],["Why subtract the current number?","The pivot itself belongs to neither side."])
+
+add(26,"Remove duplicates from a sorted array in place and return the number k of distinct values; first k positions contain them.",{"nums":[0,0,1,1,1,2,2,3,3,4]},[5,[0,1,2,3,4]],
+["All equal → k=1.","Only the first k values matter; leftover slots are ignored."],
+"Collect distinct values separately, copy them to the prefix and return their count.",
+"Sorted order groups duplicates. Advance read through the array, writing only when a value differs from the last distinct value.",
+"O(n) time and O(n) auxiliary space.","O(n) time, O(1) auxiliary space.",
+'''
+def removeDuplicates(nums):
+    unique = []
+    for index, number in enumerate(nums):
+        if not unique or number != unique[-1]:
+            unique.append(number)
+    nums[:len(unique)] = unique
+    return len(unique)
+''','''
+def removeDuplicates(nums):
+    write = 1
+    for read in range(1,len(nums)):
+        if nums[read] != nums[write - 1]:
+            nums[write] = nums[read]
+            write += 1
+    return write
+''',[({"nums":[1,1,1]},[1,[1]]),({"nums":[1,2]},[2,[1,2]])],["Why compare to nums[write-1]?","It is the last retained distinct value, regardless of how many duplicates read skipped."])
+
+add(977,"Return a sorted array of the squares of a nondecreasing integer array.",{"nums":[-4,-1,0,3,10]},[0,1,9,16,100],
+["All negatives reverse their order when squared.","Zeros and equal absolute values are valid."],
+"Square every element, then sort.",
+"The largest absolute value of a sorted interval is at one endpoint. Compare the two squares and fill the result from the end.",
+"O(n log n) time and O(n) result/sorting storage.","O(n) time, O(1) auxiliary space excluding output.",
+'''
+def sortedSquares(nums):
+    squares = [number * number for number in nums]
+    squares.sort()
+    return squares
+''','''
+def sortedSquares(nums):
+    answer = [0] * len(nums)
+    left, right = 0, len(nums) - 1
+    for write in range(len(nums) - 1, -1, -1):
+        left_square = nums[left] ** 2
+        right_square = nums[right] ** 2
+        if left_square > right_square:
+            answer[write] = left_square
+            left += 1
+        else:
+            answer[write] = right_square
+            right -= 1
+    return answer
+''',[({"nums":[-7,-3,-1]},[1,9,49]),({"nums":[0]},[0])],["Why fill from the end?","The next value chosen is the largest remaining square."])
+
+add(392,"Determine if s is a subsequence of t, preserving order but not necessarily adjacency.",{"s":"abc","t":"ahbgdc"},True,
+["Empty s is always a subsequence.","A reversed occurrence order is not sufficient."],
+"Enumerate index combinations of t of the requested length and compare the selected characters.",
+"Scan t once, advancing the pointer into s only on a match. Taking the earliest possible match leaves the most room for remaining characters.",
+"O(C(m,n)·n) candidate work in worst case (m=|t|, n=|s|), O(n) temporary space.","O(m) time and O(1) auxiliary space.",
+'''
+def isSubsequence(s,t):
+    from itertools import combinations
+    for positions in combinations(range(len(t)),len(s)):
+        candidate = "".join(t[index] for index in positions)
+        if candidate == s:
+            return True
+    return False
+''','''
+def isSubsequence(s,t):
+    left = 0
+    for right, char in enumerate(t):
+        if left < len(s) and s[left] == char:
+            left += 1
+    return left == len(s)
+''',[({"s":"axc","t":"ahbgdc"},False),({"s":"","t":"abc"},True)],["Why is matching the earliest possible character safe?","It never eliminates a later position that could match the remaining subsequence."])
+
+add(643,"Find the maximum average among contiguous subarrays of exactly k values.",{"nums":[1,12,-5,-6,50,3],"k":4},12.75,
+["All-negative inputs must not initialize best to zero.","k=n produces the full-array average."],
+"Calculate the sum of every length-k slice independently.",
+"Compute the first window sum, then slide by subtracting the outgoing value and adding the incoming value. Since all lengths are k, compare sums and divide once.",
+"O(nk) time, O(k) temporary slice space.","O(n) time, O(1) auxiliary space.",
+'''
+def findMaxAverage(nums,k):
+    max_sum = sum(nums[:k])
+    for left in range(len(nums)-k+1):
+        right = left+k-1
+        current_sum = 0
+        for index in range(left,right+1):
+            current_sum += nums[index]
+        max_sum = max(max_sum,current_sum)
+    return max_sum/k
+''','''
+def findMaxAverage(nums,k):
+    current_sum = 0
+    for index in range(k):
+        current_sum += nums[index]
+    max_sum = current_sum
+    left = 0
+    for right in range(k,len(nums)):
+        current_sum += nums[right] - nums[left]
+        left += 1
+        max_sum = max(max_sum,current_sum)
+    return max_sum/k
+''',[({"nums":[-5,-2,-3],"k":2},-2.5),({"nums":[5],"k":1},5.0)],["Why can we compare sums without dividing every time?","Every candidate has the same positive length k."])
+
+add(647,"Count all palindromic substrings by their positions.",{"s":"aaa"},6,
+["Duplicate text in different locations counts separately.","Every individual character is a palindrome."],
+"Test every possible substring by comparing it with its reverse.",
+"Expand around every character and every gap. Each successful matched expansion adds exactly one distinct palindrome.",
+"O(n³) time, O(n) temporary slice space.","O(n²) time and O(1) auxiliary space.",
+'''
+def countSubstrings(s):
+    total = 0
+    for left in range(len(s)):
+        for right in range(left,len(s)):
+            candidate = s[left:right+1]
+            if candidate == candidate[::-1]:
+                total += 1
+    return total
+''','''
+def countSubstrings(s):
+    total = 0
+    for center in range(len(s)):
+        for offset in (0,1):
+            left,right = center,center+offset
+            while left >= 0 and right < len(s) and s[left] == s[right]:
+                total += 1
+                left -= 1
+                right += 1
+    return total
+''',[({"s":"abc"},3),({"s":"aba"},4)],["Why do we count each successful expansion?","Every expansion has a unique center and radius, hence a unique substring position."])
+
+add(523,"Check whether any contiguous subarray of length at least two has a sum divisible by positive k.",{"nums":[23,2,4,6,7],"k":6},True,
+["Adjacent zeros give sum zero, divisible by positive k.","Length one is insufficient even if its value is divisible by k."],
+"Try every start and extend end, checking length and divisibility.",
+"Equal prefix remainders imply their difference is a multiple of k. Store the earliest index for each remainder and require the distance to be at least two.",
+"O(n²) time, O(1) auxiliary space.","O(n) expected time, O(min(n,k)) space for remainder indices.",
+'''
+def checkSubarraySum(nums,k):
+    for left in range(len(nums)):
+        current_sum=0
+        for right in range(left,len(nums)):
+            current_sum += nums[right]
+            if right-left+1 >= 2 and current_sum % k == 0:
+                return True
+    return False
+''','''
+def checkSubarraySum(nums,k):
+    first_index={0:-1}
+    prefix_sum=0
+    for index,number in enumerate(nums):
+        prefix_sum += number
+        remainder=prefix_sum % k
+        if remainder in first_index:
+            if index-first_index[remainder] >= 2:
+                return True
+        else:
+            first_index[remainder]=index
+    return False
+''',[({"nums":[0,0],"k":1},True),({"nums":[1,2,3],"k":7},False)],["Why not replace earliest remainder indices?","The earliest occurrence gives the greatest distance and is best for the minimum-length constraint."])
+
+add(451,"Return characters sorted in descending order of their frequency; ties may appear in any order.",{"s":"tree"},"eetr",
+["Case-sensitive: A and a differ.","All characters may have equal frequency; any valid tie order works."],
+"Count frequencies and sort unique characters by decreasing count.",
+"Create frequency buckets indexed by counts and traverse from high to low, repeating each character its frequency times.",
+"O(n+u log u) expected time, O(n+u) space including output chunks; u distinct chars.","O(n) expected time, O(n) auxiliary space for buckets and output chunks.",
+'''
+def frequencySort(s):
+    counts={}
+    for char in s:
+        counts[char]=counts.get(char,0)+1
+    ranked=sorted(counts,key=counts.get,reverse=True)
+    return "".join(char*counts[char] for char in ranked)
+''','''
+def frequencySort(s):
+    counts={}
+    for index,char in enumerate(s):
+        counts[char]=counts.get(char,0)+1
+    buckets=[[] for _ in range(len(s)+1)]
+    for char,frequency in counts.items():
+        buckets[frequency].append(char)
+    answer=[]
+    for frequency in range(len(s),0,-1):
+        for char in buckets[frequency]:
+            answer.append(char*frequency)
+    return "".join(answer)
+''',[({"s":"cccaaa"},"cccaaa"),({"s":"a"},"a")],["Why are buckets bounded by n?","A character cannot appear more times than the string length."])
+
+add(16,"Return the sum of three distinct indices whose sum is closest to target.",{"nums":[-1,2,1,-4],"target":1},2,
+["Exactly three values: their sum is the answer.","An exact match can return immediately."],
+"Try all index triples and track the sum with smallest absolute error.",
+"Sort values, fix one index and use two pointers. When sum is below target, increase left; when above, decrease right. Track best before moving.",
+"O(n³) time and O(1) auxiliary space.","O(n²) time, O(n) auxiliary space for sorted copy.",
+'''
+def threeSumClosest(nums,target):
+    best=sum(nums[:3])
+    for first in range(len(nums)-2):
+        for left in range(first+1,len(nums)-1):
+            for right in range(left+1,len(nums)):
+                total=nums[first]+nums[left]+nums[right]
+                if abs(total-target)<abs(best-target):
+                    best=total
+    return best
+''','''
+def threeSumClosest(nums,target):
+    nums=sorted(nums)
+    best=sum(nums[:3])
+    for first in range(len(nums)-2):
+        left,right=first+1,len(nums)-1
+        while left<right:
+            total=nums[first]+nums[left]+nums[right]
+            if abs(total-target)<abs(best-target):
+                best=total
+            if total==target:
+                return total
+            if total<target:
+                left+=1
+            else:
+                right-=1
+    return best
+''',[({"nums":[0,0,0],"target":1},0),({"nums":[1,2,3,4],"target":9},9)],["Why update the best before moving a pointer?","The current candidate could be closest even though it is not an exact match."])
+
+add(986,"Return all intersections of two sorted lists of pairwise disjoint closed intervals.",{"firstList":[[0,2],[5,10],[13,23],[24,25]],"secondList":[[1,5],[8,12],[15,24],[25,26]]},[[1,2],[5,5],[8,10],[15,23],[24,24],[25,25]],
+["A single shared endpoint is a valid intersection.","An empty input yields no intersections."],
+"Compare every pair. The intersection begins at the later start and ends at the earlier end, if those bounds overlap.",
+"Compare current intervals and advance whichever finishes earlier. That interval cannot intersect any later interval on the other side because later intervals start beyond the other's end.",
+"O(mn) time, O(1) extra space excluding output.","O(m+n) time, O(1) extra space excluding output; m,n list lengths.",
+'''
+def intervalIntersection(firstList,secondList):
+    answer=[]
+    for left in range(len(firstList)):
+        for right in range(len(secondList)):
+            start=max(firstList[left][0],secondList[right][0])
+            end=min(firstList[left][1],secondList[right][1])
+            if start<=end:
+                answer.append([start,end])
+    return answer
+''','''
+def intervalIntersection(firstList,secondList):
+    left=right=0
+    answer=[]
+    while left<len(firstList) and right<len(secondList):
+        start=max(firstList[left][0],secondList[right][0])
+        end=min(firstList[left][1],secondList[right][1])
+        if start<=end:
+            answer.append([start,end])
+        if firstList[left][1]<secondList[right][1]:
+            left+=1
+        else:
+            right+=1
+    return answer
+''',[({"firstList":[],"secondList":[[1,2]]},[]),({"firstList":[[1,2]],"secondList":[[2,3]]},[[2,2]])],["Why advance the earlier ending interval?","It has no remaining overlap with later intervals in the opposite list."])
+
+add(18,"Return all unique quadruplets of values from distinct indices with sum target.",{"nums":[1,0,-1,0,-2,2],"target":0},[[-2,-1,1,2],[-2,0,0,2],[-1,0,0,1]],
+["Repeated values can form a valid quadruplet.","Do not emit duplicate value quadruplets."],
+"Enumerate every index quadruple; use a set of sorted tuples to remove duplicates.",
+"Sort once, fix the first two values and search remaining values using two pointers. Skip duplicate fixed values and duplicates after each match.",
+"O(n⁴) expected time; O(r) storage for unique results.","O(n³) time, O(n) temporary sorted copy excluding output.",
+'''
+def fourSum(nums,target):
+    answer=set()
+    for first in range(len(nums)):
+        for second in range(first+1,len(nums)):
+            for left in range(second+1,len(nums)):
+                for right in range(left+1,len(nums)):
+                    if nums[first]+nums[second]+nums[left]+nums[right]==target:
+                        answer.add(tuple(sorted([nums[first],nums[second],nums[left],nums[right]])))
+    return [list(item) for item in sorted(answer)]
+''','''
+def fourSum(nums,target):
+    nums=sorted(nums)
+    answer=[]
+    for first in range(len(nums)-3):
+        if first>0 and nums[first]==nums[first-1]:
+            continue
+        for second in range(first+1,len(nums)-2):
+            if second>first+1 and nums[second]==nums[second-1]:
+                continue
+            left,right=second+1,len(nums)-1
+            while left<right:
+                total=nums[first]+nums[second]+nums[left]+nums[right]
+                if total<target:
+                    left+=1
+                elif total>target:
+                    right-=1
+                else:
+                    answer.append([nums[first],nums[second],nums[left],nums[right]])
+                    left+=1
+                    right-=1
+                    while left<right and nums[left]==nums[left-1]:
+                        left+=1
+                    while left<right and nums[right]==nums[right+1]:
+                        right-=1
+    return answer
+''',[({"nums":[2,2,2,2,2],"target":8},[[2,2,2,2]]),({"nums":[1,2,3],"target":6},[])],["Why fix two values instead of three?","Two remaining sorted pointers search the last pair in linear time."])
+
+add(904,"Find the longest contiguous interval containing at most two distinct fruit types.",{"fruits":[1,2,3,2,2]},4,
+["All fruits of one type → full length.","A third type forces the left boundary to move."],
+"Try each start, extend until a third distinct type appears.",
+"Maintain a window with counts of fruit types. Add fruit at right; while more than two types remain, remove from left and delete zero-count keys.",
+"O(n²) time, O(1) set space (at most three types).","O(n) expected time, O(1) map space (at most three types).",
+'''
+def totalFruit(fruits):
+    max_length=0
+    for left in range(len(fruits)):
+        basket=set()
+        for right in range(left,len(fruits)):
+            basket.add(fruits[right])
+            if len(basket)>2:
+                break
+            max_length=max(max_length,right-left+1)
+    return max_length
+''','''
+def totalFruit(fruits):
+    counts={}
+    left=0
+    max_length=0
+    for right,fruit in enumerate(fruits):
+        counts[fruit]=counts.get(fruit,0)+1
+        while len(counts)>2:
+            outgoing=fruits[left]
+            counts[outgoing]-=1
+            if counts[outgoing]==0:
+                del counts[outgoing]
+            left+=1
+        max_length=max(max_length,right-left+1)
+    return max_length
+''',[({"fruits":[1,2,1]},3),({"fruits":[0,1,2,2]},3)],["Why delete zero-count keys?","The number of map keys represents distinct fruit types currently in the window."])
+
+add(918,"Find the maximum non-empty subarray sum in a circular array, using each element at most once.",{"nums":[5,-3,5]},10,
+["All-negative arrays must return the largest element, not zero.","Wrapping is optional; the entire array can be chosen."],
+"Start at every index and extend up to n positions using modulo indexing.",
+"Compute ordinary maximum and minimum subarray sums via Kadane. A wrapping maximum is total sum minus a contiguous minimum subarray, unless this removes the entire array (all-negative case).",
+"O(n²) time, O(1) auxiliary space.","O(n) time, O(1) auxiliary space.",
+'''
+def maxSubarraySumCircular(nums):
+    best=nums[0]
+    n=len(nums)
+    for left in range(n):
+        current_sum=0
+        for length in range(n):
+            right=(left+length)%n
+            current_sum+=nums[right]
+            best=max(best,current_sum)
+    return best
+''','''
+def maxSubarraySumCircular(nums):
+    current_max=current_min=0
+    max_sum=min_sum=nums[0]
+    total=0
+    for index,number in enumerate(nums):
+        current_max=max(number,current_max+number)
+        current_min=min(number,current_min+number)
+        max_sum=max(max_sum,current_max)
+        min_sum=min(min_sum,current_min)
+        total+=number
+    if max_sum<0:
+        return max_sum
+    return max(max_sum,total-min_sum)
+''',[({"nums":[-3,-2,-3]},-2),({"nums":[1,-2,3,-2]},3)],["Why exclude the all-negative wrapping formula?","Removing the entire array would leave an invalid empty subarray with sum zero."])
+
+add(8,"Parse a signed integer from the beginning of a string, skipping leading spaces and clamping to signed 32-bit range.",{"s":"   -42 words"},-42,
+["No digits after optional sign → 0.","Stop at the first non-digit.","Clamp outside [-2147483648,2147483647]."],
+"Scan leading spaces and sign, collect digit characters, convert the digit sequence while keeping the result clamped.",
+"Parse digit by digit into a bounded accumulator. Once the value would exceed the allowed magnitude, return the corresponding bound. This avoids storing digits or building an unbounded integer.",
+"O(n) time, O(n) auxiliary space for digits.","O(n) time, O(1) auxiliary space; n string length.",
+'''
+def myAtoi(s):
+    index=0
+    while index<len(s) and s[index]==" ":
+        index+=1
+    sign=1
+    if index<len(s) and s[index] in "+-":
+        sign=-1 if s[index]=="-" else 1
+        index+=1
+    digits=[]
+    while index<len(s) and "0"<=s[index]<="9":
+        digits.append(s[index])
+        index+=1
+    value=0
+    for digit in digits:
+        value=min(2**31,value*10+int(digit))
+    return max(-2**31,min(2**31-1,sign*value))
+''','''
+def myAtoi(s):
+    index=0
+    while index<len(s) and s[index]==" ":
+        index+=1
+    sign=1
+    if index<len(s) and s[index] in "+-":
+        sign=-1 if s[index]=="-" else 1
+        index+=1
+    limit=2**31 if sign<0 else 2**31-1
+    value=0
+    while index<len(s) and "0"<=s[index]<="9":
+        digit=ord(s[index])-ord("0")
+        if value>(limit-digit)//10:
+            return sign*limit
+        value=value*10+digit
+        index+=1
+    return sign*value
+''',[({"s":"words and 987"},0),({"s":"-91283472332"},-2147483648),({"s":"2147483648"},2147483647)],["Why check overflow before multiplying by ten?","It prevents exceeding the permitted magnitude, even in languages with fixed-width integers."])
+
+add(6,"Write characters in a zigzag across numRows and return the concatenation of its rows.",{"s":"PAYPALISHIRING","numRows":3},"PAHNAPLSIIGYIR",
+["One row returns the original string.","If rows exceed string length, each character occupies its own row."],
+"Simulate bouncing down and up through row buffers, then combine rows.",
+"Use the repeating zigzag cycle of length 2*numRows-2. Each row has a vertical position per cycle and interior rows also have a diagonal position. Read them directly without storing row buffers.",
+"O(n+r) time, O(n+r) storage for row buffers/output, r rows.","O(n+r) time, O(n) output buffer and O(1) auxiliary space excluding output; each character selected once.",
+'''
+def convert(s,numRows):
+    if numRows==1 or numRows>=len(s):
+        return s
+    rows=[[] for _ in range(numRows)]
+    row=0
+    direction=1
+    for index,char in enumerate(s):
+        rows[row].append(char)
+        if row==0:
+            direction=1
+        elif row==numRows-1:
+            direction=-1
+        row+=direction
+    return "".join("".join(chars) for chars in rows)
+''','''
+def convert(s,numRows):
+    if numRows==1 or numRows>=len(s):
+        return s
+    answer=[]
+    cycle=2*numRows-2
+    for row in range(numRows):
+        for index in range(row,len(s),cycle):
+            answer.append(s[index])
+            diagonal=index+cycle-2*row
+            if 0<row<numRows-1 and diagonal<len(s):
+                answer.append(s[diagonal])
+    return "".join(answer)
+''',[({"s":"ABC","numRows":1},"ABC"),({"s":"ABCD","numRows":2},"ACBD")],["Why skip diagonal positions in first and last rows?","Their diagonal index duplicates a vertical position in the current or neighboring cycle."])
