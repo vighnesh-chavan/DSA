@@ -88,10 +88,16 @@ function lesson(data){
  if(Array.isArray(state.palindrome))visual+=cells(state.palindrome,{row:state.left,col:state.right},"matrix",false);
  if(data.meta.id===1482&&state.day!==undefined)visual+='<div class="cells">'+data.args.bloomDay.map((x,i)=>'<div class="cell"><span class="value '+(x<=state.day?'window':'')+'">'+(x<=state.day?'✓':'·')+'</span><span class="index">'+x+'</span></div>').join('')+'</div><p>Candidate day '+state.day+' · ready flowers marked ✓</p>';
  if(data.meta.id===1011&&state.capacity!==undefined){let loads=[[]],load=0;for(const x of data.args.weights){if(load+x>state.capacity){loads.push([]);load=0}loads.at(-1).push(x);load+=x}visual+=loads.map((v,i)=>cells(v,{},"Day "+(i+1)+" · load "+v.reduce((a,b)=>a+b,0),false)).join("");}
- if(data.meta.id===51){let cols=state.path||state.cols||[],n=data.args.n;visual+='<div class="matrix" style="grid-template-columns:repeat('+n+',minmax(28px,1fr))">'+Array.from({length:n*n},(_,i)=>{let r=Math.floor(i/n),c=i%n;return '<span class="value '+(cols[r]===c?'selected':(r+c)%2?'window':'')+'">'+(cols[r]===c?'♛':'·')+'</span>'}).join('')+'</div>';}
+ if([51,52].includes(data.meta.id)){let cols=state.path||state.cols||[],n=data.args.n;visual+='<div class="matrix" style="grid-template-columns:repeat('+n+',minmax(28px,1fr))">'+Array.from({length:n*n},(_,i)=>{let r=Math.floor(i/n),c=i%n;return '<span class="value '+(cols[r]===c?'selected':(r+c)%2?'window':'')+'">'+(cols[r]===c?'♛':'·')+'</span>'}).join('')+'</div>';}
  if(data.meta.id===622&&Array.isArray(state.buffer)){const b=state.buffer,n=b.length,w=270,r=82;let out="";b.forEach((v,i)=>{let a=(i/n*2-.5)*Math.PI,x=w/2+r*Math.cos(a),y=w/2+r*Math.sin(a),active=i===state.front;out+='<circle cx="'+x+'" cy="'+y+'" r="24" fill="var(--raised)" stroke="'+(active?'var(--accent)':'var(--border)')+'" stroke-width="2"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle">'+esc(v??"·")+'</text><text x="'+x+'" y="'+(y+37)+'" text-anchor="middle" class="muted">'+i+'</text>'});visual+='<svg width="270" height="270" viewBox="0 0 270 270">'+out+'<text x="135" y="135" text-anchor="middle">Size '+state.size+'</text></svg>';}
+ if(Array.isArray(state.buys))visual+=heapView(state.buys,"Buy price max-heap",true);
+ if(Array.isArray(state.sells))visual+=heapView(state.sells,"Sell price min-heap");
+ if(Array.isArray(state.occupied))visual+=heapView(state.occupied,"Occupied chairs · departure times");
+ if(Array.isArray(state.available)&&data.meta.id===1942)visual+=heapView(state.available,"Available chair numbers");
+ if(Array.isArray(state.free))visual+=heapView(state.free,"Available room numbers");
+ if(Array.isArray(state.busy))visual+=heapView(state.busy,"Busy rooms · finish times");
  if(step.call_path)visual+=recursionView(step.call_path);
- if(Array.isArray(state.heap))visual+=heapView(state.heap,data.meta.id===973?"Max-heap of squared distances":data.meta.id===1046?"Max-heap of stones":"Min-heap",[973,1046].includes(data.meta.id));
+ if(Array.isArray(state.heap))visual+=heapView(state.heap,data.meta.id===973?"Max-heap of squared distances":[1046,2208].includes(data.meta.id)?"Max-heap":"Min-heap",[973,1046,2208].includes(data.meta.id));
  if(Array.isArray(state.lower))visual+=heapView(state.lower,"Lower half · max-heap",true);
  if(Array.isArray(state.upper))visual+=heapView(state.upper,"Upper half · min-heap");
  if(data.meta.id===875&&state.hours!==undefined)visual+='<div class="example">Candidate speed: <b>'+esc(state.speed??state.mid)+'</b> bananas/hour · Hours needed: <b>'+esc(state.hours)+'</b> / '+esc(data.args.h)+'</div>';

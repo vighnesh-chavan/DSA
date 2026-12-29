@@ -30,6 +30,9 @@ def prepare(id,args):
         head,nodes=chain(args['head']);pos=args.pop('pos')
         if nodes and pos>=0:nodes[-1].next=nodes[pos]
         args['head']=head
+    elif id==237:
+        head,nodes=chain(args["head"])
+        args={"node":nodes[args["index"]]}
     elif id==160:
         common,shared=chain(args.pop('common'))
         a,an=chain(args.pop('prefixA'));b,bn=chain(args.pop('prefixB'))

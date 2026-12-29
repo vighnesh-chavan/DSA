@@ -30,6 +30,8 @@ def run(code,args,id,trace=False):
         if id==138:return serialize_random(arg,original_count)
         if id==142:return ListNode.registry.index(arg) if arg else -1
         if id==876:return serialize_list(arg)
+        if id==237:return serialize_list(ListNode.registry[0])
+        if id==37:return inputs["board"]
         if id==160:
             if arg is None:return None
             def identities(head):
