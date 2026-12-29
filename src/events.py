@@ -110,6 +110,8 @@ def event_frames(id,kind,code,raw,args,lesson):
     lines=code.splitlines()
     frames=[{'state':copy.deepcopy(args),'title':'Start with the input','logic':lesson['brute_reason' if kind=='brute' else 'fast_reason'], 'phase':'start'}]
     if id==42:frames[0]['counted']=[]
+    if raw and 'graph' in raw[0]:
+        frames[0]['graph']=raw[0]['graph'];frames[0]['state']=copy.deepcopy(raw[0]['state'])
     best_pair=None
     for i,p in enumerate(raw[:-1]):
         line=lines[p['line']-1].strip() if p.get('line') else ''
@@ -117,7 +119,7 @@ def event_frames(id,kind,code,raw,args,lesson):
         matched=next((r for r in rules if norm.startswith(r[0])),None)
         if not matched:continue
         _,title,why=matched
-        is_decision=line.startswith(('if ','elif ','while '))
+        is_decision=line.startswith(('if ','elif ','while ','break'))
         take=p if is_decision else raw[i+1]
         state=copy.deepcopy(take['state'])
         # A few checkpoints have stale temporary scan coordinates unrelated to the
@@ -126,6 +128,8 @@ def event_frames(id,kind,code,raw,args,lesson):
             state.pop('scan_left',None);state.pop('scan_right',None)
         f={'state':state,'title':title,'logic':why,'phase':'action'}
         if is_decision and 'condition' in p:f['decision']=p['condition']
+        if 'graph' in take:f['graph']=take['graph']
+        if 'call_path' in take:f['call_path']=take['call_path']
         if id==42:f['counted']=take.get('counted',[])
         if id==11:
             l,r=state['left'],state['right'];h=args['height']
@@ -136,7 +140,7 @@ def event_frames(id,kind,code,raw,args,lesson):
         if id==42:
             idx=state.get('index',state.get('left') if 'left += 1' in (lines[raw[i+1]['line']-1] if raw[i+1].get('line') else '') else state.get('right'))
             f['logic']=f'At index {idx}, count {state.get("water",0)} newly measured unit(s). Running total: {state.get("total_water",0)}. '+why
-        if state_key(state)==state_key(frames[-1]['state']) and f.get('counted')==frames[-1].get('counted'):
+        if state_key(state)==state_key(frames[-1]['state']) and f.get('counted')==frames[-1].get('counted') and f.get('graph')==frames[-1].get('graph') and f.get('call_path')==frames[-1].get('call_path'):
             continue
         frames.append(f)
     # Fallback for future lessons without dedicated rules: coalesce into
@@ -154,6 +158,7 @@ def event_frames(id,kind,code,raw,args,lesson):
     finish=raw[-1]
     final={'state':copy.deepcopy(finish['state']),'phase':'finish','title':'Result','logic':'The search is complete; the best valid answer is shown.','done':True,'result':finish['result']}
     if id==42:final['counted']=finish.get('counted',[])
+    if 'graph' in finish:final['graph']=finish['graph']
     if id==11 and best_pair:
         final['bestPair']=best_pair
         final['state']['left'],final['state']['right']=best_pair
@@ -186,4 +191,30 @@ A.update({
 38:([R('next_term+=','Describe digit run','Append its run length and digit.'),R('term=next_term','Finish sequence term','Use the completed term as the next input.')],[R('pieces.append','Describe digit run','Store count followed by repeated digit.'),R('term="".join','Finish sequence term','Join all run descriptions to construct the next term.')]),
 2444:([R('ifminimum==minK','Check exact bounds','Count the interval only when its min and max equal the required values.')],[R('total+=max','Count valid beginnings','Count starts after the latest invalid value and no later than the earlier of the latest min and max indices.')]),
 273:([R('answer.extend(chunk_words','Translate number group','Read a nonzero three-digit chunk and attach its magnitude scale.')],[R('groups.append','Translate and store group','Convert the current three-digit group and attach its scale before moving to the next group.')]),
+})
+
+A.update({
+206:([R('nodes.append','Collect node reference','Remember the current original node before following the next arrow.'),R('nodes[index].next=','Reverse an arrow','Reconnect this node to its predecessor in the collected list.'),R('nodes[0].next=None','Finish the reversed tail','The old head becomes the last node and must point to null.')],[R('current.next=previous','Reverse current arrow','Save the original next reference, redirect the current node toward the already-reversed chain and then advance to the saved node.')]),
+141:([R('ifcurrentinseen','Inspect node identity','A previously visited reference proves the traversal has entered a cycle.'),R('seen.add','Remember node','Record the current node identity before following its next arrow.')],[R('ifslowisfast','Compare pointer positions','Slow moved one link and fast moved two; meeting at the same node proves a cycle.')]),
+20:([R('shortened=s.replace','Remove matched pairs','Reduce adjacent valid bracket pairs; unmatched or misnested brackets cannot all disappear.')],[R('stack.append','Push opener','An opening bracket must wait for its matching closer.'),R('stack.pop','Match and pop','The closer matches the topmost opener, so remove that pair.')]),
+19:([R('length+=','Count a node','Walk the whole list to determine its length.'),R('previous=previous.next','Locate predecessor','Move toward the node just before the requested deletion.'),R('previous.next=previous.next.next','Bypass target','Redirect the predecessor’s next arrow around the target.')],[R('fast=fast.next','Move fast pointer','Advance fast to create or preserve the n+1-link gap.'),R('slow=slow.next','Move both pointers','Keep the gap while moving toward the predecessor.'),R('slow.next=slow.next.next','Bypass target','Redirect slow’s next arrow around the target.')]),
+138:([R('copies.append','Create matching clone','Allocate a new node with the original value.'),R('copies[index].next=','Connect cloned next','Connect neighboring cloned nodes.'),R('copies[index].random=','Connect cloned random','Find the referenced original’s position and connect to its clone.')],[R('clones[current]=','Create identity mapping','Associate each original node with its separate copy.'),R('clone.random=','Connect both clone links','Map the original next and random references to cloned nodes.')]),
+146:([R('results.append','Complete cache operation','Maintain least-to-most-recent key order; a full cache evicts the oldest key.')],[R('results.append','Complete cache operation','Use the map for lookup and the linked list to move accessed nodes to MRU or remove the LRU.')]),
+155:([R('results.append','Complete stack operation','Push, pop, inspect the top or scan to find the minimum.')],[R('results.append','Complete stack operation','Synchronize the value stack and minimum-at-depth stack.')]),
+394:([R('s=s[:start]+decoded','Decode innermost group','Replace this complete group with its repeated decoded text.')],[R('stack.append','Save outer context','Opening a group saves its prefix and repeat count.'),R('current=prefix+current*repetition','Complete group','Repeat the decoded inner group and attach it to the saved prefix.'),R('current+=char','Add literal character','Include this letter in the active group.')]),
+})
+
+A.update({
+75:([R('counts[number]+=','Count a color','Record one occurrence of the selected color.'),R('nums[write]=','Fill next position','Write the next color in sorted order.')],[R('nums[low],nums[mid]=','Move zero left','Swap the zero into the left partition.'),R('nums[mid],nums[high]=','Move two right','Swap the two into the right partition; the incoming value still needs inspection.'),R('else:','Keep one in the middle','The current one is already in the middle partition; move the scan forward.')]),
+153:([R('best=min','Inspect candidate minimum','Compare this value with the smallest seen so far.')],[R('ifnums[mid]>nums[right]','Choose the remaining half','When the middle exceeds the right boundary, the minimum is to its right. Otherwise retain the middle and left half.')]),
+33:([R('ifnumber==target','Inspect selected value','Compare this number with the target.')],[R('ifnums[mid]==target','Inspect middle of search range','If not a match, use the sorted half to decide which half could contain the target.')]),
+875:([R('ifhours<=h','Evaluate eating speed','Sum hours for every pile and compare with the time limit.')],[R('ifhours<=h','Test middle speed','If all piles finish in time, retain this speed and search lower; otherwise search higher.')]),
+22:([R('break','Reject invalid candidate','The prefix has more closers than openers, so this string cannot be valid.'),R('ifbalance==0','Check completed candidate','A full candidate must end with no unmatched bracket.'),R('answer.append','Save valid combination','The completed candidate has balanced brackets and no invalid prefix.')],[R('ifopened<n','Consider another opener','An opener is legal only if fewer than n have been used.'),R('ifclosed<opened','Consider a closer','A closer is legal only when an unmatched opener remains.'),R('answer.append','Save balanced combination','This valid prefix has reached its required length.')]),
+78:([R('answer.append','Save selected subset','The mask selects one independent subset.')],[R('answer.append','Record current subset','Store a copy of this path, then explore extensions.'),R('path.pop','Backtrack','Remove the latest choice before exploring the next branch.')]),
+215:([R('ranked=','Sort by descending value','Position k−1 of this ordering is the kth largest.')],[R('heapq.heappush','Consider incoming element','Insert this value into the retained candidates.'),R('heapq.heappop','Discard smallest candidate','Remove the smallest so only the k largest values remain.')]),
+981:([R('answer=value','Remember eligible record','This timestamp is no later than the query, so it replaces the earlier answer.'),R('results.append','Complete requested operation','Store the result of this set or get.')],[R('ifrecords[mid][0]<=timestamp','Check middle timestamp','A usable timestamp may have a later usable neighbor; otherwise search earlier records.'),R('results.append','Complete requested operation','Save the set or get result.')]),
+23:([R('values.append','Collect next value','Read one node from the input lists.'),R('values.sort','Sort all values','Order all collected values before creating the result.'),R('tail.next=ListNode','Append next sorted node','Create and link the next node of the result.')],[R('heapq.heappush','Add next candidate head','Insert the smallest remaining head from an input list.'),R('tail.next=None','Append smallest node','Detach the selected head and attach it to the end of the merged list.')]),
+25:([R('nodes.append','Collect node reference','Remember the next original node.'),R('nodes[start:start+k]=','Reverse complete group','Reverse the order of the selected k references.'),R('nodes[index].next=','Rewire next arrow','Join this node to the next reference in the new order.'),R('nodes[-1].next=None','Terminate the list','The last reference points to null.')],[R('kth_node=kth_node.next','Check group length','Advance one node to confirm a full group exists before changing links.'),R('current.next=previous','Reverse arrow','Point the selected node toward its new successor.'),R('group_prev.next=kth_node','Reconnect group','Link the previous group to the newly reversed group.')]),
+295:([R('results.append','Process stream operation','Add the new value or sort and select the middle value(s).')],[R('results.append','Process stream operation','Rebalance the two heaps after an insertion, or read the root(s) for the median.')]),
+4:([R('merged.append','Choose smaller front','Append the smallest unmerged value.'),R('merged.extend','Append remaining values','One sequence is exhausted; append the other sequence’s sorted remainder.')],[R('ifleft1<=right2andleft2<=right1','Evaluate partition','Check both cross-array boundaries; if either crosses incorrectly, move the partition of the shorter array.')]),
 })

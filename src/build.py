@@ -3,6 +3,7 @@ from collections import deque
 from lessons import LESSONS
 from explain import walkthrough
 from events import event_frames
+from structures import ListNode, Node, LINK_IDS, LIST_RETURN_IDS, prepare, graph, serialize_list, serialize_random
 ROOT=pathlib.Path(__file__).parent
 roadmap=json.loads((ROOT/'roadmap.json').read_text())
 css=(ROOT/'style.css').read_text()
@@ -12,18 +13,28 @@ OUT.mkdir(exist_ok=True)
 def e(v): return html.escape(str(v))
 def dump(v): return json.dumps(v,ensure_ascii=False)
 def clean(v):
+    if isinstance(v,ListNode):return {"node":v.uid,"value":v.val}
     if isinstance(v,dict): return {str(k):clean(value) for k,value in v.items()}
     if isinstance(v,(list,tuple,deque)): return [clean(x) for x in v]
     if isinstance(v,set): return [clean(x) for x in sorted(v,key=repr)]
+    if isinstance(v,float) and not __import__("math").isfinite(v):return "+∞" if v>0 else "−∞"
     if isinstance(v,(str,int,float,bool,type(None))):return v
     return None
 def run(code,args,id,trace=False):
-    ns={};compiled=compile(code,'lesson.py','exec');exec(compiled,ns)
-    f=next(value for key,value in ns.items() if callable(value))
-    inputs=copy.deepcopy(args); steps=[]; counted=set(); previous=None
+    ns={"ListNode":ListNode,"Node":Node};compiled=compile(code,'lesson.py','exec');exec(compiled,ns)
+    f=next(value for key,value in ns.items() if callable(value) and key not in ("ListNode","Node"))
+    inputs=prepare(id,copy.deepcopy(args)) if id in LINK_IDS else copy.deepcopy(args); original_count=len(ListNode.registry) if id in LINK_IDS else 0; steps=[]; counted=set(); previous=None
+    def normalize(arg):
+        if id in LIST_RETURN_IDS:return serialize_list(arg)
+        if id==138:return serialize_random(arg,original_count)
+        if id in (26,27,443):return [arg,inputs["chars" if id==443 else "nums"][:arg]]
+        if id in (48,73,283,88,189,344,75):return inputs[{48:"matrix",73:"matrix",283:"nums",88:"nums1",189:"nums",344:"s",75:"nums"}[id]]
+        if id==78:return sorted(arg)
+        return arg
     def tracer(frame,event,arg):
         nonlocal previous
-        if frame.f_code!=f.__code__:return None
+        if frame.f_code.co_filename!='lesson.py':return None
+        if frame.f_code.co_name in ('<genexpr>','<listcomp>','<dictcomp>','<setcomp>'):return None
         if event in ('line','return'):
             state=clean({k:v for k,v in frame.f_locals.items() if k!='random'})
             line=frame.f_lineno; statement=code.splitlines()[line-1].strip()
@@ -35,11 +46,25 @@ def run(code,args,id,trace=False):
                 if idx is not None: counted.add(idx)
             step={'line':line,'state':state}
             if id==42:step['counted']=sorted(counted)
+            if id in LINK_IDS:step['graph']=graph()
+            if frame.f_code!=f.__code__:
+                call_path=[];walker=frame
+                while walker and walker.f_code.co_filename=='lesson.py':
+                    if walker.f_code!=f.__code__:
+                        details={k:v for k,v in walker.f_locals.items() if k in ('path','start','index','opened','closed','remaining','target','node','current','row','col')}
+                        call_path.append({'name':walker.f_code.co_name,'values':clean(details)})
+                    walker=walker.f_back
+                step['call_path']=list(reversed(call_path))
             if event=='return':
-                step.update(done=True,result=clean([arg,inputs["chars" if id==443 else "nums"][:arg]] if id in (26,27,443) else inputs[{48:"matrix",73:"matrix",283:"nums",88:"nums1",189:"nums",344:"s"}[id]] if id in (48,73,283,88,189,344) else arg),line=None)
+                step['line']=None
+                if frame.f_code==f.__code__:step.update(done=True,result=clean(normalize(arg)))
             elif re.match(r'^(if|elif|while) ',statement):
                 cond=statement.split(' # ')[0].rstrip(':').split(' ',1)[1]
-                try: step['condition']=bool(eval(cond,frame.f_globals,frame.f_locals))
+                try:
+                    import ast
+                    parsed=ast.parse(cond,mode='eval')
+                    if not any(isinstance(x,ast.Call) and not (isinstance(x.func,ast.Name) and x.func.id in ('len','min','max','abs','sum','all','any')) for x in ast.walk(parsed)):
+                        step['condition']=bool(eval(cond,frame.f_globals,frame.f_locals))
                 except Exception: pass
             if not steps or steps[-1]!=step:steps.append(step)
             previous={'statement':statement,'state':state}
@@ -48,8 +73,7 @@ def run(code,args,id,trace=False):
     if trace:sys.settrace(tracer)
     try: result=f(**inputs)
     finally:sys.settrace(None)
-    if id in (26,27,443):result=[result,inputs['chars' if id==443 else 'nums'][:result]]
-    if id in (48,73,283,88,189,344):result=inputs[{48:'matrix',73:'matrix',283:'nums',88:'nums1',189:'nums',344:'s'}[id]]
+    result=normalize(result)
     return result,steps
 def filename(row):return f"{row['sheet'][0].lower()}-{row['serial']:02d}-{row['id']}.html"
 def shell(title,body,script=''):

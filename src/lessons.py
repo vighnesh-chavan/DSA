@@ -3035,3 +3035,721 @@ def numberToWords(num):
         scale_index+=1
     return " ".join(reversed(groups))
 ''',[({"num":0},"Zero"),({"num":1000},"One Thousand"),({"num":100001},"One Hundred Thousand One")],["Why skip zero chunks?","They contribute no words or scale name in the English representation."])
+
+add(206,"Reverse a singly linked list and return its new head.",{"head":[1,2,3,4,5]},[5,4,3,2,1],
+["Empty list returns None.","One node remains its own head.","Save the next reference before changing a link."],
+"Collect original node references in a list, then connect them from the end toward the start.",
+"Traverse once using previous and current. Save current.next, redirect current.next to previous, then advance previous and current. At the end previous is the new head.",
+"O(n) time, O(n) auxiliary node-reference storage.","O(n) time and O(1) auxiliary space.",
+'''
+def reverseList(head):
+    nodes=[]
+    current=head
+    while current:
+        nodes.append(current)
+        current=current.next
+    if not nodes:
+        return None
+    for index in range(len(nodes)-1,0,-1):
+        nodes[index].next=nodes[index-1]
+    nodes[0].next=None
+    return nodes[-1]
+''','''
+def reverseList(head):
+    previous=None
+    current=head
+    while current:
+        next_node=current.next
+        current.next=previous
+        previous=current
+        current=next_node
+    return previous
+''',[({"head":[]},[]),({"head":[7]},[7]),({"head":[1,2]},[2,1])],["Why save next_node before reversing current.next?","Otherwise the original remaining chain becomes inaccessible."])
+
+add(141,"Detect whether a linked list contains a cycle. pos is the test fixture's zero-based tail connection, not a function parameter.",{"head":[3,2,0,-4],"pos":1},True,
+["pos=-1 means no cycle.","A single node may link to itself.","Compare node identity, not values."],
+"Visit nodes and store their references. Seeing a reference again proves a cycle.",
+"Use Floyd's slow and fast pointers. Slow advances one link per round, fast advances two. In a cycle, relative distance decreases by one modulo the cycle length until they meet; in a finite chain, fast reaches None.",
+"O(n) time and O(n) extra space.","O(n) time and O(1) extra space.",
+'''
+def hasCycle(head):
+    seen=set()
+    current=head
+    while current:
+        if current in seen:
+            return True
+        seen.add(current)
+        current=current.next
+    return False
+''','''
+def hasCycle(head):
+    slow=fast=head
+    while fast and fast.next:
+        slow=slow.next
+        fast=fast.next.next
+        if slow is fast:
+            return True
+    return False
+''',[({"head":[1,2],"pos":-1},False),({"head":[1],"pos":0},True),({"head":[],"pos":-1},False)],["Why must the pointers meet in a cycle?","Once both are inside, fast gains exactly one position relative to slow each round, modulo cycle length."])
+
+add(20,"Check whether opening and closing brackets are properly nested and matched.",{"s":"{[()]}"},True,
+["A closing bracket cannot precede its matching opener.","Odd lengths are invalid unless empty.","Mixed bracket types must close in reverse nesting order."],
+"Repeatedly remove adjacent matching pairs until no more reductions are possible. The string is valid exactly when it is empty.",
+"Use a stack of unmatched opening brackets. For each closing bracket, require the matching type at the top; then pop. The stack must be empty at the end.",
+"O(n²) worst-case time, O(n) extra string storage.","O(n) time and O(n) auxiliary stack space.",
+'''
+def isValid(s):
+    while s:
+        shortened=s.replace("()","").replace("[]","").replace("{}","")
+        if shortened==s:
+            return False
+        s=shortened
+    return True
+''','''
+def isValid(s):
+    pairs={")":"(","]":"[","}":"{"}
+    stack=[]
+    for index,char in enumerate(s):
+        if char in pairs:
+            if not stack or stack[-1]!=pairs[char]:
+                return False
+            stack.pop()
+        else:
+            stack.append(char)
+    return not stack
+''',[({"s":"([)]"},False),({"s":"()[]{}"},True),({"s":"("},False)],["Why use a stack?","The most recently opened unmatched bracket must be the first one closed."])
+
+add(19,"Remove the nth node from the end of a nonempty linked list and return its head.",{"head":[1,2,3,4,5],"n":2},[1,2,3,5],
+["n can equal the list length, so the head is removed.","A single-node list becomes empty.","A dummy node simplifies deletion of the head."],
+"Count nodes, then walk from a dummy node to the predecessor of the target and bypass it.",
+"Start fast and slow at a dummy. Move fast n+1 links ahead, then advance both until fast is None. Slow is the predecessor of the target; bypass its next node.",
+"O(n) time, O(1) auxiliary space; two passes.","O(n) time, O(1) auxiliary space; one coordinated traversal.",
+'''
+def removeNthFromEnd(head,n):
+    length=0
+    current=head
+    while current:
+        length+=1
+        current=current.next
+    dummy=ListNode(0,head)
+    previous=dummy
+    for index in range(length-n):
+        previous=previous.next
+    previous.next=previous.next.next
+    return dummy.next
+''','''
+def removeNthFromEnd(head,n):
+    dummy=ListNode(0,head)
+    fast=slow=dummy
+    for index in range(n+1):
+        fast=fast.next
+    while fast:
+        fast=fast.next
+        slow=slow.next
+    slow.next=slow.next.next
+    return dummy.next
+''',[({"head":[1],"n":1},[]),({"head":[1,2],"n":2},[2]),({"head":[1,2],"n":1},[1])],["Why move fast n+1 links from the dummy?","It makes slow stop immediately before the node being deleted when fast reaches None."])
+
+add(138,"Create a deep copy of a linked list with next and random references. Each test pair is [value, random-node index].",{"head":[[7,None],[13,0],[11,4],[10,2],[1,0]]},[[7,None],[13,0],[11,4],[10,2],[1,0]],
+["Random references may be null, self-referential or point backward/forward.","Copied links must refer only to copied nodes."],
+"Collect original and copied nodes in parallel lists. For every random reference, locate the original referenced node by a linear search and use the corresponding copied node.",
+"Create a map from each original node identity to its clone. In a second pass, set copy.next and copy.random using that map.",
+"O(n²) time from random-pointer index search, O(n) auxiliary space excluding cloned nodes.","O(n) expected time and O(n) auxiliary map space excluding clones.",
+'''
+def copyRandomList(head):
+    originals=[]
+    copies=[]
+    current=head
+    while current:
+        originals.append(current)
+        copies.append(Node(current.val))
+        current=current.next
+    for index,original in enumerate(originals):
+        if index+1<len(copies):
+            copies[index].next=copies[index+1]
+        if original.random:
+            copies[index].random=copies[originals.index(original.random)]
+    return copies[0] if copies else None
+''','''
+def copyRandomList(head):
+    clones={}
+    current=head
+    while current:
+        clones[current]=Node(current.val)
+        current=current.next
+    current=head
+    while current:
+        clone=clones[current]
+        clone.next=clones.get(current.next)
+        clone.random=clones.get(current.random)
+        current=current.next
+    return clones.get(head)
+''',[({"head":[]},[]),({"head":[[1,0]]},[[1,0]]),({"head":[[2,1],[2,0]]},[[2,1],[2,0]])],["Why map node identity rather than value?","Different nodes can contain the same value but have different references."])
+
+add(146,"Simulate LRU cache get/put operations with a fixed positive capacity; return one response per operation.",{"capacity":2,"operations":[["put",1,1],["put",2,2],["get",1],["put",3,3],["get",2],["put",4,4],["get",1],["get",3],["get",4]]},[None,None,1,None,-1,None,-1,3,4],
+["Getting an existing key makes it most recently used.","Updating an existing key must not evict another key.","A new key at full capacity evicts the least recently used key."],
+"Keep values in a dictionary and keys in an ordered list. Moving a key to the end may require a linear removal.",
+"Maintain a doubly linked list with LRU at the head and MRU at the tail; a hash map finds nodes by key. Unlink and append on access. Eviction removes the first real node. The operation driver exposes the data structures used by an LRUCache class.",
+"O(capacity) worst-case time per get/put due to list removal; O(capacity) storage.","O(1) expected time per get/put; O(capacity) storage.",
+'''
+def simulate_lru(capacity,operations):
+    values={}
+    order=[]
+    results=[]
+    for operation in operations:
+        action,key=operation[:2]
+        if action=="get":
+            if key not in values:
+                results.append(-1)
+                continue
+            order.remove(key)
+            order.append(key)
+            results.append(values[key])
+        else:
+            value=operation[2]
+            if key in values:
+                order.remove(key)
+            elif len(order)==capacity:
+                oldest=order.pop(0)
+                del values[oldest]
+            values[key]=value
+            order.append(key)
+            results.append(None)
+    return results
+''','''
+def simulate_lru(capacity,operations):
+    head,tail=ListNode("LRU"),ListNode("MRU")
+    head.next=tail
+    tail.prev=head
+    nodes={}
+    results=[]
+    def unlink(node):
+        node.prev.next=node.next
+        node.next.prev=node.prev
+        node.prev=node.next=None
+    def append(node):
+        previous=tail.prev
+        previous.next=node
+        node.prev=previous
+        node.next=tail
+        tail.prev=node
+    for operation in operations:
+        action,key=operation[:2]
+        if action=="get":
+            if key not in nodes:
+                results.append(-1)
+                continue
+            node=nodes[key]
+            unlink(node)
+            append(node)
+            results.append(node.val)
+        else:
+            value=operation[2]
+            if key in nodes:
+                node=nodes[key]
+                unlink(node)
+                node.val=value
+            else:
+                if len(nodes)==capacity:
+                    oldest=head.next
+                    unlink(oldest)
+                    del nodes[oldest.key]
+                node=ListNode(value)
+                node.key=key
+                nodes[key]=node
+            append(node)
+            results.append(None)
+    return results
+''',[({"capacity":1,"operations":[["put",1,5],["put",1,7],["get",1],["put",2,3],["get",1]]},[None,None,7,None,-1])],["Why combine a map and doubly linked list?","The map finds any node in constant expected time; the list moves or evicts that node without scanning."])
+
+add(155,"Support stack push, pop, top and getMin, returning one response per operation.",{"operations":[["push",-2],["push",0],["push",-3],["getMin"],["pop"],["top"],["getMin"]]},[None,None,None,-3,None,0,-2],
+["Duplicate minimum values must remain valid after one is popped.","Negative values need no special handling.","Test calls top/getMin/pop only when nonempty."],
+"Use a normal stack and scan its current elements to answer getMin.",
+"Store a second stack with the minimum at each depth. Push min(value, previous minimum); pop both stacks together.",
+"O(1) push/pop/top, O(n) getMin, O(n) storage.","O(1) all operations, O(n) storage.",
+'''
+def simulate_stack(operations):
+    stack=[]
+    results=[]
+    for operation in operations:
+        action=operation[0]
+        if action=="push":
+            stack.append(operation[1])
+            results.append(None)
+        elif action=="pop":
+            stack.pop()
+            results.append(None)
+        elif action=="top":
+            results.append(stack[-1])
+        else:
+            results.append(min(stack))
+    return results
+''','''
+def simulate_stack(operations):
+    stack=[]
+    min_stack=[]
+    results=[]
+    for operation in operations:
+        action=operation[0]
+        if action=="push":
+            value=operation[1]
+            stack.append(value)
+            min_stack.append(min(value,min_stack[-1]) if min_stack else value)
+            results.append(None)
+        elif action=="pop":
+            stack.pop()
+            min_stack.pop()
+            results.append(None)
+        elif action=="top":
+            results.append(stack[-1])
+        else:
+            results.append(min_stack[-1])
+    return results
+''',[({"operations":[["push",2],["push",2],["pop"],["getMin"]]},[None,None,None,2])],["Why store minima at every depth rather than only the current minimum?","Popping the current minimum may reveal the previous minimum, including duplicates."])
+
+add(394,"Decode a valid nested repetition string like 3[a2[c]].",{"s":"3[a2[c]]"},"accaccacc",
+["Multi-digit counts are possible.","Nested groups must decode inside-out.","Literal text outside a bracket remains in order."],
+"Repeatedly find the innermost opening bracket and its closing bracket, extract preceding count, and replace that group with repeated decoded text.",
+"Scan once keeping current string and count. On opening bracket, push the previous prefix and repetition; on closing bracket, pop and combine the decoded group.",
+"O(nL) conservative time for repeated scans/replacements, O(L) working space; L decoded length.","O(nL) conservative worst case with nested repeated string copies, O(n+L) space; each nesting level may copy output characters.",
+'''
+def decodeString(s):
+    while "[" in s:
+        left=s.rfind("[")
+        right=s.find("]",left)
+        start=left
+        while start>0 and s[start-1].isdigit():
+            start-=1
+        count=int(s[start:left])
+        decoded=s[left+1:right]*count
+        s=s[:start]+decoded+s[right+1:]
+    return s
+''','''
+def decodeString(s):
+    stack=[]
+    current=""
+    count=0
+    for index,char in enumerate(s):
+        if char.isdigit():
+            count=count*10+int(char)
+        elif char=="[":
+            stack.append((current,count))
+            current=""
+            count=0
+        elif char=="]":
+            prefix,repetition=stack.pop()
+            current=prefix+current*repetition
+        else:
+            current+=char
+    return current
+''',[({"s":"2[abc]3[cd]ef"},"abcabccdcdcdef"),({"s":"10[a]"},"aaaaaaaaaa")],["Why save the prefix when entering a bracket?","The decoded inner group must be appended to the text that appeared before it."])
+
+add(75,"Sort an array containing only 0, 1 and 2 in place.",{"nums":[2,0,2,1,1,0]},[0,0,1,1,2,2],
+["All equal values remain unchanged.","A swapped-in value from the right must still be examined."],
+"Count how many of each color occur, then overwrite the array with that many zeros, ones and twos.",
+"Use Dutch national flag boundaries: low is the next zero slot, mid is the current unknown value, high is the last unknown slot. Move zero left, two right, and advance over one.",
+"O(n) time, O(1) space; two passes.","O(n) time, O(1) space; one partition pass.",
+'''
+def sortColors(nums):
+    counts=[0,0,0]
+    for index,number in enumerate(nums):
+        counts[number]+=1
+    write=0
+    for color,count in enumerate(counts):
+        for step in range(count):
+            nums[write]=color
+            write+=1
+''','''
+def sortColors(nums):
+    low=mid=0
+    high=len(nums)-1
+    while mid<=high:
+        if nums[mid]==0:
+            nums[low],nums[mid]=nums[mid],nums[low]
+            low+=1
+            mid+=1
+        elif nums[mid]==2:
+            nums[mid],nums[high]=nums[high],nums[mid]
+            high-=1
+        else:
+            mid+=1
+''',[({"nums":[2,0,1]},[0,1,2]),({"nums":[1]},[1])],["Why not increment mid when swapping with high?","The value moved from high has not been examined yet."])
+
+add(153,"Find the minimum of a rotated sorted array of distinct integers.",{"nums":[3,4,5,1,2]},1,
+["An unrotated array has its minimum at index zero.","A one-element array returns that value."],
+"Scan all values and keep the smallest.",
+"Binary search. If mid exceeds the right endpoint, the minimum lies strictly to the right of mid. Otherwise mid may be the minimum, so retain mid and discard its right side.",
+"O(n) time, O(1) space.","O(log n) time, O(1) space.",
+'''
+def findMin(nums):
+    best=nums[0]
+    for index,number in enumerate(nums):
+        best=min(best,number)
+    return best
+''','''
+def findMin(nums):
+    left,right=0,len(nums)-1
+    while left<right:
+        mid=(left+right)//2
+        if nums[mid]>nums[right]:
+            left=mid+1
+        else:
+            right=mid
+    return nums[left]
+''',[({"nums":[11,13,15,17]},11),({"nums":[2,1]},1)],["Why retain mid when it is <= right?","Mid itself could be the minimum, so excluding it would be unsafe."])
+
+add(33,"Return the index of target in a rotated ascending array of distinct integers, or -1.",{"nums":[4,5,6,7,0,1,2],"target":0},4,
+["An absent target returns -1.","One-element input needs a direct comparison."],
+"Scan each index until the target matches.",
+"At least one half of the current interval is sorted. Check whether target falls in that half's value range; keep that half or search the other half.",
+"O(n) time and O(1) space.","O(log n) time and O(1) space.",
+'''
+def search(nums,target):
+    for index,number in enumerate(nums):
+        if number==target:
+            return index
+    return -1
+''','''
+def search(nums,target):
+    left,right=0,len(nums)-1
+    while left<=right:
+        mid=(left+right)//2
+        if nums[mid]==target:
+            return mid
+        if nums[left]<=nums[mid]:
+            if nums[left]<=target<nums[mid]:
+                right=mid-1
+            else:
+                left=mid+1
+        else:
+            if nums[mid]<target<=nums[right]:
+                left=mid+1
+            else:
+                right=mid-1
+    return -1
+''',[({"nums":[4,5,6,7,0,1,2],"target":3},-1),({"nums":[1],"target":1},0)],["Why can we discard half?","A sorted half has known min/max, so we can determine if target may lie within it."])
+
+add(875,"Find the smallest integer eating speed so all banana piles finish in h hours.",{"piles":[3,6,7,11],"h":8},4,
+["One pile consumes at least one hour.","When h equals number of piles, speed must equal the largest pile."],
+"Try every speed from 1 through the largest pile. Compute total hours as the sum of ceiling divisions; return first feasible speed.",
+"Feasibility is monotonic: any speed at least as large as a feasible speed is feasible. Binary search the smallest feasible speed.",
+"O(nM) time, O(1) space, M=max(piles).","O(n log M) time, O(1) space.",
+'''
+def minEatingSpeed(piles,h):
+    for speed in range(1,max(piles)+1):
+        hours=sum((pile+speed-1)//speed for pile in piles)
+        if hours<=h:
+            return speed
+''','''
+def minEatingSpeed(piles,h):
+    left,right=1,max(piles)
+    while left<right:
+        mid=(left+right)//2
+        hours=sum((pile+mid-1)//mid for pile in piles)
+        if hours<=h:
+            right=mid
+        else:
+            left=mid+1
+    return left
+''',[({"piles":[30,11,23,4,20],"h":5},30),({"piles":[30,11,23,4,20],"h":6},23)],["Why binary search the answer rather than array indices?","The answer domain is a range of speeds, and feasibility changes only from false to true."])
+
+add(22,"Generate every well-formed string containing n pairs of parentheses.",{"n":3},["((()))","(()())","(())()","()(())","()()()"],
+["An opening bracket cannot be closed before it is opened.","Exactly n opening and n closing brackets are required."],
+"Generate all length-2n strings of two bracket types and validate each using a balance counter.",
+"Backtrack only on valid prefixes: add an opener if fewer than n used; add a closer only if more openers than closers used.",
+"O(n·4^n) time, O(n) working space plus output.","O(n·Cₙ) output-sensitive time, Cₙ is nth Catalan number; O(n) recursion stack excluding output.",
+'''
+def generateParenthesis(n):
+    from itertools import product
+    answer=[]
+    for choices in product("()",repeat=2*n):
+        balance=0
+        for char in choices:
+            balance+=1 if char=="(" else -1
+            if balance<0:
+                break
+        else:
+            if balance==0:
+                answer.append("".join(choices))
+    return answer
+''','''
+def generateParenthesis(n):
+    answer=[]
+    def backtrack(path,opened,closed):
+        if len(path)==2*n:
+            answer.append(path)
+            return
+        if opened<n:
+            backtrack(path+"(",opened+1,closed)
+        if closed<opened:
+            backtrack(path+")",opened,closed+1)
+    backtrack("",0,0)
+    return answer
+''',[({"n":1},["()"]),({"n":2},["(())","()()"])],["Why can we prune closed>opened?","No future character can repair an invalid prefix that has already closed too many brackets."])
+
+add(78,"Return all subsets of a list of distinct integers.",{"nums":[1,2,3]},[[],[1],[1,2],[1,2,3],[1,3],[2],[2,3],[3]],
+["Include the empty subset.","Distinct input values ensure no duplicate subsets."],
+"Enumerate integer bitmasks from zero through 2^n−1; bit i decides whether to include nums[i].",
+"Backtrack from the current starting index. Record the current subset, then extend it with each remaining element in strictly increasing index order.",
+"O(n·2^n) time, O(n) working space excluding output.","O(n·2^n) output-size time, O(n) recursion stack/path excluding output.",
+'''
+def subsets(nums):
+    answer=[]
+    for mask in range(1<<len(nums)):
+        current=[]
+        for index,number in enumerate(nums):
+            if mask&(1<<index):
+                current.append(number)
+        answer.append(current)
+    return answer
+''','''
+def subsets(nums):
+    answer=[]
+    path=[]
+    def backtrack(start):
+        answer.append(path[:])
+        for index in range(start,len(nums)):
+            path.append(nums[index])
+            backtrack(index+1)
+            path.pop()
+    backtrack(0)
+    return answer
+''',[({"nums":[0]},[[],[0]]),({"nums":[]},[[]])],["Why copy path when storing a subset?","The same mutable list is later changed during backtracking; stored subsets must be independent."])
+
+add(215,"Find the kth largest element in an unsorted array, counting duplicates.",{"nums":[3,2,1,5,6,4],"k":2},5,
+["k=1 means maximum.","Duplicates are counted individually."],
+"Sort in descending order and select index k−1.",
+"Maintain a min-heap of at most k largest values seen. Push each element; if the heap grows beyond k, remove its smallest value. The root is the kth largest.",
+"O(n log n) time, O(n) copied sorted storage.","O(n log k) time, O(k) auxiliary space; O(n) when k=1.",
+'''
+def findKthLargest(nums,k):
+    ranked=sorted(nums,reverse=True)
+    return ranked[k-1]
+''','''
+def findKthLargest(nums,k):
+    import heapq
+    heap=[]
+    for index,number in enumerate(nums):
+        heapq.heappush(heap,number)
+        if len(heap)>k:
+            heapq.heappop(heap)
+    return heap[0]
+''',[({"nums":[3,2,3,1,2,4,5,5,6],"k":4},4),({"nums":[1],"k":1},1)],["Why the min-heap root?","After retaining the k largest values, the smallest of them is precisely the kth largest."])
+
+add(981,"Store timestamped values by key and query the latest value with timestamp <= query time.",{"operations":[["set","foo","bar",1],["get","foo",1],["get","foo",3],["set","foo","bar2",4],["get","foo",4],["get","foo",5]]},[None,"bar","bar",None,"bar2","bar2"],
+["A missing key returns an empty string.","Set timestamps are strictly increasing.","A query before the earliest timestamp returns an empty string."],
+"Store pairs of timestamp and value per key. For each get, scan until timestamps exceed the query.",
+"Because timestamps increase, append on set and binary search to find the rightmost timestamp not exceeding the query.",
+"Set O(1) amortized, get O(m), O(N) storage; m entries for key, N total entries.","Set O(1) amortized, get O(log m), O(N) storage.",
+'''
+def simulate_time_map(operations):
+    storage={}
+    results=[]
+    for operation in operations:
+        action,key=operation[:2]
+        if action=="set":
+            value,timestamp=operation[2:]
+            storage.setdefault(key,[]).append((timestamp,value))
+            results.append(None)
+        else:
+            timestamp=operation[2]
+            answer=""
+            for time,value in storage.get(key,[]):
+                if time>timestamp:
+                    break
+                answer=value
+            results.append(answer)
+    return results
+''','''
+def simulate_time_map(operations):
+    storage={}
+    results=[]
+    for operation in operations:
+        action,key=operation[:2]
+        if action=="set":
+            value,timestamp=operation[2:]
+            storage.setdefault(key,[]).append((timestamp,value))
+            results.append(None)
+        else:
+            timestamp=operation[2]
+            records=storage.get(key,[])
+            left,right=0,len(records)-1
+            answer=""
+            while left<=right:
+                mid=(left+right)//2
+                if records[mid][0]<=timestamp:
+                    answer=records[mid][1]
+                    left=mid+1
+                else:
+                    right=mid-1
+            results.append(answer)
+    return results
+''',[({"operations":[["get","x",1],["set","x","a",3],["get","x",2],["get","x",4]]},["",None,"","a"])],["Why search right after finding a usable timestamp?","A later timestamp may still be <= the query, and the latest one is required."])
+
+add(23,"Merge k sorted linked lists into one sorted list.",{"lists":[[1,4,5],[1,3,4],[2,6]]},[1,1,2,3,4,4,5,6],
+["Some or all input lists can be empty.","Equal-valued nodes are distinct references."],
+"Collect every node value, sort the values and create a merged linked list.",
+"Keep the head of each nonempty list in a min-heap. Pop the smallest node, append it, and push its next node; a tie-break serial avoids comparing node objects.",
+"O(N log N) time, O(N) auxiliary value list plus new nodes.","O(N log k) time, O(k) auxiliary heap. N is total nodes, k lists.",
+'''
+def mergeKLists(lists):
+    values=[]
+    for head in lists:
+        current=head
+        while current:
+            values.append(current.val)
+            current=current.next
+    values.sort()
+    dummy=ListNode(0)
+    tail=dummy
+    for value in values:
+        tail.next=ListNode(value)
+        tail=tail.next
+    return dummy.next
+''','''
+def mergeKLists(lists):
+    import heapq
+    heap=[]
+    serial=0
+    for head in lists:
+        if head:
+            heapq.heappush(heap,(head.val,serial,head))
+            serial+=1
+    dummy=ListNode(0)
+    tail=dummy
+    while heap:
+        _,_,node=heapq.heappop(heap)
+        next_node=node.next
+        tail.next=node
+        tail=node
+        tail.next=None
+        if next_node:
+            heapq.heappush(heap,(next_node.val,serial,next_node))
+            serial+=1
+    return dummy.next
+''',[({"lists":[]},[]),({"lists":[[],[1],[]]},[1])],["Why only push one head per list?","Each list is sorted, so its smallest remaining node is always at its head."])
+
+add(25,"Reverse nodes in groups of k; leave a trailing group shorter than k unchanged.",{"head":[1,2,3,4,5],"k":2},[2,1,4,3,5],
+["k=1 leaves the list unchanged.","A final incomplete group must not be reversed.","Reverse actual node links, not values."],
+"Collect node references, reverse each complete slice of k references, then reconnect in order.",
+"Use a dummy and group_prev. Find the kth node before modifying links; save group_next. Reverse this group so its tail points to group_next, then reconnect group_prev and advance.",
+"O(n) time, O(n) auxiliary references.","O(n) time, O(1) extra space.",
+'''
+def reverseKGroup(head,k):
+    nodes=[]
+    current=head
+    while current:
+        nodes.append(current)
+        current=current.next
+    for start in range(0,len(nodes)-k+1,k):
+        nodes[start:start+k]=reversed(nodes[start:start+k])
+    for index in range(len(nodes)-1):
+        nodes[index].next=nodes[index+1]
+    if nodes:
+        nodes[-1].next=None
+    return nodes[0] if nodes else None
+''','''
+def reverseKGroup(head,k):
+    dummy=ListNode(0,head)
+    group_prev=dummy
+    while True:
+        kth_node=group_prev
+        for index in range(k):
+            kth_node=kth_node.next
+            if not kth_node:
+                return dummy.next
+        group_next=kth_node.next
+        previous=group_next
+        current=group_prev.next
+        while current is not group_next:
+            next_node=current.next
+            current.next=previous
+            previous=current
+            current=next_node
+        old_start=group_prev.next
+        group_prev.next=kth_node
+        group_prev=old_start
+''',[({"head":[1,2,3,4,5],"k":3},[3,2,1,4,5]),({"head":[1],"k":1},[1])],["Why locate the kth node before reversing?","If fewer than k nodes remain, the group must stay exactly as it is."])
+
+add(295,"Maintain a data stream and return the median whenever requested.",{"operations":[["addNum",1],["addNum",2],["findMedian"],["addNum",3],["findMedian"]]},[None,None,1.5,None,2],
+["Even count median is the average of two center values.","Duplicate and negative numbers are valid."],
+"Keep a list of observed values. Sort it whenever median is requested.",
+"Maintain a max-heap for the smaller half (store negatives) and a min-heap for the larger half; rebalance so smaller has equal size or one extra. The median is the root or the mean of roots.",
+"Add O(1) amortized, median O(n log n), O(n) storage.","Add O(log n), median O(1), O(n) storage.",
+'''
+def simulate_median(operations):
+    values=[]
+    results=[]
+    for operation in operations:
+        if operation[0]=="addNum":
+            values.append(operation[1])
+            results.append(None)
+        else:
+            ranked=sorted(values)
+            mid=len(ranked)//2
+            results.append(ranked[mid] if len(ranked)%2 else (ranked[mid-1]+ranked[mid])/2)
+    return results
+''','''
+def simulate_median(operations):
+    import heapq
+    lower=[]
+    upper=[]
+    results=[]
+    for operation in operations:
+        if operation[0]=="addNum":
+            number=operation[1]
+            heapq.heappush(lower,-number)
+            heapq.heappush(upper,-heapq.heappop(lower))
+            if len(upper)>len(lower):
+                heapq.heappush(lower,-heapq.heappop(upper))
+            results.append(None)
+        elif len(lower)>len(upper):
+            results.append(-lower[0])
+        else:
+            results.append((-lower[0]+upper[0])/2)
+    return results
+''',[({"operations":[["addNum",-2],["findMedian"],["addNum",-1],["findMedian"]]},[None,-2,None,-1.5])],["Why rebalance the heaps?","Their sizes must differ by at most one so their roots represent the middle value(s)."])
+
+add(4,"Find the median of two sorted arrays; at least one is nonempty.",{"nums1":[1,3],"nums2":[2]},2,
+["One array may be empty.","For even total length, average the two central elements."],
+"Merge the two sorted sequences then compute the middle value(s).",
+"Binary search the partition of the shorter array. The left combined half contains (m+n+1)//2 elements. A partition is valid when each left boundary is <= the opposite right boundary.",
+"O(m+n) time and O(m+n) merged storage.","O(log min(m,n)) time (or O(1) when one is empty), O(1) space.",
+'''
+def findMedianSortedArrays(nums1,nums2):
+    merged=[]
+    left=right=0
+    while left<len(nums1) and right<len(nums2):
+        if nums1[left]<=nums2[right]:
+            merged.append(nums1[left])
+            left+=1
+        else:
+            merged.append(nums2[right])
+            right+=1
+    merged.extend(nums1[left:])
+    merged.extend(nums2[right:])
+    mid=len(merged)//2
+    return merged[mid] if len(merged)%2 else (merged[mid-1]+merged[mid])/2
+''','''
+def findMedianSortedArrays(nums1,nums2):
+    if len(nums1)>len(nums2):
+        nums1,nums2=nums2,nums1
+    m,n=len(nums1),len(nums2)
+    half=(m+n+1)//2
+    left,right=0,m
+    while left<=right:
+        cut1=(left+right)//2
+        cut2=half-cut1
+        left1=nums1[cut1-1] if cut1 else -float("inf")
+        right1=nums1[cut1] if cut1<m else float("inf")
+        left2=nums2[cut2-1] if cut2 else -float("inf")
+        right2=nums2[cut2] if cut2<n else float("inf")
+        if left1<=right2 and left2<=right1:
+            if (m+n)%2:
+                return max(left1,left2)
+            return (max(left1,left2)+min(right1,right2))/2
+        if left1>right2:
+            right=cut1-1
+        else:
+            left=cut1+1
+''',[({"nums1":[1,2],"nums2":[3,4]},2.5),({"nums1":[],"nums2":[1]},1)],["Why binary search the shorter array?","It minimizes iterations and ensures a complementary partition exists in the other array."])

@@ -24,6 +24,47 @@ function waterChart(a,state,id,step){
  });
  return '<div class="scroller"><svg class="chart" viewBox="0 0 '+w+' 255" role="img" aria-label="Elevation bars, water and pointer positions">'+out+'<path d="M15 '+base+' H'+(w-15)+'" stroke="var(--border)"/></svg></div><div class="water-legend"><span><i class="swatch" style="background:var(--wall)"></i>Elevation / wall</span><span><i class="swatch" style="background:var(--water)"></i>'+(id===42?'Physically trapped water':'Current container')+'</span>'+(id===42?'<span><i class="swatch" style="background:var(--counted)"></i>Counted water</span>':'')+'</div>';
 }
+function nodeGraph(nodes,state,prior){
+ const n=nodes.length,w=Math.max(350,n*83+25),base=106,h=255;
+ const pos=Object.fromEntries(nodes.map((v,i)=>[v.id,42+i*83]));
+ const old=Object.fromEntries((prior||[]).map(x=>[x.id,x]));
+ const pointers={};
+ for(const [k,v] of Object.entries(state))if(v&&typeof v==="object"&&v.node){(pointers[v.node]??=[]).push(k)}
+ let out='<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--accent)"/></marker><marker id="ran" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--green)"/></marker></defs>';
+ for(const node of nodes){
+   let x=pos[node.id];
+   for(const kind of ["next","prev","random"]){
+     let to=node[kind],tx=pos[to];if(tx===undefined)continue;
+     let random=kind==="random",prev=kind==="prev",stroke=random?"var(--green)":prev?"var(--muted)":"var(--accent)",dash=random?' stroke-dasharray="5 4"':"",d="";
+     if(x===tx)d="M"+(x-8)+" "+(base-19)+" C"+(x-35)+" "+(base-65)+","+(x+35)+" "+(base-65)+","+(x+8)+" "+(base-19);
+     else if(!random&&!prev&&tx>x&&tx-x<=84)d="M"+(x+27)+" "+base+" L"+(tx-27)+" "+base;
+     else if(random||prev||tx>x)d="M"+x+" "+(base-20)+" Q"+((x+tx)/2)+" "+(base-35-Math.min(50,Math.abs(x-tx)*.20))+" "+tx+" "+(base-20);
+     else d="M"+x+" "+(base+20)+" Q"+((x+tx)/2)+" "+(base+40+Math.min(46,Math.abs(x-tx)*.14))+" "+tx+" "+(base+20);
+     out+='<path d="'+d+'" fill="none" stroke="'+stroke+'" stroke-width="2" marker-end="url(#'+(random?'ran':'arr')+')"'+dash+'><title>'+esc(node.id+" "+kind+" → "+to)+'</title></path>';
+   }
+ }
+ for(const node of nodes){
+   let x=pos[node.id],active=(pointers[node.id]||[]),changed=old[node.id]&&JSON.stringify(old[node.id])!==JSON.stringify(node);let label="key" in node?node.key+": "+node.value:node.value;
+   out+='<rect x="'+(x-27)+'" y="'+(base-20)+'" width="54" height="40" rx="9" fill="var(--raised)" stroke="'+(changed?'var(--green)':active.length?'var(--accent)':'var(--border)')+'" stroke-width="'+(active.length||changed?3:1)+'"/><text x="'+x+'" y="'+(base+5)+'" font-weight="700" text-anchor="middle">'+esc(label)+'</text><text x="'+x+'" y="'+(base+34)+'" text-anchor="middle" class="muted">'+esc(node.id)+'</text>';
+   active.slice(0,4).forEach((p,j)=>out+='<text x="'+x+'" y="'+(base+59+j*14)+'" text-anchor="middle" fill="var(--accent)" font-size="10" font-weight="650">'+esc(p)+'</text>');
+   if(!node.next)out+='<text x="'+x+'" y="'+(base-28)+'" text-anchor="middle" class="muted" font-size="10">next: null</text>';
+ }
+ return '<div class="muted">Linked nodes · arrows show real references</div><div class="scroller"><svg class="node-graph" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Linked nodes and their pointer arrows">'+out+'</svg></div><p class="muted">Blue: next link · dashed green: random link · gray: previous link. Green outline: changed node.</p>';
+}
+function heapView(values,label,negate=false){
+ let a=values.map(x=>Array.isArray(x)?x[0]:negate?-x:x),n=a.length;
+ if(!n)return '<div class="muted">'+esc(label)+' · empty</div>';
+ let depth=Math.floor(Math.log2(n))+1,w=Math.max(270,2**(depth-1)*58),h=depth*65+28;
+ const xy=i=>{let d=Math.floor(Math.log2(i+1)),k=i-(2**d-1);return [w*(k+.5)/2**d,28+d*65]};
+ let out='';
+ a.forEach((v,i)=>{if(i){let [x,y]=xy(i),[px,py]=xy((i-1)>>1);out+='<path d="M'+px+' '+py+' L'+x+' '+y+'" stroke="var(--border)" stroke-width="2"/>'}});
+ a.forEach((v,i)=>{let [x,y]=xy(i);out+='<circle cx="'+x+'" cy="'+y+'" r="21" fill="var(--raised)" stroke="'+(i?'var(--border)':'var(--accent)')+'" stroke-width="2"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" font-weight="700">'+esc(v)+'</text>'});
+ return '<div class="muted">'+esc(label)+' · root: '+esc(a[0])+'</div><div class="scroller"><svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(label)+'">'+out+'</svg></div>';
+}
+function recursionView(path){
+ if(!path?.length)return '';
+ return '<div class="muted">Active recursive choices (root → current call)</div><div class="recursion-view">'+path.map((f,i)=>'<div class="recursion-level" style="margin-left:'+Math.min(i,6)*12+'px"><span class="muted">Depth '+i+'</span> <b>'+esc(Object.entries(f.values).map(([k,v])=>k.replace(/_/g," ")+": "+show(v)).join(" · "))+'</b></div>').join('')+'</div>';
+}
 function lesson(data){
  let mode="brute",pos=0,trace;let inspected=5;const windowed=/Sliding Window/.test(data.meta.type)||[3,424,209,76].includes(data.meta.id);
  function render(){
@@ -32,9 +73,15 @@ function lesson(data){
  $("step").textContent="Step "+(pos+1)+" of "+trace.length;$("progress").value=pos;$("progress").max=Math.max(1,trace.length-1);
  $("prev").disabled=pos===0;$("next").disabled=pos===trace.length-1;
  let visual="";
- if(data.meta.id===42||data.meta.id===11)visual=waterChart(data.args.height,state,data.meta.id,step);
+ if(step.graph && step.graph.length)visual=nodeGraph(step.graph,state,trace[pos-1]?.graph);
+ else if(data.meta.id===42||data.meta.id===11)visual=waterChart(data.args.height,state,data.meta.id,step);
  else if(data.meta.id===380){visual=cells(state.values||[],state,"Dense values list",false)+cells(data.args.operations,state,"Operation sequence",false);}
- else for(let [key,value] of Object.entries(data.args)){if(Array.isArray(value)||typeof value==="string")visual+=cells(state[key]??value,state,key,windowed&&key!=="t");}
+ else for(let [key,value] of Object.entries(data.args)){if(Array.isArray(value)||typeof value==="string")visual+=cells(state[key]??value,data.meta.id===875?{}:state,key,(windowed||[33,153].includes(data.meta.id))&&key!=="t");}
+ if(step.call_path)visual+=recursionView(step.call_path);
+ if(Array.isArray(state.heap))visual+=heapView(state.heap,"Min-heap");
+ if(Array.isArray(state.lower))visual+=heapView(state.lower,"Lower half · max-heap",true);
+ if(Array.isArray(state.upper))visual+=heapView(state.upper,"Upper half · min-heap");
+ if(data.meta.id===875&&state.hours!==undefined)visual+='<div class="example">Candidate speed: <b>'+esc(state.speed??state.mid)+'</b> bananas/hour · Hours needed: <b>'+esc(state.hours)+'</b> / '+esc(data.args.h)+'</div>';
  if(data.meta.id===42)visual+='<label for="waterIndex">Inspect index</label> <select id="waterIndex">'+data.args.height.map((v,i)=>'<option value="'+i+'" '+(i===inspected?'selected':'')+'>'+i+'</option>').join('')+'</select><p id="waterDetail"></p><div class="example"><b>Physical total:</b> '+data.args.height.reduce((sum,h,i,a)=>sum+Math.min(Math.max(...a.slice(0,i+1)),Math.max(...a.slice(i)))-h,0)+' units · <b>Counted:</b> '+(state.total_water??0)+' units. Each blue band shows its real trapped volume.</div>';
  if(data.meta.id===11&&Number.isInteger(state.left)&&Number.isInteger(state.right)&&state.left<state.right){let width=state.right-state.left,lim=Math.min(data.args.height[state.left],data.args.height[state.right]);visual+='<div class="example">Current walls: width '+width+' × limiting height '+lim+' = <b>'+width*lim+'</b>. Best recorded: '+(state.max_area||0)+'</div>'}
  if(step.done)visual+='<div class="example answer"><b>Final answer: </b>'+esc(show(step.result))+'</div>';
@@ -44,12 +91,13 @@ function lesson(data){
  let changed=Object.keys(state).filter(k=>JSON.stringify(state[k])!==JSON.stringify(prev[k])&&!Object.hasOwn(data.args,k));
  const human=k=>k.replace(/_/g," ");
  let working=Object.entries(state).filter(([k,v])=>!Object.hasOwn(data.args,k)||JSON.stringify(v)!==JSON.stringify(data.args[k])).filter(([k,v])=>v!==null&&!["m","n","delta_row","delta_col","original","directions"].includes(k));
- function mini(v){
+ function mini(v,k){
+   if(Array.isArray(v) && ["stack","min_stack"].includes(k))return '<div class="stack-top">TOP</div><div class="stack-view">'+[...v].reverse().map(x=>'<span>'+esc(show(x))+'</span>').join("")+'</div>';
    if(Array.isArray(v)) return '<div class="mini-list">'+v.map(x=>'<span>'+esc(typeof x==="string"?x:show(x))+'</span>').join("")+'</div>';
    if(v && typeof v==="object")return '<div class="mini-map">'+Object.entries(v).map(([k,v])=>'<span><b>'+esc(k)+'</b><i>'+esc(show(v))+'</i></span>').join("")+'</div>';
    return '<span class="metric">'+esc(show(v))+'</span>';
  }
- $("state").innerHTML=working.map(([k,v])=>'<div class="'+(changed.includes(k)?'changed':'')+'"><b>'+esc(human(k))+'</b>'+mini(v)+'</div>').join("")||'<div class="muted">Ready: the original input is shown above.</div>';
+ $("state").innerHTML=working.map(([k,v])=>'<div class="'+(changed.includes(k)?'changed':'')+'"><b>'+esc(human(k))+'</b>'+mini(v,k)+'</div>').join("")||'<div class="muted">Ready: the original input is shown above.</div>';
  $("operation").innerHTML=step.done?'<b class="answer">Result: '+esc(show(step.result))+'</b><p>'+esc(step.logic)+'</p>':'<b>'+esc(step.title)+'</b><p>'+esc(step.logic)+'</p>';
  $("change").textContent=step.phase==="start"?"Choose Next to see the first algorithm action.":step.done?"Completed — the answer is visible above.":step.decision!==undefined?("Decision: "+(step.decision?"condition met":"condition not met")):"";
 
