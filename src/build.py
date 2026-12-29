@@ -39,7 +39,7 @@ def run(code,args,id,trace=False):
             return out
         if id in TREE_RETURN_IDS:return serialize_tree(arg)
         if id==733:return arg
-        if id in (236,235,700):return arg.val if arg else None
+        if id in (236,235):return arg.val if arg else None
         if id==133:return serialize_graph(arg,original_count)
         if id==138:return serialize_random(arg,original_count)
         if id==142:return ListNode.registry.index(arg) if arg else -1

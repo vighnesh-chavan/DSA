@@ -100,14 +100,18 @@ function graphLesson(data,state){
  else if(id===743){labels=Array.from({length:a.n},(_,i)=>i+1);edges=a.times;directed=true}
  else if(id===787){labels=Array.from({length:a.n},(_,i)=>i);edges=a.flights;directed=true}
  else if(id===797){labels=a.graph.map((_,i)=>i);edges=a.graph.flatMap((ns,u)=>ns.map(v=>[u,v]));directed=true}
+ else if(id===886){labels=Array.from({length:a.n},(_,i)=>i+1);edges=a.dislikes}
+ else if(id===841){labels=a.rooms.map((_,i)=>i);edges=a.rooms.flatMap((ns,u)=>ns.map(v=>[u,v]));directed=true}
+ else if(id===1376){labels=Array.from({length:a.n},(_,i)=>i);edges=a.manager.flatMap((boss,i)=>boss<0?[]:[[boss,i,a.informTime[boss]]]);directed=true}
+ else if(id===1514){labels=Array.from({length:a.n},(_,i)=>i);edges=a.edges.map(([u,v],i)=>[u,v,a.succProb[i]])}
  else if(id===785){labels=a.graph.map((_,i)=>i);edges=a.graph.flatMap((ns,u)=>ns.filter(v=>u<v).map(v=>[u,v]))}
- else if(id===127){labels=[...new Set([a.beginWord,...a.wordList])];edges=labels.flatMap((x,i)=>labels.slice(i+1).filter(y=>Array.from(x).filter((c,j)=>c!==y[j]).length===1).map(y=>[x,y]))}
+ else if(id===127||id===433){labels=[...new Set([a.beginWord??a.startGene,...(a.wordList??a.bank)])];edges=labels.flatMap((x,i)=>labels.slice(i+1).filter(y=>Array.from(x).filter((c,j)=>c!==y[j]).length===1).map(y=>[x,y]))}
  else return "";
  const w=Math.max(320,labels.length*52),h=Math.max(260,w*.72),pos={};labels.forEach((n,i)=>{let a=(i/labels.length*2-.5)*Math.PI;pos[n]=[w/2+(w/2-37)*Math.cos(a),h/2+(h/2-37)*Math.sin(a)]});
  const current=[state.node,state.course,state.source,state.target,state.neighbor,state.dependent,state.a,state.b,state.word,state.candidate].filter(x=>x!==undefined);
  let out='<defs><marker id="garr" markerWidth="7" markerHeight="7" refX="7" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="var(--accent)"/></marker></defs>';
  for(let [u,v,weight] of edges){let [x,y]=pos[u],[tx,ty]=pos[v],d=Math.hypot(tx-x,ty-y)||1,dx=(tx-x)/d,dy=(ty-y)/d;out+='<path d="M'+(x+dx*23)+' '+(y+dy*23)+' L'+(tx-dx*23)+' '+(ty-dy*23)+'" stroke="var(--border)" stroke-width="2" '+(directed?'marker-end="url(#garr)"':'')+'/>';if(weight!==undefined)out+='<text x="'+((x+tx)/2)+'" y="'+((y+ty)/2-4)+'" text-anchor="middle" font-size="12">'+weight+'</text>'}
- for(let n of labels){let [x,y]=pos[n],color=state.color?.[n],done=(state.completed||state.order||state.seen||[]).includes?.(n);let fill=color===0?'var(--counted)':color===1?'var(--water)':'var(--raised)';out+='<circle cx="'+x+'" cy="'+y+'" r="23" fill="'+fill+'" stroke="'+(current.includes(n)?'var(--accent)':done?'var(--green)':'var(--border)')+'" stroke-width="3"/><text x="'+x+'" y="'+(y+5)+'" font-size="12" text-anchor="middle">'+esc(n)+'</text>';let label=state.distance?.[n]??state.indegree?.[n];if(label!==undefined)out+='<text x="'+x+'" y="'+(y+37)+'" text-anchor="middle" font-size="11">'+esc(label)+'</text>'}
+ for(let n of labels){let [x,y]=pos[n],color=state.color?.[n],done=(state.completed||state.order||state.seen||[]).includes?.(n);let fill=color===0?'var(--counted)':color===1?'var(--water)':'var(--raised)';out+='<circle cx="'+x+'" cy="'+y+'" r="23" fill="'+fill+'" stroke="'+(current.includes(n)?'var(--accent)':done?'var(--green)':'var(--border)')+'" stroke-width="3"/><text x="'+x+'" y="'+(y+5)+'" font-size="12" text-anchor="middle">'+esc(n)+'</text>';let label=state.distance?.[n]??state.indegree?.[n]??(id===1514?state.best?.[n]:undefined);if(label!==undefined)out+='<text x="'+x+'" y="'+(y+37)+'" text-anchor="middle" font-size="11">'+esc(label)+'</text>'}
  return '<div class="muted">'+(directed?'Directed graph':'Undirected graph')+'</div><div class="scroller"><svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+out+'</svg></div>';
 }
 function lesson(data){
@@ -139,6 +143,7 @@ function lesson(data){
  visual+=graphLesson(data,state);
  if(Array.isArray(state.labels)&&state.labels.some(Array.isArray))visual+=cells(state.labels,state,"matrix",false);
  if(Array.isArray(state.distance)&&state.distance.some(Array.isArray))visual+=cells(state.distance,state,"matrix",false);
+ if(data.meta.id===909){let b=data.args.board,n=b.length;visual+='<div class="matrix" style="grid-template-columns:repeat('+n+',minmax(35px,1fr))">'+b.flatMap((row,r)=>row.map((v,c)=>{let d=n-1-r,number=d*n+(d%2===0?c+1:n-c);return '<span class="value '+([state.square,state.landing,state.target].includes(number)?'selected':'')+'">'+number+(v===-1?'':' → '+v)+'</span>'})).join('')+'</div>';}
  if(step.call_path)visual+=recursionView(step.call_path);
  if(Array.isArray(state.heap))visual+=heapView(state.heap,data.meta.id===973?"Max-heap of squared distances":[1046,2208].includes(data.meta.id)?"Max-heap":"Min-heap",[973,1046,2208].includes(data.meta.id));
  if(Array.isArray(state.lower))visual+=heapView(state.lower,"Lower half · max-heap",true);
