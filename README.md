@@ -1,7 +1,18 @@
-# DSA Study Notes
+# DSA Study
 
-Interactive Python interview preparation, following the ProductBased-Roadmap in sheet and priority order.
+[Open the study site](https://vighnesh-chavan.github.io/DSA/)
 
-[Study site](https://vighnesh-chavan.github.io/DSA/)
+An interactive, offline-friendly Python interview study project based on the ProductBased-Roadmap's four DSA sheets. The roadmap preserves the original sheet order, priority groups (A–E), serial numbers, problem links and difficulties.
 
-Lessons are added in order. The homepage distinguishes published lessons from the remaining roadmap.
+## Current checkpoint
+- **A. Basics → Group A:** all 20 lessons written, with executable brute-force and optimized Python implementations, examples and tests.
+- **Next:** A. Basics → Group B (serials 21–40). Continue the remaining groups before B. Intermediate, C. Trees & Graphs and D. Advanced.
+- Pending problems are listed, not labeled as completed. Personal studied status is stored in the browser, not synced to a spreadsheet.
+
+## Study
+Open `index.html` in a browser. Every lesson is a self-contained HTML page. Initial theme is dark, with a light-mode toggle. Switch approaches, step forward/back, inspect pointers and variable state, and reset. Executed Python traces are generated at build time; arbitrary editing/execution in the browser is not supported.
+
+## Maintain
+The source files live in `src/`. Run `python src/build.py` to generate `src/site/`, then copy its contents to the repository root (preserving README and src). Python examples and edge tests are checked as part of generation. `src/test_site.py` provides a browser regression test; it needs Playwright and Chromium installed.
+
+For GitHub Pages, choose **Settings → Pages → Deploy from a branch → main → / (root)** if not already enabled. Batch verified changes to main at most once an hour to avoid unnecessary deployments.
