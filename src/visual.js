@@ -8,8 +8,8 @@ function pointerNames(state,n,i){return Object.keys(state).filter(k=>/^(left|rig
 function cells(value,state,label,windowed){
  let a=typeof value==="string"?Array.from(value):value;
  if(!Array.isArray(a))return "";
- if(a.some(Array.isArray)&&(label==="matrix"||label==="board"||label==="grid")){
- let width=a[0].length;return '<div class="muted">'+esc(label)+'</div><div class="scroller"><div class="matrix" style="grid-template-columns:repeat('+width+',minmax(44px,1fr))">'+a.flatMap((row,r)=>row.map((v,c)=>'<span class="value '+((r===state.row&&(c===state.col||state.col===undefined))||(state.visited||state.used||state.component||[]).some?.(v=>Array.isArray(v)&&v[0]===r&&v[1]===c)?'selected':'')+'" title="row '+r+', column '+c+'">'+esc(show(v))+'</span>')).join('')+'</div></div>';
+ if(a.some(Array.isArray)&&(label==="matrix"||label==="board"||label==="grid"||label==="image"||label==="heights"||label==="isConnected")){
+ let width=a[0].length;return '<div class="muted">'+esc(label)+'</div><div class="scroller"><div class="matrix" style="grid-template-columns:repeat('+width+',minmax(44px,1fr))">'+a.flatMap((row,r)=>row.map((v,c)=>'<span class="value '+((r===state.row&&(c===state.col||state.col===undefined))||(state.visited||state.used||state.seen||state.selected||state.component||[]).some?.(v=>Array.isArray(v)&&v[0]===r&&v[1]===c)?'selected':'')+'" title="row '+r+', column '+c+'">'+esc(show(v))+'</span>')).join('')+'</div></div>';
  }
  return '<div class="muted">'+esc(label)+'</div><div class="scroller"><div class="cells">'+a.map((v,i)=>{let p=pointerNames(state,a.length,i);let win=windowed&&Number.isInteger(state.left)&&Number.isInteger(state.right)&&i>=state.left&&i<=state.right;return '<div class="cell '+(p.length?'selected ':'')+(win?'window':'')+'"><span class="marker">'+esc(p.join(' · '))+'</span><span class="value">'+esc(typeof v==='string'?(v===' '?'␠':v):show(v))+'</span><span class="index">'+i+'</span></div>'}).join('')+'</div></div>';
 }
@@ -134,6 +134,8 @@ function lesson(data){
  if(Array.isArray(state.free))visual+=heapView(state.free,"Available room numbers");
  if(Array.isArray(state.busy))visual+=heapView(state.busy,"Busy rooms · finish times");
  visual+=graphLesson(data,state);
+ if(Array.isArray(state.labels)&&state.labels.some(Array.isArray))visual+=cells(state.labels,state,"matrix",false);
+ if(Array.isArray(state.distance)&&state.distance.some(Array.isArray))visual+=cells(state.distance,state,"matrix",false);
  if(step.call_path)visual+=recursionView(step.call_path);
  if(Array.isArray(state.heap))visual+=heapView(state.heap,data.meta.id===973?"Max-heap of squared distances":[1046,2208].includes(data.meta.id)?"Max-heap":"Min-heap",[973,1046,2208].includes(data.meta.id));
  if(Array.isArray(state.lower))visual+=heapView(state.lower,"Lower half · max-heap",true);

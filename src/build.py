@@ -27,7 +27,9 @@ def run(code,args,id,trace=False):
     inputs=prepare(id,copy.deepcopy(args)) if id in LINK_IDS else prepare_tree(id,copy.deepcopy(args)) if id in TREE_IDS or id in TREE_RETURN_IDS else prepare_graph(copy.deepcopy(args)) if id==133 else copy.deepcopy(args); original_count=len(ListNode.registry) if id in LINK_IDS else len(GraphNode.registry) if id==133 else 0; steps=[]; counted=set(); previous=None; root_frame=None
     def normalize(arg):
         if id in LIST_RETURN_IDS:return serialize_list(arg)
+        if id==114:return serialize_tree(inputs["root"])
         if id in TREE_RETURN_IDS:return serialize_tree(arg)
+        if id==733:return arg
         if id in (236,235,700):return arg.val if arg else None
         if id==133:return serialize_graph(arg,original_count)
         if id==138:return serialize_random(arg,original_count)
