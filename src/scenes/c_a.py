@@ -1423,7 +1423,7 @@ scene(785, 'brute', view=view785b, start='for mask',
       intro='A graph is bipartite if its nodes split into two groups with every edge crossing between them. The blunt test: try every possible split.',
       steps=[step('if valid', plan=lambda s: 1 if s.mask == 127 else 0, tone='bad', title=lambda s: f'Split {s.mask + 1} fails on edge {s.node}–{s.neighbor}',
                   calc=lambda s: f'{s.node} and {s.neighbor} are both in {GROUP785[(s.mask >> s.node) & 1]}', say=why785, where=lambda s: not s._branch and (s.mask < 16 or s.mask >= 126))],
-      facts=lambda s: [('nodes in group B', [v for v in range(7) if s.mask >> v & 1] or 'none', 'info')] if s._phase == 'step' else [],
+      facts=lambda s: [('mask (nodes in group B)', [v for v in range(7) if s.mask >> v & 1] or 'none', 'info')] if s._phase == 'step' else [],
       gap=gap785, routine={'for node,neighbors in': 'reading the edges of one split; the step names the first edge that fails it',
                            'for neighbor in neighbors': 'reading the edges of one split; the step names the first edge that fails it'},
       outro='All 128 splits of seven nodes fail, so the answer is False. The count doubles with every extra node, and the triangle 4–5–6 was the cause all along.')

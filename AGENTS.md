@@ -12,6 +12,7 @@ Order is fixed: diagram, then current values, then the explanation, then the Pre
 
 ## General
 
+- When testing or reviewing lessons, follow `docs/interactive-testing-guide.md`.
 - Follow the exact order in src/roadmap.json: A. Basics groups A–E; B. Intermediate A–E; C. Trees & Graphs A–E; D. Advanced A–E. Keep original question serials and priorities.
 - Only mark a lesson ready when both approaches, real algorithm trace, examples, edge cases, test cases, correctness rationale, complexity with variable definitions, and an interview check are present.
 - Use readable Python, conventional signatures, snake_case variable names, concise explanatory comments and straightforward logic. For in-place mutations or design problems, test the actual mutation/operation contract.
