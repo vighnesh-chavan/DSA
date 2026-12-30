@@ -33,8 +33,7 @@ scene(594, 'brute', view=view, start='for index',
                   title=lambda s: f'Base {s.number}: pair it with {s.number + 1}',
                   calc=lambda s: f'{s.lower} of "{s.number}" + {s.upper} of "{s.number + 1}"' + (f' = {s.lower + s.upper}' if s.upper else ''),
                   say=say594b)],
-      facts=lambda s: [('count of base', s.lower if s._phase == 'step' else None, 'info'), ('count of base + 1', s.upper if s._phase == 'step' else None, 'alt'),
-                       ('best', max(s.best or 0, s.lower + s.upper if s._phase == 'step' and s.upper else 0), 'good')],
+      facts=lambda s: [('best', max(s.best or 0, s.lower + s.upper if s.upper else 0), 'good')] if s._phase == 'step' else [],
       outro=lambda s: f'The best is {s._result}. Each of the {len(s.nums)} positions rescanned the whole array, even for values already counted.')
 
 def view(s):
@@ -72,7 +71,6 @@ scene(594, 'fast', view=view, start='for index',
              step('best = max', plan=2, tone=lambda s: 'good' if s.best > (s._prev.best or 0) else 'info',
                   title=lambda s: f'Value {s.number} with {s.number + 1}',
                   calc=lambda s: f'{s.counts[s.number]} + {s.counts[s.number + 1]} = {s.counts[s.number] + s.counts[s.number + 1]}', say=pair_say594)],
-      facts=lambda s: [('best', s.best, 'good')],
       outro=lambda s: f'{s._result}. One pass to count and one pass over the distinct values replaced all the rescanning.')
 
 # ---------------------------------------------------------------- 58 Length of Last Word
@@ -107,7 +105,7 @@ scene(58, 'brute', view=view,
                   tone=lambda s: 'good' if s._sub == len(spans58(s.s)) else 'info',
                   title=lambda s: 'Take the last word' if s._sub == len(spans58(s.s)) else f'Cut out word {s._sub + 1}',
                   say=lambda s: f'Only this word matters. It has 4 letters; the other {len(spans58(s.s)) - 1} words were built for nothing.' if s._sub == len(spans58(s.s)) else word58(s))],
-      facts=lambda s: [('words stored', 0 if s._phase == 'start' else min((s._sub if s._sub is not None else 9) + 1, len(spans58(s.s))), 'info')],
+      facts=lambda s: [('=words', f'{min(s._sub + 1, len(spans58(s.s)))} entr' + ('y' if min(s._sub + 1, len(spans58(s.s))) == 1 else 'ies'), 'alt')] if s._phase == 'step' else [],
       outro='The answer is right, but every word was copied into new storage just to read the last one.')
 
 def view(s):
@@ -131,7 +129,6 @@ scene(58, 'fast', view=view, start='while index >= 0 and s[index] == " "',
              step('return length', before=True, plan=2, tone='info', title='A space: the word is complete',
                   calc=lambda s: f'length = {s.length}',
                   say=lambda s: f'Position {s.index} holds a space, so the word has ended. The {s.index} characters to the left are never read.')],
-      facts=lambda s: [('length', s.length or 0, 'good')],
       outro=lambda s: f'{s._result}. One backward walk, with no words built.')
 
 # ---------------------------------------------------------------- 344 Reverse String
@@ -163,7 +160,7 @@ scene(344, 'brute', view=view,
                   title=lambda s: f'Copy "{s._init.s[len(s.s) - 1 - s._sub[1]]}" into slot {s._sub[1]}', say=say344b),
              step('s[:] = reversed_copy', expand=lambda s: [(1, k) for k in range(len(s.s))], plan=1, tone='move',
                   title=lambda s: f'Write back position {s._sub[1]}', say=say344b)],
-      facts=lambda s: [('extra cells', len(s._init.s), 'bad')],
+      facts=lambda s: [('=reversed_copy', f'{(s._sub[1] + 1 if s._sub[0] == 0 else len(s.s))} entr' + ('y' if (s._sub[1] + 1 if s._sub[0] == 0 else len(s.s)) == 1 else 'ies'), 'alt')] if s._phase == 'step' else [],
       outro=lambda s: f'Reversed, at the cost of {len(s._init.s)} extra cells. Each character has a fixed mirror position, so no copy is really needed.')
 
 def view(s):
@@ -189,7 +186,6 @@ scene(344, 'fast', view=view, start='while left < right',
                   calc=lambda s: f'"{s.s[s.right]}" ↔ "{s.s[s.left]}"', say=swap344),
              step('right -= 1', plan=2, tone='move', title='Both pointers step inward',
                   say=lambda s: f'Positions {s.left - 1} and {s.right + 1} are final. ' + (f'The pointers meet at "{s.s[s.left]}", which is its own mirror, so stop.' if s.left >= s.right else f'Positions {s.left} to {s.right} are still in the old order.'))],
-      facts=lambda s: [('swaps done', sum(a != b for a, b in zip(s.s, s._init.s)) // 2, 'info'), ('extra cells', 0, 'good')],
       outro=lambda s: f'{len(s.s) // 2} swaps reversed {len(s.s)} characters in place, with no second list.')
 
 # ---------------------------------------------------------------- 345 Reverse Vowels of a String
@@ -229,7 +225,7 @@ scene(345, 'brute', view=view,
                   title=lambda s: f'Save vowel "{s.s[where345(s.s)[s._sub]]}"', say=save345),
              step('chars[index] = collected.pop', plan=1, tone='move', title=lambda s: f'Place "{s.chars[s.index]}" at position {s.index}', say=put345),
              step('if char in vowels', plan=1, tone='info', where=lambda s: not s._branch, title=lambda s: f'"{s.char}" stays', say=stay345)],
-      facts=lambda s: [('vowels held', len(s.collected) if s.collected is not None and s._sub is None else (s._sub + 1 if s._sub is not None else 0), 'info')],
+      facts=lambda s: [('=collected', f'{(s._sub + 1 if s._sub is not None else len(s.collected))} entr' + ('y' if (s._sub + 1 if s._sub is not None else len(s.collected)) == 1 else 'ies'), 'alt')] if s._phase == 'step' else [],
       outro=lambda s: f'"{s._result}". It works, but it needs a separate store for the vowels and two passes over the text.')
 
 def view(s):
@@ -261,7 +257,6 @@ scene(345, 'fast', view=view, start='while left < right',
              step('right -= 1', plan=1, tone='move', where=lambda s: s.chars[s.right + 1] not in V345, title=lambda s: f'R skips "{s.chars[s.right + 1]}"', say=skipr345),
              step('chars[left], chars[right] =', plan=2, tone='good', title=lambda s: f'Swap "{s.chars[s.right]}" and "{s.chars[s.left]}"',
                   calc=lambda s: f'positions {s.left} and {s.right}', say=swapsay345)],
-      facts=lambda s: [],
       outro=lambda s: f'"{s._result}". Each position was visited by one pointer only, and no vowels were stored separately.')
 
 # ---------------------------------------------------------------- 557 Reverse Words in a String III
@@ -285,7 +280,6 @@ scene(557, 'brute', view=view,
       intro='Word order stays; only the letters inside each word flip. So handle one word at a time.',
       steps=[step('words = s.split', plan=0, tone='info', title=lambda s: f'Split into {len(s.words)} words', say=lambda s: 'Splitting at each space makes a separate copy of every word.'),
              step('answer.append', plan=1, tone='good', title=lambda s: f'Reverse "{s.word}"', calc=lambda s: f'"{s.word}" → "{s.word[::-1]}"', say=rev557)],
-      facts=lambda s: [],
       outro=lambda s: f'"{s._result}". It builds a list of words, a list of reversed words and then the joined text.')
 
 def view(s):
@@ -323,7 +317,7 @@ scene(557, 'fast', view=view, start='for index',
              step('left, right = start, index - 1', plan=0, tone='info', title=lambda s: f'Word found: "{"".join(s.chars[s.left:s.right + 1])}"', say=found557),
              step('chars[left], chars[right] =', plan=1, tone='move', expand=lambda s: ['swap'],
                   title=lambda s: f'Swap positions {s.left} and {s.right}', say=inner557)],
-      facts=lambda s: [('word starts at', s.start if s._phase == 'step' else None, 'info')],
+      facts=lambda s: [(n, '–' if s._sub is None and s._branch is False else s[n], 'info') for n in ('left', 'right')],
       outro=lambda s: f'"{s._result}". One array was edited in place; no separate words were created.')
 
 # ---------------------------------------------------------------- 696 Count Binary Substrings
@@ -353,7 +347,7 @@ scene(696, 'brute', view=view, start='for left',
                   calc=lambda s: f'need {s.length}, found {s.right - s.middle}', say=say696b)],
       routine={'while middle < len(s)': 'reads letters to measure one run; the step states the measured length',
                'while right < len(s)': 'reads letters of the other digit; the step states how many were found and why it stopped'},
-      facts=lambda s: [('total', (s.total + int(s.right - s.middle == s.length)) if s._phase == 'step' else (s._result or 0), 'good')],
+      facts=lambda s: [('total', s.total + int(s.right - s.middle == s.length), 'good')] if s._phase == 'step' else [],
       outro=lambda s: f'{s._result} substrings. Neighbouring starts measured the same runs again and again.')
 
 def runs696(text):
@@ -395,8 +389,7 @@ scene(696, 'fast', view=view, start='for index',
              step('return total + min', plan=1, tone='good', title='Count the last boundary too',
                   calc=lambda s: f'{s.total} + min({s.previous}, {s.current}) = {s._ret}',
                   say=lambda s: f'The text ends without another change, so the final pair of runs, {s.previous} and {s.current} long, is added here.')],
-      facts=lambda s: [('previous run', s.previous if s._phase == 'step' else None, 'info'), ('current run', s.current if s._phase == 'step' else None, 'active'),
-                       ('total', s.total if s._phase != 'end' else None, 'good')],
+      facts=lambda s: [],
       outro=lambda s: f'{s._result} substrings from a single pass, keeping just two run lengths.')
 
 # ---------------------------------------------------------------- 459 Repeated Substring Pattern
@@ -435,7 +428,7 @@ scene(459, 'brute', view=view, start='for length',
              step('if candidate == s', before=True, plan=2, expand=lambda s: ['check'],
                   tone=lambda s: 'good' if built459(s) == s.s else 'bad',
                   title=lambda s: 'It matches' if built459(s) == s.s else 'It does not match', say=test459)],
-      facts=lambda s: [('block length', s.length if s._phase == 'step' else None, 'info'), ('text length', len(s.s))],
+      facts=lambda s: [('candidate', s.candidate if s._sub else '–', 'info')],
       outro=lambda s: f'Yes. Each length that divides the total needed its own full copy of the text to compare.')
 
 def view(s):
@@ -471,7 +464,6 @@ scene(459, 'fast', view=view,
              step('return s in interior', before=True, plan=2, expand=lambda s: range(hit459(s.s) + 1),
                   tone=lambda s: 'good' if s._sub == hit459(s.s) else 'bad',
                   title=lambda s: f'Shift by {s._sub + 1}: ' + ('it matches' if s._sub == hit459(s.s) else 'no match'), say=slide459)],
-      facts=lambda s: [('shift', s._sub + 1 if isinstance(s._sub, int) else None, 'info')],
       outro=lambda s: 'Yes. A single substring search replaces building a new candidate for every block length.')
 
 # ---------------------------------------------------------------- 13 Roman to Integer
@@ -520,7 +512,6 @@ scene(13, 'brute', view=view,
                   title=lambda s: f'Rewrite "{s.pair}"' if found13(s) else f'No "{s.pair}" here', calc=lambda s: f'"{s.pair}" → "{s.expanded}"' if found13(s) else None, say=rule13),
              step('total += values[char]', plan=2, tone='info', title=lambda s: f'Add the "{s.char}" at position {s.index}',
                   calc=lambda s: f'{s.total - VAL13[s.char]} + {VAL13[s.char]} = {s.total}', say=run13)],
-      facts=lambda s: [('length now', len(s.s), 'info'), ('total', s.total, 'good')],
       outro=lambda s: f'{s._result}. The rewriting made the text longer, only to avoid one comparison per symbol.')
 
 def view(s):
@@ -546,7 +537,6 @@ scene(13, 'fast', view=view, start='for index',
       intro='Numerals normally go from large to small and add up. A smaller symbol placed before a larger one is the signal to subtract.',
       steps=[step('total -= value', plan=1, tone='bad', title=lambda s: f'Subtract "{s.char}"', calc=lambda s: f'{s.total + s.value} − {s.value} = {fmt(s.total)}', say=sign13),
              step('total += value', plan=2, tone='good', title=lambda s: f'Add "{s.char}"', calc=lambda s: f'{fmt(s.total - s.value)} + {s.value} = {s.total}', say=sign13)],
-      facts=lambda s: [('total', s.total, 'good')],
       outro=lambda s: f'{s._result}, in one pass over the original text with no rewriting.')
 
 # ---------------------------------------------------------------- 409 Longest Palindrome
@@ -594,7 +584,6 @@ scene(409, 'brute', view=view, start='for index',
                   calc=lambda s: f'{s.length - s.count // 2 * 2} + {s.count // 2 * 2} = {s.length}', say=pairs409),
              step('return length + int', before=True, expand=lambda s: ['mid'], plan=2, tone='good', title='Place one leftover in the middle',
                   calc=lambda s: f'{s.length} + 1 = {s.length + 1}', say=centre409)],
-      facts=lambda s: [('length so far', s._result if s._phase == 'end' else s.length, 'good')],
       outro=lambda s: f'{s._result}. It counts everything first and then walks the counts a second time.')
 
 def view(s):
@@ -621,7 +610,6 @@ scene(409, 'fast', view=view, start='for index',
              step('return length + int', before=True, expand=lambda s: ['mid'], plan=3, tone='good', title='One waiting letter goes in the middle',
                   calc=lambda s: f'{s.length} + 1 = {s.length + 1}',
                   say=lambda s: f'{len(s.unmatched)} letter is still waiting. It can sit in the centre, where it needs no partner.' if len(s.unmatched) == 1 else f'{len(s.unmatched)} letters are still waiting. Only one of them can take the single centre spot.')],
-      facts=lambda s: [('paired letters', s.length, 'good')],
       outro=lambda s: f'{s._result}, found in a single pass.')
 
 # ---------------------------------------------------------------- 454 4Sum II
@@ -657,7 +645,7 @@ scene(454, 'brute', view=view, start='for a',
       steps=[step('if a + b + c + d == 0', plan=lambda s: 2 if total454(s) == 0 else 1, tone=lambda s: 'good' if total454(s) == 0 else 'bad',
                   title=lambda s: f'Combination {tried454(s)}: ' + ('a match' if total454(s) == 0 else 'no match'),
                   calc=lambda s: f'{fmt(s.a)} + ({fmt(s.b)}) + ({fmt(s.c)}) + {fmt(s.d)} = {fmt(total454(s))}', say=say454b)],
-      facts=lambda s: [('combinations tried', tried454(s), 'info'), ('matches', found454(s), 'good')],
+      facts=lambda s: [('total', found454(s), 'good')],
       outro=lambda s: f'{s._result} matches after all 16 combinations. With n numbers per row that is n × n × n × n sums.')
 
 def view(s):
@@ -687,7 +675,6 @@ scene(454, 'fast', view=view, start='for a',
              step('total += counts.get', plan=2, tone=lambda s: 'good' if s.counts.get(s.needed) else 'bad',
                   title=lambda s: f'Look for {fmt(s.needed)}: ' + (f'{s.counts.get(s.needed)} found' if s.counts.get(s.needed) else 'none'),
                   calc=lambda s: f'needed = −({fmt(s.c)} + {fmt(s.d)}) = {fmt(s.needed)}', say=look454)],
-      facts=lambda s: [('matches', s.total, 'good')],
       outro=lambda s: f'{s._result} matches from 4 stored sums and 4 lookups, instead of 16 four-way sums.')
 
 # ---------------------------------------------------------------- 2486 Append Characters to Make Subsequence
@@ -737,7 +724,6 @@ scene(2486, 'brute', view=view, start='for length',
              step('if matched == length', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'Prefix of length {s.length}: ' + ('found' if s._branch else 'not found'),
                   calc=lambda s: f'matched {s.matched} of {s.length}', say=say2486b)],
-      facts=lambda s: [('prefix tried', s.length if s._phase == 'step' else None, 'info')],
       outro=lambda s: f'{s._result} characters. Every guess rescanned s from the start, although one scan learns how far t gets.')
 
 def view(s):
@@ -766,7 +752,6 @@ scene(2486, 'fast', view=view, start='for index',
       intro='One pointer in t marks the next letter wanted. Matching each letter as early as possible always reaches the furthest into t.',
       steps=[step('matched += 1', plan=1, tone='good', title=lambda s: f'"{s.char}" matches', say=take2486),
              step('if matched < len(t) and char == t[matched]', plan=0, tone='bad', where=lambda s: not s._branch, title=lambda s: f'"{s.char}" is not wanted', say=skip2486)],
-      facts=lambda s: [('matched', s.matched, 'good'), ('still missing', len(s.t) - (s.matched or 0), 'info')],
       outro=lambda s: f'{s._result} letters, "{s.t[s.matched:]}", must be appended. One pass over s was enough.')
 
 # ---------------------------------------------------------------- 1052 Grumpy Bookstore Owner
@@ -806,7 +791,7 @@ scene(1052, 'brute', view=view, start='for left',
       steps=[step('baseline = sum', plan=0, tone='info', title=lambda s: f'Already satisfied: {s.baseline}', say=base1052),
              step('best_extra = max', plan=1, tone=lambda s: 'good' if s.extra > (s._prev.best_extra or 0) else 'info',
                   title=lambda s: f'Calm from minute {s.left} to {s.right}', calc=calc_lost1052, say=win1052)],
-      facts=lambda s: [('baseline', s.baseline if s._phase != 'start' else None, 'info'), ('rescued here', s.extra if s._phase == 'step' and s.left is not None else None, 'active'), ('best rescue', s.best_extra if s._phase != 'start' else None, 'good')],
+      facts=lambda s: [('baseline', s.baseline, 'info')],
       outro=lambda s: f'{s.baseline} + {s.best_extra} = {s._result}. Each window added up its {s.minutes} minutes again from scratch.')
 
 def view(s):
@@ -838,7 +823,7 @@ scene(1052, 'fast', view=view, start='for right',
              step('extra += number * grumpy', plan=1, tone='move', where=lambda s: s.right < s.minutes - 1, title=lambda s: f'Take in minute {s.right}', say=slide1052),
              step('best_extra = max', plan=2, tone=lambda s: 'good' if s.extra > (s._prev.best_extra or 0) else 'info',
                   title=lambda s: f'Window is minutes {s.left} to {s.right}', calc=lambda s: f'rescued = {s.extra}', say=slide1052)],
-      facts=lambda s: [('baseline', s.baseline if s._phase != 'start' else None, 'info'), ('rescued in window', s.extra if s._phase == 'step' and s.right is not None else None, 'active'), ('best rescue', s.best_extra if s._phase != 'start' else None, 'good')],
+      facts=lambda s: [('baseline', s.baseline, 'info')],
       outro=lambda s: f'{s.baseline} + {s.best_extra} = {s._result}. Every minute entered the window once and left at most once.')
 
 # ---------------------------------------------------------------- 1208 Get Equal Substrings Within Budget
@@ -879,7 +864,7 @@ scene(1208, 'brute', view=view, start='for left',
       steps=[step('if cost > maxCost', plan=1, tone='bad', where=lambda s: s._branch, title=lambda s: f'Over budget from position {s.left}', calc=calc1208, say=over1208),
              step('best = max', plan=2, tone=lambda s: 'good' if s.best > (s._prev.best or 0) else 'info',
                   title=lambda s: f'Positions {s.left} to {s.right} fit' if s.right > s.left else f'Position {s.left} fits', calc=calc1208, say=ok1208)],
-      facts=lambda s: [('budget', s.maxCost, 'alt'), ('cost', s.cost if s._phase == 'step' else None, 'active'), ('best length', s.best, 'good')],
+      facts=lambda s: [('maxCost', s._args['maxCost'], 'alt')],
       outro=lambda s: f'The longest affordable length is {s._result}. Every new start added up the same costs again.')
 def take1208(s):
     c = costs1208(s)[s.right]
@@ -898,7 +883,7 @@ scene(1208, 'fast', view=view, start='for right',
              step('left += 1', plan=1, tone='move', title=lambda s: f'Drop position {s.left - 1}', calc=lambda s: f'cost = {s.cost}', say=drop1208),
              step('best = max', plan=2, tone='good', where=lambda s: s.best > (s._prev.best or 0), title=lambda s: f'Best length is now {s.best}',
                   say=lambda s: 'One affordable letter gives a first answer of 1.' if s.best == 1 else f'"{s.s[s.left:s.right + 1]}" can all be changed for {s.cost}. No earlier window was this long.')],
-      facts=lambda s: [('budget', s.maxCost, 'alt'), ('cost', s.cost if s._phase == 'step' else None, 'active'), ('best length', s.best, 'good')],
+      facts=lambda s: [('maxCost', s._args['maxCost'], 'alt')],
       outro=lambda s: f'{s._result}. Both ends only move right, so each position is added once and removed at most once.')
 
 # ---------------------------------------------------------------- 978 Longest Turbulent Subarray
@@ -947,7 +932,6 @@ scene(978, 'brute', view=view, start='for left',
                   say=lambda s: f'The last start holds only the {s.arr[s.left]}. There is no step to test, so it adds nothing.'),
              step('best = max', plan=2, tone=lambda s: 'good' if s.best > (s._prev.best or 0) else 'info',
                   title=lambda s: f'{s.right - s.left + 1} values from position {s.left}', say=grow978)],
-      facts=lambda s: [('best length', s.best, 'good')],
       outro=lambda s: f'The longest is {s._result}. Starts inside one good stretch walked over the same steps again.')
 
 def view(s):
@@ -976,7 +960,6 @@ scene(978, 'fast', view=view, start='for index',
                   tone=lambda s: 'good' if s.best > (s._prev.best or 1) else 'bad' if s.arr[s.index] == s.arr[s.index - 1] else 'info',
                   title=lambda s: f'{s.arr[s.index - 1]} → {s.arr[s.index]}: ' + ('up' if s.arr[s.index] > s.arr[s.index - 1] else 'down' if s.arr[s.index] < s.arr[s.index - 1] else 'flat'),
                   say=step978)],
-      facts=lambda s: [('ending up', s.rising if s._phase == 'step' else None, 'active'), ('ending down', s.falling if s._phase == 'step' else None, 'alt'), ('best', s.best, 'good')],
       outro=lambda s: f'{s._result}, from one pass with just two running lengths.')
 
 # ---------------------------------------------------------------- 791 Custom Sort String
@@ -1056,7 +1039,7 @@ scene(791, 'fast', view=view, start='for index',
              step('answer.append(char * counts.pop', plan=1, tone=lambda s: 'good' if s.answer[-1] else 'bad',
                   title=lambda s: f'Write "{s.answer[-1]}"' if s.answer[-1] else f'No "{s.char}" to write', say=emit791),
              step('answer.append(char * count)', plan=2, tone='good', title=lambda s: f'Append "{s.answer[-1]}"', say=rest791)],
-      facts=lambda s: [('result so far', ''.join(s.answer or []) or None, 'good')] if s._phase == 'step' else [],
+      facts=lambda s: [('answer', s.answer or [], 'good')],
       outro=lambda s: f'"{s._result}". One pass to count and one walk over the order, with no sorting.')
 
 # ---------------------------------------------------------------- 12 Integer to Roman
@@ -1083,6 +1066,7 @@ scene(12, 'brute', view=view,
       plan=['Split the number into its decimal places', 'Look each digit up in that place\'s row', 'Join the four pieces'],
       intro='Each decimal place is written on its own, and each place has at most ten possible digits. So list every spelling in advance.',
       steps=[step('answer.append', plan=1, tone='good', title=lambda s: f'{PLACES12[len(s.answer) - 1].title()} digit {s.digit}', calc=lambda s: f'{s.digit} → "{s.answer[-1] or "nothing"}"', say=say12b)],
+      facts=lambda s: [(n, 'hidden') for n in ('thousands', 'hundreds', 'tens', 'ones')] + [('answer', s.answer or [], 'good')] if s._phase == 'step' else [],
       outro=lambda s: f'"{s._result}". Four lookups, but all 34 table entries had to be typed out and checked by hand.')
 
 SYM12 = ['M', 'CM', 'D', 'CD', 'C', 'XC', 'L', 'XL', 'X', 'IX', 'V', 'IV', 'I']
@@ -1116,7 +1100,7 @@ scene(12, 'fast', view=view, start='for value, symbol',
       steps=[step('num -= value', plan=1, tone='good', title=lambda s: f'Write "{s.symbol}"', calc=lambda s: f'{s.num + s.value} − {s.value} = {s.num}', say=say12f),
              step('while num >= value', plan=2, tone='info', where=lambda s: not s._branch and s.symbol not in s.answer,
                   title=lambda s: f'{s.value} does not fit', say=over12)],
-      facts=lambda s: [('still to write', s.num if s._phase != 'end' else None, 'info')],
+      facts=lambda s: [('num', s.num, 'info')],
       outro=lambda s: f'"{s._result}". One short list of 13 values did the job of four lookup rows.')
 
 # ---------------------------------------------------------------- 43 Multiply Strings
@@ -1205,7 +1189,6 @@ def view38(s, built, kind):
     elif s._phase == 'end': mark = {}
     return [array('Current term', list(term), window=win),
             array('Pieces waiting to be joined' if kind == 'fast' else 'Next term, grown one string at a time', list(out), mark=mark, index=False)]
-def number38(s): return 1 if s._phase == 'start' or s.step is None else s.step + 1
 def group38(s):
     k, c = s.right - s.left, s.term[s.left]; n = s.step
     many = 'once' if k == 1 else f'{k} times in a row'
@@ -1223,7 +1206,7 @@ def scene38(kind, built, at_group, at_term, intro, outro):
                       calc=lambda s: f'write "{s.right - s.left}{s.term[s.left]}"', say=group38),
                  step(at_term, plan=1, tone='move', expand=lambda s: ['term'], title=lambda s: f'Term {s.step + 1} is "{s.term}"', say=next38)],
           routine={'while right<len(term) and term[right]': 'scans repeated copies of one digit; the frame highlights the whole run and shows its count'},
-          facts=lambda s: [('building term', number38(s) if s._phase == 'step' else None, 'info')])
+          facts=lambda s: [('pieces' if kind == 'fast' else 'next_term', '–', 'info')] if s._sub == 'term' else [])
 scene38('brute', lambda s: s.next_term, 'next_term += str', 'term = next_term',
         'Every term is a spoken description of the one before it: how many of each digit, in order. So build the terms one after another.',
         lambda s: f'"{s._result}". Adding to a growing string can copy it each time, which is the only weakness here.')
@@ -1265,7 +1248,6 @@ scene(2444, 'brute', view=view, start='for left',
              step('if minimum == minK and maximum == maxK', plan=1, tone='info', where=lambda s: not s._branch,
                   title=lambda s: f'Start {s.left}, end {s.right}: not yet', say=wait2444),
              step('if minimum < minK or maximum > maxK', plan=1, tone='bad', where=lambda s: s._branch, title=lambda s: f'{s.nums[s.right]} ends start {s.left}', say=stop2444)],
-      facts=lambda s: [('smallest', s.minimum if s._phase == 'step' else None, 'info'), ('largest', s.maximum if s._phase == 'step' else None, 'alt'), ('counted', s.total, 'good')],
       outro=lambda s: f'{s._result} stretches. Each start re-examined the values its neighbours had already seen.')
 
 def view(s):
@@ -1296,7 +1278,6 @@ scene(2444, 'fast', view=view, start='for right',
       steps=[step('total += max', plan=lambda s: 0 if s.last_invalid == s.right else 2, tone=lambda s: 'bad' if s.last_invalid == s.right else 'good' if min(s.last_min, s.last_max) > s.last_invalid else 'info',
                   title=lambda s: f'End at position {s.right}: add {max(0, min(s.last_min, s.last_max) - s.last_invalid)}',
                   calc=calc2444, say=end2444)],
-      facts=lambda s: [('counted', s.total, 'good')],
       outro=lambda s: f'{s._result} stretches from one pass, using three remembered positions.')
 
 # ---------------------------------------------------------------- 273 Integer to English Words
@@ -1336,6 +1317,7 @@ scene(273, 'brute', view=view, start='answer = []',
              step('words.append(small', plan=1, tone='good', expand=lambda s: ['word'], title=lambda s: f'Say "{s.words[-1]}"', say=word273),
              step('answer.append(scale)', plan=2, tone='move', expand=lambda s: ['scale'], title=lambda s: f'Add "{s.scale}"',
                   say=lambda s: f'The group is complete, so name its size: "{s.scale}".')],
+      facts=lambda s: [(n, 'hidden') for n in ('small', 'tens')],
       outro=lambda s: f'"{s._result}". One pass over the four fixed scales; the answer list grows in reading order.')
 
 def view(s):
@@ -1369,4 +1351,5 @@ scene(273, 'fast', view=view, start='while num',
                   say=lambda s: f'This group sits in the {SCALES273[s.scale_index]} place, so it ends with "{s.words[-1]}".'),
              step('groups.append', plan=1, tone='move', expand=lambda s: ['store'], title='Store the finished group',
                   say=lambda s: f'"{s.groups[-1]}" is set aside. ' + ('It was found first but will be read last.' if len(s.groups) == 1 else 'It was found later, so it will be read earlier.'))],
+      facts=lambda s: [(n, 'hidden') for n in ('small', 'tens')] + [('words', '–' if s._sub in ('store', 'cut') else f'{len(s.words or [])} entr' + ('y' if len(s.words or []) == 1 else 'ies'), 'alt')],
       outro=lambda s: f'Reading the stored groups in reverse gives "{s._result}".')

@@ -45,7 +45,6 @@ scene(1021, 'brute', view=view, start='for index',
                   title=lambda s: f'Depth 0: a group ends at position {s.index}',
                   calc=lambda s: f'"{s.s[s._prev.start or 0:s.index + 1]}" → "{s.pieces[-1]}"',
                   say=lambda s: f'The group runs from position {s._prev.start or 0} to {s.index}. Cut off its two ends and keep "{s.pieces[-1]}". The next group starts at position {s.start}.')],
-      facts=lambda s: [('depth', s.depth if s._phase == 'step' else None, 'active'), ('group starts at', s.start if s._phase == 'step' else None, 'info')],
       outro=lambda s: f'Joining the inner parts gives "{s._result}". It works, but each group is noted and then copied out again, although each bracket already tells us whether it is outer.')
 
 def view(s):
@@ -72,7 +71,6 @@ scene(1021, 'fast', view=view, start='for index',
              step('depth-=1', plan=2, tone=lambda s: 'bad' if skip1021(s) else 'good',
                   title=lambda s: f'")" at position {s.index}: ' + ('outer, skip' if skip1021(s) else 'inner, keep'),
                   calc=lambda s: f'depth before: {s.depth + 1}, after: {s.depth}', say=say1021)],
-      facts=lambda s: [('depth', s.depth if s._phase == 'step' else None, 'active')],
       outro=lambda s: f'"{s._result}" in a single pass. The only memory needed beyond the output is one number, the depth.')
 
 # ---------------------------------------------------------------- 1544 Make The String Great
@@ -106,7 +104,7 @@ scene(1544, 'brute', view=view, start='while True',
              step('return s', before=True, plan=2, tone='good', title='No bad pair is left',
                   calc=lambda s: f'"{s.s}" has no neighbours to cancel',
                   say='A whole scan found nothing to delete, so the string is good. Only now can the method stop.')],
-      facts=lambda s: [('letters left', len(s.s or ''), 'info')],
+      facts=lambda s: [('s', s.s, 'info')],
       outro=lambda s: f'The result is "{s._result}". Every deletion restarted the scan and rechecked letters already known to be fine, which can take quadratic time.')
 
 def view(s):
@@ -133,7 +131,6 @@ scene(1544, 'fast', view=view, start='for index',
                   say=lambda s: (f'The stack was empty, so "{s.char}" has no neighbour to cancel with.' if len(s.stack) == 1 else
                                  f'The top is "{s.stack[-2]}", a different letter from "{s.char}". They stay side by side.' if s.stack[-2].lower() != s.char.lower() else
                                  f'"{s.stack[-2]}" and "{s.char}" are the same case, so they are allowed to touch.'))],
-      facts=lambda s: [('letters kept', len(s.stack or []), 'info')],
       outro=lambda s: f'The stack reads "{s._result}". Each letter was pushed and popped at most once, so the chain of cancellations needed no second scan.')
 
 # ---------------------------------------------------------------- 744 Find Smallest Letter Greater Than Target
@@ -154,7 +151,7 @@ scene(744, 'brute', view=view, start='for index',
                   calc=lambda s: f'"{s.char}" {">" if s._branch else "≤"} "{s.target}"',
                   say=lambda s: (f'It is the first letter past the target, and everything to its right is larger still. "{s.char}" is the answer.' if s._branch else
                                  f'Too small. ' + ['One down, the rest to check.', 'Still before the target.', 'Keep reading to the right.', 'Not far enough along the alphabet yet.', 'This is close, but it must be strictly bigger.'][s.index % 5]))],
-      facts=lambda s: [('letters checked', None if s.index is None else s.index + 1, 'info')],
+      facts=lambda s: [('target', s._args['target'], 'alt')],
       outro=lambda s: f'"{s._result}" is found after checking letters one by one. Sorted order says more: one look at a middle letter rules out a whole half.')
 
 def view(s):
@@ -183,7 +180,7 @@ scene(744, 'fast', view=view, start='while left<right',
              step('right=mid', plan=2, tone='good', title=lambda s: f'"{s.letters[s.mid]}" qualifies: right moves to {s.right}',
                   calc=lambda s: f'"{s.letters[s.mid]}" > "{s.target}"',
                   say=lambda s: f'"{s.letters[s.mid]}" could be the answer, so position {s.mid} stays. Letters to its right are bigger, so they cannot be the smallest one past "{s.target}".')],
-      facts=lambda s: [('positions still open', None if s._phase == 'end' else (s.right - s.left + 1 if s.right is not None else None), 'info')],
+      facts=lambda s: [('target', s._args['target'], 'alt')],
       outro=lambda s: f'Left and right meet on "{s._result}" after 3 looks instead of 6. Had they met past the end, the answer would wrap to the first letter.')
 
 # ---------------------------------------------------------------- 1760 Minimum Limit of Balls in a Bag
@@ -212,7 +209,7 @@ scene(1760, 'brute', view=view, start='for limit',
                                   f'Pairs are still too small: {s.operations} splits, and only {s.maxOperations} are allowed.',
                                   f'Much cheaper, yet still over the budget of {s.maxOperations}. Raise the limit by one.',
                                   f'Only {s.operations - s.maxOperations} split over budget now. The next limit is checked.'][min(s.limit, 4) - 1]))],
-      facts=lambda s: [('splits allowed', s.maxOperations, 'alt')],
+      facts=lambda s: [('maxOperations', s._args['maxOperations'], 'alt')],
       outro=lambda s: f'The answer is {s._result}. Trying limits one by one can take as many tries as the biggest bag, yet the split count only falls as the limit grows.')
 
 def view(s):
@@ -244,7 +241,7 @@ scene(1760, 'fast', view=view, start='while left<right',
              step('left=limit+1', plan=2, tone='bad', title=lambda s: f'{s.operations} splits is too many: drop {s.limit} and below',
                   calc=lambda s: f'{s.operations} > {s.maxOperations}, so low = {s.left}',
                   say=lambda s: f'Smaller limits need at least as many splits as {s.limit} does, so none of them fit the budget either.')],
-      facts=lambda s: [('splits allowed', s.maxOperations, 'alt'), ('still possible', f'{s.left} to {s.right}' if s.has('left', 'right') and s._phase == 'step' else None, 'info')],
+      facts=lambda s: [('maxOperations', s._args['maxOperations'], 'alt')],
       outro=lambda s: f'Low and high meet at {s._result}, the first affordable limit. Four limits were counted instead of five, and the gap widens fast with large bags.')
 
 # ---------------------------------------------------------------- 1942 The Number of the Smallest Unoccupied Chair
@@ -282,7 +279,7 @@ scene(1942, 'brute', view=view, start='for arrival',
              step('departures[chair]=leave', plan=2, tone='good', title=lambda s: f'Friend {s.friend} reuses chair {s.chair}',
                   calc=lambda s: f'{s._prev.departures[s.chair]} ≤ {s.arrival}, so it is free',
                   say=lambda s: f'Chair {s.chair} was returned at time {s._prev.departures[s.chair]}. It is the lowest free number, so friend {s.friend} sits there until {s.leave}.')],
-      facts=lambda s: [('arriving', None if s.friend is None or s._phase != 'step' else f'friend {s.friend}', 'active'), ('friend asked about', s.targetFriend, 'alt')],
+      facts=lambda s: [('arrivals', 'hidden'), ('leave', 'hidden')],
       outro=lambda s: f'Friend {s.targetFriend} gets chair {s._result}. Every arrival walked the chairs from number 0, which gets slow when many are occupied.')
 
 def view(s):
@@ -305,7 +302,7 @@ scene(1942, 'fast', view=view, start='for arrival',
                   say=lambda s: (f'Chair {s.chair} is the smallest returned chair, so it is reused before any new number is opened.' if s._prev.available else
                                  'No chair exists yet, so this is chair 0.' if s.chair == 0 else
                                  f'No chair has been returned, and the earliest leaver is still here. Open chair {s.chair}.'))],
-      facts=lambda s: [('arriving', None if s.friend is None or s._phase != 'step' else f'friend {s.friend}', 'active'), ('next new chair', s.next_chair, 'info'), ('friend asked about', s.targetFriend, 'alt')],
+      facts=lambda s: [('arrivals', 'hidden'), ('leave', 'hidden')],
       outro=lambda s: f'Friend {s.targetFriend} gets chair {s._result}. No chair was ever searched for: each was pushed and popped from a heap, about log n work per friend.')
 
 # ---------------------------------------------------------------- 237 Delete Node in a Linked List
@@ -340,7 +337,6 @@ scene(237, 'brute', view=view, start='current=node',
              step('current.next=None', plan=2, tone='bad', title=lambda s: f'Drop the last node, {val237(s, len(s._args["head"]) - 1)}',
                   calc=lambda s: f'the node before it now points to nothing',
                   say='Its value now lives one node earlier, so nothing is lost by cutting it off.')],
-      facts=lambda s: [('value to remove', s._args['head'][s._args['index']], 'alt')],
       outro=lambda s: f'The list reads {", ".join(map(str, s._result))}. It works, but it rewrote every node after the given one, although only one value had to disappear.')
 
 def view(s):
@@ -369,7 +365,6 @@ scene(237, 'fast', view=view,
              step('node.next=node.next.next', plan=2, tone='good', title=lambda s: f'Point past the old {s.node.val} node',
                   calc=lambda s: f'{s.node.val} → {s.node.next.val}',
                   say='This node owns the arrow to the duplicate, so it can bypass it. The list now looks exactly as if the given node had been deleted.')],
-      facts=lambda s: [('value to remove', s._args['head'][s._args['index']], 'alt')],
       outro='Two changes, whatever the length. It only works because a next node exists, which the problem guarantees: the given node is never the tail.')
 
 # ---------------------------------------------------------------- 385 Mini Parser
@@ -459,7 +454,7 @@ scene(385, 'fast', view=view, start='for index',
                   say=lambda s: f'Only now is the number known to be complete. It belongs to the list opened {"first" if len(s.stack) == 1 else "most recently"}.'),
              step('stack.pop()', plan=3, tone='bad', title=lambda s: f'"]" closes a list, {len(s.stack)} still open',
                   say=lambda s: 'The outer list is closed too. Nothing more can be added anywhere.' if not s.stack else 'This inner list is complete. The one below it on the stack receives the following items again.')],
-      facts=lambda s: [('open lists', len(s.stack) if s.stack is not None and s._phase != 'end' else None, 'info'), ('number', s.number or None, 'active')],
+      facts=lambda s: [('stack', f'{len((s.stack or []))} entr' + ('y' if len((s.stack or [])) == 1 else 'ies'), 'info')],
       outro=lambda s: f'One pass built {show385(s._result)}. The stack remembers where to continue, so no text is ever copied or rescanned.')
 
 # ---------------------------------------------------------------- 2187 Minimum Time to Complete Trips
@@ -486,7 +481,7 @@ scene(2187, 'brute', view=view, start='for candidate',
       steps=[step('if trips>=totalTrips', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'Time {s.candidate}: {s.trips} trip{"" if s.trips == 1 else "s"}',
                   calc=lambda s: ' + '.join(map(str, trips2187(s, s.candidate))) + f' = {s.trips}', say=say2187)],
-      facts=lambda s: [('trips needed', s.totalTrips, 'alt')],
+      facts=lambda s: [('totalTrips', s._args['totalTrips'], 'alt')],
       outro=lambda s: f'The answer is {s._result}, reached after {s._result} separate checks. The total never goes down as time passes, so most of those checks were avoidable.')
 
 def view(s):
@@ -511,7 +506,7 @@ scene(2187, 'fast', view=view, start='while left<right',
              step('left=candidate+1', plan=2, tone='bad', title=lambda s: f'Short at {s.candidate}: low moves to {s.left}',
                   calc=lambda s: f'{s.trips} < {s.totalTrips}',
                   say=lambda s: f'Even by time {s.candidate} only {s.trips} trips are done. Earlier times can only have fewer, so all of them are out.')],
-      facts=lambda s: [('trips needed', s.totalTrips, 'alt'), ('times still possible', s.right - s.left + 1 if s.has('left', 'right') and s._phase == 'step' else None, 'info')],
+      facts=lambda s: [('totalTrips', s._args['totalTrips'], 'alt')],
       outro=lambda s: f'Low and high meet at {s._result}. Five checks covered {min(s.time) * s.totalTrips} possible times.')
 
 # ---------------------------------------------------------------- 47 Permutations II
@@ -537,7 +532,6 @@ scene(47, 'brute', view=view, start='for choices',
                   calc=lambda s: f'{s._n} generated, {len(s.unique)} different',
                   say=lambda s: (f'No earlier ordering reads {" ".join(map(str, s.choices))}, so the set keeps it.' if new47(s) else
                                  f'It differs from an earlier one only in which copy of 1 came first. The work to build it is wasted.'))],
-      facts=lambda s: [('different', len(s.unique or []), 'good')],
       outro=lambda s: f'{len(s._result)} different orderings out of 6 generated. With many repeated numbers almost everything generated is thrown away.')
 
 text47 = lambda p: ' '.join(map(str, p))
@@ -564,10 +558,13 @@ scene(47, 'fast', view=view, start='backtrack()',
              step('counts[number]+=1', plan=3, tone='info', title=undo47,
                   calc=lambda s: f'path: {text47(s.path) or "empty"}',
                   say=lambda s: f'Everything starting with {text47(list(s.path) + [s.number])} has been explored. Undo it so slot {len(s.path) + 1} can offer the next value.')],
-      facts=lambda s: [('saved', len(s.answer or []), 'good')],
+      facts=lambda s: [('answer', f'{len((s.answer or []))} entr' + ('y' if len((s.answer or [])) == 1 else 'ies'), 'info')],
       outro=lambda s: f'Exactly {len(s._result)} orderings were built, one per answer, with no set and no filtering.')
 
 # ---------------------------------------------------------------- 93 Restore IP Addresses
+def saved_count(s):
+    n = len(s.answer or []) + int(s._phase == 'step' and bool(s._branch))
+    return ('answer', f'{n} entr' + ('y' if n == 1 else 'ies'), 'good')
 example(93, {'s': '256010'}, ['2.5.60.10', '2.56.0.10', '25.6.0.10', '25.60.1.0'])
 def why93(p):
     if len(p) > 3: return 'has more than 3 digits'
@@ -607,7 +604,7 @@ scene(93, 'brute', view=view, start='for a', gap=gap93,
       steps=[step('if all(', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: '.'.join(s.pieces) + (' is valid' if s._branch else ' is not valid'),
                   calc=lambda s: f'dots after digits {s.a}, {s.b}, {s.c}', say=say93)],
-      facts=lambda s: [('splits tried', s._n if s._phase == 'step' else None, 'info')],
+      facts=lambda s: [saved_count(s)],
       outro=lambda s: f'{len(s._result)} addresses from 10 splits. Each split is built in full before testing, so the same bad part, such as "01", is rejected in more than one split.')
 
 def view(s):
@@ -674,7 +671,7 @@ scene(216, 'brute', view=view, start='for mask', condense=(9, 3), gap=gap216,
                   calc=lambda s: f'pattern {s.mask} of 511',
                   say=lambda s: (f'Right size and right sum, so this set is saved.' if s._branch else
                                  f'Three numbers, but the sum is {abs(sum(s.subset) - s.n)} {"above" if sum(s.subset) > s.n else "below"} {s.n}.'))],
-      facts=lambda s: [('numbers wanted', s.k, 'alt'), ('target sum', s.n, 'alt')],
+      facts=lambda s: [('k', s._args['k'], 'alt'), ('n', s._args['n'], 'alt'), ('mask', format(s.mask or 0, '09b'), 'info'), saved_count(s)],
       outro=lambda s: f'{len(s._result)} sets. All 84 triples were summed, including ones like 7 + 8 + 9 that were hopeless from their first two numbers.')
 
 def view(s):
@@ -704,7 +701,7 @@ scene(216, 'fast', view=view, start='backtrack(1,n)',
                   title=lambda s: f'{s.number} is more than the {s.remaining} missing',
                   calc=lambda s: f'after {plus216(s.path)}' if s.path else 'at the first slot',
                   say=lambda s: (f'After {plus216(s.path)}, ' if s.path else 'At the first slot, ') + f'every number past {s.number} is bigger still, so none of them is tried either.')],
-      facts=lambda s: [('target sum', s.n, 'alt'), ('saved', len(s.answer or []), 'good')],
+      facts=lambda s: [('start', 'hidden'), ('answer', f'{len(s.answer or [])} entr' + ('y' if len(s.answer or []) == 1 else 'ies'), 'good')],
       outro=lambda s: f'{len(s._result)} sets. Branches died as soon as the next number was too large, long before reaching all 84 triples.')
 
 # ---------------------------------------------------------------- 1353 Maximum Number of Events That Can Be Attended
@@ -764,7 +761,6 @@ scene(1353, 'brute', view=view, start='for start,end',
                   say=lambda s: f'Day {s.day} is the earliest free day in {s.start}–{s.end}. Using the earliest one leaves later days for events that run longer.'),
              step('if day<=end', where=lambda s: not s._branch, plan=2, tone='bad', title=lambda s: f'Event {names1353[m1353(s)[0]]} has to be missed',
                   say=lambda s: (f'Its only day, {s.start}, is' if s.start == s.end else f'Every day from {s.start} to {s.end} is') + ' already used by events that had to be served no later than this one.')],
-      facts=lambda s: [('attended', len(s.attended or []), 'good')],
       outro=lambda s: f'{s._result} events. Stepping through taken days one by one repeats the same walk for every later event, which gets slow with long ranges.')
 
 def view(s):
@@ -804,7 +800,7 @@ scene(1353, 'fast', view=view, start='while index<len(events)',
              step('day+=1', plan=2, tone='good', title=lambda s: f'Day {s.day - 1}: attend {names1353[m1353f(s)[0]]}',
                   calc=lambda s: f'{s.answer} attended',
                   say=say1353t)],
-      facts=lambda s: [('today', (s.day - 1 if m1353f(s)[1] == 'take' else s.day) if s._phase == 'step' else None, 'active'), ('attended', s.answer, 'good')],
+      facts=lambda s: [('heap', f'{len(m1353f(s)[5])} entr' + ('y' if len(m1353f(s)[5]) == 1 else 'ies'), 'info'), ('day', s.day - 1 if m1353f(s)[1] == 'take' else s.day, 'active'), ('end', s.end if m1353f(s)[1] == 'take' else '–', 'info')] if s._phase == 'step' else [],
       outro=lambda s: f'{s._result} events. Each was opened once and removed once from a heap, so no day was ever searched again and again.')
 
 # ---------------------------------------------------------------- 1642 Furthest Building You Can Reach
@@ -837,7 +833,7 @@ scene(1642, 'brute', view=view, start='for index',
                                  f'Even with the ladder on the largest climb, the others cost {s.needed}. Building {s.index} is out of reach.' if s.needed > s.bricks else
                                  f'The single climb takes the ladder, so no bricks are spent.' if len(s.climbs) <= s.ladders else
                                  f'The ladder goes to the climb of {s.ranked[0]}; bricks pay {s.needed} for the rest.'))],
-      facts=lambda s: [('bricks', s.bricks, 'alt'), ('ladders', s.ladders, 'good')],
+      facts=lambda s: [('bricks', s.bricks, 'alt'), ('ladders', s.ladders, 'good'), ('ranked', 'hidden'), ('index', 'hidden')],
       outro=lambda s: f'The furthest building is {s._result}. All earlier climbs were sorted again at every building, although only one new climb was added each time.')
 
 def view(s):
@@ -867,7 +863,7 @@ scene(1642, 'fast', view=view, start='for index',
                   calc=lambda s: f'bricks left: {fmt(s.bricks)}',
                   say=lambda s: (f'It was the smallest climb holding a ladder, so bricks lose the least. The ladder stays on the climb of {s.heap[0]}.' if s.bricks >= 0 else
                                  f'Even the cheapest choice overdraws the bricks. Building {s.index} cannot be reached, so the answer is {s.index - 1}.'))],
-      facts=lambda s: [('bricks left', s.bricks, 'alt'), ('ladders', s.ladders, 'good')],
+      facts=lambda s: [('bricks', s.bricks, 'alt'), ('ladders', s.ladders, 'good')],
       outro=lambda s: f'The answer is {s._result}. Each climb entered the heap once and the choice was repaired in place, never re-sorted.')
 
 # ---------------------------------------------------------------- 1801 Number of Orders in the Backlog
@@ -902,11 +898,11 @@ plan1801 = ['Look at the best order on the other side', 'Prices must cross, else
 intro1801 = 'A buy takes the cheapest waiting sell priced at or below it. A sell takes the highest waiting buy priced at or above it. The rest waits.'
 scene(1801, 'brute', view=view, start='for price', plan=plan1801, intro=intro1801 + ' Find the best one by searching the whole list.',
       steps=steps1801('opposite.pop(index)', 'opposite[index][1]=other_amount', 'own.append'),
-      facts=lambda s: [total1801(s)],
+      facts=lambda s: [('buys', f'{len((s.buys or []))} entr' + ('y' if len((s.buys or [])) == 1 else 'ies'), 'info'), ('sells', f'{len((s.sells or []))} entr' + ('y' if len((s.sells or [])) == 1 else 'ies'), 'info'), ('own', 'hidden'), ('opposite', 'hidden')],
       outro=lambda s: f'{s._result} unit{"s" if s._result != 1 else ""} remain. Finding the best price meant scanning the whole backlog before every single trade.')
 scene(1801, 'fast', view=view, start='for price', plan=plan1801, intro=intro1801 + ' Keep each backlog in a heap so the best order is always on top.',
       steps=steps1801('if other_amount:', 'heapq.heappush(opposite', 'heapq.heappush(own'),
-      facts=lambda s: [total1801(s)],
+      facts=lambda s: [('own', 'hidden'), ('opposite', 'hidden')],
       outro=lambda s: f'{s._result} units remain. The best price was always on top, so each trade cost about log n instead of a full scan.')
 
 # ---------------------------------------------------------------- 1834 Single-Threaded CPU
@@ -942,7 +938,7 @@ scene(1834, 'brute', view=view, start='while remaining',
              step('answer.append', plan=2, tone='good', title=lambda s: f'Run task {s.index} until time {s.time}',
                   calc=lambda s: f'{s.time - s.tasks[s.index][1]} + {s.tasks[s.index][1]} = {s.time}',
                   say=lambda s: why1834(s, s.index, others1834(s)))],
-      facts=lambda s: [('time', s.time, 'active')],
+      facts=lambda s: [] if s.available else [('index', '–', 'info')],
       outro=lambda s: f'Order {", ".join(map(str, s._result))}. Each choice scanned all unfinished tasks, even those far from arriving.')
 
 def view(s):
@@ -964,7 +960,7 @@ scene(1834, 'fast', view=view, start='while cursor',
              step('answer.append', expand=lambda s: ['run'], plan=2, tone='good', title=lambda s: f'Run task {s.index} until time {s.time}',
                   calc=lambda s: f'{s.time - s.duration} + {s.duration} = {s.time}',
                   say=lambda s: why1834(s, s.index, [j for _, j in s.heap]))],
-      facts=lambda s: [('time', s.time, 'active')],
+      facts=lambda s: [('arrivals', 'hidden')] + ([] if s.heap or s._sub == 'run' else [(n, '–', 'info') for n in ('index', 'duration')]),
       outro=lambda s: f'Order {", ".join(map(str, s._result))}. Arrivals were consumed once and each choice cost about log n.')
 
 # ---------------------------------------------------------------- 2208 Minimum Operations to Halve Array Sum
@@ -985,7 +981,6 @@ scene(2208, 'brute', view=view, start='while removed<target',
                   title=lambda s: f'Halve the largest, {fmt(float(s.values[s.index] * 2))}',
                   calc=lambda s: f'{fmt(float(s.values[s.index] * 2))} → {fmt(float(s.values[s.index]))}, removed {fmt(float(s.removed))}',
                   say=lambda s: f'Halving it removes {fmt(float(s.values[s.index]))}, more than any other number could give. ' + done2208(s))],
-      facts=facts2208,
       outro=lambda s: f'{s._result} halvings. Every one of them needed a full pass over the list to find the maximum again.')
 
 def view(s):
@@ -1007,7 +1002,6 @@ scene(2208, 'fast', view=view, start='while removed<target',
       steps=[step('operations+=1', plan=2, tone='good',
                   title=lambda s: f'Pop {fmt(float(s.half * 2))}, push back {fmt(float(s.half))}',
                   calc=lambda s: f'removed {fmt(float(s.removed - s.half))} + {fmt(float(s.half))} = {fmt(float(s.removed))}', say=say2208)],
-      facts=facts2208,
       outro=lambda s: f'{s._result} halvings, each costing about log n. Halving anything smaller than the maximum could never remove more, so this is the minimum.')
 
 # ---------------------------------------------------------------- 154 Find Minimum in Rotated Sorted Array II
@@ -1028,7 +1022,6 @@ scene(154, 'brute', view=view,
                   say=lambda s: (f'{s.number} beats the previous best. Because nothing is ruled out, reading continues anyway.' if s.number < (s._prev.best if s._prev and s._prev.best is not None else s.nums[0]) else
                                  'The first number sets the starting best.' if s.index == 0 else
                                  f'{s.number} at position {s.index} does not lower the best of {s.best}.'))],
-      facts=lambda s: [('best', s.best, 'good')],
       outro=lambda s: f'The minimum is {s._result}, after reading all {len(s._args["nums"])} numbers. The sorted order was never used.')
 
 def view(s):
@@ -1054,7 +1047,6 @@ scene(154, 'fast', view=view, start='while left<right',
              step('right-=1', plan=3, tone='move', title=lambda s: f'Equal values: move right to {s.right}',
                   calc=lambda s: f'{s.nums[s.mid]} = {s.nums[s.right + 1]}',
                   say=lambda s: f'The drop could be on either side of the middle. But the right end has a twin at position {s.mid}, so removing it cannot lose the minimum value.')],
-      facts=lambda s: [('candidates left', s.right - s.left + 1 if s.has('left', 'right') and s._phase == 'step' else None, 'info')],
       outro=lambda s: f'The minimum is {s._result}. Most looks cut the range in half. Only ties shrink it by one, so a list full of equal values still takes linear time.')
 
 # ---------------------------------------------------------------- 37 Sudoku Solver
@@ -1082,7 +1074,7 @@ def view(s):
 filled37 = lambda s: sum(s.board[r][c] != '.' for r, c in BLANKS37)
 def facts37(s):
     if s._phase == 'end': s.__dict__['_result'] = 'board completed'
-    return [('cells filled', f'{filled37(s)} of {len(BLANKS37)}', 'good')]
+    return []
 def legal37(s):
     b = [list(row) for row in s.board]; b[s.row][s.col] = '.'
     return can37(b, s.row, s.col)
@@ -1141,7 +1133,7 @@ scene(37, 'fast', view=view, start='solve()',
              step('board[row][col]=digit', plan=2, tone='good', title=lambda s: f'Place {s.digit}',
                   calc=lambda s: f'{cell37(s.row, s.col)} = {s.digit}',
                   say=effect37)],
-      facts=facts37,
+      facts=lambda s: facts37(s) + [(n, 'hidden') for n in ('boxes', 'cols', 'digits')],
       outro='Solved with no digit ever erased on this board, because each choice had only one option when it was made. On harder boards it still backtracks, just far less often.')
 
 # ---------------------------------------------------------------- 52 N-Queens II
@@ -1176,7 +1168,7 @@ scene(52, 'brute', view=view, start='for cols', gap=pairs52,
       steps=[step('if valid', plan=lambda s: 2 if s.valid else 1, tone=lambda s: 'good' if s.valid else 'bad',
                   title=lambda s: f'Columns {" ".join(str(c + 1) for c in s.cols)}: ' + ('works' if s.valid else 'clash'),
                   calc=lambda s: f'board {s._n} of {factorial(s.n)}', say=say52)],
-      facts=lambda s: [('solutions', len(solved52(s)), 'good')],
+      facts=lambda s: [('answer', len(solved52(s)), 'good')],
       outro=lambda s: f'{s._result} solutions. Boards that clash in the first two rows were still completed and checked, again and again.')
 
 found52 = lambda s: [' '.join(str(c + 1) for c in x.path) for x in s._calls if x.name == 'search' and len(x.path) == s.n]
@@ -1207,7 +1199,7 @@ scene(52, 'fast', view=view, start='return search(0,0,0)',
       steps=[step('available=', plan=lambda s: 0 if free52(s) else 2, tone=lambda s: 'info' if free52(s) else 'bad', title=title52, say=say52f),
              step('if columns==full', where=lambda s: s._branch, plan=3, tone='good', title=lambda s: f'All {s.n} rows filled',
                   calc=lambda s: f'columns {" ".join(str(c + 1) for c in s.path)}', say=lambda s: 'Every row has a queen and each was safe when placed, so this board counts.')],
-      facts=lambda s: [('solutions', sum(1 for c in s._calls if c.name == 'search' and len(c.path) == s.n), 'good')],
+      facts=lambda s: [(n, format(s[n], 'b').zfill(s._args['n']), 'info') for n in ('columns', 'descending', 'ascending', 'available') if s.has(n)],
       outro=lambda s: f'{s._result} solutions from {sum(c.name == "search" for c in s._calls)} positions visited, against 24 full boards. A clash in an early row cuts off every board beneath it.')
 
 # ---------------------------------------------------------------- 2402 Meeting Rooms III

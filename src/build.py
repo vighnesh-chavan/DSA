@@ -85,10 +85,12 @@ def lesson_page(row,lesson):
         frames=data[kind]['frames'];live=[frame.pop('live',[]) for frame in frames];reviewed=group_of(row) in REVIEWED_GROUPS
         if reviewed or id in AUXILIARY_SPACE and not any(frame.get('facts') for frame in frames[:-1]):
             # A reviewed scene may still show an input worth keeping in view, or name a variable to always show or reword.
-            named=[{card[0]:card for card in frame.get('facts',[])} if reviewed else {} for frame in frames]
-            inputs=[[card for name,card in cards.items() if name in lesson['args'] or name=='answer'] for cards in named]
+            # A leading "=" shows a variable the engine cannot see yet; the value "hidden" leaves one out, such as a constant lookup table.
+            named=[{card[0].lstrip('='):card for card in frame.get('facts',[])} if reviewed else {} for frame in frames]
+            inputs=[[[name,*card[1:]] for name,card in cards.items() if name in lesson['args'] or name=='answer' or card[0][0]=='='] for cards in named]
+            live=[[card for card in values if cards.get(card[0],card)[1]!='hidden' and cards.get(card[0],card)[0][0]!='='] for values,cards in zip(live,named)]
             live=[[cards.get(card[0],card) for card in values] for values,cards in zip(live,named)]
-            live=scene_engine.value_cards(live,5-max(map(len,inputs)),{name for cards in named for name in cards})
+            live=scene_engine.value_cards(live,5-max(map(len,inputs)),{name for cards in named for name,card in cards.items() if card[1]!='hidden'})
             for frame,kept,values in zip(frames[:-1],inputs,live): frame['facts']=kept+values
         if reviewed: frames[-1]['facts']=[card for card in frames[-1]['facts'] if card[0]=='Answer']
     lessons=[r for r in roadmap if r['id'] in LESSONS];i=lessons.index(row)
