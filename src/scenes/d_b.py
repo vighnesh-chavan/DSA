@@ -137,7 +137,7 @@ def view496f(s):
     if asking and s.nums1[s._sub] in g: hit = {s.nums1[s._sub]: 'good'}
     answers = [fmt(s._result[j]) if s._phase == 'end' else fmt(g.get(v, -1)) if asking and j <= s._sub else '?' for j, v in enumerate(s.nums1)]
     return [array('Second list, read once', s.nums2, ptr=[('now', i, 'active')], mark=mark),
-            array('Answers (asked value above each cell)', answers, heads=s.nums1, mark={s._sub: 'active'} if asking else {}),
+            array('Answers (asked value below each cell)', answers, heads=s.nums1, mark={s._sub: 'active'} if asking else {}),
             stack('Still waiting (top checked first)', st_),
             mapping('Value → next larger', g, mark=hit)]
 
@@ -201,7 +201,7 @@ def view435b(s):
     if s._phase == 'end':
         best = max((pick435(iv_, m) for m in range(1 << len(iv_)) if ok435(pick435(iv_, m))), key=len)
         tones = ['good' if a in best else 'dim' for a in iv_]
-    return [intervals('Intervals on a number line (faded: left out)', rows435(iv_, tones))]
+    return [intervals('Intervals on a number line (faded: left out; first one is the last digit of mask)', rows435(iv_, tones))]
 
 
 def listed435(s): return ', '.join(iv(x) for x in s.selected)
@@ -402,7 +402,7 @@ def inside_db(s, text, opening, depth=None):
     out = []
     for c in calls:
         if c.id not in keep: continue
-        label = f'{c.row + 1},{c.col + 1}'
+        label = f'{c.row},{c.col}'
         done = c.done or (c.id == cur and s._phase == 'step' and s._ret is not None)
         if done: label += f' → {fmt(c.ret if c.done else s._ret)}'
         out.append((c.id, c.parent if c.parent in keep else None, label, 'active' if c.id == cur else 'info' if c.id in path else 'dim'))
@@ -413,7 +413,7 @@ def board63(s, cur, mark=None, cell=None):
     g = s.obstacleGrid
     m = {(r, c): 'bad' for r, row in enumerate(g) for c, v in enumerate(row) if v}
     m.update(mark or {})
-    return grid('Grid (✕ is blocked, orange: current cell)', [['✕' if v else '' for v in row] for row in g], mark=m, axis=False, side=True, cell=cell)
+    return grid('Grid (✕ is blocked, orange: current cell)', [['✕' if v else '' for v in row] for row in g], mark=m, side=True, cell=cell)
 
 
 def cell_db(s):
@@ -421,8 +421,8 @@ def cell_db(s):
 
 
 def view63b(s):
-    return [inside_db(s, 'Each box: row,column → paths to the finish', '1,1'),
-            board63(s, cell_db(s), {cell_db(s): 'active'} if cell_db(s) else {}, cell=42)]
+    return [inside_db(s, 'Box: row,col from 0 → paths to the finish', '0,0'),
+            board63(s, cell_db(s), {cell_db(s): 'active'} if cell_db(s) else {}, cell=36)]
 
 
 def out_db(s): return s.row == s.rows or s.col == s.cols
@@ -444,20 +444,20 @@ def sum_say63(s):
     if seen_db(s): return f'Solved before, but nothing was saved, so it was explored again for the same {s._ret}.'
     if s.row == 0 and s.col == 0: return f'From the start, moving down leads to {times_db(a, "path")} and moving right to {b}.'
     if not a and not b: return 'Neither move leads anywhere.'
-    if not a: return f'Down is a dead end, so only the right neighbour counts: {b}.'
-    if not b: return f'Right is a dead end, so only the lower neighbour counts: {a}.'
+    if not a: return f'Down is a dead end. Going right gives {b}.'
+    if not b: return f'Right is a dead end. Going down gives {a}.'
     if not any(c.done and c.ret > 1 for c in s._calls if c.id): return 'Down and right lead to different paths, so their counts add.'
     return f'{a} by going down and {b} by going right. No path does both first moves.'
 
 
 scene(63, 'brute', view=view63b,
       plan=['Off grid or blocked: 0', 'At the finish: 1', 'Else add down and right'],
-      intro='Count down/right paths that avoid the block. From each cell, ask both neighbours and add. Off the grid counts 0.',
+      intro='Count down/right paths that avoid the block. From each cell, ask both neighbours and add.',
       steps=[step('if row==rows or col==cols', plan=0, tone='bad', where=lambda s: s._branch and not out_db(s),
-                  title=lambda s: f'Row {s.row + 1}, column {s.col + 1} is blocked: 0', say=dead_say63),
+                  title=lambda s: f'Row {s.row}, column {s.col} is blocked: 0', say=dead_say63),
              step('if (row,col)==(rows-1,cols-1)', plan=1, tone='good', where=lambda s: s._branch and first_of(s, lambda c: (c.row, c.col) == (s.rows - 1, s.cols - 1)),
                   title='Reached the finish: 1 path', say='Arriving here completes one path. Every sum is built from this 1.'),
-             step('return visit(row+1,col)+visit', plan=2, tone='info', title=lambda s: f'Row {s.row + 1}, column {s.col + 1}: {times_db(s._ret, "path")}',
+             step('return visit(row+1,col)+visit', plan=2, tone='info', title=lambda s: f'Row {s.row}, column {s.col}: {times_db(s._ret, "path")}',
                   calc=lambda s: ' + '.join(fmt(x) for x in kids_db(s)) + f' = {s._ret}', say=sum_say63)],
       outro=lambda s: f'{s._result} paths, but {len(s._calls) - 1} calls for {s.rows * s.cols} cells.')
 
@@ -475,7 +475,7 @@ def view63f(s):
             arrows = [((a, b), (r, c), t) for a, b, t in ((r - 1, c, 'alt'), (r, c - 1, 'info')) if a >= 0 and b >= 0]
     if s._phase == 'end': mark[rows - 1, cols - 1] = 'good'
     return [grid('Paths from the start into each cell', vals, mark=mark, arrows=arrows,
-                 rows_head=[f'row {r + 1}' for r in range(rows)], cols_head=[f'col {c + 1}' for c in range(cols)])]
+                 rows_head=[f'row {r}' for r in range(rows)], cols_head=[f'col {c}' for c in range(cols)])]
 
 
 def parts63(s):
@@ -495,12 +495,12 @@ def fill_say63(s):
 
 
 scene(63, 'fast', view=view63f, start='for row in range(rows)',
-      gap=lambda s: 'Row 1, column 1 is the start. Its value was set before the loops, so they pass over it.',
+      gap=lambda s: 'Row 0, column 0 is the start. Its value was set before the loops, so they pass over it.',
       plan=['One way to stand on the start', 'A blocked cell stays at 0', 'Each open cell adds above and left'],
       intro='Turn the question round: how many paths lead into each cell? Fill row by row, so the cell above and the cell to the left are always ready.',
-      steps=[step('if obstacleGrid[row][col] or', plan=1, tone='bad', where=lambda s: s.obstacleGrid[s.row][s.col], title=lambda s: f'Row {s.row + 1}, column {s.col + 1} is blocked',
+      steps=[step('if obstacleGrid[row][col] or', plan=1, tone='bad', where=lambda s: s.obstacleGrid[s.row][s.col], title=lambda s: f'Row {s.row}, column {s.col} is blocked',
                   say='A path cannot stand here, so this cell is skipped and stays at 0. Its neighbours will get nothing from it.'),
-             step('dp[row][col]=(', plan=2, tone=lambda s: 'good' if s.dp[s.row][s.col] else 'bad', title=lambda s: f'Row {s.row + 1}, column {s.col + 1}: {times_db(s.dp[s.row][s.col], "path")}',
+             step('dp[row][col]=(', plan=2, tone=lambda s: 'good' if s.dp[s.row][s.col] else 'bad', title=lambda s: f'Row {s.row}, column {s.col}: {times_db(s.dp[s.row][s.col], "path")}',
                   calc=lambda s: f'{parts63(s)[0]} from above + {parts63(s)[1]} from the left = {s.dp[s.row][s.col]}', say=fill_say63)],
       outro=lambda s: f'{s._result} paths. Each cell was filled once from at most two neighbours, and the block needed no special case beyond staying 0.')
 
@@ -509,7 +509,7 @@ scene(63, 'fast', view=view63f, start='for row in range(rows)',
 def costs64(s, cur=None, path=None, side=True, cell=None):
     m = {c: 'info' for c in path or []}
     if cur: m[cur] = 'active'
-    return grid('Cost of each cell', s.grid, mark=m, side=side, axis=False, cell=cell)
+    return grid('Cost of each cell', s.grid, mark=m, side=side, cell=cell, axis=False)
 
 
 def path64(s):
@@ -523,7 +523,7 @@ def path64(s):
 def view64b(s):
     cur = cell_db(s)
     p = [q for q in path64(s) if q[0] < s.rows and q[1] < s.cols] if s._phase == 'step' else []
-    return [inside_db(s, 'Each box: row,column → cheapest cost to the finish', '1,1', depth=2), costs64(s, cur, p, cell=42)]
+    return [inside_db(s, 'Box: row,col from 0 → cheapest cost from it', '0,0', depth=2), costs64(s, cur, p, cell=42)]
 
 
 def best_say64(s):
@@ -539,10 +539,10 @@ def best_say64(s):
 
 scene(64, 'brute', view=view64b,
       plan=['Off the grid costs ∞', 'Finish costs its own value', 'Else cell + cheaper move'],
-      intro='Find the cheapest down/right path. From each cell, solve both moves and keep the cheaper. Off the grid costs ∞.',
+      intro='Find the cheapest down/right path. From each cell, solve both moves, keep the cheaper.',
       steps=[step('if (row,col)==(rows-1,cols-1)', plan=1, tone='good', where=lambda s: s._branch and first_of(s, lambda c: (c.row, c.col) == (s.rows - 1, s.cols - 1)),
-                  title=lambda s: f'At the finish: cost {s.grid[s.row][s.col]}', say='Nothing follows the last cell, so its cost is just itself.'),
-             step('return grid[row][col]+min', plan=2, tone='info', title=lambda s: f'Row {s.row + 1}, column {s.col + 1}: cost {s._ret}',
+                  title=lambda s: f'At the finish: cost {s.grid[s.row][s.col]}', say='The last cell costs just itself.'),
+             step('return grid[row][col]+min', plan=2, tone='info', title=lambda s: f'Row {s.row}, column {s.col}: cost {s._ret}',
                   calc=lambda s: f'{s.grid[s.row][s.col]} + min(' + ', '.join(fmt(x) for x in kids_db(s)) + f') = {s._ret}', say=best_say64)],
       outro=lambda s: f'Cost {s._result}, but {len(s._calls) - 1} calls for {s.rows * s.cols} cells.')
 
@@ -568,14 +568,14 @@ def view64f(s):
         arrows = [((a, b), cur, 'good' if best else 'dim') for a, b, best in ((r - 1, c, from_up), (r, c - 1, not from_up)) if a >= 0 and b >= 0]
     if s._phase == 'end': mark = {q: 'good' for q in route64(s)}
     return [grid('Cheapest total from the start to each cell', vals, mark=mark, arrows=arrows,
-                 rows_head=[f'row {r + 1}' for r in range(rows)], cols_head=[f'col {c + 1}' for c in range(cols)]),
+                 rows_head=[f'row {r}' for r in range(rows)], cols_head=[f'col {c}' for c in range(cols)]),
             costs64(s, cur, route64(s) if s._phase == 'end' else None)]
 
 
 def fill_say64(s):
     r, c = s.row, s.col; v = s.grid[r][c]; a, b = s.above, s.left
-    if r == 0: return f'In the top row the only way in is from the left, so add this {v} to the running total {b}.' if c == 1 else f'Still the top row: {b} so far, plus {v}.'
-    if c == 0: return f'In the left column the only way in is from above, so add this {v} to {a}.' if r == 1 else f'Left column again: {a} from above, plus {v}.'
+    if r == 0: return f'The only way in here is from the left: {b} plus this {v}.' if c == 1 else f'Still the top row: {b} so far, plus {v}.'
+    if c == 0: return f'The only way in here is from above: {a} plus this {v}.' if r == 1 else f'Left column again: {a} from above, plus {v}.'
     if (r, c) == (1, 1): return f'Now there is a choice. Arriving from above costs {a}, from the left {b}. Only the cheaper one, {min(a, b)}, can be on a best path.'
     if a == b: return f'Both neighbours cost {a}, so either way in is equally good.'
     side, other = ('above', 'left') if a < b else ('left', 'above')
@@ -585,10 +585,10 @@ def fill_say64(s):
 
 
 scene(64, 'fast', view=view64f, start='for row in range(rows)',
-      gap=lambda s: 'Row 1, column 1 is the start. Its value was set before the loops, so they pass over it.',
+      gap=lambda s: 'Row 0, column 0 is the start. Its value was set before the loops, so they pass over it.',
       plan=['The start costs its own value', 'Each cell: its cost + cheaper of above, left', 'The last cell holds the answer'],
       intro='Instead of exploring whole paths, record the cheapest total that reaches each cell. A best path to a cell must extend a best path to a neighbour.',
-      steps=[step('dp[row][col]=grid', plan=1, tone='good', title=lambda s: f'Row {s.row + 1}, column {s.col + 1}: cheapest is {s.dp[s.row][s.col]}',
+      steps=[step('dp[row][col]=grid', plan=1, tone='good', title=lambda s: f'Row {s.row}, column {s.col}: cheapest is {s.dp[s.row][s.col]}',
                   calc=lambda s: f'{s.grid[s.row][s.col]} + min({fmt(s.above)}, {fmt(s.left)}) = {s.dp[s.row][s.col]}', say=fill_say64)],
       outro=lambda s: f'Cheapest total {s._result}, traced in green. Each cell was solved once, so the work grows with the number of cells, not the number of paths.')
 
@@ -617,7 +617,7 @@ def circle213(s, chosen, bad):
     n = len(s.nums)
     edges = [(i, (i + 1) % n) for i in range(n)]
     hit = {x for pair in bad for x in pair}
-    return graph('Houses on a circle (money inside, house number below)', range(n), edges, names={i: s.nums[i] for i in range(n)},
+    return graph('Houses on a circle (money inside). House 0 is the last digit of mask', range(n), edges, names={i: s.nums[i] for i in range(n)},
                  sub={i: f'house {i}' for i in range(n)}, edge_mark={e: 'bad' for e in bad},
                  mark={i: 'bad' if i in hit else 'good' for i in chosen}, height=290)
 
@@ -683,6 +683,7 @@ def view213f(s):
     nums = s._args['nums']; n = len(nums); live = s._phase == 'step' and s._sub == 'house'
     a, b = pass_rows213(s)
     done = s._phase == 'end' or s._sub == 'join'
+    kept = [('previous', s.index, 'active')] + ([('two_back', s.index - 1, 'info')] if s.index > s.start else []) if live else []
     show = lambda row, skip: ['–' if i == skip else row[i] for i in range(n)]
     ma = {n - 1: 'dim'}; mb = {0: 'dim'}
     if live: (ma if s.start == 0 else mb)[s.index] = 'active'
@@ -691,8 +692,8 @@ def view213f(s):
         ma[n - 2] = 'good' if ra >= rb else 'info'; mb[n - 1] = 'good' if rb >= ra else 'info'
     return [array('Money in each house (the two ends are neighbours)', nums, ptr=[('now', s.index if live else None, 'active')],
                   window=(s.start, s.end - 1) if live else None),
-            array('Pass 1, last house left out: best up to here', show(a, n - 1), mark=ma),
-            array('Pass 2, first house left out: best up to here', show(b, 0), mark=mb)]
+            array('Pass 1, last house left out: best up to here', show(a, n - 1), mark=ma, ptr=kept if live and s.start == 0 else []),
+            array('Pass 2, first house left out: best up to here', show(b, 0), mark=mb, ptr=kept if live and s.start else [])]
 
 
 def choose213(s):
@@ -789,7 +790,7 @@ scene(279, 'brute', view=view279b, start='if remaining==0', gap=gap279,
              step('return best', plan=2, tone=lambda s: 'good' if s._call.remaining == s._args['n'] else 'info', where=first_solve279,
                   title=lambda s: f'{s._call.remaining} needs {s._ret}',
                   calc=lambda s: '1 + min(' + ', '.join(str(q) for _, q in options279(s)) + f') = {s._ret}', say=say279)],
-      facts=lambda s: [('n', s.n, 'alt')],
+      facts=lambda s: [('n', s.n, 'alt'), ('root', 'hidden', 'info')],
       outro=lambda s: f'{s._result} squares (4 + 4 + 4). It took {len(s._calls) - 1} calls for only {s._args["n"] + 1} different amounts, so most of the work was repeated.')
 
 
@@ -808,7 +809,8 @@ def view279f(s):
     if s._phase == 'end': mark = {i: 'good' for i in (0, 4, 8, 12) if i <= n}
     half = n // 2 + 1
     def row(label, lo, hi):
-        return array(label, vals[lo:hi], mark={i - lo: tok for i, tok in mark.items() if lo <= i < hi}, heads=list(range(lo, hi)))
+        return array(label, vals[lo:hi], mark={i - lo: tok for i, tok in mark.items() if lo <= i < hi}, heads=list(range(lo, hi)),
+                     ptr=[('total', s.total - lo, 'active')] if live and lo <= s.total < hi else [])
     return [row('Fewest squares for every total (orange: now, blue: reused)', 0, half), row('Totals continued', half, n + 1)]
 
 
@@ -919,8 +921,8 @@ def view309f(s):
         arrows = [(a, cur, 'info') for a in src]
     if s._phase == 'end': mark = {(1 if s.sold >= s.rest else 2, n): 'good'}
     return [array('Price on each day', p, ptr=[('today', s.day if live else None, 'active')], heads=[f'day {i}' for i in range(n)]),
-            grid('Best money for each situation at the end of a day', rows, mark=mark, arrows=arrows,
-                 rows_head=['holding', 'just sold', 'resting'], cols_head=['start'] + [f'day {i}' for i in range(n)])]
+            grid('Best money after each day: hold a share, just sold, or rest', rows, mark=mark, arrows=arrows,
+                 rows_head=['hold', 'sold', 'rest'], cols_head=['start'] + [f'day {i}' for i in range(n)])]
 
 
 def old309(s): return (s._prev.hold, s._prev.sold, s._prev.rest) if s.day else (float('-inf'), float('-inf'), 0)
@@ -1375,7 +1377,7 @@ def view678f(s):
     i = s.index if live else None
     lo, hi = (s.low, s.high) if s.low is not None and s._phase != 'start' else (0, 0)
     return [array('The string', list(text), ptr=[('now', i, 'active')], mark={j: 'done' for j in range(i if i is not None else (len(text) if s._phase == 'end' else 0))}),
-            numline('Open counts that some reading can have right now', 0, 4, ptr=[('min', lo, 'good'), ('max', hi, 'active')], window=(lo, hi))]
+            numline('Open counts that some reading can have right now', 0, 4, ptr=[('low', lo, 'good'), ('high', hi, 'active')], window=(lo, hi))]
 
 
 def say678f(s):
@@ -1464,7 +1466,7 @@ def view763f(s):
     if i is not None and s._sub != 'cut': mark[i] = 'active'
     window = (s.start, s.end) if live and s._sub != 'cut' else None
     return [array('The string (shaded: the part being built)', list(text), window=window, mark=mark, small=True,
-                  ptr=[('now', i, 'active'), ('end', s.end if window else None, 'good')]),
+                  ptr=[('start', s.start if window else None, 'info'), ('now', i, 'active'), ('end', s.end if window else None, 'good')]),
             mapping('Letter → position of its last copy', s.last, side=False, mark={text[i]: 'active'} if i is not None else {}),
             chips('Part lengths', s.answer, empty='none yet')]
 
@@ -1546,7 +1548,7 @@ def view1268f(s):
     if live and s._sub == 'left': mark[l - 1] = 'bad'
     if live and s._sub == 'right': mark[r + 1] = 'bad'
     if s._phase != 'step': mark = {}
-    return [chips('Products, sorted once (faded: outside the range)', items, mark=mark),
+    return [chips('Products, sorted once, with positions (faded: outside left to right)', [f'{i} {x}' for i, x in enumerate(items)], mark=mark),
             results1268(s, len(s.answer or []))]
 
 
@@ -1636,7 +1638,7 @@ def view402f(s):
     return [array('Digits of the number', list(num), ptr=[('now', i, 'active')], mark=mark if s._phase != 'end' else {}),
             array('Kept digits (a stack, newest on the right)', list(st_), ptr=[('top', len(st_) - 1 if st_ and s._phase != 'end' else None, 'info')],
                   mark={0: 'bad'} if live and s._sub == 'strip' else {}, index=False),
-            array('Answer', result or [''], index=False, mark={j: 'good' for j in range(len(result))})]
+            array('Answer, read at the end', result, index=False, mark={j: 'good' for j in range(len(result))})]
 
 
 def pop_say402(s):
@@ -1711,6 +1713,7 @@ def view907f(s):
     if live:
         if s.right < n: ptr.append(('now', s.right, 'active'))
         if pop: ptr.append(('counted', s.index, 'good'))
+        if pop and s.left >= 0: ptr.append(('left', s.left, 'info'))
     return [bars('Numbers (box: blocks where the counted bar is smallest)', a, ptr=ptr, box=box,
                  mark={**{k: 'info' for k in st_}, **({s.index: 'good'} if pop else {})}),
             stack('Positions still waiting (position: value)', st_, show=lambda k: f'{k}: {a[k]}')]
@@ -1809,7 +1812,7 @@ def view1143f(s):
             if a[r - 1] == b[c - 1]: mark[r, c] = 'good'; r -= 1; c -= 1
             elif s.dp[r - 1][c] >= s.dp[r][c - 1]: r -= 1
             else: c -= 1
-    return [grid('Longest match between the two beginnings', vals, mark=mark, arrows=arrows, rows_head=['∅'] + list(a), cols_head=['∅'] + list(b))]
+    return [grid('Longest match between the two beginnings', vals, mark=mark, arrows=arrows, rows_head=[f'{c} {k}' for k, c in enumerate('∅' + ''.join(a))], cols_head=[f'{c} {k}' for k, c in enumerate('∅' + ''.join(b))])]
 
 
 def match_say1143(s):
@@ -1898,7 +1901,7 @@ def view10f(s):
         elif i < m: arrows = [(at(i + 1, j + 1), cur, 'info' if first else 'dim')]
     if s._phase == 'end': mark[0, 0] = 'good'
     return [grid('Does the rest of the text match the rest of the pattern?', vals, mark=mark, arrows=arrows,
-                 rows_head=[rest(a, i) for i in range(m + 1)], cols_head=[rest(b, j) for j in cols])]
+                 rows_head=[f'{rest(a, i)} {i}' for i in range(m + 1)], cols_head=[f'{rest(b, j)} {j}' for j in cols])]
 
 
 def cell_say10(s):
@@ -1974,7 +1977,7 @@ def view115f(s):
         r, c = now; mark[now] = 'active'
         arrows = [((r - 1, c), now, 'info')] + ([((r - 1, c - 1), now, 'good')] if a[r - 1] == b[c - 1] else [])
     if s._phase == 'end': mark = {(m, n): 'good'}
-    return [grid('Ways for the first letters of each string', vals, mark=mark, arrows=arrows, rows_head=['∅'] + list(a), cols_head=['∅'] + list(b))]
+    return [grid('Ways for the first letters of each string', vals, mark=mark, arrows=arrows, rows_head=[f'{c} {k}' for k, c in enumerate('∅' + ''.join(a))], cols_head=[f'{c} {k}' for k, c in enumerate('∅' + ''.join(b))])]
 
 
 def skip_say115(s):
@@ -2016,7 +2019,7 @@ def path212(s):
 
 
 def board212(s, marks, cur=None):
-    return grid('Board (blue: path so far, orange: current cell)', s._args['board'], mark=marks, axis=False)
+    return grid('Board (blue: path so far, orange: current cell)', s._args['board'], mark=marks)
 
 
 def view212b(s):
@@ -2095,7 +2098,7 @@ def view212f(s):
     if live:
         p = ''.join(s._args['board'][r][c] for r, c in path)
         if s._sub == 'miss': p = p[:-1]
-    return [grid('Board (blue: path, orange: current)', s._args['board'], mark=marks, axis=False, side=True), letters212(root, p)]
+    return [grid('Board (blue: path, orange: current)', s._args['board'], mark=marks, side=True), letters212(root, p)]
 
 
 def take_say212f(s):
@@ -2154,5 +2157,5 @@ scene(212, 'fast', view=view212f, start='for row in range(rows):', gap=gap212,
                   say=lambda s: ('A whole word is spelled. Remove its end mark so it counts once, and walk on.' if len(s.answer) == 1 else
                                  f'"{s.answer[-1]}" extends "{s.answer[-2]}" by one letter. The shared part was walked only once.')),
              step('used.remove', plan=1, tone='move', expand=lambda s: ['back'], title=lambda s: f'Leave "{s.char}"', say=back_say212f)],
-      facts=lambda s: [('answer', count_db(s.answer), 'good'), ('node', 'hidden', 'info'), ('child', 'hidden', 'info'), ('rows', 'hidden', 'info'), ('cols', 'hidden', 'info')],
+      facts=lambda s: [('answer', count_db(s.answer), 'good'), ('node', 'hidden', 'info'), ('child', 'hidden', 'info'), ('root', 'hidden', 'info'), ('rows', 'hidden', 'info'), ('cols', 'hidden', 'info')],
       outro=lambda s: f'Found {", ".join(s._result)}. "eat" never appears: no "a" sits next to the "e". One walk served all the words.')

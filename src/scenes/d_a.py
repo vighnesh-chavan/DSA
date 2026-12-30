@@ -115,13 +115,13 @@ def fork_say(s):
     return f'Moving down leaves {plural(a, "path")} and moving right leaves {b}.'
 example(62, {'m': 3, 'n': 4}, 10)
 def view(s):
-    return [tree_of('Each box: cell (row,column) → paths to the finish', s, text=lambda c: f'{c.row + 1},{c.col + 1}')]
+    return [tree_of('Each box: cell (row,col), counted from 0 → paths to the finish', s, text=lambda c: f'{c.row},{c.col}')]
 scene(62, 'brute', view=view, start='if row==m-1',
       plan=['Reached the last row or column? One path', 'Otherwise add the paths from the two moves'],
       intro=lambda s: f'Count the paths from the top-left corner to the bottom-right corner of a {s.m} by {s.n} grid. Each move goes down or right. It tries down first, so it dives to the bottom row before adding anything.',
-      steps=[step('if row==m-1', plan=0, tone='good', where=lambda s: s._branch, title=lambda s: f'Row {s.row + 1}, column {s.col + 1}: 1 path',
+      steps=[step('if row==m-1', plan=0, tone='good', where=lambda s: s._branch, title=lambda s: f'Row {s.row}, column {s.col}: 1 path',
                   say=edge_say),
-             step('return visit(row+1,col)+visit(row,col+1)', plan=1, tone='good', title=lambda s: f'Row {s.row + 1}, column {s.col + 1}: {fmt(s._ret)} paths',
+             step('return visit(row+1,col)+visit(row,col+1)', plan=1, tone='good', title=lambda s: f'Row {s.row}, column {s.col}: {fmt(s._ret)} paths',
                   calc=lambda s: ' + '.join(fmt(x) for x in kids(s)) + f' = {fmt(s._ret)}',
                   say=fork_say)],
       facts=lambda s: [('m', s.m, 'alt'), ('n', s.n, 'alt')],
@@ -148,13 +148,14 @@ def view(s):
     m, n = s.m, s.n; vals = cell_values(s)
     cur = (s.row, s.col) if s._phase == 'step' and s.row is not None and s.col is not None else None
     arrows = [((cur[0] - 1, cur[1]), cur, 'alt'), ((cur[0], cur[1] - 1), cur, 'info')] if cur else []
-    mark = {cur: 'active'} if cur else ({(m - 1, n - 1): 'good'} if s._phase == 'end' else {})
-    return [grid('Paths into each cell (top row and left column are 1)', [[value(vals, r, c) for c in range(n)] for r in range(m)],
-                 mark=mark, arrows=arrows, rows_head=[f'row {r + 1}' for r in range(m)], cols_head=[f'col {c + 1}' for c in range(n)])]
+    gone = {(r, c): 'dim' for r in range(cur[0]) for c in range(n) if r < cur[0] - 1 or c < cur[1]} if cur else {}
+    mark = {**gone, cur: 'active'} if cur else ({(m - 1, n - 1): 'good'} if s._phase == 'end' else {})
+    return [grid('Paths into each cell. Only one row is stored: faded values are overwritten', [[value(vals, r, c) for c in range(n)] for r in range(m)],
+                 mark=mark, arrows=arrows, rows_head=[f'row {r}' for r in range(m)], cols_head=[f'col {c}' for c in range(n)])]
 scene(62, 'fast', view=view, start='for row in range(1,m)',
       plan=['Start from a row of 1s', 'Each cell adds the cell above and the cell to its left', 'The bottom-right cell is the answer'],
       intro=lambda s: f'Every cell is reached from the cell above it or the cell to its left. Fill the grid row by row, so both of those are always known.',
-      steps=[step('dp[col]+=dp[col-1]', plan=1, tone='good', title=lambda s: f'Row {s.row + 1}, column {s.col + 1}: {fmt(value(cell_values(s), s.row, s.col))} paths',
+      steps=[step('dp[col]+=dp[col-1]', plan=1, tone='good', title=lambda s: f'Row {s.row}, column {s.col}: {fmt(value(cell_values(s), s.row, s.col))} paths',
                   calc=lambda s: f'{fmt(value(cell_values(s), s.row - 1, s.col))} from above + {fmt(value(cell_values(s), s.row, s.col - 1))} from the left = {fmt(value(cell_values(s), s.row, s.col))}',
                   say=into_say)],
       facts=lambda s: [('m', s.m, 'alt'), ('n', s.n, 'alt')],
@@ -227,8 +228,8 @@ def grid_view(s):
         arrows = [((r - 1, c - 1), cur, 'info')]
         if s.word1[r - 1] != s.word2[c - 1]: arrows += [((r - 1, c), cur, 'alt'), ((r, c - 1), cur, 'alt')]
     mark = {cur: 'active'} if cur else ({(m, n): 'good'} if s._phase == 'end' else {})
-    return [grid('Cost for each pair of prefixes', rows, mark=mark, arrows=arrows,
-                 rows_head=['∅'] + list(s.word1 or ''), cols_head=['∅'] + list(s.word2 or ''))]
+    return [grid('Edits to turn the row word so far into the column word so far', rows, mark=mark, arrows=arrows,
+                 rows_head=[f'{c} {k}' for k, c in enumerate('∅' + (s.word1 or ''))], cols_head=[f'{c} {k}' for k, c in enumerate('∅' + (s.word2 or ''))])]
 def keep_say(s):
     c = s.word1[s.row - 1]
     if (s.row, s.col) == (2, 1): return f'Both beginnings end in "{c}", so keep it: copy the answer for the two beginnings without it (the diagonal).'
@@ -307,9 +308,8 @@ def view(s):
     n = len(s.s); i = s.index if s._phase != 'end' else None
     arcs = []
     if i is not None and s._phase == 'step' and s.s[i] != '0':
-        two = i + 1 < n and 10 <= int(s.s[i:i + 2]) <= 26
-        arcs.append((i, i + 1, 'info') if two else (i, i + 1, 'info', '1 digit'))
-        if two: arcs.append((i, i + 2, 'alt', '2 digits'))
+        arcs.append((i, i + 1, 'info') if s._sub == 'pair' else (i, i + 1, 'info', '1 digit'))
+        if s._sub == 'pair': arcs.append((i, i + 2, 'alt', '2 digits'))
     return [array('Digits, by position', list(s.s), ptr=[('now', i, 'active')] if i is not None else []),
             array('Ways to finish from each position (blank: not yet)', fast_cells(s), ptr=[('now', i, 'active')] if i is not None else [], arcs=arcs,
                   mark={0: 'good'} if s._phase == 'end' else {})]
@@ -330,7 +330,7 @@ scene(91, 'fast', view=view, start='for index in range',
              step('dp[index]=dp[index+1]', plan=1, tone='good', title=lambda s: f'Position {s.index}: one digit gives {fmt(s.dp[s.index])}',
                   calc=lambda s: f'ways from position {s.index + 1} = {fmt(s.dp[s.index])}',
                   say=alone_say),
-             step('dp[index]+=dp[index+2]', plan=2, tone='good',
+             step('dp[index]+=dp[index+2]', plan=2, tone='good', expand=lambda s: ['pair'],
                   title=lambda s: f'"{s.s[s.index:s.index + 2]}" is also a letter: add its ways',
                   calc=lambda s: f'{fmt(s.dp[s.index] - s.dp[s.index + 2])} + {fmt(s.dp[s.index + 2])} = {fmt(s.dp[s.index])}',
                   say=pair_say)],
@@ -444,8 +444,9 @@ def view(s):
     i = s.index if s._phase == 'step' else None
     arcs = ([(i - 1, i, 'alt')] if i is not None and i >= 1 else []) + ([(i - 2, i, 'info', f'take +{s.nums[i]}')] if i is not None and i >= 2 else [])
     return [array('Money in each house', s.nums, ptr=[('house', i, 'active')]),
-            array('Best total using the houses up to here', rob_best(s), ptr=[('now', i, 'active')], arcs=arcs,
-                  mark={len(s.nums) - 1: 'good'} if s._phase == 'end' else {})]
+            array('Best total up to each house. Only two are kept: faded ones are forgotten', rob_best(s), arcs=arcs,
+                  ptr=[('current', i, 'active')] + ([('previous', i - 1, 'alt')] if i else []) + ([('two_back', i - 2, 'info')] if i is not None and i > 1 else []),
+                  mark={len(s.nums) - 1: 'good'} if s._phase == 'end' else {k: 'dim' for k in range((i or 0) - 2)})]
 scene(198, 'fast', view=view, start='for index',
       plan=['At each house: skip it or take it', 'Take: add it to the best from two houses back', 'Only the last two totals are needed'],
       intro='The best total up to a house has only two options: the total up to the previous house, or this house plus the total from two houses back.',
@@ -579,7 +580,7 @@ example(416, {'nums': [2, 7, 3, 4, 6]}, True)
 def view(s):
     on = lambda i: s.mask is not None and s.mask >> i & 1
     live = s._phase == 'step'
-    return [array('Numbers: the switched-on ones form one half', s.nums, index=False, heads=['on' if (live or s._phase == 'end' and s._result) and on(i) else 'off' for i in range(len(s.nums))],
+    return [array('Numbers: on = in this half (mask, read from its right end)', s.nums, index=False, heads=['on' if (live or s._phase == 'end' and s._result) and on(i) else 'off' for i in range(len(s.nums))],
                   mark={i: ('good' if s.selected == s.total // 2 else 'info') if on(i) else 'dim' for i in range(len(s.nums))} if live else
                        {i: 'good' for i in range(len(s.nums)) if on(i)} if s._phase == 'end' and s._result else {})]
 def set_say(s):
@@ -921,7 +922,7 @@ scene(621, 'brute', view=view, start='while any',
       plan=['See which tasks are off cooldown', 'Run the one with the most copies left', 'None ready: wait idle'],
       intro=lambda s: f'Two copies of the same task need at least {s.n} time units between them. Simulate the clock: at each unit run a ready task, favouring the one with most left.',
       steps=[step('time+=1', plan=1, tone='good', title=lambda s: f'Time {s.time - 1}: run {s.task}',
-                  say=lambda s: f'{s.task} may next run at time {s.ready[s.task]}.' if s.counts[s.task] else f'That was the last {s.task}.'),
+                  say=lambda s: (f'{s.task} may next run at time {s.ready[s.task]}.' if s.counts[s.task] else f'That was the last {s.task}.') + f' The clock moves on to {s.time}.'),
              step('time=min', plan=2, tone='bad', title=lambda s: f'Nothing ready: idle until {s.time}',
                   say='Every task with copies left is still cooling down, so the processor has to wait.')],
       facts=lambda s: [('n', s.n, 'alt'), ('ready', 'hidden', 'info')] + ([('task', '–', 'info')] if s.available == [] else []),
@@ -997,7 +998,7 @@ scene(208, 'brute', view=view, start='for action,word',
 def view(s):
     live = s._phase == 'step'
     done = s._sub == 'done'
-    path = (s.word or '')[:depth_of(s)] if live and not done else (s.word[:depth_of(s._prev)] if live else '')
+    path = at208(s) if live else ''
     return [ops('Operations, in order', op_items(s), current=(len(s.results or []) - (1 if done else 0)) if live else None,
                 results=[shown(x) or None for x in s.results or []]),
             trie('Letter tree: shared beginnings are stored once (green ends a word)', s.root, path=path)]
@@ -1007,6 +1008,7 @@ def depth_of(s):
         if x._sub == 'char': d += 1
         x = x._prev
     return d
+def at208(s): return s.word[:depth_of(s._prev if s._sub == 'done' else s)]
 def tag(t):
     """Label a step so the view knows what kind of moment it is showing."""
     return dict(expand=lambda s: [t])
@@ -1037,7 +1039,7 @@ scene(208, 'fast', view=view, start='for action,word',
                       'The path exists, and a prefix needs nothing more.' if s.action == 'startsWith' else
                       'The path exists and ends on an end mark, so the word was inserted.' if s.results[-1] else
                       'The path exists, but no end mark: it is only the start of longer words.')],
-      facts=lambda s: [('root', 'hidden', 'info'), ('node', count_a(s.node), 'active')],
+      facts=lambda s: [('root', 'hidden', 'info'), ('node', None if s._phase != 'step' else f'after "{at208(s)}"' if at208(s) else 'root', 'active')],
       outro=lambda s: 'Every operation took at most one step per letter of its word, however many words are stored.')
 
 
@@ -1167,20 +1169,20 @@ def view(s):
     k = next((j for j, m in enumerate(ms) if live and m == [s.start, s.end]), None)
     rooms = s.rooms or []
     return [intervals('Meetings, sorted by start', [('', [(a, b, 'active' if j == k else 'dim' if live and j < k else 'plain', f'{a}–{b}') for j, (a, b) in enumerate(ms)])], marker=(s.start, s.start) if live else None),
-            chips('Rooms: busy until', [f'room {j + 1}: {f}' for j, f in enumerate(rooms)], mark={s.index: 'good' if s._sub == 'reuse' else 'bad'} if live and s._sub in ('reuse', 'busy') else {len(rooms) - 1: 'info'} if live and s._sub == 'new' else {})]
+            chips('Rooms, numbered from 0: busy until', [f'room {j}: {f}' for j, f in enumerate(rooms)], mark={s.index: 'good' if s._sub == 'reuse' else 'bad'} if live and s._sub in ('reuse', 'busy') else {len(rooms) - 1: 'info'} if live and s._sub == 'new' else {})]
 def full_say(s):
-    if s.index < len(s.rooms) - 1: return f'{s.finish} is after {s.start}, so this meeting cannot use it. Try room {s.index + 2}.'
+    if s.index < len(s.rooms) - 1: return f'{s.finish} is after {s.start}, so this meeting cannot use it. Try room {s.index + 1}.'
     if len(s.rooms) == 1: return f'The only room runs until {s.finish}, so there is nowhere else to look.'
     every = 'both' if len(s.rooms) == 2 else f'all {len(s.rooms)}'
     return f'That was the last room: {every} are still in use at {s.start}.'
 scene(253, 'brute', view=view, start='for start,end',
       plan=['Take meetings in start order', 'Try each room: is it free by now?', 'None free: open a new room'],
       intro='Handle meetings in the order they start. For each one, walk along the rooms until one has finished, and open a new room only if none has.',
-      steps=[step('rooms[index]=end', plan=1, tone='good', expand=lambda s: ['reuse'], title=lambda s: f'Reuse room {s.index + 1} for {s.start}–{s.end}',
+      steps=[step('rooms[index]=end', plan=1, tone='good', expand=lambda s: ['reuse'], title=lambda s: f'Reuse room {s.index} for {s.start}–{s.end}',
                   say=lambda s: f'Its last meeting is over by {s.start}, so it is now busy until {s.end}.'),
-             step('if finish<=start', plan=1, tone='bad', where=lambda s: not s._branch, expand=lambda s: ['busy'], title=lambda s: f'Room {s.index + 1} is still busy',
+             step('if finish<=start', plan=1, tone='bad', where=lambda s: not s._branch, expand=lambda s: ['busy'], title=lambda s: f'Room {s.index} is still busy',
                   calc=lambda s: f'free at {s.finish}, needed at {s.start}', say=full_say),
-             step('else:rooms.append', plan=2, tone='info', expand=lambda s: ['new'], title=lambda s: f'Open room {len(s.rooms)} for {s.start}–{s.end}',
+             step('else:rooms.append', plan=2, tone='info', expand=lambda s: ['new'], title=lambda s: f'Open room {len(s.rooms) - 1} for {s.start}–{s.end}',
                   say=lambda s: 'The first meeting needs a room.' if len(s.rooms) == 1 else f'Nothing is free at {s.start}, so the number of rooms rises to {len(s.rooms)}.')],
       outro=lambda s: f'{s._result} rooms. Each meeting may scan every room before finding a place.')
 

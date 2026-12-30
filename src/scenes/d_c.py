@@ -43,7 +43,7 @@ scene(455, 'brute', view=view,
                   say='The least greedy child is the easiest to please, so serving in this order can feed the most children.'),
              step('index=min(', plan=1, tone='info', title=lambda s: f'Greed {s.child}: the smallest fit is {s.available[s.index]}',
                   calc=lambda s: 'big enough: ' + ', '.join(str(s.available[i]) for i in s.choices), say=choose455),
-             step('available.pop(index)', plan=2, tone='good', title=lambda s: f'Child {s.count + 1} is fed',
+             step('available.pop(index)', plan=2, tone='good', title=lambda s: f'The child with greed {s.child} is fed',
                   calc=lambda s: f'{len(s.available)} cookies left',
                   say=lambda s: ['That cookie leaves the table. The next child searches all remaining cookies again from the start.',
                                  'The table is one cookie shorter, yet the small leftovers are still checked for every later child.',
@@ -297,6 +297,12 @@ def step211(s):
         return f'Below "{here}" there is a "{ch}". One letter of the pattern, one step down.'
     if not here: return f'No word starts with "{ch}". The search ends at the very first letter, without looking at any stored word.'
     return f'No word continues from "{here}" with "{ch}". This branch is dead, so go back and try another choice.'
+def node211(s):
+    if s._phase != 'step' or s._sub == 'returned' or not s._call or s._call.name != 'search': return 'hidden'
+    here = prefix211(s, s._call)
+    return f'after "{here}"' if here else 'root'
+
+
 def title211(s):
     p, i = s.pattern, s.index
     here = prefix211(s, s._call)
@@ -323,8 +329,8 @@ scene(211, 'fast', view=view,
                   say=lambda s: {'pad': 'One missing child settled it.', 'ba': 'Having the path is not enough: only marked nodes count as words.',
                                  '.ow': 'The "b" branch failed and the "c" branch succeeded. Trying one child after another is the whole job of ".".',
                                  'b.d': 'A fixed letter goes straight down one path. Only the "." had to consider the children.'}[s.pattern])],
-      facts=lambda s: [('action', 'hidden'), ('index', s.index if s._sub != 'returned' else 'hidden', 'info'), ('pattern', s.pattern, 'info'), ('root', ', '.join(s.root) if s.root else None, 'alt'),
-                       ('node', ', '.join(s.node) if s.node and s._sub != 'returned' else 'hidden', 'alt')],
+      facts=lambda s: [('action', 'hidden'), ('index', s.index if s._sub != 'returned' else 'hidden', 'info'), ('pattern', s.pattern, 'info'), ('root', 'hidden'),
+                       ('node', node211(s), 'alt'), ('child', 'hidden'), ('key', 'hidden')],
       routine={'for char in pattern:node=node.setdefault': 'inserting the letters of one word; the step shows the whole path added'},
       outro='A search now costs about one step per letter. Only "." can fan out into several branches, and even then words with shared beginnings are walked once.')
 
@@ -637,7 +643,7 @@ def view(s):
     if s._phase == 'end': mark[m, n] = 'good'
     return [array('Target', list(s3), mark=tmark),
             grid('Can these prefixes build the start of the target?', rows, mark=mark, arrows=arrows,
-                 rows_head=['∅'] + [f'+{ch}' for ch in s1], cols_head=['∅'] + [f'+{ch}' for ch in s2])]
+                 rows_head=['∅ 0'] + [f'+{ch} {k}' for k, ch in enumerate(s1, 1)], cols_head=['∅ 0'] + [f'+{ch} {k}' for k, ch in enumerate(s2, 1)])]
 def say97f(s):
     r, c = s.row, s.col
     k = r + c - 1
@@ -905,7 +911,7 @@ def view(s):
         ok = s.zeros <= s.m and s.ones <= s.n
         mark = {i: 'good' if ok else 'bad' for i in range(len(s.strs)) if s.mask & (1 << i)}
     if s._phase == 'end': mark = {i: 'good' for i in (1, 2, 3)}
-    return [array('Words (highlighted: the group being tested)', s._args['strs'], mark=mark)]
+    return [array('Words (highlighted: this group; word 0 is the last digit of mask)', s._args['strs'], mark=mark)]
 def say474(s):
     ok = s.zeros <= s.m and s.ones <= s.n
     group = ', '.join(f'"{w}"' for w in s.chosen)
@@ -1326,7 +1332,7 @@ def view(s):
         mark[i] = 'good' if s._ret else 'active'
     if mid is not None: mark[nums.index(mid)] = 'alt'
     if s._phase == 'end': mark = {1: 'good', 2: 'good', 4: 'good'}
-    return [bars('Values, read from right to left (purple: best "third")', nums, mark=mark, ptr=[('now', i, 'active')]),
+    return [bars('Values, read from right to left (purple: best "third", saved as middle)', nums, mark=mark, ptr=[('now', i, 'active')]),
             stack('Waiting (popped ones become "third")', s.stack)]
 def push456(s):
     x, st = s.number, s.stack
@@ -1460,7 +1466,7 @@ scene(123, 'brute', view=view, gap=gap123,
                   calc=lambda s: f'{parts123(s)[0]} + {parts123(s)[1]} = {sum(parts123(s))}', say=say123)],
       outro=lambda s: f'The most two trades can earn is {s._result}. Each cut searched both sides again from scratch.')
 
-NAMES123 = ['buy 1', 'sale 1', 'buy 2', 'sale 2']
+NAMES123 = ['buy1', 'sell1', 'buy2', 'sell2']
 def values123(s): return [s.buy1, s.sell1, s.buy2, s.sell2]
 def view(s):
     p = s._args['prices']
@@ -1477,7 +1483,7 @@ def view(s):
             mark[k, day] = 'good' if prev != hist[day][k] else 'active'
     if s._phase == 'end': mark = {(3, n - 1): 'good'}
     return [array('Price each day', p, ptr=[('today', day, 'active')]),
-            grid('Best cash possible in each situation, day by day', rows, mark=mark, rows_head=NAMES123, cols_head=list(range(n)))]
+            grid('Best cash in each situation. Only the newest column is stored', rows, mark=mark, rows_head=NAMES123, cols_head=list(range(n)))]
 def changed123(s):
     old = s._prev._hist123[-1] if s._prev._hist123 else [None] * 4
     return [NAMES123[k] for k in range(4) if old[k] != values123(s)[k]]
