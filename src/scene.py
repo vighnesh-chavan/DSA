@@ -819,7 +819,7 @@ def trace(id, code, args, sc):
 
 def _spoken(text, names):
     """Use the variable names in sentences too, for scenes written with short pointer names such as L and R."""
-    short = [l for l in names if l != 'a' and (len(l) == 1 or l in ('curr', 'prev'))]
+    short = [l for l in names if l != 'a' and l.isalpha() and (len(l) == 1 or l in ('curr', 'prev'))]
     if not text or not short: return text
     edge = r'(?<![\w"′’\'])(' + '|'.join(short) + r')(?![\w"′’\'])'
     text = re.sub(edge + r' (right|left)\b', lambda m: names[m[1]] + (' forward' if m[2] == 'right' else ' back'), text)
@@ -915,6 +915,9 @@ def lint(id, kind, data):
     out = []; fs = data['frames']; n = len(fs)
     sig = [(p['t'], p['label'], p['side']) for p in fs[0]['view']]
     if not 2 <= len(data['plan']) <= 5: out.append(('E', f'plan has {len(data["plan"])} items, want 2-5'))
+    for i, f in enumerate(fs):
+        for key in ('title', 'say', 'calc', 'gap'):
+            if re.search(r'\blog n\b|n²|\bquadratic|\blinear time|\bO\(', str(f.get(key) or '')): out.append(('E', f'frame {i} states complexity; that belongs below, with the code'))
     for t in data['plan']:
         if len(t) > 64: out.append(('E', f'plan item too long: {t!r}'))
     for i, f in enumerate(fs):

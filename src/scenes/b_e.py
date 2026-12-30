@@ -105,7 +105,7 @@ scene(1544, 'brute', view=view, start='while True',
                   calc=lambda s: f'"{s.s}" has no neighbours to cancel',
                   say='A whole scan found nothing to delete, so the string is good. Only now can the method stop.')],
       facts=lambda s: [('s', s.s, 'info')],
-      outro=lambda s: f'The result is "{s._result}". Every deletion restarted the scan and rechecked letters already known to be fine, which can take quadratic time.')
+      outro=lambda s: f'The result is "{s._result}". Every deletion restarted the scan and rechecked letters already known to be fine.')
 
 def view(s):
     text = s._args['s']; end = s._phase == 'end'
@@ -303,7 +303,7 @@ scene(1942, 'fast', view=view, start='for arrival',
                                  'No chair exists yet, so this is chair 0.' if s.chair == 0 else
                                  f'No chair has been returned, and the earliest leaver is still here. Open chair {s.chair}.'))],
       facts=lambda s: [('arrivals', 'hidden'), ('leave', 'hidden')],
-      outro=lambda s: f'Friend {s.targetFriend} gets chair {s._result}. No chair was ever searched for: each was pushed and popped from a heap, about log n work per friend.')
+      outro=lambda s: f'Friend {s.targetFriend} gets chair {s._result}. No chair was ever searched for: the heap always had the smallest free chair on top.')
 
 # ---------------------------------------------------------------- 237 Delete Node in a Linked List
 example(237, {'head': [4, 5, 1, 9, 7, 3], 'index': 2}, [4, 5, 9, 7, 3])
@@ -414,7 +414,7 @@ scene(385, 'brute', view=view, start='if not s.startswith("[")',
              step('return answer', before=True, plan=2, tone='good', expand=lambda s: ['done'], title=lambda s: f'List finished: {show385(s.answer)}',
                   say=lambda s: f'Every item of "{s._call.s}" is parsed, so this call returns its list.')],
       facts=lambda s: [('depth', s.depth if s._phase == 'step' and s._call.s.startswith('[') and s._sub is None else None, 'info')],
-      outro='Correct, but inner text is scanned once by every list around it and copied into new strings each time. Deeply nested input makes that quadratic.')
+      outro='Correct, but inner text is scanned once by every list around it and copied into new strings each time. Deeply nested input repeats that many times.')
 
 def tree385(s):
     nodes, depth = [], len(s.stack or [])
@@ -903,7 +903,7 @@ scene(1801, 'brute', view=view, start='for price', plan=plan1801, intro=intro180
 scene(1801, 'fast', view=view, start='for price', plan=plan1801, intro=intro1801 + ' Keep each backlog in a heap so the best order is always on top.',
       steps=steps1801('if other_amount:', 'heapq.heappush(opposite', 'heapq.heappush(own'),
       facts=lambda s: [('own', 'hidden'), ('opposite', 'hidden')],
-      outro=lambda s: f'{s._result} units remain. The best price was always on top, so each trade cost about log n instead of a full scan.')
+      outro=lambda s: f'{s._result} units remain. The best price was always on top, so no trade needed a full scan.')
 
 # ---------------------------------------------------------------- 1834 Single-Threaded CPU
 example(1834, {'tasks': [[1, 2], [2, 4], [3, 2], [3, 2], [12, 1]]}, [0, 2, 3, 1, 4])
@@ -961,7 +961,7 @@ scene(1834, 'fast', view=view, start='while cursor',
                   calc=lambda s: f'{s.time - s.duration} + {s.duration} = {s.time}',
                   say=lambda s: why1834(s, s.index, [j for _, j in s.heap]))],
       facts=lambda s: [('arrivals', 'hidden')] + ([] if s.heap or s._sub == 'run' else [(n, '–', 'info') for n in ('index', 'duration')]),
-      outro=lambda s: f'Order {", ".join(map(str, s._result))}. Arrivals were consumed once and each choice cost about log n.')
+      outro=lambda s: f'Order {", ".join(map(str, s._result))}. Arrivals were consumed once and the shortest waiting task was always on top.')
 
 # ---------------------------------------------------------------- 2208 Minimum Operations to Halve Array Sum
 example(2208, {'nums': [20, 12, 9, 8, 3]}, 5)
@@ -1002,7 +1002,7 @@ scene(2208, 'fast', view=view, start='while removed<target',
       steps=[step('operations+=1', plan=2, tone='good',
                   title=lambda s: f'Pop {fmt(float(s.half * 2))}, push back {fmt(float(s.half))}',
                   calc=lambda s: f'removed {fmt(float(s.removed - s.half))} + {fmt(float(s.half))} = {fmt(float(s.removed))}', say=say2208)],
-      outro=lambda s: f'{s._result} halvings, each costing about log n. Halving anything smaller than the maximum could never remove more, so this is the minimum.')
+      outro=lambda s: f'{s._result} halvings. Halving anything smaller than the maximum could never remove more, so this is the minimum.')
 
 # ---------------------------------------------------------------- 154 Find Minimum in Rotated Sorted Array II
 example(154, {'nums': [5, 5, 5, 5, 1, 2, 5]}, 1)
@@ -1047,7 +1047,7 @@ scene(154, 'fast', view=view, start='while left<right',
              step('right-=1', plan=3, tone='move', title=lambda s: f'Equal values: move right to {s.right}',
                   calc=lambda s: f'{s.nums[s.mid]} = {s.nums[s.right + 1]}',
                   say=lambda s: f'The drop could be on either side of the middle. But the right end has a twin at position {s.mid}, so removing it cannot lose the minimum value.')],
-      outro=lambda s: f'The minimum is {s._result}. Most looks cut the range in half. Only ties shrink it by one, so a list full of equal values still takes linear time.')
+      outro=lambda s: f'The minimum is {s._result}. Most looks cut the range in half. Only ties shrink it by one, so a list full of equal values is the slow case.')
 
 # ---------------------------------------------------------------- 37 Sudoku Solver
 SOLVED37 = ['534678912', '672195348', '198342567', '859761423', '426853791', '713924856', '961537284', '287419635', '345286179']

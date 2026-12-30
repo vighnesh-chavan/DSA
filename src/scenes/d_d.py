@@ -1439,7 +1439,7 @@ scene(327, 'fast', view=view, start='return visit(prefix)',
              step('return count,merged', expand=lambda s: ['merge'], plan=3, tone='move', title=lambda s: f'Merge: {s.count} counted in this half', say=merge327)],
       gap=gap_merge,
       facts=lambda s: [('left', count_dd(s.left), 'alt'), ('right', count_dd(s.right), 'alt'), ('values', 'hidden'), ('mid', 'hidden'), ('a', 'hidden'), ('b', 'hidden')] + ([('=count', s.count, 'good')] if stepping(s) else []) + ([('=low', s.low, 'info'), ('=high', s.high, 'active')] if s._sub == 'count' else [('low', 'hidden'), ('high', 'hidden')]),
-      outro=lambda s: f'{s._result} pieces. Within each sorted right half the two borders only move forward, so each level costs linear time.')
+      outro=lambda s: f'{s._result} pieces. Within each sorted right half the two borders only move forward, so each half is read once.')
 
 # ---------------------------------------------------------------- 493 Reverse Pairs
 def view(s):
@@ -1494,4 +1494,4 @@ scene(493, 'fast', view=view,
              step('return count,merged', expand=lambda s: ['merge'], plan=3, tone='move', title=lambda s: f'Merge: {s.count} found in this half', say=merge493)],
       gap=lambda s: 'The two halves were merged one value at a time, always taking the smaller front value.',
       facts=lambda s: [('left', count_dd(s.left), 'alt'), ('right', count_dd(s.right), 'alt'), ('values', 'hidden'), ('mid', 'hidden'), ('a', 'hidden'), ('b', 'hidden')] + ([('=count', s.count, 'good')] if stepping(s) else []) + ([('=value', s.value, 'active'), ('=j', s.j, 'info')] if s._sub == 'count' else [('value', 'hidden'), ('j', 'hidden')]),
-      outro=lambda s: f'{s._result} reverse pairs. The border never moves back, so each level of halving costs linear time.')
+      outro=lambda s: f'{s._result} reverse pairs. The border never moves back, so each half is read once.')

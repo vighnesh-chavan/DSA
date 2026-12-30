@@ -1032,7 +1032,7 @@ scene(2316, 'brute', view=view2316b, start='for start', gap=skip2316,
                   say=lambda s: f'Begin a search at {s.node}.' if s.size == 1 else f'{s.node} is connected to this group, which now has {s.size} nodes.'),
              step('sizes.append', plan=1, tone='info', title=lambda s: f'A group of size {s.sizes[-1]}', say=size2316),
              step('answer+=sizes', plan=2, tone='good', title=lambda s: f'Pairs between two groups: +{s.sizes[s.left] * s.sizes[s.right]}', say=pair2316)],
-      outro='14 unreachable pairs. With many small groups, pairing every group with every other group grows quadratically.')
+      outro='14 unreachable pairs. With many small groups, pairing every group with every other group takes many multiplications.')
 def view2316f(s):
     mark = paint2316(s)
     if s._phase == 'step' and s.node is not None and not s._branch and s._sub is None: mark[s.node] = 'active'

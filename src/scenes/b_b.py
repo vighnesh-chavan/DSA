@@ -42,7 +42,7 @@ scene(21, 'brute', view=view, start='nodes=[]',
                                  f'{s.nodes[2].val} is followed by {s.nodes[3].val}, taken from list 2.',
                                  f'{s.nodes[3].val} leads to {s.nodes[4].val}, the next value in the pile.',
                                  f'The last link joins the two nodes holding {s.nodes[5].val}.'][s.index])],
-      outro='The chain is sorted. Sorting cost n log n comparisons for n nodes and needed a second list of references, although both inputs arrived sorted.')
+      outro='The chain is sorted. It needed a second list of references and a full sort, although both inputs arrived sorted.')
 
 def parts21(s):
     if s.dummy is None: return [chain(s._init.list1), chain(s._init.list2), []]
@@ -376,7 +376,7 @@ scene(34, 'fast', view=view, start='def boundary',
              step('first=boundary(False)', plan=0, tone='good', title=lambda s: f'First {s.target} is at position {s.first}',
                   say=lambda s: f'The search closed on position {s.first}, and it really holds {s.target}. Had it not, the answer would be −1 and −1.')],
       facts=lambda s: [('target', s.target, 'alt'), ('first', s.first, 'good')] if s._phase != 'end' else [],
-      outro=lambda s: f'The first value bigger than {s.target} is at position {s._result[1] + 1}, so the last match is {s._result[1]}. Two searches of about log n looks, however long the run is.')
+      outro=lambda s: f'The first value bigger than {s.target} is at position {s._result[1] + 1}, so the last match is {s._result[1]}. Each search halves the range every time, however long the run is.')
 
 # ---------------------------------------------------------------- 2 Add Two Numbers
 L2 = 'Number 1, number 2, result (ones digit first)'
@@ -631,7 +631,7 @@ scene(148, 'fast', view=view, start='def merge',
              step('tail=tail.next', plan=2, tone='move', title=lambda s: f'Merging: take {s.tail.val}', say=say148w),
              step('return dummy.next', plan=2, tone='good', title=lambda s: f'Merge {vals148(s._call.args["left"])} with {vals148(s._call.args["right"])}', say=say148m)],
       gap=lambda s: 'slow moved one node at a time and fast two, so slow marks the middle.',
-      outro='Halving gives about log n levels, and each level merges all n nodes: n log n time with no array of nodes.')
+      outro='Halving needs only a few levels, each level merges every node once, and no array of nodes was used.')
 
 # ---------------------------------------------------------------- 150 Evaluate Reverse Polish Notation
 example(150, {'tokens': ['4', '13', '5', '/', '-', '3', '*']}, 6)
@@ -736,7 +736,7 @@ scene(287, 'brute', view=view, start='for left',
                   say=lambda s: f'Positions {s.left} and {s.right} hold the same value, so it is the repeated one.' if s._branch else
                       (f'Fix the {s.nums[s.left]} at position {s.left} and look only to its right.' if s.right == s.left + 1 else
                        f'No match at position {s.right}.' + (f' That was the last partner: {s.nums[s.left]} occurs only once.' if s.right == len(s.nums) - 1 else '')))],
-      outro=lambda s: f'The repeated value is {s._result}. In the worst case every pair is compared, about n² ÷ 2 of them.')
+      outro=lambda s: f'The repeated value is {s._result}. In the worst case every pair is compared.')
 
 POS287 = {0: (0, .9), 2: (.16, .45), 5: (.32, .9), 1: (.48, .45), 3: (.64, .9), 6: (.99, .9), 4: (.8, .1)}  # zigzag keeps arrows visible on a phone
 G287 = 'Arrow from each position to the position it names'
@@ -774,7 +774,7 @@ scene(287, 'fast', view=view, start='while True',
                   say=lambda s: f'They meet where the straight path enters the loop. Position {s.slow} is named twice, so {s.slow} is the repeated value.' if s.entry == s.slow else {2: 'entry walks the straight part while slow goes round the loop. Both now move one arrow at a time.',
                                   5: 'Not together yet. Their distances to the loop start are still equal.',
                                   1: 'One more step each and both will be at the doorway of the loop.'}.get(s.entry, 'Keep stepping both by one.'))],
-      outro=lambda s: f'{s._result} is the repeat. The array was never changed and only a few variables were used, in linear time.')
+      outro=lambda s: f'{s._result} is the repeat. The array was never changed and only a few variables were used.')
 
 # ---------------------------------------------------------------- 1011 Capacity To Ship Packages
 def plan1011(weights, cap):
@@ -1212,7 +1212,7 @@ scene(224, 'brute', view=view, start='expression=s.replace',
                   say='A plain left to right sum, with each sign applying to the number after it.')],
       gap=lambda s: gap224(s),
       facts=lambda s: [('brackets left', (s.expression if s.expression is not None else s.s).count('('), 'info')] if s._phase != 'end' else [],
-      outro=lambda s: f'The value is {s._result}. Every collapse rescanned and copied the text, so deep nesting makes it quadratic.')
+      outro=lambda s: f'The value is {s._result}. Every collapse rescanned and copied the text, so deep nesting repeats a lot of work.')
 
 def gap224(s):
     if s._phase == 'end':

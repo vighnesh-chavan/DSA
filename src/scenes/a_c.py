@@ -467,7 +467,7 @@ scene(977, 'brute', view=view, start='squares = ',
       steps=[step('squares = [', plan=0, tone='move', expand=lambda s: range(len(s.nums)), title=lambda s: f'Square {fmt(s.nums[s._sub])}',
                   calc=lambda s: f'{fmt(s.nums[s._sub])} × {fmt(s.nums[s._sub])} = {s.nums[s._sub] ** 2}', say=sq977),
              step('squares.sort', plan=1, tone='good', title='Sort the squares', calc=lambda s: fmt(s.squares),
-                  say='A general sort puts them in order. It does about n log n work and learns nothing from the input already being sorted.')],
+                  say='A general sort puts them in order. It learns nothing from the input already being sorted.')],
       outro=lambda s: f'Sorted squares: {fmt(s._result)}. The sort was the expensive part, and the order of the input makes it unnecessary.')
 def two977(s):
     n = len(s.nums); end = s._phase == 'end'

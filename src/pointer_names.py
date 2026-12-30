@@ -328,7 +328,7 @@ POINTER_NAMES = {
     (387, 'fast'): {'count': 'index', 'ask': 'index'},
     (169, 'brute'): {'count': 'index'},
     (28, 'fast'): {'next': 'index', 'read': 'index'},
-    (303, 'fast'): {'−': 'left'},
+    (303, 'fast'): {'−': 'left', '+': 'right + 1'},
     (844, 'fast'): {'s kept': 'left', 's reads': 'left', 't kept': 'right', 't reads': 'right'},
     (349, 'fast'): {'number': 'index'},
     (350, 'brute'): {'number': 'index'},

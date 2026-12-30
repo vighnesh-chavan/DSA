@@ -296,7 +296,7 @@ scene(242, 'brute', view=view, start='sorted_s = sorted(s)',
                   calc=lambda s: f'"{"".join(s.sorted_s[slice(*s._sub)])}" and "{"".join(s.sorted_t[slice(*s._sub)])}"',
                   say=block242)],
       facts=lambda s: cards(s, 's:plain t:plain sorted_s sorted_t', sorted_s=s.sorted_s and ''.join(s.sorted_s), sorted_t=s.sorted_t and ''.join(s.sorted_t)),
-      outro=lambda s: f'Both lists read "{"".join(s.sorted_s)}", so the answer is {s._result}. Sorting costs about n log n work per word; the next version avoids sorting.')
+      outro=lambda s: f'Both lists read "{"".join(s.sorted_s)}", so the answer is {s._result}. Putting letters in order is more than the question needs; the next version only counts them.')
 
 def view(s):
     i = s.index
