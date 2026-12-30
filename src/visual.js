@@ -95,11 +95,16 @@ function networkView(nodes,state){
 function graphLesson(data,state){
  let a=data.args,id=data.meta.id,labels=[],edges=[],directed=false;
  if([207,210].includes(id)){labels=Array.from({length:a.numCourses},(_,i)=>i);edges=a.prerequisites.map(([x,y])=>[y,x]);directed=true}
- else if([1971,310,1319].includes(id)){labels=Array.from({length:a.n},(_,i)=>i);edges=a.edges||a.connections}
+ else if([1971,310,1319,2316,1192,1334,1557].includes(id)){labels=Array.from({length:a.n},(_,i)=>i);edges=a.edges||a.connections}
+ else if(id===1697){labels=Array.from({length:a.n},(_,i)=>i);edges=a.edgeList}
+ else if(id===1462){labels=Array.from({length:a.numCourses},(_,i)=>i);edges=a.prerequisites;directed=true}
+ else if(id===2050){labels=Array.from({length:a.n},(_,i)=>i+1);edges=a.relations;directed=true}
+ else if(id===2092){labels=Array.from({length:a.n},(_,i)=>i);edges=a.meetings.filter(e=>state.time===undefined||e[2]===state.time)}
+ else if(id===1129){labels=Array.from({length:a.n},(_,i)=>i);edges=[...a.redEdges.map(e=>[...e,"red"]),...a.blueEdges.map(e=>[...e,"blue"])];directed=true}
  else if(id===684){labels=Array.from({length:a.edges.length},(_,i)=>i+1);edges=a.edges}
  else if(id===743){labels=Array.from({length:a.n},(_,i)=>i+1);edges=a.times;directed=true}
  else if(id===787){labels=Array.from({length:a.n},(_,i)=>i);edges=a.flights;directed=true}
- else if(id===797){labels=a.graph.map((_,i)=>i);edges=a.graph.flatMap((ns,u)=>ns.map(v=>[u,v]));directed=true}
+ else if(id===797||id===847){labels=a.graph.map((_,i)=>i);edges=a.graph.flatMap((ns,u)=>ns.map(v=>[u,v]));directed=true}
  else if(id===886){labels=Array.from({length:a.n},(_,i)=>i+1);edges=a.dislikes}
  else if(id===841){labels=a.rooms.map((_,i)=>i);edges=a.rooms.flatMap((ns,u)=>ns.map(v=>[u,v]));directed=true}
  else if(id===1376){labels=Array.from({length:a.n},(_,i)=>i);edges=a.manager.flatMap((boss,i)=>boss<0?[]:[[boss,i,a.informTime[boss]]]);directed=true}
@@ -144,6 +149,8 @@ function lesson(data){
  if(Array.isArray(state.labels)&&state.labels.some(Array.isArray))visual+=cells(state.labels,state,"matrix",false);
  if(Array.isArray(state.distance)&&state.distance.some(Array.isArray))visual+=cells(state.distance,state,"matrix",false);
  if(data.meta.id===909){let b=data.args.board,n=b.length;visual+='<div class="matrix" style="grid-template-columns:repeat('+n+',minmax(35px,1fr))">'+b.flatMap((row,r)=>row.map((v,c)=>{let d=n-1-r,number=d*n+(d%2===0?c+1:n-c);return '<span class="value '+([state.square,state.landing,state.target].includes(number)?'selected':'')+'">'+number+(v===-1?'':' → '+v)+'</span>'})).join('')+'</div>';}
+ if(Array.isArray(state.raster))visual+=cells(state.raster,state,"matrix",false);
+ if(Array.isArray(state.reach)&&state.reach.some(Array.isArray))visual+=cells(state.reach,state,"matrix",false);
  if(step.call_path)visual+=recursionView(step.call_path);
  if(Array.isArray(state.heap))visual+=heapView(state.heap,data.meta.id===973?"Max-heap of squared distances":[1046,2208].includes(data.meta.id)?"Max-heap":"Min-heap",[973,1046,2208].includes(data.meta.id));
  if(Array.isArray(state.lower))visual+=heapView(state.lower,"Lower half · max-heap",true);
