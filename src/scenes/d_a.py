@@ -2,6 +2,11 @@
 from scene import *
 
 
+def count_a(values):
+    """A size card for a list or map, or nothing before it exists."""
+    return None if values is None else '1 entry' if len(values) == 1 else f'{len(values)} entries'
+
+
 def chain_states(s):
     """This frame and every earlier one, newest first (history for DP tables)."""
     out, x = [], s
@@ -72,7 +77,7 @@ scene(70, 'brute', view=view, start='if n<=1',
              step('return climbStairs(n-1)+climbStairs(n-2)', plan=1, tone='good', title=lambda s: f'Step {s.n} has {fmt(s._ret)} ways',
                   calc=lambda s: ' + '.join(fmt(x) for x in kids(s)) + f' = {fmt(s._ret)}',
                   say=stairs_sum)],
-      facts=lambda s: [('calls made', len(s._calls), 'info'), ('base cases', sum(c.n <= 1 for c in s._calls), 'good')],
+      facts=lambda s: [('n', s.n, 'active')],
       outro=lambda s: f'{s._result} ways to reach step {s.n}. Step 2 was worked out {sum(c.n == 2 for c in s._calls)} separate times: the same small question keeps coming back.')
 
 
@@ -93,7 +98,7 @@ scene(70, 'fast', view=view, start='for step',
       steps=[step('previous,current=current,previous+current', plan=1, tone='good', title=lambda s: f'Step {s.step} has {fmt(s.current)} ways',
                   calc=lambda s: f'{fmt(s._prev.current)} + {fmt(s._prev.previous)} = {fmt(s.current)}',
                   say=lambda s: f'Step {s.step} is reached from step {s.step - 1} by one step, or from step {s.step - 2} by two. Add those two counts, then slide both cells one step forward.')],
-      facts=lambda s: [('target step', s.n, 'alt')],
+      facts=lambda s: [('n', s.n, 'alt')],
       outro=lambda s: f'Step {s.n} has {s._result} ways. The loop kept only two numbers at a time, so memory stays fixed while the work grows with the steps.')
 
 
@@ -119,7 +124,7 @@ scene(62, 'brute', view=view, start='if row==m-1',
              step('return visit(row+1,col)+visit(row,col+1)', plan=1, tone='good', title=lambda s: f'Row {s.row + 1}, column {s.col + 1}: {fmt(s._ret)} paths',
                   calc=lambda s: ' + '.join(fmt(x) for x in kids(s)) + f' = {fmt(s._ret)}',
                   say=fork_say)],
-      facts=lambda s: [('calls made', len(s._calls) - 1, 'info')],
+      facts=lambda s: [('m', s.m, 'alt'), ('n', s.n, 'alt')],
       outro=lambda s: f'{s._result} paths. {len([c for c in s._calls if c.id])} calls were made, and {len([c for c in s._calls if c.id]) - len({(c.row, c.col) for c in s._calls if c.id})} of them recounted a cell that had already been visited.')
 
 
@@ -152,7 +157,7 @@ scene(62, 'fast', view=view, start='for row in range(1,m)',
       steps=[step('dp[col]+=dp[col-1]', plan=1, tone='good', title=lambda s: f'Row {s.row + 1}, column {s.col + 1}: {fmt(value(cell_values(s), s.row, s.col))} paths',
                   calc=lambda s: f'{fmt(value(cell_values(s), s.row - 1, s.col))} from above + {fmt(value(cell_values(s), s.row, s.col - 1))} from the left = {fmt(value(cell_values(s), s.row, s.col))}',
                   say=into_say)],
-      facts=lambda s: [('grid', f'{s.m} by {s.n}', 'info')],
+      facts=lambda s: [('m', s.m, 'alt'), ('n', s.n, 'alt')],
       outro=lambda s: f'{s._result} paths. Each cell was worked out once, from two neighbours that were already known.')
 
 
@@ -200,7 +205,6 @@ scene(72, 'brute', view=view, start='if i==len(word1)', condense=(34, 10, omitte
              step('return 1+min', plan=1, tone='good', title=lambda s: f'"{s.word1[s.i]}" ≠ "{s.word2[s.j]}": cheapest is {fmt(s._ret)}',
                   calc=lambda s: '1 + min(' + ', '.join(fmt(x) for x in kids(s)) + f') = {fmt(s._ret)}',
                   say=three_say)],
-      facts=lambda s: [('calls made', len(s._calls) - 1, 'info')],
       outro=lambda s: f'{plural(s._result, "edit")}. It took {len(s._calls) - 1} calls for only {(len(s.word1) + 1) * (len(s.word2) + 1)} possible pairs of positions: the same pairs are solved again and again.')
 
 
@@ -261,7 +265,6 @@ scene(72, 'fast', view=grid_view,
                   title=lambda s: f'"{s.word1[s.row - 1]}" ≠ "{s.word2[s.col - 1]}": pay 1 plus the cheapest',
                   calc=lambda s: f'1 + min({fmt(s.dp[s.row - 1][s.col])}, {fmt(s.dp[s.row][s.col - 1])}, {fmt(s.dp[s.row - 1][s.col - 1])}) = {fmt(s.dp[s.row][s.col])}',
                   say=pay_say)],
-      facts=lambda s: [('compare', f'{s.word1[s.row - 1]} vs {s.word2[s.col - 1]}' if s.row else None, 'info')] if s._phase == 'step' and s._sub is None else [],
       outro=lambda s: f'{plural(s._result, "edit")}. Every cell was filled once from cells that were already final, so the bottom-right cell is the answer.')
 
 
@@ -294,7 +297,6 @@ scene(91, 'brute', view=view, start='if index==len(s)',
              step('return count', plan=1, tone='good', title=lambda s: f'"{s.s[s.index:]}": {plural(s._ret, "way")}',
                   calc=lambda s: ' + '.join(fmt(x) for x in kids(s)) + f' = {fmt(s._ret)}' if len(kids(s)) == 2 else f'same as the next position: {fmt(s._ret)}',
                   say=split_say)],
-      facts=lambda s: [('calls made', len(s._calls) - 1, 'info')],
       outro=lambda s: f'{plural(s._result, "way")} to decode "{s.s}". Positions near the end were decoded again for each longer route that reached them.')
 
 def fast_cells(s):
@@ -332,7 +334,6 @@ scene(91, 'fast', view=view, start='for index in range',
                   title=lambda s: f'"{s.s[s.index:s.index + 2]}" is also a letter: add its ways',
                   calc=lambda s: f'{fmt(s.dp[s.index] - s.dp[s.index + 2])} + {fmt(s.dp[s.index + 2])} = {fmt(s.dp[s.index])}',
                   say=pair_say)],
-      facts=lambda s: [('position', s.index, 'active')] if s._phase == 'step' and s.index is not None else [],
       outro=lambda s: f'{plural(s._result, "way")}. Each position was counted once, from the positions after it.')
 
 
@@ -363,7 +364,7 @@ scene(139, 'brute', view=view, start='if start==len(s)',
                   title=lambda s: f'"{s.s[s.start:]}": ' + ('can be split' if s._ret else 'dead end'),
                   calc=lambda s: 'words that fit here: ' + (words_at(s, s.start) or 'none'),
                   say=brute_say)],
-      facts=lambda s: [('calls made', len(s._calls) - 1, 'info')],
+      facts=lambda s: [('word', 'hidden', 'info')],
       outro=lambda s: 'No split exists. The letters "og" at the end were reached and rejected twice, once through each way of getting there.')
 
 
@@ -408,7 +409,6 @@ scene(139, 'fast', view=view, start='for start in range',
                   title=lambda s: f'"{s.word}" fits: position {s.start + len(s.word)} is reachable',
                   calc=lambda s: f'letters {s.start} to {s.start + len(s.word) - 1} spell "{s.word}"',
                   say=fits_say)],
-      facts=lambda s: [('position', s.start, 'active')] if s._phase == 'step' else [],
       outro=lambda s: 'The last position is still no, so the text cannot be split. Each position was handled once, with no repeated dead ends.')
 
 
@@ -432,7 +432,6 @@ scene(198, 'brute', view=view, start='return visit(0)',
              step('return max', plan=1, tone='good', title=lambda s: f'Houses {" ".join(map(str, s.nums[s.index:]))}: best is {s._ret}',
                   calc=lambda s: f'max(skip {kids(s)[0]}, take {s.nums[s.index]} + {kids(s)[1]}) = {s._ret}',
                   say=rob_say)],
-      facts=lambda s: [('calls made', len(s._calls) - 1, 'info')],
       outro=lambda s: f'{s._result} is the most possible. It took {len(s._calls) - 1} calls for only {len(s.nums)} houses, because the same house is solved from many routes.')
 
 def rob_best(s):
@@ -455,7 +454,6 @@ scene(198, 'fast', view=view, start='for index',
                   calc=lambda s: f'max(skip {s.previous}, take {s.two_back} + {s.number}) = {s.current}',
                   say=lambda s: 'The first house has no earlier choice to compete with.' if s.index == 0 else
                       (f'Taking {s.number} on top of {s.two_back} beats keeping {s.previous}.' if s.two_back + s.number > s.previous else f'Keeping {s.previous} is at least as good as {s.two_back} plus {s.number}.'))],
-      facts=lambda s: [('skip', s.previous, 'alt'), ('take', s.two_back + s.number, 'info')] if s._phase == 'step' else [],
       outro=lambda s: f'{s._result}. Each house was decided once from the two totals before it, so only two numbers ever had to be stored.')
 
 
@@ -494,7 +492,6 @@ scene(300, 'brute', view=view, start='for right',
                   calc=lambda s: f'best for {s.nums[s.right]} = max(current, {s.dp[s.left]} + 1) = {s.dp[s.right]}', say=grow_say),
              step('if nums[left]<nums[right]', plan=1, tone='bad', where=lambda s: not s._branch,
                   title=lambda s: f'{s.nums[s.left]} cannot come before {s.nums[s.right]}', say=smaller_say)],
-      facts=lambda s: [('longest so far', max(x for x in lis_dp(s) if x is not None), 'good')] if s._phase == 'step' else [],
       outro=lambda s: f'The longest rising run has {s._result} numbers. Every number was compared with every earlier one.')
 
 def view(s):
@@ -511,7 +508,6 @@ scene(300, 'fast', view=view, start='for index',
              step('tails[position]=number', plan=2, tone='move', title=lambda s: f'{s.number} is a better end for length {s.position + 1}',
                   calc=lambda s: f'{s._prev.tails[s.position]} → {s.number}',
                   say=lambda s: f'A run of length {s.position + 1} can now end in {s.number} instead of {s._prev.tails[s.position]}. The longest length does not change.')],
-      facts=lambda s: [('longest so far', len(s.tails or []), 'good')],
       outro=lambda s: f'{s._result} lengths were reached, so the answer is {s._result}. The stored ends are not necessarily one real run; only how many there are matters.')
 
 
@@ -538,7 +534,7 @@ scene(322, 'brute', view=view, start='answer=visit',
              step('return 1+min', plan=1, tone='good', title=lambda s: f'Amount {s.remaining}: {plural(s._ret, "coin")}',
                   calc=lambda s: '1 + min(' + ', '.join(coins_fmt(x) for x in kids(s)[:sum(c <= s.remaining for c in s.coins)]) + f') = {s._ret}',
                   say=pay_first)],
-      facts=lambda s: [('target', s.amount, 'alt'), ('calls drawn', sum(1 for c in s._calls if c.id and c.remaining >= 0), 'info')],
+      facts=lambda s: [('amount', s.amount, 'alt'), ('coin', 'hidden', 'info')],
       outro=lambda s: f'{plural(s._result, "coin")} (3 + 3). Small amounts such as 2 were solved again in several branches.')
 
 def view(s):
@@ -574,7 +570,7 @@ scene(322, 'fast', view=view, start='for total',
                   title=lambda s: f'Amount {s.total}, last coin {s.coin}',
                   calc=lambda s: f'1 + best for {s.total - s.coin} = {1 + s.dp[s.total - s.coin]}  →  keep {s.dp[s.total]}',
                   say=try_say)],
-      facts=lambda s: [('last coin', s.coin, 'active')] if s._phase == 'step' else [],
+      facts=lambda s: [('amount', s.amount, 'alt')],
       outro=lambda s: f'{plural(s._result, "coin")} for {s.amount}. Each amount was worked out once from smaller amounts.')
 
 
@@ -603,7 +599,7 @@ scene(416, 'brute', view=view, start='for mask',
                   title=lambda s: f'Sum {s.selected}: ' + ('half found' if s._branch else 'not half'),
                   calc=lambda s: (' + '.join(str(x) for i, x in enumerate(s.nums) if s.mask >> i & 1) or 'no numbers') + f' = {s.selected}',
                   say=set_say)],
-      facts=lambda s: [('half needed', sum(s.nums) // 2, 'alt'), ('sets tried', s._n - (s._phase == 'end'))],
+      facts=lambda s: [('mask', None if s.mask is None else f'{s.mask:0{len(s.nums)}b}', 'info')],
       outro=lambda s: f'True: an equal split exists. Up to {2 ** len(s.nums)} sets may need to be summed, and the number doubles with each extra item.')
 
 def sub_new(s): return s._phase == 'step' and s.subtotal is not None and s.dp[s.subtotal] and s._prev is not None and s._prev.dp is not None and not s._prev.dp[s.subtotal]
@@ -644,7 +640,7 @@ scene(416, 'fast', view=view, start='for number',
                   tone=lambda s: 'good' if sub_new(s) else 'info' if s.dp[s.subtotal] else 'bad', title=check_title,
                   calc=lambda s: f'{s.subtotal} − {s.number} = {s.subtotal - s.number}: ' + ('yes' if s._prev.dp[s.subtotal - s.number] else 'no'),
                   say=check_say)],
-      facts=lambda s: [('target sum', sum(s.nums) // 2, 'alt')],
+      facts=lambda s: [('total', 'hidden', 'info')],
       outro=lambda s: f'{sum(s.nums) // 2} can be made, so the answer is True. Each number updated one row of {sum(s.nums) // 2 + 1} yes/no cells instead of doubling the sets.')
 
 
@@ -683,7 +679,7 @@ scene(494, 'brute', view=view, start='return visit(0,0)',
              step('return visit(index+1', plan=1, tone='info', title=lambda s: f'Total {fmt(s.total)} at position {s.index}: {plural(s._ret, "way")}',
                   calc=lambda s: f'plus side {kids(s)[0]} + minus side {kids(s)[1]} = {s._ret}',
                   say=both_say)],
-      facts=lambda s: [('target', s.target, 'alt'), ('calls made', len(s._calls) - 1, 'info')],
+      facts=lambda s: [('target', s.target, 'alt')],
       outro=lambda s: f'{plural(s._result, "way")}. All {2 ** len(s.nums)} sign patterns were walked one by one, even where two routes had the same total.')
 
 def view(s):
@@ -717,7 +713,7 @@ scene(494, 'fast', view=view, start='for number',
              step('following[total-number]', plan=2, tone='move', title=lambda s: f'{fmt(s.total)} − {s.number} = {fmt(s.total - s.number)}',
                   calc=lambda s: f'ways for {fmt(s.total - s.number)} is now {s.following[s.total - s.number]}',
                   say=lambda s: push_say(s, -1))],
-      facts=lambda s: [('target', s.target, 'alt')],
+      facts=lambda s: [('target', s.target, 'alt'), ('count', 'hidden', 'info')],
       outro=lambda s: f'{plural(s._result, "way")} make {s.target}. The work grew with the number of different totals, not with every sign pattern.')
 
 
@@ -741,7 +737,6 @@ scene(516, 'brute', view=view, start='return visit(0',
                   calc=lambda s: f'2 + {kids(s)[0]} = {s._ret}', say='Matching ends wrap around the best palindrome found between them.'),
              step('return max', plan=2, tone='info', title=lambda s: f'"{s.s[s.left]}" ≠ "{s.s[s.right]}": keep {s._ret}',
                   calc=lambda s: f'max({kids(s)[0]}, {kids(s)[1]}) = {s._ret}', say=drop_say)],
-      facts=lambda s: [('calls made', len(s._calls) - 1, 'info')],
       outro=lambda s: f'Length {s._result}. Dropping ends in different orders reaches the same stretch again: the single letter at position 2 was solved twice.')
 
 def lps_cell(s):
@@ -792,7 +787,6 @@ scene(516, 'fast', view=view, start='for left',
              step('dp[left][right]=max', plan=2, tone='info', title=lambda s: f'"{s.s[s.left]}" ≠ "{s.s[s.right]}": keep {s.dp[s.left][s.right]}',
                   calc=lambda s: f'max({s.dp[s.left + 1][s.right]}, {s.dp[s.left][s.right - 1]}) = {s.dp[s.left][s.right]}',
                   say=shed_say)],
-      facts=lambda s: [('stretch', f'"{s.s[s.left:lps_cell(s)[1] + 1]}"', 'active')] if s._phase == 'step' else [],
       outro=lambda s: f'Length {s._result}, read from the top-right cell. Each stretch was solved exactly once.')
 
 
@@ -826,7 +820,6 @@ scene(55, 'brute', view=view, start='return visit(0)',
                   title=lambda s: f'From position {s.index}: jump {s.jump}', say=jump_say),
              step('return False', plan=2, tone='bad', title=lambda s: f'Position {s.index} is a dead end',
                   say=stuck_say)],
-      facts=lambda s: [('calls made', len(s._calls) - 1, 'info')],
       outro=lambda s: f'The end cannot be reached. Position {max(set(c.index for c in s._calls if c.id), key=[c.index for c in s._calls if c.id].count)} was explored again on several routes, though it failed the first time.')
 
 def view(s):
@@ -845,7 +838,6 @@ scene(55, 'fast', view=view, start='for index',
                   say=lambda s: f'From here a jump can get to position {s.index + s.number} at most.' if s.number else 'This position allows no jump at all, so it cannot push the reach any further.'),
              step('if index>farthest', plan=2, tone='bad', where=lambda s: s._branch, title=lambda s: f'Position {s.index} is out of reach',
                   say=lambda s: f'Nothing before it jumps past position {s.farthest}, so the walk cannot continue.')],
-      facts=lambda s: [('farthest reach', s.farthest, 'good'), ('end at', len(s.nums) - 1, 'alt')],
       outro=lambda s: 'False. One pass settled it, without trying any route twice.')
 
 
@@ -895,7 +887,6 @@ scene(122, 'brute', view=view, start='return visit(0',
              step('return max(visit(day+1,False)', plan=2, tone='good', title=lambda s: f'Day {s.day}, free: {money(s._ret)}',
                   calc=lambda s: f'max(wait {money(kids(s)[0])}, buy −{s.prices[s.day]} + {money(kids(s)[1])}) = {money(s._ret)}',
                   say=free_say)],
-      facts=lambda s: [('calls made', len(s._calls) - 1, 'info')],
       outro=lambda s: f'Best profit {s._result}. It took {len(s._calls) - 1} calls for {len(s.prices)} days, and each extra day doubles them.')
 
 def view(s):
@@ -909,7 +900,6 @@ scene(122, 'fast', view=view, start='for day',
                   title=lambda s: f'Day {s.day}: ' + (f'rise of {s.prices[s.day] - s.prices[s.day - 1]}' if s.prices[s.day] > s.prices[s.day - 1] else 'price fell'),
                   calc=lambda s: f'{s.prices[s.day]} − {s.prices[s.day - 1]} = {fmt(s.prices[s.day] - s.prices[s.day - 1])}  →  total {s.profit}',
                   say=lambda s: f'Buy at {s.prices[s.day - 1]} yesterday and sell at {s.prices[s.day]} today.' if s.prices[s.day] > s.prices[s.day - 1] else f'Holding as the price moves from {s.prices[s.day - 1]} to {s.prices[s.day]} adds nothing, so skip this pair.')],
-      facts=lambda s: [('profit', s.profit, 'good')],
       outro=lambda s: f'Profit {s._result}: exactly the sum of all the rises, found in one pass.')
 
 
@@ -934,7 +924,7 @@ scene(621, 'brute', view=view, start='while any',
                   say=lambda s: f'{s.task} may next run at time {s.ready[s.task]}.' if s.counts[s.task] else f'That was the last {s.task}.'),
              step('time=min', plan=2, tone='bad', title=lambda s: f'Nothing ready: idle until {s.time}',
                   say='Every task with copies left is still cooling down, so the processor has to wait.')],
-      facts=lambda s: [('time used', s.time or 0, 'info'), ('cooldown', s.n, 'alt')],
+      facts=lambda s: [('n', s.n, 'alt'), ('ready', 'hidden', 'info')] + ([('task', '–', 'info')] if s.available == [] else []),
       outro=lambda s: f'{s._result} time units. The clock was simulated decision by decision, rescanning every task each time.')
 
 def frame_rows(s, stage_no):
@@ -979,7 +969,7 @@ scene(621, 'fast', view=view, start='maximum=max',
                   calc=lambda s: None if s._sub == 0 else f'max({len(s.tasks)}, {s.frame}) = {max(len(s.tasks), s.frame)}',
                   say=lambda s: 'The other tasks fit inside the existing blocks, so they cost no extra time.' if s._sub == 0 else
                       f'Gaps left over become idle time. With many different tasks there would be no gaps, and the answer would simply be the {len(s.tasks)} tasks.')],
-      facts=lambda s: [('cooldown', s.n, 'alt'), ('tasks', len(s.tasks))],
+      facts=lambda s: [('n', s.n, 'alt')],
       outro=lambda s: f'{s._result} time units, found by counting alone without simulating a single tick.')
 
 
@@ -1002,7 +992,6 @@ scene(208, 'brute', view=view, start='for action,word',
              step('else:results.append(any', plan=2, tone=lambda s: 'good' if s.results[-1] else 'bad',
                   title=lambda s: f'Find prefix "{s.word}": {shown(s.results[-1])}',
                   say=lambda s: f'The stored words are checked one after another for starting with "{s.word}". With many words this scan is slow.')],
-      facts=lambda s: [('words stored', len(s.words or []), 'info')],
       outro=lambda s: 'All answers are right, but each prefix question may read every stored word. A tree of shared letters avoids that.')
 
 def view(s):
@@ -1048,7 +1037,7 @@ scene(208, 'fast', view=view, start='for action,word',
                       'The path exists, and a prefix needs nothing more.' if s.action == 'startsWith' else
                       'The path exists and ends on an end mark, so the word was inserted.' if s.results[-1] else
                       'The path exists, but no end mark: it is only the start of longer words.')],
-      facts=lambda s: [('words stored', sum(1 for a, _ in s.operations[:len(s.results or [])] if a == 'insert') + (1 if s._phase == 'step' and s._sub == 'mark' else 0), 'info')],
+      facts=lambda s: [('root', 'hidden', 'info'), ('node', count_a(s.node), 'active')],
       outro=lambda s: 'Every operation took at most one step per letter of its word, however many words are stored.')
 
 
@@ -1085,7 +1074,7 @@ scene(739, 'brute', view=view, start='for left',
                   title=lambda s: f'Day {s.right} is not warmer than day {s.left}',
                   calc=lambda s: f'{s.temperatures[s.right]} ≤ {s.temperatures[s.left]}',
                   say=colder_say)],
-      facts=lambda s: [('comparisons', s._n - (s._phase == 'end'), 'info')],
+      facts=lambda s: [('answer', count_a(s.answer), 'good')],
       outro=lambda s: 'The same later days were read again and again, once for every earlier day still waiting.')
 
 def view(s):
@@ -1114,7 +1103,7 @@ scene(739, 'fast', view=view, start='for index',
                   say=lambda s: f'{s.temperatures[s.index]} is warmer than {s.temperatures[s.previous]}, and no day in between was. It leaves the stack for good.'),
              step('stack.append', plan=2, tone='move', title=lambda s: f'Day {s.index} waits',
                   say=wait_say)],
-      facts=lambda s: [('waiting', len(s.stack or []), 'info')],
+      facts=lambda s: [('answer', count_a(s.answer), 'good')],
       outro=lambda s: 'Days left on the stack never see a warmer one and keep 0. Each day was pushed once and popped at most once.')
 
 
@@ -1147,7 +1136,7 @@ scene(56, 'brute', view=view, start='while changed',
                   say=union_say),
              step('if max(a[0],b[0])<=min(a[1],b[1])', plan=0, tone='bad', where=lambda s: not s._branch, title=lambda s: f'{span_text(s.a)} and {span_text(s.b)}: apart',
                   calc=lambda s: f'later start {max(s.a[0], s.b[0])} > earlier end {min(s.a[1], s.b[1])}', say=apart_say)],
-      facts=lambda s: [('intervals left', len(s.work or s.intervals), 'info')],
+      facts=lambda s: [('work', count_a(s.work), 'info'), ('a', s.a and f'{s.a[0]}–{s.a[1]}', 'alt'), ('b', s.b and f'{s.b[0]}–{s.b[1]}', 'active'), ('changed', 'hidden', 'info')],
       outro=lambda s: 'No pair overlaps any more. Each merge restarted the search, so 1–3 was checked against 8–10, then 5–10, then 2–10.')
 
 def view(s):
@@ -1167,7 +1156,7 @@ scene(56, 'fast', view=view, start='for start,end',
              step('answer.append', plan=2, tone='info', title=lambda s: f'{s.start}–{s.end} opens a new block',
                   calc=lambda s: f'start {s.start} > block end {s._prev.answer[-1][1]}' if s._prev.answer else None,
                   say=lambda s: 'There is a gap, and later intervals start even further right, so the previous block is final.' if len(s.answer) > 1 else 'The first interval starts the first block.')],
-      facts=lambda s: [('blocks', len(s.answer or []), 'good')],
+      facts=lambda s: [('answer', count_a(s.answer), 'good')],
       outro=lambda s: f'{len(s._result)} blocks. After sorting, a single pass was enough.')
 
 
@@ -1193,7 +1182,6 @@ scene(253, 'brute', view=view, start='for start,end',
                   calc=lambda s: f'free at {s.finish}, needed at {s.start}', say=full_say),
              step('else:rooms.append', plan=2, tone='info', expand=lambda s: ['new'], title=lambda s: f'Open room {len(s.rooms)} for {s.start}–{s.end}',
                   say=lambda s: 'The first meeting needs a room.' if len(s.rooms) == 1 else f'Nothing is free at {s.start}, so the number of rooms rises to {len(s.rooms)}.')],
-      facts=lambda s: [('rooms', len(s.rooms or []), 'info')],
       outro=lambda s: f'{s._result} rooms. Each meeting may scan every room before finding a place.')
 
 def view(s):
@@ -1213,7 +1201,7 @@ scene(253, 'fast', view=view, start='for start in starts',
                   title=lambda s: f'Start at {s.start}: {s.active} running',
                   calc=lambda s: f'most at once = {s.best}',
                   say=lambda s: ('The first meeting starts, so one room is needed.' if s.best == 1 else f'{s.active} meetings now overlap, more than ever before, so room {s.active} must be added.') if s.best > (s._prev.best or 0) else f'{s.active} overlap now, within the {s.best} rooms already counted.')],
-      facts=lambda s: [('running', s.active, 'info'), ('most at once', s.best, 'good')] if s._phase == 'step' else [],
+      facts=lambda s: [('starts', 'hidden', 'info')],
       outro=lambda s: f'{s._result} rooms: the most meetings ever running at one time.')
 
 
@@ -1246,7 +1234,6 @@ scene(84, 'brute', view=view, start='for left',
                   title=lambda s: (f'Bar {s.left} alone' if s.left == s.right else f'Bars {s.left} to {s.right}') + (': new best' if s.best > (s._prev.best or 0) else ''),
                   calc=lambda s: f'{s.minimum} × {s.right - s.left + 1} = {s.minimum * (s.right - s.left + 1)}',
                   say=run_say)],
-      facts=lambda s: [('best', s.best, 'good')],
       outro=lambda s: f'Largest area {s._result}. Every one of the {len(s.heights) * (len(s.heights) + 1) // 2} runs of bars was measured.')
 
 def view(s):
@@ -1282,7 +1269,7 @@ scene(84, 'fast', view=view, start='for index',
                   say=shut_say),
              step('stack.append', plan=0, tone='move', title=lambda s: f'Position {s.index} joins the stack',
                   say=join_say)],
-      facts=lambda s: [('best', s.best, 'good')],
+      facts=lambda s: [('height', 'hidden', 'info')],
       outro=lambda s: f'Largest area {s._result}. Each bar entered and left the stack once, instead of testing every run.')
 
 
@@ -1312,7 +1299,7 @@ scene(239, 'brute', view=view, start='for left',
       steps=[step('answer.append', plan=lambda s: 2 if s._sub == s.k - 1 else 1, tone=lambda s: 'good' if s._sub == s.k - 1 else 'info', expand=lambda s: range(s.k),
                   title=lambda s: f'Window maximum is {max(s.nums[s.left:s.left + s.k])}' if s._sub == s.k - 1 else f'Read {fmt(s.nums[s.left + s._sub])}',
                   say=scan_say)],
-      facts=lambda s: [('numbers read', s._n - (s._phase == 'end'), 'info')],
+      facts=lambda s: [('k', s.k, 'alt'), ('answer', count_a(s.answer[:-1] if s._phase == 'step' and s._sub < s.k - 1 else s.answer), 'good')],
       outro=lambda s: f'Neighbouring windows share {s.k - 1} numbers, yet each was read again from scratch.')
 
 def view(s):
@@ -1353,5 +1340,5 @@ scene(239, 'fast', view=view, start='for right',
              step('queue.append', plan=2, tone='move', title=lambda s: f'{fmt(s.number)} joins the back', say=tail_say),
              step('if left>=0', plan=3, tone='good', where=lambda s: s.left >= 0, title=lambda s: f'Window maximum is {fmt(s.answer[-1])}',
                   say=lead_say)],
-      facts=lambda s: [('window size', s.k, 'alt')],
+      facts=lambda s: [('k', s.k, 'alt'), ('answer', count_a(s.answer), 'good'), ('number', 'hidden', 'info')],
       outro=lambda s: 'Each number joined the queue once and left at most once, so the whole pass is linear.')
