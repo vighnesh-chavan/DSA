@@ -8,7 +8,7 @@ function pointerNames(state,n,i){return Object.keys(state).filter(k=>/^(left|rig
 function cells(value,state,label,windowed){
  let a=typeof value==="string"?Array.from(value):value;
  if(!Array.isArray(a))return "";
- if(a.some(Array.isArray)&&(label==="matrix"||label==="board"||label==="grid"||label==="image"||label==="heights"||label==="isConnected")){
+ if(a.some(Array.isArray)&&(label==="matrix"||label==="board"||label==="grid"||label==="image"||label==="heights"||label==="isConnected"||label==="obstacleGrid")){
  let width=a[0].length;return '<div class="muted">'+esc(label)+'</div><div class="scroller"><div class="matrix" style="grid-template-columns:repeat('+width+',minmax(44px,1fr))">'+a.flatMap((row,r)=>row.map((v,c)=>'<span class="value '+((r===state.row&&(c===state.col||state.col===undefined))||(state.visited||state.used||state.seen||state.selected||state.component||[]).some?.(v=>Array.isArray(v)&&v[0]===r&&v[1]===c)?'selected':'')+'" title="row '+r+', column '+c+'">'+esc(show(v))+'</span>')).join('')+'</div></div>';
  }
  return '<div class="muted">'+esc(label)+'</div><div class="scroller"><div class="cells">'+a.map((v,i)=>{let p=pointerNames(state,a.length,i);let win=windowed&&Number.isInteger(state.left)&&Number.isInteger(state.right)&&i>=state.left&&i<=state.right;return '<div class="cell '+(p.length?'selected ':'')+(win?'window':'')+'"><span class="marker">'+esc(p.join(' · '))+'</span><span class="value">'+esc(typeof v==='string'?(v===' '?'␠':v):show(v))+'</span><span class="index">'+i+'</span></div>'}).join('')+'</div></div>';
@@ -159,8 +159,8 @@ function lesson(data){
  if(data.meta.id===909){let b=data.args.board,n=b.length;visual+='<div class="matrix" style="grid-template-columns:repeat('+n+',minmax(35px,1fr))">'+b.flatMap((row,r)=>row.map((v,c)=>{let d=n-1-r,number=d*n+(d%2===0?c+1:n-c);return '<span class="value '+([state.square,state.landing,state.target].includes(number)?'selected':'')+'">'+number+(v===-1?'':' → '+v)+'</span>'})).join('')+'</div>';}
  if(Array.isArray(state.raster))visual+=cells(state.raster,state,"matrix",false);
  if(Array.isArray(state.reach)&&state.reach.some(Array.isArray))visual+=cells(state.reach,state,"matrix",false);
- if(Array.isArray(state.dp))visual+=cells(state.dp,{...state,row:state.row??state.left,col:state.col??state.right},"matrix",false);
- if(data.meta.id===208&&state.root)visual+=trieView(state.root);
+ if(Array.isArray(state.dp))visual+=cells(state.dp,{...state,row:state.row??state.left??state.i,col:state.col??state.right??state.j},"matrix",false);
+ if([208,212].includes(data.meta.id)&&state.root)visual+=trieView(state.root);
  if(step.call_path)visual+=recursionView(step.call_path);
  if(Array.isArray(state.heap))visual+=heapView(state.heap,data.meta.id===973?"Max-heap of squared distances":[1046,2208].includes(data.meta.id)?"Max-heap":"Min-heap",[973,1046,2208].includes(data.meta.id));
  if(Array.isArray(state.lower))visual+=heapView(state.lower,"Lower half · max-heap",true);

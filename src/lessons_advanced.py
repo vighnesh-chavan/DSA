@@ -506,3 +506,551 @@ def maxSlidingWindow(nums,k):
         if left>=0:answer.append(nums[queue[0]])
     return answer
 ''',[({"nums":[1],"k":1},[1]),({"nums":[4,4,1],"k":2},[4,4])],["Why discard smaller back indices?","The newer larger value outlives each older smaller value, making it useless as a future maximum."])
+
+add(496,"For each nums1 value, find its first greater value to the right in nums2, or -1.",{"nums1":[4,1,2],"nums2":[1,3,4,2]},[-1,3,-1],
+["Values are distinct.","nums1 is a subset of nums2."],
+"Find each requested value in nums2, scan its suffix for first greater value.",
+"Scan nums2 once with a decreasing stack; when a larger value arrives, it resolves smaller earlier values. Store answers in a map.",
+"O(mn) time, O(1) auxiliary excluding output.","O(m+n) expected time, O(n) stack/map.",
+'''
+def nextGreaterElement(nums1,nums2):
+    answer=[]
+    for number in nums1:
+        index=nums2.index(number)
+        greater=-1
+        for candidate in nums2[index+1:]:
+            if candidate>number:
+                greater=candidate;break
+        answer.append(greater)
+    return answer
+''','''
+def nextGreaterElement(nums1,nums2):
+    stack=[]
+    greater={}
+    for number in nums2:
+        while stack and stack[-1]<number:
+            greater[stack.pop()]=number
+        stack.append(number)
+    return [greater.get(number,-1) for number in nums1]
+''',[({"nums1":[2,4],"nums2":[1,2,3,4]},[3,-1])],["Why can stack pop resolved values?","The first bigger arrival is the nearest greater value; later arrivals cannot be nearer."])
+
+add(435,"Remove the fewest intervals so remaining intervals never overlap.",{"intervals":[[1,2],[2,3],[3,4],[1,3]]},1,
+["Touching endpoints are allowed.","Choose the maximum number of compatible intervals."],
+"Enumerate retained subsets, sort by start and verify adjacent compatibility.",
+"Sort by earliest end and greedily keep each interval starting at or after the previous kept endpoint.",
+"O(n·2^n·log n) loose time, O(n) temporary space.","O(n log n) time, O(n) sorted storage.",
+'''
+def eraseOverlapIntervals(intervals):
+    best=0
+    for mask in range(1<<len(intervals)):
+        selected=sorted(interval for index,interval in enumerate(intervals) if mask&(1<<index))
+        if all(selected[i-1][1]<=selected[i][0] for i in range(1,len(selected))):
+            best=max(best,len(selected))
+    return len(intervals)-best
+''','''
+def eraseOverlapIntervals(intervals):
+    end=-float("inf")
+    kept=0
+    for start,finish in sorted(intervals,key=lambda x:x[1]):
+        if start>=end:
+            kept+=1
+            end=finish
+    return len(intervals)-kept
+''',[({"intervals":[[1,2],[1,2],[1,2]]},2),({"intervals":[[1,2],[2,3]]},0)],["Why earliest finish?","It leaves the greatest possible remaining time for future intervals; replacing the first choice by this one cannot hurt."])
+
+add(503,"Find each element's next strictly greater value in a circular array.",{"nums":[1,2,1]},[2,-1,2],
+["Wrap around once.","The same index cannot count as a greater answer."],
+"Scan up to n−1 following circular positions for every index.",
+"Scan indices twice using modulo n and a decreasing stack of original unresolved indices; push only during the first pass.",
+"O(n²) time, O(1) auxiliary excluding output.","O(n) time, O(n) stack.",
+'''
+def nextGreaterElements(nums):
+    answer=[-1]*len(nums)
+    for index,number in enumerate(nums):
+        for offset in range(1,len(nums)):
+            candidate=nums[(index+offset)%len(nums)]
+            if candidate>number:
+                answer[index]=candidate;break
+    return answer
+''','''
+def nextGreaterElements(nums):
+    n=len(nums)
+    answer=[-1]*n
+    stack=[]
+    for step in range(2*n):
+        index=step%n
+        while stack and nums[stack[-1]]<nums[index]:
+            answer[stack.pop()]=nums[index]
+        if step<n:stack.append(index)
+    return answer
+''',[({"nums":[1,2,3,4,3]},[2,3,4,-1,4]),({"nums":[2]},[-1])],["Why push only during first pass?","The second pass only resolves earlier indices through wrapping; no additional copies of unresolved indices are needed."])
+
+add(63,"Count right/down paths from the top-left to bottom-right while avoiding obstacle cells.",{"obstacleGrid":[[0,0,0],[0,1,0],[0,0,0]]},2,
+["Blocked start or destination yields zero.","An obstacle contributes no paths."],
+"Recursively explore right/down paths, returning zero at blocked or out-of-range cells.",
+"Fill a DP table; blocked cells stay zero, other cells add paths from above and left.",
+"O(2^(R+C)) loose time, O(R+C) recursion.","O(RC) time and space; one row suffices with compression.",
+'''
+def uniquePathsWithObstacles(obstacleGrid):
+    rows,cols=len(obstacleGrid),len(obstacleGrid[0])
+    def visit(row,col):
+        if row==rows or col==cols or obstacleGrid[row][col]:return 0
+        if (row,col)==(rows-1,cols-1):return 1
+        return visit(row+1,col)+visit(row,col+1)
+    return visit(0,0)
+''','''
+def uniquePathsWithObstacles(obstacleGrid):
+    rows,cols=len(obstacleGrid),len(obstacleGrid[0])
+    dp=[[0]*cols for _ in range(rows)]
+    dp[0][0]=1-obstacleGrid[0][0]
+    for row in range(rows):
+        for col in range(cols):
+            if obstacleGrid[row][col] or (row,col)==(0,0):continue
+            dp[row][col]=(dp[row-1][col] if row else 0)+(dp[row][col-1] if col else 0)
+    return dp[-1][-1]
+''',[({"obstacleGrid":[[1]]},0),({"obstacleGrid":[[0,0],[0,0]]},2)],["Why initialize the start to 1 only if unblocked?","There is one empty path to a valid starting position, but none if blocked."])
+
+add(64,"Find the minimum sum along a right/down path through a nonnegative grid.",{"grid":[[1,3,1],[1,5,1],[4,2,1]]},7,
+["Include both endpoint values.","Only right/down moves."],
+"Recursively try both outgoing directions and retain the smaller total.",
+"Build a prefix DP; each cell is its value plus the smaller valid predecessor cost.",
+"O(2^(R+C)) loose time, O(R+C) stack.","O(RC) time and space.",
+'''
+def minPathSum(grid):
+    rows,cols=len(grid),len(grid[0])
+    def visit(row,col):
+        if row==rows or col==cols:return float("inf")
+        if (row,col)==(rows-1,cols-1):return grid[row][col]
+        return grid[row][col]+min(visit(row+1,col),visit(row,col+1))
+    return visit(0,0)
+''','''
+def minPathSum(grid):
+    rows,cols=len(grid),len(grid[0])
+    dp=[[float("inf")]*cols for _ in range(rows)]
+    dp[0][0]=grid[0][0]
+    for row in range(rows):
+        for col in range(cols):
+            if (row,col)==(0,0):continue
+            above=dp[row-1][col] if row else float("inf")
+            left=dp[row][col-1] if col else float("inf")
+            dp[row][col]=grid[row][col]+min(above,left)
+    return dp[-1][-1]
+''',[({"grid":[[1,2,3],[4,5,6]]},12),({"grid":[[5]]},5)],["Why represent an absent predecessor as infinity?","It cannot be chosen over a valid path, preserving the minimum recurrence at boundaries."])
+
+add(213,"Maximize money robbed from circular houses, where first and last are also adjacent.",{"nums":[2,3,2]},3,
+["One house is a special case.","First and last cannot both be selected."],
+"Enumerate subsets and reject any selected adjacent pair, including circular adjacency.",
+"Reduce to two linear robbery problems: exclude last or exclude first, then choose the maximum.",
+"O(n·2^n) time, O(1) auxiliary.","O(n) time, O(1) extra space.",
+'''
+def rob(nums):
+    n=len(nums)
+    if n==1:return nums[0]
+    best=0
+    for mask in range(1<<n):
+        if any(mask&(1<<i) and mask&(1<<((i+1)%n)) for i in range(n)):continue
+        total=sum(value for i,value in enumerate(nums) if mask&(1<<i))
+        best=max(best,total)
+    return best
+''','''
+def rob(nums):
+    if len(nums)==1:return nums[0]
+    def linear(start,end):
+        two_back=previous=0
+        for index in range(start,end):
+            current=max(previous,two_back+nums[index])
+            two_back,previous=previous,current
+        return previous
+    return max(linear(0,len(nums)-1),linear(1,len(nums)))
+''',[({"nums":[1,2,3,1]},4),({"nums":[1]},1)],["Why are two cases sufficient?","Every valid circular selection excludes at least one of its first and last houses."])
+
+add(279,"Find the fewest perfect squares whose sum equals n.",{"n":12},3,
+["Squares may repeat.","1 is always available."],
+"Recursively subtract each possible perfect square and return minimum remaining term count.",
+"Use DP for each total, trying every square at most that total.",
+"O(sqrt(n)^n) loose search bound, O(n) stack.","O(n√n) time, O(n) space.",
+'''
+def numSquares(n):
+    def visit(remaining):
+        if remaining==0:return 0
+        best=remaining
+        root=1
+        while root*root<=remaining:
+            best=min(best,1+visit(remaining-root*root))
+            root+=1
+        return best
+    return visit(n)
+''','''
+def numSquares(n):
+    dp=list(range(n+1))
+    for total in range(1,n+1):
+        root=1
+        while root*root<=total:
+            dp[total]=min(dp[total],1+dp[total-root*root])
+            root+=1
+    return dp[n]
+''',[({"n":13},2),({"n":1},1)],["Why initialize dp[i]=i?","Using i copies of square 1 always gives a feasible upper bound."])
+
+add(309,"Maximize stock profit with unlimited transactions and a one-day cooldown after selling.",{"prices":[1,2,3,0,2]},3,
+["Cannot buy on the day after selling.","May choose no transactions."],
+"Branch recursively each day, tracking whether a share is held and skipping the cooldown day after selling.",
+"Maintain three states per day: hold, sold today, and rest. Buy only from previous rest; rest includes previous sold.",
+"O(2^n) time, O(n) stack.","O(n) time, O(1) states.",
+'''
+def maxProfit(prices):
+    def visit(day,holding):
+        if day>=len(prices):return -float("inf") if holding else 0
+        if holding:
+            return max(visit(day+1,True),prices[day]+visit(day+2,False))
+        return max(visit(day+1,False),-prices[day]+visit(day+1,True))
+    return visit(0,False)
+''','''
+def maxProfit(prices):
+    hold=-float("inf")
+    sold=-float("inf")
+    rest=0
+    for day,price in enumerate(prices):
+        hold,sold,rest=max(hold,rest-price),hold+price,max(rest,sold)
+    return max(sold,rest)
+''',[({"prices":[1]},0),({"prices":[2,1,4]},3)],["Why can hold use only previous rest?","Previous sold represents a just-completed sale, so buying today would violate cooldown."])
+
+add(518,"Count combinations of unlimited coin denominations summing to amount.",{"amount":5,"coins":[1,2,5]},4,
+["Order of selected coins does not matter.","Amount zero has one empty combination."],
+"Recursively decide how many copies of each denomination to use, then move to the next denomination.",
+"Use 1D DP; iterate coins outside and totals ascending inside to count combinations without counting permutations.",
+"O(product(A/c+1)) loose branching bound, O(C) stack.","O(AC) time, O(A) space; A amount, C coins.",
+'''
+def change(amount,coins):
+    def visit(index,remaining):
+        if index==len(coins):return int(remaining==0)
+        count=0
+        for copies in range(remaining//coins[index]+1):
+            count+=visit(index+1,remaining-copies*coins[index])
+        return count
+    return visit(0,amount)
+''','''
+def change(amount,coins):
+    dp=[0]*(amount+1)
+    dp[0]=1
+    for coin in coins:
+        for total in range(coin,amount+1):
+            dp[total]+=dp[total-coin]
+    return dp[amount]
+''',[({"amount":3,"coins":[2]},0),({"amount":0,"coins":[1]},1)],["Why iterate coins outside?","Every combination is constructed in denomination order, so permutations of the same coin counts are not repeated."])
+
+add(45,"Find the fewest jumps needed to reach the last array index; reachability is guaranteed.",{"nums":[2,3,1,1,4]},2,
+["The jump length is at most nums[i], not exactly it.","One-element array needs zero jumps."],
+"Recursively try all forward jump lengths and minimize total jumps.",
+"Treat each jump count as a reachable interval. Scan the current interval to compute the next farthest boundary, incrementing jumps at the interval end.",
+"O(2^n) time, O(n) recursion.","O(n) time, O(1) space.",
+'''
+def jump(nums):
+    def visit(index):
+        if index>=len(nums)-1:return 0
+        return min((1+visit(index+step) for step in range(1,nums[index]+1)),default=float("inf"))
+    return visit(0)
+''','''
+def jump(nums):
+    jumps=end=farthest=0
+    for index in range(len(nums)-1):
+        farthest=max(farthest,index+nums[index])
+        if index==end:
+            jumps+=1
+            end=farthest
+    return jumps
+''',[({"nums":[2,3,0,1,4]},2),({"nums":[0]},0)],["Why not jump immediately to the farthest index?","The best next jump may land earlier but provide farther reach; scan all indices in the current layer."])
+
+add(134,"Return the starting gas station index for a complete circular trip, or -1.",{"gas":[1,2,3,4,5],"cost":[3,4,5,1,2]},3,
+["More total cost than total gas makes any trip impossible.","A valid start is unique if it exists."],
+"Try every starting station, simulating up to n steps and rejecting starts when fuel goes negative.",
+"Scan net gas changes. When running tank becomes negative, discard every candidate since current start and restart after this station; total net must be nonnegative.",
+"O(n²) time, O(1) space.","O(n) time, O(1) space.",
+'''
+def canCompleteCircuit(gas,cost):
+    n=len(gas)
+    for start in range(n):
+        tank=0
+        for offset in range(n):
+            index=(start+offset)%n
+            tank+=gas[index]-cost[index]
+            if tank<0:break
+        else:return start
+    return -1
+''','''
+def canCompleteCircuit(gas,cost):
+    total=tank=start=0
+    for index,(fuel,expense) in enumerate(zip(gas,cost)):
+        net=fuel-expense
+        total+=net
+        tank+=net
+        if tank<0:
+            start=index+1
+            tank=0
+    return start if total>=0 else -1
+''',[({"gas":[2,3,4],"cost":[3,4,3]},-1)],["Why skip every station from start through failure?","All intermediate prefixes from start were nonnegative, so beginning later cannot improve the failed cumulative balance."])
+
+add(678,"Check whether a bracket string can be valid when each * can represent (, ) or empty.",{"s":"(*))"},True,
+["A prefix cannot have more closers than openers.","Star may be unused."],
+"Branch into all three star meanings while tracking balance; reject negative prefixes.",
+"Track minimum and maximum possible unmatched openers. Update range for each symbol, clamp minimum to zero, reject if maximum negative.",
+"O(3^n) time, O(n) recursion.","O(n) time, O(1) space.",
+'''
+def checkValidString(s):
+    def visit(index,balance):
+        if balance<0:return False
+        if index==len(s):return balance==0
+        choices=(1,) if s[index]=="(" else (-1,) if s[index]==")" else (-1,0,1)
+        return any(visit(index+1,balance+delta) for delta in choices)
+    return visit(0,0)
+''','''
+def checkValidString(s):
+    low=high=0
+    for index,char in enumerate(s):
+        if char=="(":
+            low+=1;high+=1
+        elif char==")":
+            low-=1;high-=1
+        else:
+            low-=1;high+=1
+        if high<0:return False
+        low=max(0,low)
+    return low==0
+''',[({"s":"(*)"},True),({"s":")*"},False)],["Why clamp low to zero?","Negative unmatched-opener counts are invalid, but a larger feasible count in the range may still exist."])
+
+add(763,"Partition a string into as many parts as possible so each letter appears in only one part.",{"s":"ababcbacadefegdehijhklij"},[9,7,8],
+["Parts are contiguous.","Every occurrence of a letter must stay in one part."],
+"From each new part start, repeatedly extend its end to the last occurrence of every letter encountered.",
+"Precompute last indices in a map. Scan once, extend the current boundary and cut as soon as current index equals it.",
+"O(n²) time if last occurrence is repeatedly scanned, O(1) auxiliary excluding result.","O(n) time, O(U) map, U distinct letters.",
+'''
+def partitionLabels(s):
+    answer=[]
+    start=0
+    while start<len(s):
+        end=s.rfind(s[start])
+        index=start
+        while index<=end:
+            end=max(end,s.rfind(s[index]))
+            index+=1
+        answer.append(end-start+1)
+        start=end+1
+    return answer
+''','''
+def partitionLabels(s):
+    last={char:index for index,char in enumerate(s)}
+    start=end=0
+    answer=[]
+    for index,char in enumerate(s):
+        end=max(end,last[char])
+        if index==end:
+            answer.append(end-start+1)
+            start=index+1
+    return answer
+''',[({"s":"eccbbbbdec"},[10]),({"s":"abc"},[1,1,1])],["Why cut immediately at the farthest required endpoint?","All letters encountered in the part are fully contained, so an earlier safe cut is impossible and delaying reduces part count."])
+
+add(1268,"Suggest up to three lexicographically smallest products for each prefix of the search word.",{"products":["mobile","mouse","moneypot","monitor","mousepad"],"searchWord":"mouse"},[["mobile","moneypot","monitor"],["mobile","moneypot","monitor"],["mouse","mousepad"],["mouse","mousepad"],["mouse","mousepad"]],
+["No matches produces an empty suggestion list.","Each longer prefix has a subset of earlier matches."],
+"Scan all products for each prefix, sort matching names and choose three.",
+"Sort products once. Maintain left/right boundaries of matching products, shrinking both ends as the prefix grows; read first three remaining.",
+"O(L·N·L+L·N log N) loose time, O(N) storage; L search length.","O(N log N+NL+L) time ignoring string comparison cost, O(N) sorted storage.",
+'''
+def suggestedProducts(products,searchWord):
+    answer=[]
+    for length in range(1,len(searchWord)+1):
+        prefix=searchWord[:length]
+        matches=sorted(product for product in products if product.startswith(prefix))
+        answer.append(matches[:3])
+    return answer
+''','''
+def suggestedProducts(products,searchWord):
+    products=sorted(products)
+    left,right=0,len(products)-1
+    answer=[]
+    for index,char in enumerate(searchWord):
+        while left<=right and (len(products[left])<=index or products[left][index]!=char):
+            left+=1
+        while left<=right and (len(products[right])<=index or products[right][index]!=char):
+            right-=1
+        answer.append(products[left:min(left+3,right+1)])
+    return answer
+''',[({"products":["havana"],"searchWord":"havana"},[["havana"]]*6)],["Why do matching products form a contiguous interval?","Lexicographic order groups all strings sharing a common prefix together."])
+
+add(402,"Remove exactly k digits to obtain the smallest possible integer string, without leading zeros.",{"num":"1432219","k":3},"1219",
+["Removing all digits returns 0.","Leading zeros must be stripped."],
+"Enumerate all kept index combinations of length n−k and compare resulting numbers.",
+"Maintain an increasing digit stack; while current digit is smaller than top and removals remain, pop top. Spend leftover removals from the end.",
+"O(C(n,k)·n) time, O(n) temporary space.","O(n) time, O(n) stack.",
+'''
+def removeKdigits(num,k):
+    from itertools import combinations
+    best=None
+    for indices in combinations(range(len(num)),len(num)-k):
+        candidate="".join(num[i] for i in indices)
+        if best is None or candidate<best:best=candidate
+    return best.lstrip("0") or "0"
+''','''
+def removeKdigits(num,k):
+    stack=[]
+    for index,char in enumerate(num):
+        while k and stack and stack[-1]>char:
+            stack.pop()
+            k-=1
+        stack.append(char)
+    if k:stack=stack[:-k]
+    return "".join(stack).lstrip("0") or "0"
+''',[({"num":"10200","k":1},"200"),({"num":"10","k":2},"0")],["Why remove a larger previous digit before a smaller current digit?","The first differing digit is decisive for equal-length digit strings, so improving the earliest possible position minimizes the number."])
+
+add(907,"Return the sum of minimum values of every nonempty contiguous subarray modulo 10^9+7.",{"arr":[3,1,2,4]},17,
+["Duplicates require consistent tie-breaking.","Each subarray contributes one minimum value."],
+"Enumerate all start/end pairs and maintain the minimum for each expanding interval.",
+"Use a monotonic stack to find previous strictly smaller and next smaller-or-equal boundaries. Each value contributes arr[i] times its allowable left and right endpoint counts.",
+"O(n²) time, O(1) space.","O(n) time, O(n) stack.",
+'''
+def sumSubarrayMins(arr):
+    total=0
+    for left in range(len(arr)):
+        minimum=float("inf")
+        for right in range(left,len(arr)):
+            minimum=min(minimum,arr[right])
+            total+=minimum
+    return total%1000000007
+''','''
+def sumSubarrayMins(arr):
+    stack=[]
+    total=0
+    n=len(arr)
+    for right in range(n+1):
+        while stack and (right==n or arr[stack[-1]]>=arr[right]):
+            index=stack.pop()
+            left=stack[-1] if stack else -1
+            total+=arr[index]*(index-left)*(right-index)
+        if right<n:stack.append(right)
+    return total%1000000007
+''',[({"arr":[11,81,94,43,3]},444),({"arr":[2,2]},6)],["Why use asymmetric strictness at boundaries?","Equal minima need a unique owner; one side including equality and the other excluding it prevents double counting."])
+
+add(1143,"Find the length of the longest common subsequence of two strings.",{"text1":"abcde","text2":"ace"},3,
+["Characters must preserve order but need not be contiguous.","An empty string shares no subsequence."],
+"Recursively compare next letters, matching equal letters or skipping one side.",
+"Use DP over prefix lengths; equal final letters extend diagonal by one, otherwise take max of neighboring prefix states.",
+"O(2^(m+n)) loose time, O(m+n) recursion.","O(mn) time and space.",
+'''
+def longestCommonSubsequence(text1,text2):
+    def visit(i,j):
+        if i==len(text1) or j==len(text2):return 0
+        if text1[i]==text2[j]:return 1+visit(i+1,j+1)
+        return max(visit(i+1,j),visit(i,j+1))
+    return visit(0,0)
+''','''
+def longestCommonSubsequence(text1,text2):
+    m,n=len(text1),len(text2)
+    dp=[[0]*(n+1) for _ in range(m+1)]
+    for row in range(1,m+1):
+        for col in range(1,n+1):
+            if text1[row-1]==text2[col-1]:
+                dp[row][col]=1+dp[row-1][col-1]
+            else:
+                dp[row][col]=max(dp[row-1][col],dp[row][col-1])
+    return dp[m][n]
+''',[({"text1":"abc","text2":"def"},0),({"text1":"abc","text2":"abc"},3)],["Why max rather than sum on a mismatch?","The objective is one longest valid subsequence; the two skip options may overlap."])
+
+add(10,"Check full-string matching against a regex containing literal letters, dot and star.",{"s":"aab","p":"c*a*b"},True,
+["Dot matches any single character.","Star repeats the immediately preceding atom zero or more times.","The whole string must match."],
+"Recursively try skipping a star group or consuming one matching character while retaining the group.",
+"Use suffix DP for string index and pattern index. Matching atom consumes one character; star combines skip-group and repeated-consume states.",
+"O(2^(m+n)) loose time, O(m+n) recursion.","O(mn) time and space.",
+'''
+def isMatch(s,p):
+    def visit(i,j):
+        if j==len(p):return i==len(s)
+        first=i<len(s) and p[j] in (s[i],".")
+        if j+1<len(p) and p[j+1]=="*":
+            return visit(i,j+2) or (first and visit(i+1,j))
+        return first and visit(i+1,j+1)
+    return visit(0,0)
+''','''
+def isMatch(s,p):
+    m,n=len(s),len(p)
+    dp=[[False]*(n+1) for _ in range(m+1)]
+    dp[m][n]=True
+    for i in range(m,-1,-1):
+        for j in range(n-1,-1,-1):
+            first=i<m and p[j] in (s[i],".")
+            if j+1<n and p[j+1]=="*":
+                dp[i][j]=dp[i][j+2] or (first and dp[i+1][j])
+            else:
+                dp[i][j]=first and dp[i+1][j+1]
+    return dp[0][0]
+''',[({"s":"mississippi","p":"mis*is*p*."},False),({"s":"ab","p":".*"},True)],["Why does consuming a star match keep pattern index j?","The same repeated atom may match additional characters; skipping it remains a separate option."])
+
+add(115,"Count distinct subsequences of s equal to t.",{"s":"rabbbit","t":"rabbit"},3,
+["Identical letters at distinct positions count as different selections.","Empty target has one subsequence."],
+"Recursively skip or consume each source character if it matches next target character.",
+"Use prefix DP: every source character can be skipped, and matching letters add counts from the previous shorter target prefix.",
+"O(2^m) time, O(m) recursion.","O(mn) time and space; m,n string lengths.",
+'''
+def numDistinct(s,t):
+    def visit(i,j):
+        if j==len(t):return 1
+        if i==len(s):return 0
+        count=visit(i+1,j)
+        if s[i]==t[j]:count+=visit(i+1,j+1)
+        return count
+    return visit(0,0)
+''','''
+def numDistinct(s,t):
+    m,n=len(s),len(t)
+    dp=[[0]*(n+1) for _ in range(m+1)]
+    for row in range(m+1):dp[row][0]=1
+    for row in range(1,m+1):
+        for col in range(1,n+1):
+            dp[row][col]=dp[row-1][col]
+            if s[row-1]==t[col-1]:
+                dp[row][col]+=dp[row-1][col-1]
+    return dp[m][n]
+''',[({"s":"babgbag","t":"bag"},5),({"s":"a","t":"aa"},0)],["Why add skipping and matching cases?","These selections are disjoint according to whether the current source index is used."])
+
+add(212,"Find all dictionary words that can be formed by four-neighbor board paths without reusing cells.",{"board":[["o","a","a","n"],["e","t","a","e"],["i","h","k","r"],["i","f","l","v"]],"words":["oath","pea","eat","rain"]},["eat","oath"],
+["Each board path uses each cell at most once.","Return each matched word once."],
+"For every word, perform a separate board DFS with prefix matching.",
+"Build a trie of all words and search board paths once, pruning missing prefixes and removing terminal markers after finding words.",
+"O(W·RC·4^L) loose time, O(L) stack per word.","O(S+RC·4^L) loose time, O(S+L) trie/path; S total word characters, W words, L maximum length.",
+'''
+def findWords(board,words):
+    rows,cols=len(board),len(board[0])
+    answer=[]
+    for word in words:
+        used=set()
+        def visit(row,col,index):
+            if not (0<=row<rows and 0<=col<cols) or (row,col) in used or board[row][col]!=word[index]:return False
+            if index==len(word)-1:return True
+            used.add((row,col))
+            found=any(visit(r,c,index+1) for r,c in ((row-1,col),(row+1,col),(row,col-1),(row,col+1)))
+            used.remove((row,col))
+            return found
+        if any(visit(row,col,0) for row in range(rows) for col in range(cols)):
+            answer.append(word)
+    return sorted(answer)
+''','''
+def findWords(board,words):
+    root={}
+    for word in words:
+        node=root
+        for char in word:node=node.setdefault(char,{})
+        node["#"]=word
+    rows,cols=len(board),len(board[0])
+    answer=[]
+    used=set()
+    def visit(row,col,node):
+        if not (0<=row<rows and 0<=col<cols) or (row,col) in used:return
+        char=board[row][col]
+        if char not in node:return
+        child=node[char]
+        if "#" in child:answer.append(child.pop("#"))
+        used.add((row,col))
+        for r,c in ((row-1,col),(row+1,col),(row,col-1),(row,col+1)):
+            visit(r,c,child)
+        used.remove((row,col))
+    for row in range(rows):
+        for col in range(cols):visit(row,col,root)
+    return sorted(answer)
+''',[({"board":[["a","b"],["c","d"]],"words":["ab","ac","abd","aaa"]},["ab","abd","ac"])],["Why use a trie rather than rerun DFS for each word?","Words sharing a prefix share the same grid exploration until their trie paths diverge."])
