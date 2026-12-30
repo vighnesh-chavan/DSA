@@ -846,7 +846,7 @@ def lint(id, kind, data):
         if i and f['view'] == fs[i - 1]['view'] and f.get('facts') == fs[i - 1].get('facts') and f.get('live') == fs[i - 1].get('live'):
             out.append(('E' if i < n - 1 else 'W', f'frame {i} ({f["title"]}): nothing visible changed'))
         if 0 < i < n - 1 and f.get('plan') is None: out.append(('E', f'frame {i}: no plan index'))
-        if len(f.get('facts', [])) > 5: out.append(('E', f'frame {i}: more than 5 facts'))
+        if sum(card[1] != 'hidden' for card in f.get('facts', [])) > 5: out.append(('E', f'frame {i}: more than 5 facts'))
     for a, b in zip(fs[1:], fs[2:]):
         if a['say'] == b['say'] and a['title'] == b['title'] and a.get('calc') == b.get('calc'):
             out.append(('W', f'repeated narration: {a["title"]!r} / {a["say"][:50]!r}')); break

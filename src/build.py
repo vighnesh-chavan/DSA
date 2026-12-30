@@ -87,7 +87,7 @@ def lesson_page(row,lesson):
             # A reviewed scene may still show an input worth keeping in view, or name a variable to always show or reword.
             # A leading "=" shows a variable the engine cannot see yet; the value "hidden" leaves one out, such as a constant lookup table.
             named=[{card[0].lstrip('='):card for card in frame.get('facts',[])} if reviewed else {} for frame in frames]
-            inputs=[[[name,*card[1:]] for name,card in cards.items() if name in lesson['args'] or name=='answer' or card[0][0]=='='] for cards in named]
+            inputs=[[[name,*card[1:]] for name,card in cards.items() if card[1]!='hidden' and (name in lesson['args'] or name=='answer' or card[0][0]=='=')] for cards in named]
             live=[[card for card in values if cards.get(card[0],card)[1]!='hidden' and cards.get(card[0],card)[0][0]!='='] for values,cards in zip(live,named)]
             live=[[cards.get(card[0],card) for card in values] for values,cards in zip(live,named)]
             live=scene_engine.value_cards(live,5-max(map(len,inputs)),{name for cards in named for name,card in cards.items() if card[1]!='hidden'})
