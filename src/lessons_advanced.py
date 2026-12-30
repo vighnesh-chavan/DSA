@@ -1054,3 +1054,546 @@ def findWords(board,words):
         for col in range(cols):visit(row,col,root)
     return sorted(answer)
 ''',[({"board":[["a","b"],["c","d"]],"words":["ab","ac","abd","aaa"]},["ab","abd","ac"])],["Why use a trie rather than rerun DFS for each word?","Words sharing a prefix share the same grid exploration until their trie paths diverge."])
+
+add(455,"Maximize the number of satisfied children by assigning each cookie to at most one child whose greed it meets.",{"g":[1,2,3],"s":[1,1]},1,
+["Each child uses at most one cookie.","A cookie must be at least the child's greed."],
+"Repeatedly find the least greedy unserved child and scan remaining cookies for the smallest adequate cookie.",
+"Sort both lists, then advance cookie pointer until the current least-greedy child is satisfied.",
+"O(mn+n²) loose scan time, O(m+n) storage.","O(m log m+n log n) time, O(m+n) sorted storage.",
+'''
+def findContentChildren(g,s):
+    greed=sorted(g)
+    available=s[:]
+    count=0
+    for child in greed:
+        choices=[index for index,value in enumerate(available) if value>=child]
+        if not choices:break
+        index=min(choices,key=lambda i:available[i])
+        available.pop(index)
+        count+=1
+    return count
+''','''
+def findContentChildren(g,s):
+    greed=sorted(g)
+    cookies=sorted(s)
+    child=0
+    for index,cookie in enumerate(cookies):
+        if child<len(greed) and cookie>=greed[child]:
+            child+=1
+    return child
+''',[({"g":[1,2],"s":[1,2,3]},2),({"g":[1],"s":[]},0)],["Why assign smallest adequate cookie?","It preserves larger cookies for children whose greed is harder to satisfy."])
+
+add(452,"Find the minimum arrows that burst all closed balloon intervals.",{"points":[[10,16],[2,8],[1,6],[7,12]]},2,
+["One arrow bursts all intervals containing its position.","Touching endpoints can share an arrow."],
+"Repeatedly choose the smallest right endpoint, then remove every balloon containing it by scanning the whole remaining set.",
+"Sort by right endpoint. Shoot at the first uncovered interval's right edge and skip all subsequent intervals containing that point.",
+"O(n²) time, O(n) working intervals.","O(n log n) time, O(n) sorted storage.",
+'''
+def findMinArrowShots(points):
+    remaining=points[:]
+    arrows=0
+    while remaining:
+        arrow=min(end for start,end in remaining)
+        remaining=[p for p in remaining if not p[0]<=arrow<=p[1]]
+        arrows+=1
+    return arrows
+''','''
+def findMinArrowShots(points):
+    arrows=0
+    arrow=-float("inf")
+    for start,end in sorted(points,key=lambda p:p[1]):
+        if start>arrow:
+            arrow=end
+            arrows+=1
+    return arrows
+''',[({"points":[[1,2],[2,3],[3,4],[4,5]]},2)],["Why choose earliest right endpoint?","It is the latest position that still bursts the earliest-ending uncovered balloon."])
+
+add(211,"Support adding words and searching patterns where dot matches any single letter.",{"operations":[["addWord","bad"],["addWord","dad"],["addWord","mad"],["search","pad"],["search","bad"],["search",".ad"],["search","b.."]]},[None,None,None,False,True,True,True],
+["A dot matches exactly one character.","A complete word must match length."],
+"Store words in a set and scan all candidates of matching length for wildcard queries.",
+"Use a trie. A literal follows one edge, while dot branches over current children; terminal marker confirms completion.",
+"Add O(L), search O(NL) worst case.","Add O(L), search O(26^d·L) worst-case loose bound with d dots, O(total characters) trie.",
+'''
+def simulate_words(operations):
+    words=set()
+    results=[]
+    for action,pattern in operations:
+        if action=="addWord":
+            words.add(pattern);results.append(None)
+        else:
+            results.append(any(len(word)==len(pattern) and all(a=="." or a==b for a,b in zip(pattern,word)) for word in words))
+    return results
+''','''
+def simulate_words(operations):
+    root={}
+    results=[]
+    def search(node,index,pattern):
+        if index==len(pattern):return "#" in node
+        char=pattern[index]
+        if char==".":
+            return any(search(child,index+1,pattern) for key,child in node.items() if key!="#")
+        return char in node and search(node[char],index+1,pattern)
+    for action,pattern in operations:
+        if action=="addWord":
+            node=root
+            for char in pattern:node=node.setdefault(char,{})
+            node["#"]=True
+            results.append(None)
+        else:results.append(search(root,0,pattern))
+    return results
+''',[({"operations":[["addWord","a"],["search","."],["search",".."]]},[None,True,False])],["Why branch only for dot?","A literal has at most one matching outgoing edge; the wildcard permits every letter child."])
+
+add(307,"Support point updates and inclusive range-sum queries on an integer array.",{"nums":[1,3,5],"operations":[["sumRange",0,2],["update",1,2],["sumRange",0,2]]},[9,None,8],
+["An update replaces an existing value.","Range endpoints are inclusive."],
+"Keep the original array, update directly and sum every queried slice.",
+"Use a Fenwick tree. Point update propagates the difference to affected partial sums; range sum subtracts two prefix sums.",
+"Update O(1), query O(n), O(n) storage.","Initialization O(n log n), update/query O(log n), O(n) tree.",
+'''
+def simulate(nums,operations):
+    results=[]
+    for action,left,right in operations:
+        if action=="update":
+            nums[left]=right;results.append(None)
+        else:results.append(sum(nums[left:right+1]))
+    return results
+''','''
+def simulate(nums,operations):
+    n=len(nums)
+    bit=[0]*(n+1)
+    def add(index,delta):
+        index+=1
+        while index<=n:
+            bit[index]+=delta
+            index+=index&-index
+    def prefix(index):
+        total=0
+        index+=1
+        while index>0:
+            total+=bit[index]
+            index-=index&-index
+        return total
+    for index,value in enumerate(nums):add(index,value)
+    results=[]
+    for action,left,right in operations:
+        if action=="update":
+            delta=right-nums[left]
+            nums[left]=right
+            add(left,delta)
+            results.append(None)
+        else:results.append(prefix(right)-prefix(left-1))
+    return results
+''',[({"nums":[-2],"operations":[["sumRange",0,0],["update",0,7],["sumRange",0,0]]},[-2,None,7])],["Why use a value difference for updates?","Stored partial sums already include the old value, so add only the change."])
+
+add(729,"Book half-open calendar intervals only if they do not overlap existing bookings.",{"operations":[[10,20],[15,25],[20,30]]},[True,False,True],
+["Touching endpoints are legal.","Rejected bookings leave calendar unchanged."],
+"Scan every accepted interval for overlap before inserting new booking.",
+"Maintain intervals sorted by start. Binary search the insertion position, compare only predecessor/successor and insert when valid.",
+"O(n²) total for n bookings, O(n) storage.","O(log n) overlap check, O(n) Python list insertion; O(n) storage. Balanced ordered maps reduce insertion to O(log n).",
+'''
+def simulate_calendar(operations):
+    booked=[]
+    results=[]
+    for start,end in operations:
+        allowed=all(end<=a or start>=b for a,b in booked)
+        if allowed:booked.append((start,end))
+        results.append(allowed)
+    return results
+''','''
+def simulate_calendar(operations):
+    from bisect import bisect_left
+    booked=[]
+    results=[]
+    for start,end in operations:
+        index=bisect_left(booked,(start,end))
+        allowed=(index==0 or booked[index-1][1]<=start) and (index==len(booked) or end<=booked[index][0])
+        if allowed:booked.insert(index,(start,end))
+        results.append(allowed)
+    return results
+''',[({"operations":[[1,5],[2,3],[5,6]]},[True,False,True])],["Why check only two neighbors?","Previously accepted intervals are disjoint and sorted, so more distant bookings cannot overlap before a neighbor does."])
+
+add(97,"Check whether s3 is an interleaving of s1 and s2 preserving internal order.",{"s1":"aabcc","s2":"dbbca","s3":"aadbbcbcac"},True,
+["Lengths must add up.","Repeated letters may create multiple valid choices."],
+"Recursively consume the next matching character from either source.",
+"Use DP where dp[i][j] says whether prefixes of lengths i and j generate the first i+j target characters.",
+"O(2^(m+n)) loose time, O(m+n) stack.","O(mn) time and space.",
+'''
+def isInterleave(s1,s2,s3):
+    if len(s1)+len(s2)!=len(s3):return False
+    def visit(i,j):
+        if i+j==len(s3):return True
+        return (i<len(s1) and s1[i]==s3[i+j] and visit(i+1,j)) or (j<len(s2) and s2[j]==s3[i+j] and visit(i,j+1))
+    return visit(0,0)
+''','''
+def isInterleave(s1,s2,s3):
+    m,n=len(s1),len(s2)
+    if m+n!=len(s3):return False
+    dp=[[False]*(n+1) for _ in range(m+1)]
+    dp[0][0]=True
+    for row in range(m+1):
+        for col in range(n+1):
+            if row:
+                dp[row][col]|=dp[row-1][col] and s1[row-1]==s3[row+col-1]
+            if col:
+                dp[row][col]|=dp[row][col-1] and s2[col-1]==s3[row+col-1]
+    return dp[m][n]
+''',[({"s1":"aabcc","s2":"dbbca","s3":"aadbbbaccc"},False),({"s1":"","s2":"","s3":""},True)],["Why is target index row+col−1?","A state consuming row source-one and col source-two characters has consumed exactly row+col target characters."])
+
+add(120,"Find minimum top-to-bottom path sum in a triangle, moving to adjacent elements in next row.",{"triangle":[[2],[3,4],[6,5,7],[4,1,8,3]]},11,
+["Adjacent choices are same column or column+1.","Negative values are valid."],
+"Recursively try both child positions for every path.",
+"Bottom-up DP starts from the last row; each cell replaces the current subtotal with its value plus minimum of two child totals.",
+"O(2^R) time, O(R) stack.","O(R²) time, O(R) DP space; R rows.",
+'''
+def minimumTotal(triangle):
+    def visit(row,col):
+        if row==len(triangle)-1:return triangle[row][col]
+        return triangle[row][col]+min(visit(row+1,col),visit(row+1,col+1))
+    return visit(0,0)
+''','''
+def minimumTotal(triangle):
+    dp=triangle[-1][:]
+    for row in range(len(triangle)-2,-1,-1):
+        for col,number in enumerate(triangle[row]):
+            dp[col]=number+min(dp[col],dp[col+1])
+    return dp[0]
+''',[({"triangle":[[-10]]},-10),({"triangle":[[1],[2,3]]},3)],["Why fill from bottom?","Each node's sum depends only on the two directly reachable child totals."])
+
+add(221,"Find area of largest all-ones square in a binary matrix.",{"matrix":[["1","0","1","0","0"],["1","0","1","1","1"],["1","1","1","1","1"],["1","0","0","1","0"]]},4,
+["Return area, not side length.","All zeros yields zero."],
+"Try each top-left and candidate side length, checking all cells in the square.",
+"DP at a 1 cell gives side length one plus minimum of top, left and top-left neighbor square sizes.",
+"O(RC·min(R,C)^4) loose upper bound, O(1) auxiliary.","O(RC) time and space.",
+'''
+def maximalSquare(matrix):
+    rows,cols=len(matrix),len(matrix[0])
+    best=0
+    for row in range(rows):
+        for col in range(cols):
+            for side in range(1,min(rows-row,cols-col)+1):
+                if all(matrix[r][c]=="1" for r in range(row,row+side) for c in range(col,col+side)):
+                    best=max(best,side)
+                else:break
+    return best*best
+''','''
+def maximalSquare(matrix):
+    rows,cols=len(matrix),len(matrix[0])
+    dp=[[0]*(cols+1) for _ in range(rows+1)]
+    best=0
+    for row in range(1,rows+1):
+        for col in range(1,cols+1):
+            if matrix[row-1][col-1]=="1":
+                dp[row][col]=1+min(dp[row-1][col],dp[row][col-1],dp[row-1][col-1])
+                best=max(best,dp[row][col])
+    return best*best
+''',[({"matrix":[["0"]]},0),({"matrix":[["1","1"],["1","1"]]},4)],["Why include the diagonal neighbor?","Top and left alone can leave a missing corner; all three squares are needed to support the larger square."])
+
+add(377,"Count ordered sequences of positive distinct numbers summing to target.",{"nums":[1,2,3],"target":4},7,
+["Different orderings count separately.","Numbers may repeat."],
+"Recursively choose every next number that fits the remaining total.",
+"Fill dp[total] by summing dp[total−number] over every valid last number.",
+"O(b^T) loose branching bound, O(T) stack.","O(nT) time, O(T) space; T target.",
+'''
+def combinationSum4(nums,target):
+    def visit(remaining):
+        if remaining==0:return 1
+        return sum(visit(remaining-number) for number in nums if number<=remaining)
+    return visit(target)
+''','''
+def combinationSum4(nums,target):
+    dp=[0]*(target+1)
+    dp[0]=1
+    for total in range(1,target+1):
+        for number in nums:
+            if number<=total:
+                dp[total]+=dp[total-number]
+    return dp[target]
+''',[({"nums":[9],"target":3},0),({"nums":[1],"target":3},1)],["Why total loop outside rather than denomination loop?","Each ordering has a unique final number; counting by final number intentionally includes permutations."])
+
+add(474,"Find largest subset of binary strings using at most m zeros and n ones.",{"strs":["10","0001","111001","1","0"],"m":5,"n":3},4,
+["Each string can be selected once.","Both capacities must fit."],
+"Enumerate subsets and count total zeros and ones, retaining largest feasible cardinality.",
+"Use two-dimensional 0/1-knapsack DP; traverse both capacities descending for each string.",
+"O(k·2^k·L) loose time, O(k) auxiliary; k strings, L max string length.","O(kmn+kL) time, O(mn) space.",
+'''
+def findMaxForm(strs,m,n):
+    best=0
+    for mask in range(1<<len(strs)):
+        chosen=[word for index,word in enumerate(strs) if mask&(1<<index)]
+        zeros=sum(word.count("0") for word in chosen)
+        ones=sum(word.count("1") for word in chosen)
+        if zeros<=m and ones<=n:best=max(best,len(chosen))
+    return best
+''','''
+def findMaxForm(strs,m,n):
+    dp=[[0]*(n+1) for _ in range(m+1)]
+    for word in strs:
+        zeros=word.count("0")
+        ones=len(word)-zeros
+        for row in range(m,zeros-1,-1):
+            for col in range(n,ones-1,-1):
+                dp[row][col]=max(dp[row][col],1+dp[row-zeros][col-ones])
+    return dp[m][n]
+''',[({"strs":["10","0","1"],"m":1,"n":1},2)],["Why descend both capacities?","The previous-state entries must not already contain the current string."])
+
+add(376,"Find the maximum length of a subsequence with alternating positive and negative differences.",{"nums":[1,7,4,9,2,5]},6,["Equal neighbors do not count.","One element is valid."],"Enumerate subsequences and check alternating signs.","Keep best up-ending and down-ending lengths; every direction change extends the opposite length.","O(n·2^n) time, O(n) space.","O(n) time, O(1) space.",
+'''
+def wiggleMaxLength(nums):
+    from itertools import combinations
+    best=1
+    for length in range(2,len(nums)+1):
+        for candidate in combinations(nums,length):
+            differences=[b-a for a,b in zip(candidate,candidate[1:])]
+            if all(differences) and all(a*b<0 for a,b in zip(differences,differences[1:])):
+                best=length
+    return best
+''','''
+def wiggleMaxLength(nums):
+    up=down=1
+    for index in range(1,len(nums)):
+        if nums[index]>nums[index-1]:
+            up=down+1
+        elif nums[index]<nums[index-1]:
+            down=up+1
+    return max(up,down)
+''',[({"nums":[1,1,1]},1),({"nums":[1,2,3]},2)],["Why can an extreme replace an earlier same-direction endpoint?","A higher peak or lower valley leaves at least as much room for the next opposite move."])
+
+add(659,"Partition a sorted array into consecutive subsequences, each of length at least three.",{"nums":[1,2,3,3,4,5]},True,["Duplicate values belong to separate sequences.","Every value must be consumed."],"Backtrack assigning each occurrence to a compatible existing sequence or a new one.","Prefer extending an existing sequence ending immediately before this value; otherwise reserve the next two values to start a valid length-three sequence.","Exponential time, O(n) recursion and sequences.","O(n) expected time and O(n) counts.",
+'''
+def isPossible(nums):
+    groups=[]
+    def visit(index):
+        if index==len(nums):return all(len(g)>=3 for g in groups)
+        number=nums[index]
+        for group in groups:
+            if group[-1]+1==number:
+                group.append(number)
+                if visit(index+1):return True
+                group.pop()
+        groups.append([number])
+        if visit(index+1):return True
+        groups.pop()
+        return False
+    return visit(0)
+''','''
+def isPossible(nums):
+    from collections import Counter
+    remaining=Counter(nums)
+    ends=Counter()
+    for number in nums:
+        if not remaining[number]:continue
+        remaining[number]-=1
+        if ends[number-1]:
+            ends[number-1]-=1
+            ends[number]+=1
+        elif remaining[number+1] and remaining[number+2]:
+            remaining[number+1]-=1
+            remaining[number+2]-=1
+            ends[number+2]+=1
+        else:return False
+    return True
+''',[({"nums":[1,2,3,4,4,5]},False)],["Why extend before starting?","An existing valid sequence can absorb this number without consuming the next two numbers."])
+
+add(846,"Rearrange cards into groups of exactly groupSize consecutive values.",{"hand":[1,2,3,6,2,3,4,7,8],"groupSize":3},True,["Card multiplicity matters.","Total size must be divisible by group size."],"Repeatedly remove the smallest remaining card and its required successors from a list.","Count values and process starts in sorted order; all copies of the smallest remaining value must start a group.","O(n²) time, O(n) list.","O(n+u log u) time, O(u) counts; u distinct cards.",
+'''
+def isNStraightHand(hand,groupSize):
+    remaining=hand[:]
+    while remaining:
+        start=min(remaining)
+        for value in range(start,start+groupSize):
+            if value not in remaining:return False
+            remaining.remove(value)
+    return True
+''','''
+def isNStraightHand(hand,groupSize):
+    from collections import Counter
+    if len(hand)%groupSize:return False
+    counts=Counter(hand)
+    for start in sorted(counts):
+        copies=counts[start]
+        if copies:
+            for value in range(start,start+groupSize):
+                if counts[value]<copies:return False
+                counts[value]-=copies
+    return True
+''',[({"hand":[1,2,3,4,5],"groupSize":4},False)],["Why is the minimum forced to start?","No smaller unused predecessor exists, so it cannot be inside a later position."])
+
+add(316,"Return the lexicographically smallest subsequence containing each distinct letter exactly once.",{"s":"cbacdcbc"},"acdb",["Preserve original position order.","Every distinct letter appears exactly once."],"Enumerate all length-u subsequences and retain the smallest with u unique letters.","Use a stack and last-occurrence map: pop a larger top only if it appears again later.","O(2^n·n) loose time, O(n) space.","O(n) time, O(u) stack and map.",
+'''
+def removeDuplicateLetters(s):
+    from itertools import combinations
+    size=len(set(s))
+    best=None
+    for candidate in combinations(s,size):
+        if len(set(candidate))==size:
+            word="".join(candidate)
+            if best is None or word<best:best=word
+    return best
+''','''
+def removeDuplicateLetters(s):
+    last={char:index for index,char in enumerate(s)}
+    stack=[]
+    used=set()
+    for index,char in enumerate(s):
+        if char in used:continue
+        while stack and stack[-1]>char and last[stack[-1]]>index:
+            used.remove(stack.pop())
+        stack.append(char)
+        used.add(char)
+    return "".join(stack)
+''',[({"s":"bcabc"},"abc"),({"s":"aaaa"},"a")],["Why check last occurrence before popping?","A popped letter must still be recoverable from the unseen suffix."])
+
+add(456,"Detect indices i<j<k with nums[i]<nums[k]<nums[j].",{"nums":[3,1,4,2]},True,["Inequalities are strict.","Indices must be increasing."],"Try every ordered triple.","Scan right to left, holding possible high values in a decreasing stack and the best popped middle value.","O(n³) time, O(1) space.","O(n) time, O(n) stack.",
+'''
+def find132pattern(nums):
+    for i in range(len(nums)):
+        for j in range(i+1,len(nums)):
+            for k in range(j+1,len(nums)):
+                if nums[i]<nums[k]<nums[j]:return True
+    return False
+''','''
+def find132pattern(nums):
+    stack=[]
+    middle=-float("inf")
+    for index in range(len(nums)-1,-1,-1):
+        number=nums[index]
+        if number<middle:return True
+        while stack and number>stack[-1]:
+            middle=stack.pop()
+        stack.append(number)
+    return False
+''',[({"nums":[1,2,3,4]},False),({"nums":[1,1,1]},False)],["What does middle represent?","A value already to the right of a confirmed larger value, awaiting a smaller value farther left."])
+
+add(901,"For each incoming price, count consecutive days ending today whose prices are at most today's.",{"prices":[100,80,60,70,60,75,85]},[1,1,1,2,1,4,6],["Equal prices are included.","Only contiguous preceding days count."],"Scan backwards from each price until a higher price blocks it.","Keep compressed decreasing stack entries (price, span); popped spans merge into today's span.","O(n²) total, O(n) history.","O(n) total amortized time, O(n) stack.",
+'''
+def stockSpan(prices):
+    answer=[]
+    for index,price in enumerate(prices):
+        span=1
+        while index-span>=0 and prices[index-span]<=price:
+            span+=1
+        answer.append(span)
+    return answer
+''','''
+def stockSpan(prices):
+    stack=[]
+    answer=[]
+    for price in prices:
+        span=1
+        while stack and stack[-1][0]<=price:
+            span+=stack.pop()[1]
+        stack.append((price,span))
+        answer.append(span)
+    return answer
+''',[({"prices":[5,5,5]},[1,2,3])],["Why can a popped span be added wholesale?","All its days already have prices at most its endpoint, which is no higher than today."])
+
+add(123,"Maximize profit with at most two nonoverlapping stock transactions.",{"prices":[3,3,5,0,0,3,1,4]},6,["May make zero transactions.","Sell before buying again."],"Try splitting the timeline and independently test every buy-sell pair in each side.","Track best profit after first buy/sell and second buy/sell using four states.","O(n³) time, O(1) extra excluding slices.","O(n) time, O(1) space.",
+'''
+def maxProfit(prices):
+    def single(start,end):
+        best=0
+        for buy in range(start,end):
+            for sell in range(buy+1,end):
+                best=max(best,prices[sell]-prices[buy])
+        return best
+    best=0
+    for split in range(len(prices)+1):
+        best=max(best,single(0,split)+single(split,len(prices)))
+    return best
+''','''
+def maxProfit(prices):
+    buy1=buy2=-float("inf")
+    sell1=sell2=0
+    for price in prices:
+        buy1=max(buy1,-price)
+        sell1=max(sell1,buy1+price)
+        buy2=max(buy2,sell1-price)
+        sell2=max(sell2,buy2+price)
+    return sell2
+''',[({"prices":[7,6,4,3,1]},0),({"prices":[1,2,3,4,5]},4)],["Why subtract price from sell1?","Second purchase can use profits already realized by the first sale."])
+
+add(329,"Find the longest strictly increasing path through four-neighbor matrix cells.",{"matrix":[[9,9,4],[6,6,8],[2,1,1]]},4,["No diagonal moves.","Strict increase prevents cycles."],"DFS from each cell, recomputing every increasing suffix.","Memoize longest path beginning at every cell; increasing edges form a DAG.","O(RC·4^(RC)) loose time, O(RC) stack.","O(RC) time and space.",
+'''
+def longestIncreasingPath(matrix):
+    rows,cols=len(matrix),len(matrix[0])
+    def visit(row,col):
+        best=1
+        for dr,dc in [(1,0),(-1,0),(0,1),(0,-1)]:
+            r,c=row+dr,col+dc
+            if 0<=r<rows and 0<=c<cols and matrix[r][c]>matrix[row][col]:
+                best=max(best,1+visit(r,c))
+        return best
+    return max(visit(r,c) for r in range(rows) for c in range(cols))
+''','''
+def longestIncreasingPath(matrix):
+    rows,cols=len(matrix),len(matrix[0])
+    dp=[[0]*cols for _ in range(rows)]
+    def visit(row,col):
+        if dp[row][col]:return dp[row][col]
+        best=1
+        for dr,dc in [(1,0),(-1,0),(0,1),(0,-1)]:
+            r,c=row+dr,col+dc
+            if 0<=r<rows and 0<=c<cols and matrix[r][c]>matrix[row][col]:
+                best=max(best,1+visit(r,c))
+        dp[row][col]=best
+        return best
+    return max(visit(r,c) for r in range(rows) for c in range(cols))
+''',[({"matrix":[[1]]},1)],["Why no visited set?","A strictly increasing path can never revisit a prior value."])
+
+add(315,"For each number count strictly smaller values to its right.",{"nums":[5,2,6,1]},[2,1,1,0],["Equal values are not smaller.","Return counts in original order."],"Scan the suffix of every index.","Coordinate-compress values, scan right to left, and query Fenwick counts of ranks strictly below current rank.","O(n²) time, O(1) working space excluding output.","O(n log n) time, O(n) space.",
+'''
+def countSmaller(nums):
+    answer=[]
+    for index,value in enumerate(nums):
+        count=0
+        for right in range(index+1,len(nums)):
+            if nums[right]<value:count+=1
+        answer.append(count)
+    return answer
+''','''
+def countSmaller(nums):
+    ranks={value:index+1 for index,value in enumerate(sorted(set(nums)))}
+    bit=[0]*(len(ranks)+1)
+    answer=[0]*len(nums)
+    for index in range(len(nums)-1,-1,-1):
+        rank=ranks[nums[index]]
+        position=rank-1
+        count=0
+        while position:
+            count+=bit[position]
+            position-=position&-position
+        answer[index]=count
+        position=rank
+        while position<len(bit):
+            bit[position]+=1
+            position+=position&-position
+    return answer
+''',[({"nums":[-1,-1]},[0,0])],["Why query rank minus one?","The rank itself represents equal values, which must be excluded."])
+
+add(85,"Find maximum area of an all-ones rectangle in a binary matrix.",{"matrix":[["1","0","1","0","0"],["1","0","1","1","1"],["1","1","1","1","1"],["1","0","0","1","0"]]},6,["Rectangles need not be square.","Zero breaks a vertical run."],"Enumerate opposite corners and verify every cell.","For each row maintain vertical heights and solve largest histogram rectangle using a monotonic stack.","O(R³C³) loose time, O(1) extra.","O(RC) time, O(C) extra.",
+'''
+def maximalRectangle(matrix):
+    rows,cols=len(matrix),len(matrix[0])
+    best=0
+    for top in range(rows):
+        for left in range(cols):
+            for bottom in range(top,rows):
+                for right in range(left,cols):
+                    if all(matrix[r][c]=="1" for r in range(top,bottom+1) for c in range(left,right+1)):
+                        best=max(best,(bottom-top+1)*(right-left+1))
+    return best
+''','''
+def maximalRectangle(matrix):
+    heights=[0]*len(matrix[0])
+    best=0
+    for row in matrix:
+        for col,value in enumerate(row):
+            heights[col]=heights[col]+1 if value=="1" else 0
+        stack=[]
+        for index,height in enumerate(heights+[0]):
+            start=index
+            while stack and stack[-1][1]>height:
+                start,previous=stack.pop()
+                best=max(best,previous*(index-start))
+            stack.append((start,height))
+    return best
+''',[({"matrix":[["0"]]},0),({"matrix":[["1","1"]]},2)],["Why use a histogram for each row?","Every rectangle has a bottom row, and vertical runs encode exactly how far it can extend upward."])

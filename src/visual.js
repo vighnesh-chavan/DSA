@@ -160,7 +160,7 @@ function lesson(data){
  if(Array.isArray(state.raster))visual+=cells(state.raster,state,"matrix",false);
  if(Array.isArray(state.reach)&&state.reach.some(Array.isArray))visual+=cells(state.reach,state,"matrix",false);
  if(Array.isArray(state.dp))visual+=cells(state.dp,{...state,row:state.row??state.left??state.i,col:state.col??state.right??state.j},"matrix",false);
- if([208,212].includes(data.meta.id)&&state.root)visual+=trieView(state.root);
+ if([208,211,212,648,677,720,745].includes(data.meta.id)&&state.root)visual+=trieView(state.root);
  if(step.call_path)visual+=recursionView(step.call_path);
  if(Array.isArray(state.heap))visual+=heapView(state.heap,data.meta.id===973?"Max-heap of squared distances":[1046,2208].includes(data.meta.id)?"Max-heap":"Min-heap",[973,1046,2208].includes(data.meta.id));
  if(Array.isArray(state.lower))visual+=heapView(state.lower,"Lower half · max-heap",true);
