@@ -785,7 +785,7 @@ def early22(s):
     return f'In "{cand(s)}" the ")" at position {k} has no opener left to match, so what follows does not matter.'
 scene(22, 'brute', view=view, start='for choices',
       plan=['Try every mix of openers and closers', 'Drop any candidate whose balance dips below zero', 'Keep the candidates that end at zero'],
-      intro=lambda s: f'The search tests all {4 ** s.n} strings of length {2 * s.n}. The walkthrough draws 25 candidates and groups the other 39 by why they fail.',
+      intro=lambda s: f'Find every string of {s.n} bracket pairs where each ")" closes an earlier "(". The direct way tests all {4 ** s.n} strings of length {2 * s.n}: 25 are drawn here, the other 39 are grouped.',
       steps=[step('break', plan=1, tone='bad', title=lambda s: f'Reject "{cand(s)}": a closer is too early',
                   where=lambda s: order22(cand(s)) <= 22 or cand(s) in EARLY22, calc=lambda s: f'balance drops to {fmt(s.balance)}', say=early22),
              step('if balance==0', plan=2, tone='bad', where=lambda s: s.balance != 0,
@@ -817,7 +817,7 @@ def close22(s):
     return f'After exploring "(" from "{s.path}", try ")" here.'
 scene(22, 'fast', view=view,
       plan=['Add an opener while openers remain', 'Add a closer only when it closes an opener', 'Save a string once it is full'],
-      intro='Build each string one bracket at a time. Only two choices exist, and both keep the string valid: add an opener while openers remain, or add a closer if there is an opener still open.',
+      intro='Build only valid strings of 3 bracket pairs, one bracket at a time. Two moves exist: add "(" while any remain, or add ")" if an earlier "(" is still open.',
       steps=[step('backtrack(path+"(",opened+1,closed)', before=True, plan=0, tone='move', title=lambda s: f'Add "(" after "{s.path}"' if s.path else 'Start with "("',
                   calc=lambda s: f'openers used: {s.opened} of {s._args["n"]}', say=open22),
              step('backtrack(path+")",opened,closed+1)', before=True, plan=1, tone='move', title=lambda s: f'Add ")" after "{s.path}"',

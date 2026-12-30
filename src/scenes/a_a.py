@@ -251,14 +251,14 @@ def drop_say424(s):
     return f'"{part}" needs {t} changes. It ties the proven best of {s.max_length}. Going longer would require beating the saved frequency of {s.max_frequency}.'
 scene(424, 'fast', view=view, start='for right',
       plan=['Extend the window to the right', 'Compare with the highest letter count seen', 'Too many? Drop the leftmost letter', 'Record a longer window'],
-      intro=lambda s: f'Keep the highest letter count ever seen, even after a letter leaves. It caps the length at that count plus {s.k}. A valid window at a recorded length may have occurred earlier.',
+      intro=lambda s: f'Slide one window along the text. It fits when its length minus its most common letter count is at most {s.k}. Never lower the saved count: only a higher one can give a longer answer.',
       steps=[step('max_frequency = max', plan=1, tone=lambda s: 'info' if need(s) <= s.k else 'bad', calc=seen_calc424,
                   title=lambda s: f'Take in "{s.char}"', say=grow_say424),
              step('left += 1', plan=2, tone='move', calc=seen_calc424, title=lambda s: f'Drop "{s.s[s.left - 1]}" from the left',
                   say=drop_say424),
              step('max_length = max', plan=3, tone='good', where=lambda s: s.max_length > (s._prev.max_length or 0), title=lambda s: f'Best length is now {s.max_length}', say=lambda s: 'A single letter always fits, so the best starts at 1.' if s.max_length == 1 else f'"{s.s[s.left:s.right + 1]}" is the longest window that fits so far.')],
       facts=lambda s: cards(s, 'k:alt left right max_frequency max_length:good'),
-      outro=lambda s: f'The highlighted window proves length {s._result}. By each record, a window with the saved count has already occurred. Extending it to the recorded length stays within the replacement budget.')
+      outro=lambda s: f'The highlighted window has length {s._result} and needs at most {s.k} replacement. One window slid along the text once, with no restart for each start position.')
 
 # ---------------------------------------------------------------- 242 Valid Anagram
 def runs242(s):
