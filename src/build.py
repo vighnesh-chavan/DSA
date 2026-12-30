@@ -7,7 +7,7 @@ from structures import *
 ROOT=pathlib.Path(__file__).parent
 roadmap=json.loads((ROOT/'roadmap.json').read_text())
 css=(ROOT/'style.css').read_text()
-js=(ROOT/'visual.js').read_text()
+js=(ROOT/'visual.js').read_text()+'\n'+(ROOT/'teaching.js').read_text()
 OUT=ROOT/'site'
 OUT.mkdir(exist_ok=True)
 def e(v): return html.escape(str(v))
@@ -124,8 +124,7 @@ def lesson_page(row,lesson):
     goal=header(f'{row["sheet"]} · {row["group"]} · Sr no. {row["serial"]} · LC #{id}',row['title'],row['difficulty']+' · '+row['type'])
     example='<div class="example"><b>Input</b><br><code>'+e(dump(lesson['args']))+'</code><br><b>Expected output</b><br><code>'+e(dump(lesson['expected']))+'</code></div>'
     if id in (26,27,443): example += "<p class=muted>Tests display [returned k, mutated array[:k]]. The function itself returns k.</p>"
-    special='<p class="muted">The blue areas represent the water that physically exists before any calculation. Dark blue indicates indices already processed.</p>' if id==42 else ''
-    visual=f'''<section><h2>Interactive algorithm walkthrough</h2>{special}<div class="toolbar"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div><div id="visual"></div><div class="state" id="state"></div><div class="toolbar"><button id="prev">Previous</button><button id="next">Next</button><button id="reset">Reset</button><span class="spacer"></span><small id="step" aria-live="polite"></small></div><progress id="progress"></progress><div class="operation" id="operation" aria-live="polite"></div><p class="muted" id="change"></p><p class="muted">Each step shows one meaningful algorithm action. The Python implementation and its separate code breakdown are below.</p></section>'''
+    visual=f'''<section class="walkthrough"><h2>Interactive algorithm walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div><div class="stage-header"><h3 id="stageTitle">Algorithm visualization</h3><span id="iteration" class="stage-badge"></span></div><div id="visual" class="visual-stage"></div><div class="state" id="state"></div><div class="operation" id="operation" aria-live="polite"></div><p class="muted" id="change"></p><div class="step-meta"><small id="step" aria-live="polite"></small><small id="percent"></small></div><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to algorithm step"><div class="walk-controls"><button id="reset" title="Restart walkthrough">↺ Reset</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button></div><details class="history" open><summary>Execution history</summary><div id="history"></div></details><details class="work-details"><summary>Inspect working state</summary><div id="working"></div></details></section>'''
     edges='<section><h2>Edge cases</h2><ul>'+''.join('<li>'+e(x)+'</li>' for x in lesson['edges'])+'</ul></section>'
     sections=''
     for kind,title,reason,complexity in [('brute','Brute force','brute_reason','brute_complexity'),('fast','Optimized approach','fast_reason','fast_complexity')]:
