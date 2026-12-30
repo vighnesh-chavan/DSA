@@ -380,8 +380,8 @@ def view(s):
     if step_: mark.update({s.r % n: 'good' if s.r < s.d else 'bad', s.d % n: 'good' if s.d < s.r else 'bad'})
     won = (rad if s.r < s.d else dire) if step_ else None
     return [array('Senate seats (R Radiant, D Dire)', list(sen), mark=mark, ptr=[('R front', s.r % n if step_ else None, 'info'), ('D front', s.d % n if step_ else None, 'alt')]),
-            queue('Radiant waiting, earliest turn first', [turn649(t, n) for t in rad], mark={len(rad) - 1: 'good'} if step_ and s.r < s.d else {}),
-            queue('Dire waiting, earliest turn first', [turn649(t, n) for t in dire], mark={len(dire) - 1: 'good'} if step_ and s.d < s.r else {})]
+            queue('Radiant turn numbers waiting', [f'{t} (seat {t % n})' for t in rad], mark={len(rad) - 1: 'good'} if step_ and s.r < s.d else {}),
+            queue('Dire turn numbers waiting', [f'{t} (seat {t % n})' for t in dire], mark={len(dire) - 1: 'good'} if step_ and s.d < s.r else {})]
 def duel649(s):
     n = len(s._init.senate); r, d = s.r, s.d
     win, lose = (r, d) if r < d else (d, r)
@@ -1320,13 +1320,13 @@ def view(s):
         gm = {(1, s.right + 1): 'active', (1, s.index + 1): 'alt', (1, s.left + 1): 'info'}
     elif step_: mark = {s.right: 'active'}
     return [array('Strengths (when settling: green is weakest inside the blue range)', h, ptr=[('next', s.right if step_ and s.right < n else None, 'active')], window=win, mark=mark),
-            grid('Running totals, then running totals of those', [list(pre) + [None], list(dbl)], mark=gm, rows_head=['running', 'twice'], cols_head=list(range(n + 2))),
-            stack('Waiting for something weaker', [k for k in s.stack or [] if k < n] if s._phase != 'start' else [], show=lambda k: f'{k}: {h[k]}')]
+            grid('Running totals, then running totals of those', [list(pre) + [None], list(dbl)], mark=gm, rows_head=['prefix', 'double'], cols_head=list(range(n + 2))),
+            stack('Waiting for something weaker (position: strength)', [k for k in s.stack or [] if k < n] if s._phase != 'start' else [], show=lambda k: f'{k}: {h[k]}')]
 def own2281(s):
     h = s._init.strength; i, l, r = s.index, s.left, s.right
     a, b = i - l, r - i
     if r < len(h) and h[r] == h[i]: return f'An equal {h[r]} ends the range. Groups holding both are left to the later one, so none is counted twice.'
-    if a == 1 and b == 1 and i == 1: return f'Both neighbours are weaker, so only the group {h[i]} by itself counts. The marked entries of the "twice" row give such sums at once, however many groups there are.'
+    if a == 1 and b == 1 and i == 1: return f'Both neighbours are weaker, so only the group {h[i]} by itself counts. The marked entries of the "double" row give such sums at once, however many groups there are.'
     if a == 1 and b == 1 and r == len(h): return f'The left neighbour is weaker and nothing stands to the right, so only the group {h[i]} by itself counts.'
     if a == 1 and b == 1: return f'Neighbours on both sides are weaker, so it is the minimum of just one group: itself.'
     if r == len(h) and l == -1: return f'No weaker wizard on either side: {a} possible starts and {b} possible ends, {a * b} groups.'
@@ -1399,7 +1399,7 @@ def view(s):
             if prev >= 0: mark[3, prev] = 'alt'; mark[1, prev] = 'alt'
     if s._phase == 'end': mark[3, dp.index(max(dp))] = 'good'
     return [grid('One column per shelf', rows, mark=mark, rows_head=['books', 'books − position', 'picked now', 'best ending here']),
-            stack('Shelves that can still cap a run', list(s.stack or []) if s._phase != 'start' else [], mark={len(s.stack) - 1: 'bad'} if i is not None and s._sub != 'set' and s.stack else {}, show=lambda k: f'{k}: {b[k] - k}')]
+            stack('Shelves that can still cap a run (shelf: books − position)', list(s.stack or []) if s._phase != 'start' else [], mark={len(s.stack) - 1: 'bad'} if i is not None and s._sub != 'set' and s.stack else {}, show=lambda k: f'{k}: {b[k] - k}')]
 def pop2355(s):
     k = s.stack[-1]; i = s.index; b = s._init.books
     if i == 1: return f'Stepping down from {b[i]} would allow only {b[i] - 1} on shelf 0, which holds {b[k]}. Shelf 0 does not cap this run, so remove it.'
@@ -1454,7 +1454,7 @@ def view(s):
     if i is not None: mark[i] = 'active' if s._branch is None else ('good' if s._branch else 'bad')
     return [array('Numbers', a, ptr=[('here', i, 'active')], mark={i: 'active'} if i is not None else {}),
             array('Best sum of a choice ending at each position', shown, mark={dp.index(max(dp)): 'good'} if s._phase == 'end' else mark),
-            queue('Positions worth coming from (best at the front)', q if s._phase != 'start' else [], show=lambda k: f'{k}: {dp[k]}')]
+            queue('Worth coming from (position: best sum)', q if s._phase != 'start' else [], show=lambda k: f'{k}: {dp[k]}')]
 def best1425(s):
     if s.index == 0: return 'Nothing comes before the first number, so its best sum is the number itself.'
     if not s.queue: return 'No positive earlier sum is in reach, so start a new subsequence here.'
@@ -1525,8 +1525,8 @@ def view(s):
     mark.update({(1, k): 'good' for k in range(n) if ans[k] != -1})
     show = lambda k: f'{k}: {a[k]}'
     return [grid('Numbers and their answers', [list(a), shown], mark=mark, rows_head=['number', 'answer'], cols_head=list(range(n))),
-            stack('Seen no greater yet', list(s.first or []), show=show),
-            stack('Seen one greater', list(s.second or []), show=show)]
+            stack('Seen no greater yet (position: number)', list(s.first or []), show=show),
+            stack('Seen one greater (position: number)', list(s.second or []), show=show)]
 def solve2454(s):
     k = s._prev.second[-1]; a = s._init.nums
     return f'Position {k} already had one greater number. {s.value} is the second one above {a[k]}, so it is the answer.'

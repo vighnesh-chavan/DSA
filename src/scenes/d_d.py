@@ -260,7 +260,7 @@ def view(s):
     if s._phase == 'end': mark = {nums.index(x): 'good' for x in s._result}
     best = s._result if s._phase == 'end' else list(s.best or [])
     if s._phase == 'step' and s._branch: best = list(s.candidate)
-    return [array('Sorted numbers (highlighted: the group being tested)', nums, mark=mark, index=False),
+    return [array('Sorted numbers (highlighted: the group being tested)', nums, mark=mark),
             chips('Largest valid group so far', best, mark={i: 'good' for i in range(len(best))}, empty='none yet')]
 def bad368(s): return next(((a, b) for a, b in zip(s.candidate, s.candidate[1:]) if b % a), None)
 def brute368(s):
@@ -297,8 +297,8 @@ def view(s):
     while (back or s._phase == 'end') and par[i] >= 0: links.add(i); i = par[i]
     arcs = [(par[i], i, 'good' if i in links else 'alt') for i in range(n) if par[i] >= 0]
     ans = s._result if s._phase == 'end' else (list(s.answer or []) if back else [])
-    return [array('Sorted numbers (arcs: the chain each one extends)', nums, ptr=[('earlier', l, 'info'), ('now', r, 'active'), ('here', s.index if s._sub == 'back' and s.index >= 0 else None, 'good')], mark=mark, arcs=arcs, index=False),
-            array('Longest chain ending at each number', [dp[i] if i < reach else 1 for i in range(n)], mark=mark, index=False),
+    return [array('Sorted numbers (arcs: the chain each one extends)', nums, ptr=[('earlier', l, 'info'), ('now', r, 'active'), ('here', s.index if s._sub == 'back' and s.index >= 0 else None, 'good')], mark=mark, arcs=arcs),
+            array('Longest chain ending at each number', [dp[i] if i < reach else 1 for i in range(n)], mark=mark),
             chips('Chain traced back from its end', ans, empty='not traced yet')]
 def try368(s):
     nums = sorted(s._args['nums']); a, b = nums[s.left], nums[s.right]
@@ -352,13 +352,13 @@ def view(s):
     mark, ptr = {}, []
     b = s.boundary if s.boundary is not None else size
     if step_ and s._sub != 'nine':
-        i = s.index; ptr = [('left', i - 1, 'info'), ('right', i, 'active')]
+        i = s.index; ptr = [('left', i - 1, 'info'), ('index', i, 'active')]
         mark = {j: 'alt' for j in range(b, size)}
         mark.update({i - 1: 'good', i: 'good'} if s._sub == 'ok' else {i - 1: 'active', i: 'alt'})
     if step_ and s._sub == 'nine':
-        mark = {j: 'alt' for j in range(b, size)}; mark.update({j: 'good' for j in range(b, s.index + 1)}); ptr = [('set to 9', s.index, 'good')]
+        mark = {j: 'alt' for j in range(b, size)}; mark.update({j: 'good' for j in range(b, s.index + 1)}); ptr = [('index', s.index, 'good')]
     if s._phase == 'end': mark = {j: 'good' for j in range(size)}
-    return [array('Digits (purple: will become 9)', d, ptr=ptr, mark=mark, index=False)]
+    return [array('Digits (purple: will become 9)', d, ptr=ptr, mark=mark)]
 def cut738(s):
     i = s.index; new = s.digits[i - 1]; old = int(new) + 1
     if i == len(s.digits) - 1: return f'{old} before {s.digits[i]} goes down. Lower the {old} to {new}; then everything after it can be as large as possible.'
@@ -420,8 +420,8 @@ def view(s):
     bm = {(1, i): 'done' for i in order[:k]}
     if s._phase == 'step': bm[1, s.index] = 'active'; bm[0, s.index] = 'good' if ans[s.index] > b[s.index] else 'bad'
     if done: bm = {(0, i): 'good' if ans[i] > b[i] else 'bad' for i in range(n)}
-    return [array('Our values, sorted (faded: already used)', values, ptr=[('smallest', lo if not done and lo <= hi else None, 'info'), ('largest', hi if not done and hi >= lo else None, 'alt')], mark=vmark, index=False),
-            grid('Each nums2 position and the value given to it', [[x if x != '' else None for x in shown], b], rows_head=['ours', 'nums2'], mark=bm, axis=False)]
+    return [array('Our values, sorted (faded: already used)', values, ptr=[('smallest', lo if not done and lo <= hi else None, 'info'), ('largest', hi if not done and hi >= lo else None, 'alt')], mark=vmark),
+            grid('Each nums2 position and the value given to it', [[x if x != '' else None for x in shown], b], rows_head=['ours', 'nums2'], mark=bm)]
 def fast870(s):
     b = s.nums2[s.index]; v = s.answer[s.index]
     best = max(sorted(s.nums1)[s._prev.left or 0:(s._prev.right if s._prev.right is not None else len(s.nums1) - 1) + 1])
@@ -600,7 +600,7 @@ def view(s):
         mark = {s.current: 'active'}
     n = len(ans1019(s))
     return [linked('Linked list', s, rows=[row], ptr=ptr, mark=mark),
-            array('Answer for each node', pad1019(s), mark={i: 'done' for i in range(n)}, index=False)]
+            array('Answer for each node', pad1019(s), mark={i: 'done' for i in range(n)})]
 def move1019(s):
     row, c = chain(s._init.head), s.current.val
     f = row[-1] if s.future is None else row[row.index(s.future) - 1]
@@ -633,7 +633,7 @@ def view(s):
     if s._phase == 'end': done = {i: 'done' for i in range(len(row))}
     final = ans1019(s); shown = [final[i] if i < len(final) and (s._phase == 'end' or i in done) else '' for i in range(len(row))]
     return [linked('Linked list', s, rows=[row], ptr=ptr, mark=mark),
-            array('Answer for each node', shown, mark=done, index=False),
+            array('Answer for each node', shown, mark=done),
             stack('Waiting for a larger value', waiting, show=lambda p: f'{p[1]} at {p[0]}', side=False)]
 def pop1019(s):
     v = s.current.val; old = fmt(chain(s._init.head)[s.previous].val)
@@ -843,15 +843,16 @@ scene(140, 'brute', view=view, start='visit(0,[])',
       facts=lambda s: [('words', 'hidden'), ('path', count_dd(s.path, 'word', 'words'), 'alt'), ('answer', count_dd(list(s.answer or []) + ([s.path] if stepping(s) and s._branch else []), 'sentence', 'sentences'), 'alt')],
       outro=lambda s: f'Sentences: {", ".join(chr(34) + x + chr(34) for x in s._result)}. The ending "dog" was solved twice; saving each position\'s result avoids that.')
 
+key140 = lambda s, i: f"{i}: {s._args['s'][i:] or 'end'}"
 rest140 = lambda s, i: s._args['s'][i:] or 'end'
 def view(s):
     memo = dict(s.memo or {})
     if s._phase == 'start':
-        return [nary('Left to split (cat, cats, and, sand, dog, an)', [(0, None, s._args['s'])]), mapping('Saved splits', {'end': ['']}, side=False, value=lambda v: '(nothing)')]
-    return [calltree('Left to split (cat, cats, and, sand, dog, an)', s, name=lambda c: rest140(s, c.args['start']), only='visit', skip_root=False,
+        return [nary('Position: rest to split (cat, cats, and, sand, dog, an)', [(0, None, key140(s, 0))]), mapping('Saved (position → sentences)', {len(s._args['s']): ['']}, side=False, value=lambda v: '""')]
+    return [calltree('Position: rest to split (cat, cats, and, sand, dog, an)', s, name=lambda c: key140(s, c.args['start']), only='visit', skip_root=False,
                      result=lambda c: (f'{len(c.ret)} way' + ('' if len(c.ret) == 1 else 's'), 'good' if c.ret else 'bad')),
-            mapping('Saved splits', {rest140(s, k): v for k, v in memo.items()}, side=False, key=fmt,
-                    value=lambda v: 'none' if not v else ' / '.join(x or '(nothing)' for x in v))]
+            mapping('Saved (position → sentences)', {k: v for k, v in memo.items()}, side=False, key=fmt,
+                    value=lambda v: 'none' if not v else ' / '.join(x or '""' for x in v))]
 def ask140(s):
     i = s.start; rest = s._args['s'][i:]
     if s._branch:
@@ -904,7 +905,7 @@ def view(s):
     if len(done) > 4:
         top = min(done, key=lambda r: r[2])
         shown = [top] + [r for r in done if r != top][-3:]
-    return [grid('Dungeon (top-left to bottom-right)', s._args['dungeon'], mark={c: 'info' for c in cells}, axis=False),
+    return [grid('Dungeon (top-left to bottom-right)', s._args['dungeon'], mark={c: 'info' for c in cells}),
             table('Cheapest and latest routes', ['moves', 'lowest total', 'health needed'], shown, mark={i: 'good' for i, r in enumerate(shown) if r[2] == best}, side=True)]
 def brute174(s):
     d = s._args['dungeon']; total, lows = 0, []
@@ -935,8 +936,8 @@ def view(s):
                 best = s.dp[a][b] == min(s.dp[r + 1][c], s.dp[r][c + 1])
                 mark[a, b] = 'good' if best else 'info'; arrows.append(((r, c), (a, b), 'good' if best else 'info'))
     if s._phase == 'end': mark = {(0, 0): 'good'}
-    return [grid('Dungeon', s._args['dungeon'], mark={(r, c): 'active'} if step_ else {}, axis=False),
-            grid('Health needed on entering each room', shown174(s), mark=mark, arrows=arrows, axis=False, side=True)]
+    return [grid('Dungeon', s._args['dungeon'], mark={(r, c): 'active'} if step_ else {}),
+            grid('Health needed on entering each room', shown174(s), mark=mark, arrows=arrows, side=True)]
 def fast174(s):
     r, c, v = s.row, s.col, s.dungeon[s.row][s.col]
     nxt = min(s.dp[r + 1][c], s.dp[r][c + 1]); got = s.dp[r][c]
@@ -972,13 +973,13 @@ def view(s):
         if par is not None:
             pa = by[par].args
             edge = 'wait' if a['holding'] == pa['holding'] else 'buy' if a['holding'] else 'sell'
-        text = f'd{a["day"] + 1} {"own" if a["holding"] else "free"}'
+        text = f'd{a["day"]} {"own" if a["holding"] else "free"}'
         if c.done: text += f' → {fmt(c.ret)}'
         cur = s._call and c.id == s._call.id and step_
         nodes.append((c.id, par, text, 'active' if cur else 'good' if c.done else 'info', edge))
     day = s._call.args['day'] if step_ else None
-    if s._phase == 'start': nodes = [(0, None, 'd1 free')]
-    return [array('Price per day', p, ptr=[('today', day, 'active')], mark={day: 'active'} if step_ else {}, heads=[f'd{i + 1}' for i in range(n)]),
+    if s._phase == 'start': nodes = [(0, None, 'd0 free')]
+    return [array('Price per day', p, ptr=[('today', day, 'active')], mark={day: 'active'} if step_ else {}, heads=[f'd{i}' for i in range(n)]),
             nary('Choices: each box is a day and whether a share is owned', nodes)]
 def brute188(s):
     a = s._call.args; d, left, held = a['day'], a['left'], a['holding']; p = s._args['prices']
@@ -992,13 +993,13 @@ def brute188(s):
     return f'{verb} at {price} leads to {fmt(act)}, but waiting gives {fmt(wait)}. Wait.'
 def title188(s):
     a = s._call.args
-    return f'Day {a["day"] + 1}, {"owning" if a["holding"] else "free"}, {a["left"]} trade{"s" if a["left"] > 1 else ""} left: {fmt(s._ret)}'
+    return f'Day {a["day"]}, {"owning" if a["holding"] else "free"}, {a["left"]} trade{"s" if a["left"] > 1 else ""} left: {fmt(s._ret)}'
 scene(188, 'brute', view=view,
       plan=['Each day: wait, or trade', 'Buying starts a trade, selling ends it', 'Return the better choice'],
       intro='At most 2 trades, one share at a time. Every day there are two choices: do nothing, or buy (when free) or sell (when owning). Try both.',
       steps=[step('if holding:return max', where=lambda s: s.holding, plan=2, tone='good', title=title188, say=brute188),
              step('return max(best,-', plan=2, tone='good', title=title188, say=brute188)],
-      facts=lambda s: [('k', s._args['k'], 'info'), ('day', f'{s.day} (d{s.day + 1})' if s.day is not None else None, 'active'), ('best', f'{fmt(s.best)} by waiting' if s.best is not None else None, 'good')],
+      facts=lambda s: [('k', s._args['k'], 'info'), ('day', s.day, 'active'), ('best', f'{fmt(s.best)} by waiting' if s.best is not None else None, 'good')],
       outro=lambda s: f'Best profit {s._result}. The tree doubles with every extra day, though only day, trades left and ownership really matter.')
 
 def hist188(p, k=2):
@@ -1026,8 +1027,8 @@ def view(s):
         if day: mark[row, day - 1] = 'alt'; arrows.append(((row, day), (row, day - 1), 'alt'))
         if row: src = (row - 1, day); mark[src] = 'info'; arrows.append(((row, day), src, 'info'))
     if s._phase == 'end': mark = {(3, n - 1): 'good'}
-    return [array('Price per day', p, ptr=[('today', day, 'active')], heads=[f'd{i + 1}' for i in range(n)]),
-            grid('Best money after each day, by stage', cells, rows_head=['bought 1st', 'sold 1st', 'bought 2nd', 'sold 2nd'], cols_head=[f'd{i + 1}' for i in range(n)], mark=mark, arrows=arrows)]
+    return [array('Price per day', p, ptr=[('today', day, 'active')], heads=[f'd{i}' for i in range(n)]),
+            grid('Best money in each stage. Only the newest value of each is stored', cells, rows_head=['buy 1', 'sell 1', 'buy 2', 'sell 2'], cols_head=[f'd{i}' for i in range(n)], mark=mark, arrows=arrows)]
 def buy188(s):
     t = s.transaction; price = s.price; now = s.buy[t]; new = s.sell[t - 1] - price
     ord_ = ['', 'first', 'second'][t]
@@ -1168,8 +1169,8 @@ def view(s):
     mark = {l: 'info', r: 'active'} if step_ else {}
     reach = (r + 1) if step_ else (n if s._phase == 'end' else 0)
     if s._phase == 'end': mark = {dp.index(max(dp)): 'good'}
-    return [array('Envelopes (width × height), sorted by width', [env354(e) for e in es], ptr=[('inner', l, 'info'), ('outer', r, 'active')], mark=mark, index=False),
-            array('Most dolls ending with this envelope outside', [dp[i] if i < reach else '' for i in range(n)], mark=mark, index=False)]
+    return [array('Envelopes (width × height), sorted by width', [env354(e) for e in es], ptr=[('inner', l, 'info'), ('outer', r, 'active')], mark=mark),
+            array('Most dolls ending with this envelope outside', [dp[i] if i < reach else '' for i in range(n)], mark=mark)]
 def brute354(s):
     a, b = s.a, s.b; w, h = s.w, s.h
     if a >= w: return f'Both widths are {w}. An envelope cannot hold one of equal width.' if a == w else 'It is not narrower.'
@@ -1413,11 +1414,11 @@ def view(s):
     if s._sub == 'count':
         lm = {L.index(s.value): 'active'}
         rm = {i: 'good' for i in range(s.low, s.high)}
-        ptr = [('from', s.low if s.low < len(R) else None, 'good'), ('stop', s.high if s.high < len(R) else None, 'bad')]
+        ptr = [('low', s.low, 'good'), ('high', s.high, 'bad')]
     if s._sub == 'merge': lm = {i: 'done' for i in range(len(L))}; rm = {i: 'done' for i in range(len(R))}
     return [array('Running sums, starting with 0 (band: this half)', prefix, window=(rng[0], rng[1] - 1, 'info') if rng else None),
             array('Earlier sums (left half, sorted)', L, mark=lm, index=False),
-            array('Later sums (right half, sorted)', R, mark=rm, ptr=ptr, index=False, ends=False)]
+            array('Later sums (right half, sorted)', R, mark=rm, ptr=ptr, ends=True)]
 def count327(s):
     x, lo, hi = s.value, s.lower, s.upper; got = s.right[s.low:s.high]
     want = f'{fmt(x + lo)} to {fmt(x + hi)}'
@@ -1470,11 +1471,11 @@ def view(s):
     if s._sub == 'count':
         i = [j for j, v in enumerate(L) if v == s.value][-1]
         lm = {i: 'active'}; rm = {j: 'good' for j in range(s.j)}
-        ptr = [('border', s.j if s.j < len(R) else None, 'bad')]
+        ptr = [('j', s.j, 'bad')]
     if s._sub == 'merge': lm = {i: 'done' for i in range(len(L))}; rm = {i: 'done' for i in range(len(R))}
     return [array('Numbers in original order (band: this half)', a, window=(rng[0], rng[1] - 1, 'info') if rng else None),
             array('Earlier numbers (left half, sorted)', L, mark=lm, index=False),
-            array('Later numbers (right half, sorted)', R, mark=rm, ptr=ptr, index=False)]
+            array('Later numbers (right half, sorted)', R, mark=rm, ptr=ptr, ends=True)]
 def count493(s):
     v, j, R = s.value, s.j, s.right
     if not j: return f'{v} is not more than twice the smallest later value, {R[0]}. Nothing to count.'
