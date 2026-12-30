@@ -1,5 +1,11 @@
 # Project instructions
 
+## Top rules
+
+1. Never mention Claude or any other AI agent's name in commits: no names in the message and no `Co-Authored-By` or "Generated with" lines.
+2. For big changes, use subagent-driven development to get them done fast: a stronger model orchestrates (e.g. Opus) and faster models run as subagents (e.g. Sonnet).
+3. Never forget rules 1 and 2.
+
 - Follow the exact order in src/roadmap.json: A. Basics groups A–E; B. Intermediate A–E; C. Trees & Graphs A–E; D. Advanced A–E. Keep original question serials and priorities.
 - Only mark a lesson ready when both approaches, real algorithm trace, examples, edge cases, test cases, correctness rationale, complexity with variable definitions, and an interview check are present.
 - Use readable Python, conventional signatures, snake_case variable names, concise explanatory comments and straightforward logic. For in-place mutations or design problems, test the actual mutation/operation contract.
