@@ -42,7 +42,7 @@ def built108(s):
     live = list(s._nodes.values())
     held = {c.id for n in live for c in (n.left, n.right) if c is not None}
     return sorted((n for n in live if n.id not in held), key=lambda n: n.val)
-def view108(range_of):
+def view108(range_of, copies=False):
     def view(s):
         nums = s._args['nums']
         lo, hi = range_of(s) if s._phase == 'step' else (None, None)
@@ -53,8 +53,9 @@ def view108(range_of):
             marks[cur.id] = 'active'; used[nums.index(cur.val)] = 'active'
             if s._kind108 != 'new': marks[s._child108] = 'good'
         if s._phase == 'end': marks = {n.id: 'good' for n in s._nodes.values()}
+        ptr = [('left', s.left, 'info'), ('right', s.right, 'info'), ('mid', s.mid, 'active')] if cur is not None and not copies else [('mid', lo + s.mid, 'active')] if cur is not None else None
         return [array('Sorted values (band = range of this call)', nums, window=(lo, hi, 'info') if lo is not None else None,
-                      mark=used),
+                      mark=used, ptr=ptr),
                 tree('Tree built so far', None, roots=built108(s), ptr=[('this root', cur, 'active')] if cur is not None else [], mark=marks)]
     return view
 def kind108(k, side=None):
@@ -81,13 +82,13 @@ def hang108(side):
     return say
 def new_calc108b(s):
     return f'middle of {fmt(s.nums)} is {fmt(s.root.val)}'
-scene(108, 'brute', view=view108(range108b),
+scene(108, 'brute', view=view108(range108b, copies=True),
       plan=['Take the middle value as the root', 'Build the left side from a copy of the lower half', 'Build the right side from a copy of the upper half'],
       intro='A search tree that is balanced needs a middle value at the top. The direct way: take the middle, then solve each half as a new, smaller array.',
       steps=[step('root=TreeNode', plan=0, tone='info', where=kind108('new'), title=lambda s: f'{fmt(s.root.val)} becomes a root', calc=new_calc108b, say=new108b),
              step('root.left=sorted', plan=1, tone='good', where=kind108('hang', 'left'), title=lambda s: f'Hang {fmt(s.root.left.val)} left of {fmt(s.root.val)}', say=hang108('left')),
              step('root.right=sorted', plan=2, tone='good', where=kind108('hang', 'right'), title=lambda s: f'Hang {fmt(s.root.right.val)} right of {fmt(s.root.val)}', say=hang108('right'))],
-      facts=lambda s: [('nums', fmt(list(s.nums if s._phase == 'step' else s._args['nums'])), 'alt')],
+      facts=lambda s: [('nums', fmt(list(s.nums if s._phase == 'step' else s._args['nums'])), 'alt')] + ([('mid', f'{s.mid} in nums', 'info')] if s._phase == 'step' else []),
       outro=lambda s: f'The tree is balanced. Every call copied its half into a new array, {sum(len(c.args["nums"]) for c in s._calls if c.id > 0)} values copied in total.')
 
 def range108f(s):
@@ -194,7 +195,9 @@ def walk_brute_view(name):
         open_ = [c.args['root'] for c in lineage_c(s)] if step_ else []
         marks = {**{i: 'done' for i in done}, **{n.id: 'info' for n in open_ if n.id not in done}}
         if cur: marks[cur.id] = 'good' if s._ret is not None else 'active'
-        rows = [[s._nodes[i].val, v] for i, v in done.items() if v is not None]
+        def left_first(n):
+            return left_first(n.left) + left_first(n.right) + [n.id] if n is not None else []
+        rows = [[s._nodes[i].val, done[i]] for i in left_first(s._init.root) if done.get(i) is not None]
         if s._phase == 'end': rows = [[s._init.root.val, s._result]]
         return [tree('Tree (blue = still waiting, green = list returned)', s._init.root, ptr=[('here', cur, 'active')] if cur else [], mark=marks),
                 chips('Lists handed back (node: its list)', [f'{n}: {fmt(v)}' for n, v in rows],
@@ -411,7 +414,7 @@ def view1971b(s):
         edge[s.a, s.b] = 'active' if s._kind1971 == 'add' else 'bad'
         if s._kind1971 == 'add': mark[s._new1971] = 'active'
     if s._phase == 'end': mark[s._args['destination']] = 'good'
-    return [graph1971(s, mark, edge),
+    return [graph1971(s, mark, edge, ptr=[('a', s.a, 'active'), ('b', s.b, 'active')] if edge else []),
             array('Edge list, scanned in this order', [f'{a}–{b}' for a, b in s._args['edges']], index=False,
                   mark={s._args['edges'].index([s.a, s.b]): 'active' if s._kind1971 == 'add' else 'bad'} if s._phase == 'step' and s._kind1971 != 'pass' else {}),
             chips('Vertices reached from the source', reached)]
@@ -486,7 +489,7 @@ def view1971f(s):
             mark[s.neighbor] = 'bad'
     if s._phase == 'end': mark[s._args['destination']] = 'good'
     adj = s.graph or [[] for _ in range(s._args['n'])]
-    return [graph1971(s, mark, edge, ptr=[('here', cur, 'active')] if cur is not None else []),
+    return [graph1971(s, mark, edge, ptr=([('here', cur, 'active')] if cur is not None else []) + ([('neighbor', s.neighbor, 'info')] if edge else [])),
             mapping('Neighbours of each vertex', {i: ', '.join(map(str, v)) for i, v in enumerate(adj)}, mark={cur: 'active'} if cur is not None else {}, arrow=':'),
             stack('Found, not yet explored', waiting)]
 def kind1971f(k):
@@ -519,7 +522,7 @@ scene(1971, 'fast', view=view1971f, start='while stack',
              step('if neighbor not in visited', plan=2, tone='bad', where=lambda s: kind1971f('seen')(s) and not s._branch,
                   title=lambda s: f'From {s.node}, {s.neighbor} is already marked', say=seen1971)],
       routine={'for a,b in edges': 'filing edges into neighbour lists; the first explore step says all edges are filed'},
-      facts=lambda s: [('destination', s._args['destination'], 'info'), ('graph', 'hidden', 'alt')],
+      facts=lambda s: [('destination', s._args['destination'], 'info'), ('graph', 'hidden', 'alt')] + ([('neighbor', 'hidden', 'info')] if s._phase == 'step' and s._kind1971f == 'pop' else []),
       outro='Yes, a path exists. Each vertex entered the stack at most once, and each neighbour list was read at most once.')
 
 # ---------------------------------------------------------------- 437 Path Sum III
@@ -644,7 +647,7 @@ def view450(s):
         target = s._nodes[s._target450]
         marks[target.id] = 'bad' if s._kind450 == 'succ' else 'good'
         marks[s._at450] = 'alt'
-        ptr = [('to delete' if s._kind450 == 'succ' else 'overwritten', target, 'bad' if s._kind450 == 'succ' else 'good'), ('next larger' if s._kind450 == 'succ' else 'duplicate', cur, 'alt')]
+        ptr = [('root', target, 'bad' if s._kind450 == 'succ' else 'good'), ('successor', cur, 'alt')]
     elif step_ and s._kind450 == 'found': marks[cur.id] = 'bad'
     if s._phase == 'end': marks = {}
     return [tree('Search tree', root, ptr=ptr, mark=marks)]
@@ -714,7 +717,10 @@ def work1584(s, a, b):
     return f'{abs(p[0] - q[0])} + {abs(p[1] - q[1])} = {cost1584(p, q)}'
 def plane1584(s, mark, lines):
     pts = s._args['points']
-    return plane('Link cost = across + up/down', pts, names=[chr(65 + i) for i in range(len(pts))], mark=mark, lines=lines)
+    return plane('Link cost = across + up/down', pts, names=[f'{chr(65 + i)} ({x}, {y})' for i, (x, y) in enumerate(pts)], mark=mark, lines=lines)
+def named1584(s, *names):
+    """Value cards that give the position and the letter drawn in the picture."""
+    return [(k, f'{getattr(s, k)} ({chr(65 + getattr(s, k))})', 'info') for k in names]
 def tag1584(a, b):
     return chr(65 + a) + chr(65 + b)
 def seen1584(s):
@@ -766,7 +772,7 @@ scene(1584, 'brute', view=view1584b,
              step('if root_a!=root_b', plan=2, tone='bad', where=kind1584('skip'), title=lambda s: f'Reject {tag1584(s.a, s.b)}: it makes a loop', say=skip1584)],
       gap=lambda s: f'{chr(65 + s.a)} has no later partner.' if any(h.startswith('for a in range(n)') for h, _ in s._gap) else '',
       routine={'while node!=parent': 'following parent links inside one group lookup; the step says whether the two points are already connected'},
-      facts=lambda s: [('parent', 'hidden', 'alt'), ('total', s.total, 'good')],
+      facts=lambda s: [('parent', 'hidden', 'alt'), ('total', s.total, 'good')] + ([] if s._phase != 'step' else [('cost', 'hidden', 'info')] if s._kind1584 == 'sort' else named1584(s, 'a', 'b')),
       outro=lambda s: f'Total {s._result} with {len(s._args["points"]) - 1} links. All {len(s.edges)} pairs were priced and sorted, and pairs grow with the square of the points.')
 
 def view1584f(s):
@@ -822,6 +828,7 @@ scene(1584, 'fast', view=view1584f, start='for _ in',
              step('cost[neighbor]=min', plan=2, tone=lambda s: 'info' if s._kind1584f == 'offer' else 'bad', where=offer1584,
                   title=title_offer1584, calc=lambda s: work1584(s, s.node, s.neighbor), say=say_offer1584)],
       gap=gap1584,
+      facts=lambda s: [] if s._phase != 'step' else named1584(s, 'node') + ([('neighbor', 'hidden', 'info')] if s._kind1584f == 'pick' else named1584(s, 'neighbor')),
       outro=lambda s: f'Total {s._result}, the same minimum. Only one number per point was stored: no list of pairs and no sorting.')
 
 # ---------------------------------------------------------------- 116 Populating Next Right Pointers
@@ -866,7 +873,7 @@ scene(116, 'brute', view=view116(True),
                   title=lambda s: f'{s.node.val} starts level {level_of116[s.node.val]}',
                   say=lambda s: f'{s.node.val} comes out first on level {level_of116[s.node.val]}. No one is on its left, so just remember it while its children wait in the queue.' if s.node.val != 4 else f'{s.node.val} opens the bottom level. It has no one on its left to link from: it waits for the next node out of the queue.'),
              step('previous.next=node', plan=1, tone='good', where=link_hot116, title=lambda s: f'Link {s.previous.val} → {s.node.val}', say=link116b),
-             step('previous.next=None', plan=2, tone='move', where=hot116(lambda s: [(s.previous, 'active')], lambda s: [('last in level', s.previous, 'active')]),
+             step('previous.next=None', plan=2, tone='move', where=hot116(lambda s: [(s.previous, 'active')], lambda s: [('previous', s.previous, 'active')]),
                   title=lambda s: f'{s.previous.val} ends its level', say=end116b)],
       outro='All levels are linked. It works for any tree, but the queue has to hold a whole level at once, up to about half of all nodes.')
 
@@ -894,7 +901,7 @@ scene(116, 'fast', view=view116(False),
                   title=lambda s: f'Link {s.node.right.val} → {s.node.next.left.val}', say=cross116),
              step('node=node.next', plan=2, tone='move', where=lambda s: s.node is not None and both116(lambda s: [(s.node, 'active')], lambda s: [('parent', s.node, 'active')])(s),
                   title=lambda s: f'Move along to {s.node.val}', say=along116),
-             step('level=level.left', plan=3, tone='move', where=both116(lambda s: [(s.level, 'active')], lambda s: [('new level', s.level, 'active')]),
+             step('level=level.left', plan=3, tone='move', where=both116(lambda s: [(s.level, 'active')], lambda s: [('level', s.level, 'active')]),
                   title=lambda s: f'Go down to {s.level.val}',
                   say=lambda s: f'The level under {s._nodes[s._init.root.id].val} is fully linked. Its first node, {s.level.val}, is where the next round of parents begins.' if s.level.left else f'{s.level.val} has no children, so there is no lower level left to link.')],
       outro='Every next link is set. Only two pointers were used, whatever the size of the tree, because the links already made replace the queue.')
@@ -1138,14 +1145,15 @@ def view310b(s):
     mark, sub = {}, {}
     if step_ and s._kind310b == 'pop':
         d = dist310(s._args['edges'], s.start)
-        sub = {v: f'{d[v]} away' if d[v] else 'root' for v in s.seen}
-        mark = {**{v: 'done' for v in s.seen}, **{v: 'info' for v in fresh310(s)}, s.node: 'active'}
+        sub = {v: f'{d[v]} away' if d[v] else 'root' for v in [*s.seen, *fresh310(s)]}
+        mark = {**{v: 'done' for v in s.seen}, **{v: 'info' for v in [*(v for v, _ in s.queue), *fresh310(s)]}, s.node: 'active'}
     elif step_:
         d = dist310(s._args['edges'], s.start)
         sub = {v: f'{x} away' if x else 'root' for v, x in d.items()}
         mark = {s.start: 'active', **{v: 'bad' for v, x in d.items() if x == max(d.values())}}
     if s._phase == 'end': mark = {v: 'good' for v in s._result}
-    return [graph('Tree of 7 vertices (red = farthest from the root tried)', range(s._args['n']), s._args['edges'], mark=mark, pos=POS310, sub=sub),
+    return [graph('Tree of 7 vertices (blue = in the queue, red = farthest from the root tried)', range(s._args['n']), s._args['edges'], mark=mark, pos=POS310, sub=sub,
+                  ptr=[] if not step_ else [('start', s.start, 'active')] if s._kind310b == 'height' or s.node == s.start else [('start', s.start, 'active'), ('node', s.node, 'active')]),
             array('Height when each vertex is the root', [heights[i] if i < len(heights) else None for i in range(s._args['n'])],
                   mark={len(heights) - 1: 'active'} if step_ and s._kind310b == 'height' else {i: 'good' for i in s._result} if s._phase == 'end' else {})]
 def fresh310(s):
@@ -1181,6 +1189,7 @@ scene(310, 'brute', view=view310b,
       steps=[step('height=max(height,depth)', plan=1, tone='info', where=kind310b('pop'), title=lambda s: f'From 0: take vertex {s.node}', say=pop_say310),
              step('heights.append', plan=1, tone=lambda s: 'good' if s.height <= min(s.heights) else 'info', where=kind310b('height'), title=lambda s: f'Root {s.start}: height {s.height}', say=say310b)],
       gap=gap310,
+      facts=lambda s: [('queue', count_c(len(s.queue) + len(fresh310(s))), 'alt'), ('seen', count_c(len(s.seen) + len(fresh310(s))), 'alt'), ('node', s.node, 'info')] if s._phase == 'step' and s._kind310b == 'pop' else [],
       routine={'for a,b in edges': 'filing edges into neighbour lists; the first step says so'},
       outro=lambda s: f'The smallest height is {max(dist310(s._args["edges"], s._result[0]).values())}, from vertex {listed_c(s._result)}. It needed {s._args["n"]} full searches of the tree.')
 
@@ -1202,7 +1211,8 @@ def view310f(s):
         mark[s.leaf] = 'bad'; mark[s.neighbor] = 'active'; edge[s.leaf, s.neighbor] = 'bad'
     if s._phase == 'end': mark = {**{v: 'dim' for v in range(s._args['n'])}, **{v: 'good' for v in s._result}}
     return [graph('Under each vertex: links it still has (blue = leaf)', range(s._args['n']), s._args['edges'], mark=mark, edge_mark=edge, pos=POS310,
-                  sub={v: f'{deg[v]} link' + ('' if deg[v] == 1 else 's') for v in range(s._args['n']) if v not in gone}),
+                  sub={v: f'{deg[v]} link' + ('' if deg[v] == 1 else 's') for v in range(s._args['n']) if v not in gone},
+                  ptr=[('a', s.a, 'active'), ('b', s.b, 'active')] if step_ and s._kind310 == 'count' else [('leaf', s.leaf, 'bad'), ('neighbor', s.neighbor, 'active')] if step_ and s._kind310 == 'peel' else []),
             queue('Leaves waiting to be removed', leaves)]
 def kind310(k):
     def where(s):
@@ -1235,6 +1245,7 @@ scene(310, 'fast', view=view310f,
                   say=lambda s: f'Vertices {listed_c(list(s.leaves))} ended with a count of exactly 1. Queue them together as the outermost layer.'),
              step('remaining-=layer', plan=1, tone='info', where=kind310('round'), title=lambda s: f'Peel a layer of {s.layer} leaves', calc=lambda s: f'{s.remaining + s.layer} vertices − {s.layer} = {s.remaining} will remain', say=round310),
              step('degree[neighbor]-=1', plan=2, tone='move', where=peel310, title=lambda s: f'Remove leaf {s.leaf}', say=peel_say310)],
+      facts=lambda s: [('graph', 'hidden', 'alt')] + ({'peel': [('remaining', s.remaining, 'info'), ('leaf', s.leaf, 'bad'), ('neighbor', s.neighbor, 'info')], 'round': [('remaining', s.remaining, 'info'), ('layer', s.layer, 'info')]}.get(s._kind310, []) if s._phase == 'step' else []),
       gap=lambda s: f'The link count{"s" if len(s._gap) > 1 else ""} of {listed_c([v["neighbor"] for _, v in s._gap])}, already removed, {"are" if len(s._gap) > 1 else "is"} lowered too. That no longer matters.',
       outro=lambda s: f'Vertex {listed_c(s._result)} is the centre. Each vertex and edge was handled once, instead of once for every possible root.')
 
@@ -1327,7 +1338,7 @@ def view752f(s):
     order = lambda codes, seed: [seed] + sorted(codes - {seed})
     a, b = order(start, '0000'), order(goal, s._args['target'])
     hot = lambda codes: {codes.index(s.candidate): 'good' if s._kind752 == 'meet' else 'active'} if step_ and s._kind752 in ('add', 'meet') and s.candidate in codes else {}
-    return [wheels752('Code being looked at', cur, changed, 'good' if s._phase == 'end' or step_ and s._kind752 == 'meet' else 'bad' if step_ and s._kind752 == 'skip' else 'active'),
+    return [wheels752('Code being looked at (colored = the wheel just turned)', cur, changed, 'good' if s._phase == 'end' or step_ and s._kind752 == 'meet' else 'bad' if step_ and s._kind752 == 'skip' else 'active'),
             chips('Reached from the start, 0000', a, mark=hot(a)),
             chips(f'Reached from the target, {s._args["target"]}', b, mark=hot(b))]
 def kind752(k):
@@ -1364,13 +1375,13 @@ scene(752, 'fast', view=view752f, start='while front and back',
              step('if candidate in blocked or', plan=2, tone='bad', where=lambda s: kind752('skip')(s) and s._branch, title=lambda s: f'Skip {s.candidate}', say=skip752),
              step('front,back=back,front', plan=1, tone='move', where=kind752('swap'), title='Switch to the target side', say=swap752),
              step('return turns+1', plan=3, tone='good', before=True, where=kind752('meet'), title=lambda s: f'{s.candidate}: the searches meet', say=meet752)],
-      facts=lambda s: [('back', 'hidden', 'alt'), ('front', 'hidden', 'alt')] + ([('visited_front', count_c(len(s.visited_front) + (s._kind752 == 'add')), 'alt'), ('following', count_c(len(s.following or ())), 'alt')] if s._phase == 'step' else []),
+      facts=lambda s: [('back', 'hidden', 'alt'), ('front', 'hidden', 'alt')] + ([*[(k, f'{count_c(len(getattr(s, k)) + (k == "visited_front" and s._kind752 == "add"))}, {"start" if "0000" in getattr(s, k) else "target"} side', 'alt') for k in ('visited_front', 'visited_back')], ('candidate', s.candidate if s._kind752 != 'swap' else 'hidden', 'info'), ('following', count_c(len(s.following or ())), 'alt')] if s._phase == 'step' else []),
       outro=lambda s: f'{s._result} turns: the sides met at {s._prev.candidate} after holding only {sum(map(len, sides752(s)))} codes. A deeper target saves more.')
 
 # ---------------------------------------------------------------- 797 All Paths From Source to Target
 example(797, {'graph': [[1, 2], [3, 4], [3], [5], [], []]}, [[0, 1, 3, 5], [0, 2, 3, 5]])
 POS797 = {0: (0, .55), 1: (.3, .25), 2: (.3, .9), 3: (.65, .55), 4: (.65, .05), 5: (1, .55)}
-def graph797(s, path, cur, popped=False):
+def graph797(s, path, cur, popped=False, ptr=None):
     g = s._args['graph']
     mark = {v: 'info' for v in path}
     if cur is not None: mark[cur] = 'dim' if popped else 'active'
@@ -1378,7 +1389,7 @@ def graph797(s, path, cur, popped=False):
     edges = [(a, b) for a, row in enumerate(g) for b in row]
     on = {(a, b): 'info' for a, b in zip(path, path[1:])}
     return graph('Directed graph: from 0 to the last vertex', range(len(g)), edges, directed=True, mark=mark, edge_mark=on, pos=POS797, height=220,
-                 ptr=[('here', cur, 'active')] if cur is not None else [], sub={0: 'start', len(g) - 1: 'target'})
+                 ptr=ptr if ptr is not None else [('here', cur, 'active')] if cur is not None else [], sub={0: 'start', len(g) - 1: 'target'})
 def done797(s):
     return chips('Complete paths', [arrow_path_c(p) for p in s.answer or []], mark={len(s.answer) - 1: 'good'} if s.answer and s._phase == 'step' else {}, empty='none yet')
 def view797b(s):
@@ -1408,7 +1419,8 @@ def view797f(s):
     path = list(s.path or [0])
     popped = step_ and s._kind797 == 'pop'
     cur = (s.neighbor if popped else path[-1]) if step_ else None
-    return [graph797(s, path, cur, popped), chips('One shared path list', path, mark={len(path) - 1: 'active'} if step_ and not popped else {}), done797(s)]
+    ptr = [] if not step_ else [('node', s.node, 'active')] if s._kind797 == 'save' else [('node', s.node, 'info'), ('neighbor', s.neighbor, 'active')]
+    return [graph797(s, path, cur, popped, ptr), chips('One shared path list', path, mark={len(path) - 1: 'active'} if step_ and not popped else {}), done797(s)]
 def kind797(k):
     def where(s):
         s.__dict__['_kind797'] = k
@@ -1444,6 +1456,9 @@ def board947(s, label, mark, arrows):
     for i, (r, c) in enumerate(stones): rows[r][c] = chr(65 + i)
     return grid(label, rows, mark=mark, arrows=arrows)
 def name947(i): return chr(65 + i)
+def named947(s, *names):
+    """Value cards that give the position and the letter drawn on the board."""
+    return [(k, f'{getattr(s, k)} ({name947(getattr(s, k))})', 'info') for k in names]
 def shared947(s, a, b):
     p, q = s._args['stones'][a], s._args['stones'][b]
     return f'row {p[0]}' if p[0] == q[0] else f'column {p[1]}'
@@ -1514,6 +1529,7 @@ scene(947, 'brute', view=view947b,
              step('components+=1', plan=2, tone='move', where=kind947('start'), title=lambda s: f'Group {s.components} starts at {name947(s.start)}', say=start947),
              step('stack.append(neighbor)', plan=2, tone='good', where=kind947('reach'), title=lambda s: f'Reach stone {name947(s.neighbor)}', say=reach947)],
       gap=gap947,
+      facts=lambda s: [] if s._phase != 'step' else named947(s, *{'link': ('a', 'b'), 'miss': ('a', 'b'), 'pop': ('start', 'node'), 'start': ('start',), 'reach': ('start', 'node', 'neighbor')}[s._kind947]),
       outro=lambda s: f'{len(groups947(s._args["stones"]))} groups keep one stone each, so {s._result} can go. But {len(s._args["stones"]) * (len(s._args["stones"]) - 1) // 2} pairs had to be compared to find the links.')
 
 def view947f(s):
@@ -1576,6 +1592,7 @@ scene(947, 'fast', view=view947f, start='for index,(row,col)',
       plan=['Give each row and column a first stone', 'Join each later stone to that one', 'Each real join lowers the group count', 'Removable = stones − groups'],
       intro='Join each stone to the first in its row and column. Follow parent links to the group leaders, then join the groups only if their leaders differ.',
       routine={'while node!=parent[node]': 'following parent arrows to the leaders before comparing groups; the diagrams show the resulting links'},
+      facts=lambda s: named947(s, 'index') if s._phase == 'step' else [],
       steps=[step('else:row_owner[row]=index', plan=0, tone='info', where=claim947('row'), title=lambda s: f'{name947(s.index)} is first in row {s._args["stones"][s.index][0]}', say=claim_say947),
              step('else:col_owner[col]=index', plan=0, tone='info', where=claim947('col'), title=lambda s: f'{name947(s.index)} is first in column {s._args["stones"][s.index][1]}', say=claim_say947),
              step('components-=1', plan=2, tone='good', where=union947('merge'), title=lambda s: f'Join {name947(s._pair947[0])} with {name947(s._pair947[1])}', say=merged947),
@@ -1585,8 +1602,9 @@ scene(947, 'fast', view=view947f, start='for index,(row,col)',
 # ---------------------------------------------------------------- 1319 Number of Operations to Make Network Connected
 example(1319, {'n': 6, 'connections': [[1, 3], [2, 3], [0, 1], [1, 2], [0, 2]]}, 2)
 POS1319 = {0: (0, .1), 1: (.32, .1), 2: (0, .9), 3: (.32, .9), 4: (.7, .5), 5: (1, .5)}
-def graph1319(s, mark, edge, label):
-    return graph(label, range(s._args['n']), s._args['connections'], mark=mark, edge_mark=edge, pos=POS1319, height=220)
+def graph1319(s, mark, edge, label, ends=False):
+    return graph(label, range(s._args['n']), s._args['connections'], mark=mark, edge_mark=edge, pos=POS1319, height=220,
+                 ptr=[('a', s.a, 'active'), ('b', s.b, 'active')] if ends else [])
 def groups1319(s):
     frames = [s] + list(history_c(s))
     out = []
@@ -1604,7 +1622,7 @@ def view1319b(s):
     if step_ and s._kind1319 == 'add':
         edge[s.a, s.b] = 'active'; mark[s._new1319] = 'active'
     if step_ and s._kind1319 == 'skip': edge[s.a, s.b] = 'bad'
-    return [graph1319(s, mark, edge, 'Computers and cables'),
+    return [graph1319(s, mark, edge, 'Computers and cables', bool(edge)),
             chips('Groups found so far', ['{' + ', '.join(map(str, sorted(g))) + '}' for g in groups], mark={len(groups) - 1: 'info'} if step_ else {}, empty='none yet')]
 def new1319(s):
     s.__dict__['_kind1319'] = 'new'
@@ -1662,7 +1680,7 @@ scene(1319, 'brute', view=view1319b,
              step('elif b in component and a in remaining', plan=lambda s: 2 if scans1319(s) > 1 else 1, tone='bad', where=miss1319, title=lambda s: f'Cable {s.a}–{s.b} adds nothing', say=say_miss1319),
              step('changed=False', plan=2, tone='move', before=False, where=again1319, title='Scan the cables again',
                   say=lambda s: f'The group grew to {len(s.component)}, so a cable skipped earlier may now touch it. Read the whole list once more.')],
-      facts=lambda s: [('a', 'hidden', 'info')],
+      facts=lambda s: [(k, getattr(s, k) if s._phase == 'step' and s._kind1319 in ('add', 'skip') else 'hidden', 'info') for k in ('a', 'b')],
       outro=lambda s: f'{len(groups1319(s._prev))} groups need {s._result} cables moved. Finding them meant re-reading the whole cable list again and again.')
 
 def view1319f(s):
@@ -1677,7 +1695,7 @@ def view1319f(s):
         mark[s.a] = mark[s.b] = 'good' if s._merge1319 else 'bad'
     groups = {}
     for v, r in enumerate(roots): groups.setdefault(r, []).append(v)
-    return [graph1319(s, mark, edge, 'Cables (green = joins two groups, red = spare)'),
+    return [graph1319(s, mark, edge, 'Cables (green = joins two groups, red = spare)', step_),
             array('Leader of each computer', roots, mark={v: 'good' for v in (s.a, s.b)} if step_ else {}),
             chips('Groups', ['{' + ', '.join(map(str, g)) + '}' for g in groups.values()])]
 def union1319(flag):
@@ -1702,8 +1720,8 @@ scene(1319, 'fast', view=view1319f, start='for a,b in connections',
 # ---------------------------------------------------------------- 332 Reconstruct Itinerary
 example(332, {'tickets': [['JFK', 'NRT'], ['ATL', 'JFK'], ['JFK', 'KUL'], ['NRT', 'JFK'], ['JFK', 'ATL']]}, ['JFK', 'ATL', 'JFK', 'NRT', 'JFK', 'KUL'])
 POS332 = {'JFK': (.45, .5), 'ATL': (0, .5), 'NRT': (1, .08), 'KUL': (1, .92)}
-def graph332(s, mark, edge):
-    return graph('One-way tickets (start at JFK, use each once)', list(POS332), s._args['tickets'], directed=True, mark=mark, edge_mark=edge, pos=POS332, height=230)
+def graph332(s, mark, edge, ptr=()):
+    return graph('One-way tickets (start at JFK, use each once)', list(POS332), s._args['tickets'], directed=True, mark=mark, edge_mark=edge, pos=POS332, height=230, ptr=list(ptr))
 def view332b(s):
     step_ = s._phase == 'step'
     path = list(s.path or ['JFK'])
@@ -1712,7 +1730,7 @@ def view332b(s):
     if step_ and s._kind332 == 'take': edge[path[-2], path[-1]] = 'active'; mark[path[-1]] = 'active'
     elif step_: edge[path[-1], s.target] = 'bad'; mark[s.target] = 'bad'; mark[path[-1]] = 'active'
     if s._phase == 'end': mark = {a: 'good' for a in POS332}
-    return [graph332(s, mark, edge), chips('Itinerary being tried', path, mark={len(path) - 1: 'active'} if step_ else {})]
+    return [graph332(s, mark, edge, [('airport', s.airport, 'info'), ('target', s.target, 'active')] if step_ else ()), chips('Itinerary being tried', path, mark={len(path) - 1: 'active'} if step_ else {})]
 def kind332(k):
     def where(s):
         s.__dict__['_kind332'] = k
@@ -1739,7 +1757,7 @@ scene(332, 'brute', view=view332b, start='visit("JFK")',
              step('path.pop()', plan=1, tone='bad', where=kind332('undo'), title=lambda s: f'Dead end at {s.target}: undo',
                   say=lambda s: f'{s.target} has no ticket out, yet only {len(s.path)} of {len(s._args["tickets"])} tickets had been used. Put back {s.path[-1]} → {s.target} and try another.')],
       gap=gap332,
-      facts=lambda s: [('ordered', 'hidden', 'alt'), ('source', 'hidden', 'info'), ('target', 'hidden', 'info'), ('used', f'{len(s.path or [0]) - 1} of {len(s._args["tickets"])} true', 'alt')],
+      facts=lambda s: [('ordered', 'hidden', 'alt'), ('source', 'hidden', 'info'), ('index', 'hidden', 'info'), ('target', s.target if s._phase == 'step' else 'hidden', 'info'), ('used', f'{len(s.path or [0]) - 1} of {len(s._args["tickets"])} true', 'alt')],
       outro=lambda s: f'{arrow_path_c(s._result)}. Correct, but in a bad case the backtracking retries a huge number of ticket orders.')
 
 def view332f(s):
@@ -1753,7 +1771,7 @@ def view332f(s):
     if step_ and s._kind332 == 'fly': edge[stack_[-2], stack_[-1]] = 'active'; mark[stack_[-1]] = 'active'
     if step_ and s._kind332 == 'retire': mark[s.airport] = 'good'
     if s._phase == 'end': mark = {a: 'good' for a in POS332}; route = route[::-1]
-    return [graph332(s, mark, edge),
+    return [graph332(s, mark, edge, [('airport', s.airport, 'good')] if step_ and s._kind332 == 'retire' else ()),
             chips('Route, filled from the last stop backwards', route, mark={len(route) - 1: 'good'} if route and step_ and s._kind332 == 'retire' else {}, empty='nothing fixed yet'),
             stack('Flights in progress', stack_)]
 def fly332(s):
@@ -1773,6 +1791,7 @@ scene(332, 'fast', view=view332f, start='while stack',
       intro='A dead end need not be undone: an airport you cannot leave must come last. So fly greedily, and record each stop only once it has no tickets left.',
       steps=[step('stack.append(graph', plan=0, tone='info', where=kind332('fly'), title=lambda s: f'Fly {s.stack[-2]} → {s.stack[-1]}', say=fly332),
              step('route.append', plan=1, tone='good', where=kind332('retire'), title=lambda s: f'Fix {s.airport} into the route', say=retire332)],
+      facts=lambda s: [('airport', 'hidden', 'info')] if s._phase == 'step' and s._kind332 == 'fly' else [],
       routine={'for source,target in sorted': 'filing tickets by departure airport; the first flight step says so'},
       outro=lambda s: f'Reversed, the stops read {arrow_path_c(s._result)}. Each ticket was flown exactly once, with no backtracking.')
 
