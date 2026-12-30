@@ -111,7 +111,7 @@ Run this checklist twice per lesson: once for brute force, once for optimized.
       for "the next search"; a child-gain variable called a "left boundary";
       "compute the next X using the expression on the right").
 
-### 4.5 Complexity claims
+### 4.5 Complexity claims (in the code section below, never in the interactive)
 - [ ] Time and space complexity match the flow actually shown.
 - [ ] Variables in the bound are defined (n = ?, k = ?).
 - [ ] Space claim is justified (what structure holds what).
@@ -127,10 +127,11 @@ Run this checklist twice per lesson: once for brute force, once for optimized.
 - [ ] The explanation is sound and targets the most common mistake.
 - [ ] No other option is also defensibly correct.
 
-### 4.7 Variable cards = extra space representation
-The variable/value cards shown under the diagram represent the **extra space
-(space complexity)** of the approach: the auxiliary variables and data
-structures the code actually uses. The stepping itself (Previous/Next through
+### 4.7 Variable cards = live variables and their values
+The interactive must not mention time or space complexity anywhere. The cards
+under the diagram show the variables and data structures the code actually
+uses, with the values they hold now, so the learner can see for themselves
+whether the space stays constant or grows with n. The stepping itself (Previous/Next through
 the operations) represents the **time** the algorithm takes. Keep those two
 roles clean:
 
@@ -145,11 +146,10 @@ roles clean:
       variable, and it does not represent extra space; the number of steps
       already shows the time taken).
 - [ ] All significant auxiliary space is represented: if the code builds a
-      map/set/stack/DP table, a card/structure view shows it growing, so the
-      space complexity claim is visible, not just stated.
+      map/set/stack/DP table, a card/structure view shows it growing.
 - [ ] Brute force vs optimized cards make the space trade-off visible
-      (e.g. brute O(1) extra vs optimized O(n) map should be obvious from
-      what cards/structures appear in each approach).
+      through values alone (e.g. brute force keeps two variables, while the
+      optimized map gains entries), with no complexity written.
 - [ ] Card values update exactly when the code updates that variable —
       no earlier, no later.
 
