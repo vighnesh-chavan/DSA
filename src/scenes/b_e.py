@@ -87,7 +87,7 @@ def view(s):
         removed.append(t[k:k + 2]); t = t[:k] + t[k + 2:]
     tok = 'bad'
     if s._sub == 'ok': i, tok = s.index, 'active'
-    return [array('Current string', cur, ptr=[('left', i, tok), ('right', None if i is None else i + 1, tok)],
+    return [array('Current string', cur, ptr=[('left', i, tok), ('index + 1', None if i is None else i + 1, tok)],
                   mark={i: tok, i + 1: tok} if i is not None else ({j: 'good' for j in range(len(cur))} if end else {})),
             chips('Pairs removed, in order', removed, empty='none yet')]
 scene(1544, 'brute', view=view, start='while True',
@@ -239,7 +239,7 @@ scene(1760, 'fast', view=view, start='while left<right',
                   calc=lambda s: f'{s.operations} ≤ {s.maxOperations}, so high = {s.right}',
                   say=lambda s: f'Limit {s.limit} is affordable. Any larger limit is also affordable but worse, so everything above {s.limit} is dropped.'),
              step('left=limit+1', plan=2, tone='bad', title=lambda s: f'{s.operations} splits is too many: drop {s.limit} and below',
-                  calc=lambda s: f'{s.operations} > {s.maxOperations}, so low = {s.left}',
+                  calc=lambda s: f'{s.operations} > {s.maxOperations}, so left = {s.left}',
                   say=lambda s: f'Smaller limits need at least as many splits as {s.limit} does, so none of them fit the budget either.')],
       facts=lambda s: [('maxOperations', s._args['maxOperations'], 'alt')],
       outro=lambda s: f'Low and high meet at {s._result}, the first affordable limit. Four limits were counted instead of five, and the gap widens fast with large bags.')
@@ -454,7 +454,7 @@ scene(385, 'fast', view=view, start='for index',
                   say=lambda s: f'Only now is the number known to be complete. It belongs to the list opened {"first" if len(s.stack) == 1 else "most recently"}.'),
              step('stack.pop()', plan=3, tone='bad', title=lambda s: f'"]" closes a list, {len(s.stack)} still open',
                   say=lambda s: 'The outer list is closed too. Nothing more can be added anywhere.' if not s.stack else 'This inner list is complete. The one below it on the stack receives the following items again.')],
-      facts=lambda s: [('stack', f'{len((s.stack or []))} entr' + ('y' if len((s.stack or [])) == 1 else 'ies'), 'info')],
+      facts=lambda s: [('stack', f'{len((s.stack or []))} entr' + ('y' if len((s.stack or [])) == 1 else 'ies'), 'info')] + ([('current', 'hidden')] if s._phase == 'step' else []),
       outro=lambda s: f'One pass built {show385(s._result)}. The stack remembers where to continue, so no text is ever copied or rescanned.')
 
 # ---------------------------------------------------------------- 2187 Minimum Time to Complete Trips
@@ -468,7 +468,7 @@ def view(s):
     end = s._phase == 'end'
     t = None if s._phase == 'start' else s._result if end else s.candidate
     mark = {} if t is None else {v: 'good' if sum(trips2187(s, v)) >= s.totalTrips else 'bad' for v in range(1, t + 1)}
-    return panels2187(s, t, [('answer' if end else 'time', t, 'good' if end else 'active')], mark=mark)
+    return panels2187(s, t, [('answer' if end else 'candidate', t, 'good' if end else 'active')], mark=mark)
 def say2187(s):
     t = s.candidate
     who = [p for p in s.time if t % p == 0]
@@ -1056,7 +1056,7 @@ board37 = lambda: [['.' if (r, c) in BLANKS37 else SOLVED37[r][c] for c in range
 example(37, {'board': board37()}, [list(row) for row in SOLVED37])
 def can37(b, r, c):
     return [d for d in '123456789' if d not in b[r] and all(b[i][c] != d for i in range(9)) and all(b[r // 3 * 3 + a][c // 3 * 3 + e] != d for a in range(3) for e in range(3))]
-cell37 = lambda r, c: f'row {r + 1}, column {c + 1}'
+cell37 = lambda r, c: f'row {r}, column {c}'
 def grid37(s, at=None, tone='active', options=False):
     mark = {p: 'info' for p in BLANKS37}
     for p in BLANKS37:
@@ -1064,7 +1064,7 @@ def grid37(s, at=None, tone='active', options=False):
     if at: mark[at] = tone
     label = 'Board: blue cells list the digits still possible' if options else 'Board (blue: still empty, green: filled in by us)'
     empty = lambda r, c: '/'.join(can37(s.board, r, c)) if options else ''
-    return grid(label, [[empty(r, c) if x == '.' else x for c, x in enumerate(row)] for r, row in enumerate(s.board)], mark=mark, blocks=3, axis=False)
+    return grid(label, [[empty(r, c) if x == '.' else x for c, x in enumerate(row)] for r, row in enumerate(s.board)], mark=mark, blocks=3)
 def view(s):
     at, tone = None, 'active' 
     if s._phase == 'step' and s.row is not None and s.col is not None:
@@ -1139,7 +1139,7 @@ scene(37, 'fast', view=view, start='solve()',
 # ---------------------------------------------------------------- 52 N-Queens II
 def queens52(label, n, cols, mark=None):
     rows = [['♛' if r < len(cols) and cols[r] == c else '' for c in range(n)] for r in range(n)]
-    return grid(label, rows, mark=mark or {}, axis=False)
+    return grid(label, rows, mark=mark or {})
 def clash52(cols):
     return [(a, b) for b in range(len(cols)) for a in range(b) if abs(a - b) == abs(cols[a] - cols[b])]
 def view(s):
@@ -1151,27 +1151,27 @@ def view(s):
 def solved52(s):
     from itertools import permutations
     upto = None if s._phase == 'end' else (s._n if s._phase == 'step' else 0)
-    return [' '.join(str(c + 1) for c in p) for p in list(permutations(range(s.n)))[:upto] if not clash52(p)]
+    return [' '.join(str(c) for c in p) for p in list(permutations(range(s.n)))[:upto] if not clash52(p)]
 def say52(s):
     bad = clash52(s.cols)
     if not bad: return f'No two queens share a diagonal. This is solution number {len(solved52(s))}.'
     a, b = bad[0]
     more = f' There {"are" if len(bad) > 2 else "is"} {len(bad) - 1} more clashing pair{"s" if len(bad) > 2 else ""} too.' if len(bad) > 1 else ''
-    return f'Rows {a + 1} and {b + 1}, columns {s.cols[a] + 1} and {s.cols[b] + 1}: {b - a} apart both down and across, so they attack.' + more
+    return f'Rows {a} and {b}, columns {s.cols[a]} and {s.cols[b]}: {b - a} apart both down and across, so they attack.' + more
 def pairs52(s):
     cols = list(s.cols); n = len(cols)
-    hit = [f'{a + 1}–{b + 1}' for a, b in clash52(cols)]
+    hit = [f'{a}–{b}' for a, b in clash52(cols)]
     return f'All {n * (n - 1) // 2} pairs of rows were compared. ' + (f'Pairs sharing a diagonal: {", ".join(hit)}.' if hit else 'None share a diagonal.')
 scene(52, 'brute', view=view, start='for cols', gap=pairs52,
       plan=['Give every row a different column', 'Check every pair of rows for a diagonal clash', 'Count the boards with no clash'],
       intro=lambda s: f'Place {s.n} queens so none attack each other. Using a different column in each row rules out row and column attacks. So try all {factorial(s.n)} column orders and check diagonals.',
       steps=[step('if valid', plan=lambda s: 2 if s.valid else 1, tone=lambda s: 'good' if s.valid else 'bad',
-                  title=lambda s: f'Columns {" ".join(str(c + 1) for c in s.cols)}: ' + ('works' if s.valid else 'clash'),
+                  title=lambda s: f'Columns {" ".join(str(c) for c in s.cols)}: ' + ('works' if s.valid else 'clash'),
                   calc=lambda s: f'board {s._n} of {factorial(s.n)}', say=say52)],
       facts=lambda s: [('answer', len(solved52(s)), 'good')],
       outro=lambda s: f'{s._result} solutions. Boards that clash in the first two rows were still completed and checked, again and again.')
 
-found52 = lambda s: [' '.join(str(c + 1) for c in x.path) for x in s._calls if x.name == 'search' and len(x.path) == s.n]
+found52 = lambda s: [' '.join(str(c) for c in x.path) for x in s._calls if x.name == 'search' and len(x.path) == s.n]
 def view(s):
     n = s.n; live = s._phase == 'step'
     path = list(s.path or []) if live else [1, 3, 0, 2] if s._phase == 'end' else []  # end: show one solution
@@ -1183,22 +1183,22 @@ def view(s):
             mark[k, c] = 'bad' if hit else 'info'
     return [queens52('Board: next row red = attacked, blue = safe', n, path, mark),
             chips('Solutions found (column of the queen in each row)', found52(s), empty='none yet')]
-free52 = lambda s: [c + 1 for c in range(s.n) if s.available >> c & 1]
-def title52(s): return f'Row {len(s.path) + 1}: ' + (f'free column{"s" if len(free52(s)) > 1 else ""} {", ".join(map(str, free52(s)))}' if free52(s) else 'no free column')
+free52 = lambda s: [c for c in range(s.n) if s.available >> c & 1]
+def title52(s): return f'Row {len(s.path)}: ' + (f'free column{"s" if len(free52(s)) > 1 else ""} {", ".join(map(str, free52(s)))}' if free52(s) else 'no free column')
 def say52f(s):
     k, f = len(s.path), free52(s)
     last = list((s._prev.path if s._prev else None) or [])
-    back = f'Back up: row {k}\'s queen is now in column {s.path[-1] + 1}. ' if k and s._prev and len(last) >= k else ''
+    back = f'Back up: row {k - 1}\'s queen is now in column {s.path[-1]}. ' if k and s._prev and len(last) >= k else ''
     if not k: return 'The board is empty, so every column is open. Each is tried in turn, one branch per column.'
-    where = ', '.join(str(c + 1) for c in s.path)
-    if not f: return back + f'Queens at columns {where} attack all of row {k + 1}. Nothing below can fix that, so give this branch up.'
-    return back + f'With {"a queen at column" if k == 1 else "queens at columns"} {where}, only {"column" if len(f) == 1 else "columns"} {" and ".join(map(str, f))} {"is" if len(f) == 1 else "are"} safe in row {k + 1}.'
+    where = ', '.join(str(c) for c in s.path)
+    if not f: return back + f'Queens at columns {where} attack all of row {k}. Nothing below can fix that, so give this branch up.'
+    return back + f'With {"a queen at column" if k == 1 else "queens at columns"} {where}, only {"column" if len(f) == 1 else "columns"} {" and ".join(map(str, f))} {"is" if len(f) == 1 else "are"} safe in row {k}.'
 scene(52, 'fast', view=view, start='return search(0,0,0)',
       plan=['Work out which columns are safe in this row', 'Place a queen on one of them, go down', 'No safe column: lift a queen and back up', 'All rows filled: count one solution'],
       intro='Fill the board one row at a time and check before placing, not after. Three records say which columns and diagonals are taken, so the safe squares of the next row are found at once.',
       steps=[step('available=', plan=lambda s: 0 if free52(s) else 2, tone=lambda s: 'info' if free52(s) else 'bad', title=title52, say=say52f),
              step('if columns==full', where=lambda s: s._branch, plan=3, tone='good', title=lambda s: f'All {s.n} rows filled',
-                  calc=lambda s: f'columns {" ".join(str(c + 1) for c in s.path)}', say=lambda s: 'Every row has a queen and each was safe when placed, so this board counts.')],
+                  calc=lambda s: f'columns {" ".join(str(c) for c in s.path)}', say=lambda s: 'Every row has a queen and each was safe when placed, so this board counts.')],
       facts=lambda s: [(n, format(s[n], 'b').zfill(s._args['n']), 'info') for n in ('columns', 'descending', 'ascending', 'available') if s.has(n)],
       outro=lambda s: f'{s._result} solutions from {sum(c.name == "search" for c in s._calls)} positions visited, against 24 full boards. A clash in an early row cuts off every board beneath it.')
 

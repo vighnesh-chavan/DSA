@@ -330,8 +330,8 @@ def view(s):
         mark = {**{j: 'info' for j in range(s.left, s.middle)}, **{j: 'alt' for j in range(s.middle, s.right)}}
         if s.right > s.middle: win = (s.left, s.right - 1, 'good' if matched else 'bad')
         else: win = (s.left, s.middle - 1, 'bad')
-        ptr = [('start', s.left, 'active')]
-    return [array('s', list(text), ptr=ptr, window=win, mark=mark)]
+        ptr = [('left', s.left, 'active'), ('middle', s.middle, 'alt'), ('right', s.right, 'info')]
+    return [array('s', list(text), ptr=ptr, window=win, mark=mark, ends=True)]
 def say696b(s):
     c = s.s[s.left]; other = '1' if c == '0' else '0'
     need, got = s.length, s.right - s.middle
@@ -484,7 +484,7 @@ def view(s):
     if s._phase == 'step' and s.index is None:
         k = rules.index(s.pair); rmark = {**{j: 'done' for j in range(k)}, k: 'active'}
     elif s._phase != 'start': rmark = {j: 'done' for j in range(len(rules))}
-    return [array('Numeral', list(text), mark=mark), chips('Rewrite rules, applied in this order', rules, mark=rmark),
+    return [array('Numeral', list(text), ptr=[('index', j, 'active') for j in mark if mark[j] == 'active'], mark=mark), chips('Rewrite rules, applied in this order', rules, mark=rmark),
             mapping('Symbol values', {k: VAL13[k] for k in 'IVXLCDM'}, mark={cur: 'active'} if cur else {})]
 def expand13(s):
     small, big = s.pair[0], s.pair[1]
@@ -773,7 +773,8 @@ def view(s):
     elif s._phase == 'end':
         a, b = best_window1052(s); win = (a, b, 'good')
         mark = {i: 'good' for i in calm1052(s) + list(range(a, b + 1))}
-    return arrays1052(s, win, mark)
+    ptr = [('left', s.left, 'info'), ('right', s.right, 'active')] if s._phase == 'step' and win else []
+    return arrays1052(s, win, mark, ptr)
 def base1052(s):
     return f'Customers in calm minutes are satisfied whatever happens: {" + ".join(str(s.customers[i]) for i in calm1052(s))} = {s.baseline}. Only grumpy minutes can be improved.'
 def calc_lost1052(s):
@@ -800,7 +801,7 @@ def view(s):
         if s.right is None: mark = {i: 'good' for i in calm1052(s)}
         else:
             win = (s.left, s.right, 'active'); mark = {i: 'pink' for i in range(s.left, s.right + 1) if s.grumpy[i]}
-            ptr = [('new', s.right, 'active'), ('out', s.left - 1 if s.left else None, 'bad')]
+            ptr = [('left', s.left, 'info'), ('new', s.right, 'active'), ('left − 1', s.left - 1 if s.left else None, 'bad')]
     elif s._phase == 'end':
         a, b = best_window1052(s); win = (a, b, 'good')
         mark = {i: 'good' for i in calm1052(s) + list(range(a, b + 1))}
@@ -1017,7 +1018,7 @@ def view(s):
     used = {j: 'done' for j in range(len(s.order))} if s._phase == 'end' else {j: 'done' for j in range(len(s.answer or []))} if s.answer else {}
     if at is not None: used[at] = 'good' if s.answer[-1] else 'bad'
     return [array('s', list(text), ptr=[('now', i, 'active')], mark=mark),
-            array('order to follow', list(s.order), ptr=[('write', at, 'active')], mark=used),
+            array('order to follow', list(s.order), ptr=[('char', at, 'active')], mark=used),
             mapping('Letters still to write', {k: v for k, v in (s.counts or {}).items() if k not in ''.join(s.answer or [])}, mark=mm)]
 def count791(s):
     c = s.char; n = s.counts[c]
@@ -1107,8 +1108,8 @@ scene(12, 'fast', view=view, start='for value, symbol',
 example(43, {'num1': '123', 'num2': '45'}, '5535')
 HEADS43 = ['10000s', '1000s', '100s', '10s', '1s']
 def inputs43(s, i, j):
-    return [array('num1', list(s.num1), ptr=[('digit', i, 'active')], mark={i: 'active'} if i is not None else {}),
-            array('num2', list(s.num2), ptr=[('digit', j, 'info')], mark={j: 'info'} if j is not None else {})]
+    return [array('num1', list(s.num1), ptr=[('left', i, 'active')], mark={i: 'active'} if i is not None else {}),
+            array('num2', list(s.num2), ptr=[('right', j, 'info')], mark={j: 'info'} if j is not None else {})]
 def view(s):
     n = len(s.num1) + len(s.num2)
     total = list(s.answer) if s.answer is not None else [0] * n
@@ -1187,7 +1188,8 @@ def view38(s, built, kind):
             win = (s.left, s.right - 1, 'active'); out = built(s)
             mark = {len(out) - 1: 'good'} if isinstance(out, list) else {len(out) - 2: 'alt', len(out) - 1: 'good'}
     elif s._phase == 'end': mark = {}
-    return [array('Current term', list(term), window=win),
+    ptr = [('left', s.left, 'active'), ('right', s.right, 'info')] if win else []
+    return [array('Current term', list(term), window=win, ptr=ptr, ends=True),
             array('Pieces waiting to be joined' if kind == 'fast' else 'Next term, grown one string at a time', list(out), mark=mark, index=False)]
 def group38(s):
     k, c = s.right - s.left, s.term[s.left]; n = s.step
@@ -1206,7 +1208,7 @@ def scene38(kind, built, at_group, at_term, intro, outro):
                       calc=lambda s: f'write "{s.right - s.left}{s.term[s.left]}"', say=group38),
                  step(at_term, plan=1, tone='move', expand=lambda s: ['term'], title=lambda s: f'Term {s.step + 1} is "{s.term}"', say=next38)],
           routine={'while right<len(term) and term[right]': 'scans repeated copies of one digit; the frame highlights the whole run and shows its count'},
-          facts=lambda s: [('pieces' if kind == 'fast' else 'next_term', '–', 'info')] if s._sub == 'term' else [])
+          facts=lambda s: [('pieces' if kind == 'fast' else 'next_term', '–', 'info'), ('left', 'hidden')] if s._sub == 'term' else [])
 scene38('brute', lambda s: s.next_term, 'next_term += str', 'term = next_term',
         'Every term is a spoken description of the one before it: how many of each digit, in order. So build the terms one after another.',
         lambda s: f'"{s._result}". Adding to a growing string can copy it each time, which is the only weakness here.')
@@ -1256,8 +1258,8 @@ def view(s):
         r = s.right; mark = {j: 'bad' for j in range(r + 1) if j in bad2444(s)}
         first = min(s.last_min, s.last_max)
         if first > s.last_invalid: win = (s.last_invalid + 1, first, 'good')
-        ptr = [('end', r, 'active'), (f'last {s.minK}', s.last_min if s.last_min >= 0 else None, 'info'),
-               (f'last {s.maxK}', s.last_max if s.last_max >= 0 else None, 'alt'), ('barrier', s.last_invalid if s.last_invalid >= 0 else None, 'bad')]
+        ptr = [('end', r, 'active'), ('last_min', s.last_min if s.last_min >= 0 else None, 'info'),
+               ('last_max', s.last_max if s.last_max >= 0 else None, 'alt'), ('barrier', s.last_invalid if s.last_invalid >= 0 else None, 'bad')]
     return [array('nums (green band: the starts that work for this end)', s.nums, window=win, ptr=ptr, mark=mark)]
 def calc2444(s):
     a, b = s.last_invalid + 1, min(s.last_min, s.last_max)
