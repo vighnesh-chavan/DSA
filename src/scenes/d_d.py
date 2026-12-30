@@ -1,6 +1,14 @@
 """Sheet D, Group D."""
 from scene import *
 
+def count_dd(values, one='entry', many='entries'):
+    """A size card for a list, set or map, or nothing before it exists."""
+    return None if values is None else f'{len(values)} {one if len(values) == 1 else many}'
+def stepping(s): return s._phase == 'step'
+def tree_dd(root, skip):
+    """Number of boxes in a letter tree, the top one included."""
+    return None if root is None else 1 + sum(tree_dd(child, skip) for key, child in root.items() if key != skip)
+
 # ---------------------------------------------------------------- 648 Replace Words
 example(648, {'dictionary': ['catt', 'cat', 'bat', 'rat'], 'sentence': 'the cattle rattled a cab battery'}, 'the cat rat a cab bat')
 words648 = lambda s: s._args['sentence'].split()
@@ -32,7 +40,7 @@ scene(648, 'brute', view=view,
       steps=[step('answer.append', plan=2, tone=lambda s: 'good' if s.matches else 'info',
                   title=lambda s: f'"{s.word}" becomes "{s.answer[-1]}"' if s.matches else f'"{s.word}" stays',
                   calc=lambda s: 'roots that fit: ' + (', '.join(s.matches) if s.matches else 'none'), say=brute648)],
-      facts=lambda s: [('root tests so far', len(s.answer or []) * len(s._args['dictionary']), 'info')],
+      facts=lambda s: [('matches', (', '.join(s.matches) or 'none') if s.matches is not None else None, 'good'), ('answer', count_dd(s.answer, 'word', 'words'), 'alt')],
       outro=lambda s: f'Result: "{s._result}". Every word was checked against every root, even roots with a different first letter. A letter tree only follows the letters the word really has.')
 
 building648 = lambda s: s.answer is None
@@ -47,7 +55,7 @@ def view(s):
     mark = {j: 'done' for j in range(len(s.answer or []))}
     if i is not None: mark[i] = 'active' if s._sub != 'out' else 'good' if s.answer[i] != words648(s)[i] else 'info'
     return [trie('Letter tree of roots (green ends a root)', s.root, path=path),
-            array('Sentence (words already handled show their new form)', list(s.answer or []) + words648(s)[len(s.answer or []):], ptr=[('now', i, 'active')], mark=mark, index=False)]
+            array('Sentence (finished words are rewritten)', list(s.answer or []) + words648(s)[len(s.answer or []):], ptr=[('now', i, 'active')], mark=mark, index=False)]
 def built648(s):
     w = s.word
     if w == s.dictionary[0]: return f'Spell "{w}" letter by letter from the top and mark its last node as the end of a root.'
@@ -63,7 +71,8 @@ def out648(s):
     if not s.prefix: return f'No root starts with "{w[0]}", so one look at the top of the tree is enough. "{w}" stays.'
     return f'The path stops after "{s.prefix}": there is no "{w[len(s.prefix)]}" below it and no root ended on the way. "{w}" stays.'
 def gap648(s):
-    return f'The letters of "{s.word}" before the last one were added or followed one box at a time.'
+    if s.answer is not None and s._sub == 'out' and not s.prefix: return f'The first letter, "{s.word[0]}", is not in the top row.'
+    return f'The letters of "{s.word}" were added or followed one box at a time.'
 scene(648, 'fast', view=view,
       plan=['Put every root into a letter tree', 'Follow the word down the tree', 'Stop at the first root end', 'If the path breaks, keep the word'],
       intro='Roots that start alike can share a path. Then a word only needs to walk down its own letters to find the shortest root.',
@@ -75,6 +84,7 @@ scene(648, 'fast', view=view,
                   tone=lambda s: 'good' if s.answer[-1] != s.word else 'info',
                   title=lambda s: f'Write "{s.answer[-1]}"' if s.answer[-1] != s.word else f'Keep "{s.word}"', say=out648)],
       gap=gap648,
+      facts=lambda s: [('root', f'{tree_dd(s.root, "#")} nodes' if s.root else None, 'alt'), ('node', 'hidden'), ('prefix', (s.prefix or 'empty') if s.prefix is not None else None, 'info'), ('answer', count_dd(s.answer, 'word', 'words'), 'alt')],
       outro=lambda s: f'Result: "{s._result}". After the tree is built, each word costs at most its own length, however many roots there are.')
 
 # ---------------------------------------------------------------- 731 My Calendar II
@@ -159,9 +169,9 @@ def test731(s):
     return f'{req} misses the doubled time ({zones}). Ordinary bookings may be overlapped once.'
 def add731(s):
     new = [(max(s.start, a), min(s.end, b)) for a, b in s.booked[:-1] if max(s.start, a) < min(s.end, b)]
-    if not new: return f'It meets no earlier booking, so no time becomes doubled. Just add it to the bookings.'
+    if not new: return f'It meets no earlier booking, so no time is doubled. Just book it.'
     parts = ' and '.join(f'{a} to {b}' for a, b in new)
-    return f'Its overlap with earlier bookings, {parts}, is now covered twice. Record that so later requests can be refused there.'
+    return f'The time from {parts} is now booked twice. Save it, so later requests can be refused there.'
 scene(731, 'fast', view=view, start='for start,end',
       plan=['Does the request touch doubled time?', 'If so, reject it', 'Otherwise record its new overlaps', 'Then book it'],
       intro='A triple booking can only happen on time that is already booked twice. So keep those doubled stretches and test a request against them alone.',
@@ -169,7 +179,8 @@ scene(731, 'fast', view=view, start='for start,end',
                   title=lambda s: f'Reject {rng731((s.start, s.end))}' if s._branch else f'{rng731((s.start, s.end))} is allowed', say=test731),
              step('booked.append', expand=lambda s: ['yes'], plan=lambda s: 2 if len(s.doubles) > len(s._prev.doubles) else 3, tone='good',
                   title=lambda s: f'Book {rng731((s.start, s.end))}', say=add731)],
-      gap=lambda s: f'The request was compared with all {len(s.booked) - 1} earlier bookings, one at a time, to find the overlaps.',
+      gap=lambda s: 'It was compared with ' + ('the one earlier booking.' if len(s.booked) == 2 else f'all {len(s.booked) - 1} earlier bookings.'),
+      facts=lambda s: [('results', 'hidden')],
       outro='Each request is compared only with the doubled stretches and then with the bookings once, not with every pair.')
 
 # ---------------------------------------------------------------- 343 Integer Break
@@ -206,7 +217,7 @@ scene(343, 'brute', view=view,
                   title=lambda s: f'Total {s._call.args["value"]}: first piece {s.first}',
                   calc=lambda s: f'{s.first} × {max(s._call.args["value"] - s.first, memo343(s._call.args["value"] - s.first))} = {s.first * max(s._call.args["value"] - s.first, memo343(s._call.args["value"] - s.first))}', say=brute343)],
       gap=lambda s: 'Stepping down first: cut off ' + ', then '.join(str(v['first']) for _, v in s._gap) + '. Each leftover total is solved before its sum is shown.',
-      facts=lambda s: [('boxes opened', len([c for c in s._calls if c.name == 'visit']) if s._phase == 'step' else None, 'info')],
+      facts=lambda s: [('n', s._args['n'], 'info')],
       outro=lambda s: f'Answer {s._result}. The same small totals were solved again and again. Saving each total\'s best once removes that repetition.')
 
 cand343 = lambda s, a: a * max(s.value - a, s.dp[s.value - a])
@@ -234,7 +245,7 @@ scene(343, 'fast', view=view, start='for value',
                   tone=lambda s: 'good' if cand343(s, s.first) > max([cand343(s, b) for b in range(1, s.first)], default=0) else 'info',
                   title=lambda s: f'Total {s.value}: cut off {s.first}',
                   calc=lambda s: f'{s.first} × max({s.value - s.first}, {s.dp[s.value - s.first]}) = {cand343(s, s.first)}; best {s.dp[s.value]}', say=dp343)],
-      facts=lambda s: [('best for this total', s.dp[s.value] if s._phase == 'step' else None, 'good')],
+      facts=lambda s: [('n', s._args['n'], 'info')],
       outro=lambda s: f'Best product for {s._args["n"]} is {s._result}. Each total was solved exactly once.')
 
 # ---------------------------------------------------------------- 368 Largest Divisible Subset
@@ -269,7 +280,7 @@ scene(368, 'brute', view=view, start='for length',
       intro='Find the largest group where, in every pair, one number divides the other. The direct way: test every group, size by size.',
       steps=[step('if all(', plan=lambda s: 3 if s._branch else 2, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'{fmt(list(s.candidate))} ' + ('works' if s._branch else 'fails'), say=brute368)],
-      facts=lambda s: [('group size', s.length if s._phase == 'step' else None, 'info')],
+      facts=lambda s: [('candidate', ', '.join(map(str, s.candidate)) if s.candidate else None, 'active'), ('best', count_dd(s.candidate if stepping(s) and s._branch else s.best, 'number', 'numbers'), 'good')],
       outro=lambda s: f'Largest group: {fmt(s._result)}. With n numbers there are about 2 to the power n groups. Extending the best smaller chain avoids testing them all.')
 
 def view(s):
@@ -308,8 +319,8 @@ scene(368, 'fast', view=view, start='for right',
                   say=lambda s: f'Its length is {s.dp[s.index]}, the largest in the table. Follow the stored links from here.'),
              step('index=parent[index]', expand=lambda s: ['back'], plan=3, tone='move', title=lambda s: f'Collect {s.answer[-1]}',
                   say=lambda s: f'{s.answer[-1]} extended {s.nums[s.index]}, so step back to {s.nums[s.index]}.' if s.index >= 0 else f'{s.answer[-1]} extended nothing, so the chain starts here. Reverse the list to finish.')],
-      facts=lambda s: [('length of this chain', s.dp[s.right] if s._sub == 'try' else None, 'good')],
       gap=lambda s: 'The first number has no earlier number to extend, so its chain is just itself, length 1.',
+      facts=lambda s: [('answer', count_dd(s.answer, 'number', 'numbers'), 'good')] + ([('right', 'hidden'), ('left', 'hidden'), ('index', '−1 (chain ends)' if s.index == -1 else s.index, 'active')] if s._sub in ('pick', 'back') else []),
       outro=lambda s: f'{fmt(s._result)}. Each pair of numbers was compared once, instead of testing every possible group.')
 
 # ---------------------------------------------------------------- 738 Monotone Increasing Digits
@@ -332,7 +343,7 @@ scene(738, 'brute', view=view,
       intro=lambda s: f'Find the largest number up to {s._args["n"]} whose digits never go down from left to right. The direct way: test n, then n − 1, and so on.',
       steps=[step('if all(', plan=lambda s: 1 if drop738(str(s.candidate)) else 2, tone=lambda s: 'bad' if drop738(str(s.candidate)) else 'good',
                   title=lambda s: f'{s.candidate} ' + ('fails' if drop738(str(s.candidate)) else 'passes'), say=brute738)],
-      facts=lambda s: [('numbers tested', s.n - s.candidate + 1 if s._phase == 'step' else None, 'info'), ('limit', s._args['n'], 'alt')],
+      facts=lambda s: [('n', s._args['n'], 'info'), ('digits', 'hidden')],
       outro=lambda s: f'{s._result}, after testing {s._args["n"] - s._result + 1} numbers one by one. The digits themselves show where to jump.')
 def view(s):
     n = str(s._args['n'])
@@ -362,7 +373,7 @@ scene(738, 'fast', view=view, start='for index in range(len(digits)-1',
                   say=lambda s: f'{s.digits[s.index - 1]} is not bigger than {s.digits[s.index]}, so this pair already rises. No digit changes.'),
              step('digits[index]="9"', expand=lambda s: ['nine'], plan=2, tone='move', title=lambda s: f'Set position {s.index} to 9',
                   say=lambda s: 'The digit to the left was lowered, so the number is already below the limit. Use the biggest digit here.' if s.index == s.boundary else 'A 9 here keeps the digits rising and makes the number as large as possible.')],
-      facts=lambda s: [('limit', s._args['n'], 'alt')],
+      facts=lambda s: [('n', s._args['n'], 'info'), ('digits', count_dd(s.digits, 'digit', 'digits'), 'alt')],
       outro=lambda s: f'{s._result}, found in one pass over the digits instead of counting down.')
 
 # ---------------------------------------------------------------- 870 Advantage Shuffle
@@ -390,7 +401,7 @@ scene(870, 'brute', view=view, start='for candidate',
                   title=lambda s: f'New best: {s.best} win' + ('s' if s.best != 1 else ''), say=lambda s: brute870(s)),
              step('if wins>best', where=lambda s: not s._branch, plan=1, tone='info',
                   title=lambda s: f'{fmt(list(s.candidate))} is no better', say=lambda s: brute870(s))],
-      facts=lambda s: [('best wins', s.best if s._phase == 'step' else None, 'good')],
+      facts=lambda s: [('candidate', count_dd(s.candidate, 'number', 'numbers'), 'alt'), ('answer', count_dd(s.answer or None, 'number', 'numbers'), 'alt')],
       outro=lambda s: f'{fmt(s._result)} wins {wins870(s._result, s._args["nums2"])} places. The number of orderings grows factorially, but only the sorted order of values matters.')
 
 def view(s):
@@ -425,7 +436,7 @@ scene(870, 'fast', view=view, start='for index in order',
                   calc=lambda s: f'largest left ≤ {s.nums2[s.index]}'),
              step('right-=1', plan=2, tone='good', title=lambda s: f'Use {s.answer[s.index]} to beat {s.nums2[s.index]}', say=fast870,
                   calc=lambda s: f'{s.answer[s.index]} > {s.nums2[s.index]}')],
-      facts=lambda s: [('wins so far', sum(s.answer[i] > s.nums2[i] for i in s.order[:s.order.index(s.index) + 1]) if s._phase == 'step' else None, 'good')],
+      facts=lambda s: [('values', 'hidden'), ('order', count_dd(s.order, 'position', 'positions'), 'alt'), ('answer', count_dd(s.answer, 'number', 'numbers'), 'alt')],
       outro=lambda s: f'{fmt(s._result)} wins {wins870(s._result, s._args["nums2"])} of {len(s._result)} places, using one sort and one pass.')
 
 # ---------------------------------------------------------------- 677 Map Sum Pairs
@@ -461,6 +472,7 @@ scene(677, 'brute', view=view, start='for action',
              step('results.append', plan=lambda s: 0 if s.action == 'insert' else 2, tone=lambda s: 'move' if s.action == 'insert' else 'good',
                   title=lambda s: f'Set "{s.key}" to {s.rest[0]}' if s.action == 'insert' else f'Sum "{s.key}" is {s.results[-1]}',
                   calc=lambda s: None if s.action == 'insert' else ' + '.join(str(x) for k, x in s['values'].items() if k.startswith(s.key)) + f' = {s.results[-1]}', say=brute677)],
+      facts=lambda s: [('values', count_dd(s['values'], 'key', 'keys'), 'alt'), ('rest', 'hidden')],
       outro=lambda s: 'Each sum scans every key, even ones that start differently. Keeping a running total at every prefix answers it directly.')
 
 def nodes677(root, path, tok):
@@ -509,6 +521,7 @@ scene(677, 'fast', view=view, start='for action',
              step('results.append(None)', expand=lambda s: ['paint'], plan=1, tone='move', title=lambda s: f'Update the path of "{s.key}"', say=paint677),
              step('results.append(node', expand=lambda s: ['sum'], plan=3, tone='good', title=lambda s: f'Sum "{s.key}" is {s.results[-1]}', say=read677)],
       gap=gap677,
+      facts=lambda s: [('values', count_dd(s['values'], 'key', 'keys'), 'alt'), ('results', 'hidden'), ('rest', 'hidden'), ('node', 'hidden'), ('root', f'{tree_dd(s.root, "total")} box' + ('' if tree_dd(s.root, 'total') == 1 else 'es') if s.root else None, 'alt')] + ([('=delta', fmt(s.delta), 'active')] if stepping(s) and s.action == 'insert' else [('delta', 'hidden')]),
       outro=lambda s: 'Insert and sum now cost only the length of the key or prefix, no matter how many keys are stored.')
 
 # ---------------------------------------------------------------- 962 Maximum Width Ramp
@@ -532,7 +545,6 @@ scene(962, 'brute', view=view, start='for left',
       steps=[step('if nums[left]<=nums[right]', plan=lambda s: 2 if s.nums[s.left] <= s.nums[s.right] else 1, tone=lambda s: 'good' if s.nums[s.left] <= s.nums[s.right] else 'bad',
                   title=lambda s: f'Positions {s.left} and {s.right}', calc=lambda s: f'{s.nums[s.left]} {"≤" if s.nums[s.left] <= s.nums[s.right] else ">"} {s.nums[s.right]}', say=brute962)],
       gap=lambda s: f'Position {len(s.nums) - 1} is the last value, so there is no right end to try after it.',
-      facts=lambda s: [('widest so far', s.best, 'good')],
       outro=lambda s: f'Widest ramp: {s._result}. All 28 pairs were tried, although most left positions can never be the best start.')
 
 def view(s):
@@ -565,7 +577,6 @@ scene(962, 'fast', view=view,
              step('while stack', where=lambda s: not s._branch and s.stack and s._prev.right != s.right, plan=1, tone='info',
                   title=lambda s: f'Right end {s.nums[s.right]} reaches no start',
                   say=lambda s: f'The easiest remaining start is {s.nums[s.stack[-1]]}, still larger than {s.nums[s.right]}. Move the right end left.')],
-      facts=lambda s: [('widest', s.best, 'good')],
       gap=lambda s: 'No start is left on the stack, so right ends at positions ' + ', '.join(str(v['right']) for _, v in s._gap) + ' have nothing to match.',
       outro=lambda s: f'Widest ramp: {s._result}. Each position was pushed and popped at most once.')
 def push962_scan(s):
@@ -607,6 +618,7 @@ scene(1019, 'brute', view=view, start='while current',
       steps=[step('future=future.next', plan=1, tone='move', title=lambda s: 'Keep looking' if s.future else 'Reached the end', say=move1019),
              step('answer.append', before=False, plan=2, tone=lambda s: 'good' if s.future else 'info',
                   title=lambda s: f'{s.current.val} gets {s.answer[-1]}', say=store1019)],
+      facts=lambda s: [('answer', count_dd(s.answer, 'entry', 'entries'), 'alt')],
       outro=lambda s: f'{fmt(s._result)}. Different nodes walked over the same stretch again and again.')
 
 def view(s):
@@ -640,6 +652,7 @@ scene(1019, 'fast', view=view, start='while current',
       steps=[step('answer[previous]=current.val', expand=lambda s: ['pop'], plan=1, tone='good',
                   title=lambda s: f'{s.current.val} answers {chain(s._init.head)[s.previous].val}', say=pop1019),
              step('stack.append', expand=lambda s: ['push'], plan=2, tone='info', title=lambda s: f'{s.current.val} waits', say=push1019)],
+      facts=lambda s: [('answer', count_dd(s.answer, 'entry', 'entries'), 'alt')],
       outro=lambda s: f'{fmt(s._result)}. Nodes still waiting keep 0. Each node was added and removed at most once.')
 
 # ---------------------------------------------------------------- 2104 Sum of Subarray Ranges
@@ -664,7 +677,6 @@ scene(2104, 'brute', view=view, start='for left',
       intro='The range of a piece is its largest value minus its smallest. Add the ranges of all contiguous pieces. Directly: visit every piece.',
       steps=[step('total+=high-low', plan=lambda s: 0 if s.left == s.right else 2, tone='info', title=lambda s: f'Piece {fmt(list(s.nums[s.left:s.right + 1]))}',
                   calc=lambda s: f'{s.high} − {s.low} = {s.high - s.low}', say=brute2104)],
-      facts=lambda s: [('total', s.total, 'good')],
       outro=lambda s: f'Total {s._result}, from all {len(s._args["nums"]) * (len(s._args["nums"]) + 1) // 2} pieces one by one. The next idea asks instead how many pieces each number rules.')
 
 big2104 = lambda s: s.sign == -1
@@ -687,7 +699,7 @@ def pop2104(s):
     why = 'the array ends' if r == len(s.nums) else f'{s.nums[r]} at position {r} is {"larger" if big else "smaller"}'
     tie = f' Pieces shared with the equal {v} are credited to that one.' if l >= 0 and s.nums[l] == v else ''
     if n1 * n2 == 1: return f'{why[0].upper() + why[1:]}, closing {v}. It is credited with just the piece holding itself.' + tie
-    return f'{why[0].upper() + why[1:]}, closing {v}. It can start at {n1} place{"s" if n1 > 1 else ""} and end at {n2}: {word} of {n1 * n2} pieces.' + tie
+    return f'{why[0].upper() + why[1:]}, closing {v}. Pieces can start at {n1} place{"s" if n1 > 1 else ""} and end at {n2}, so it is the {word} in {n1 * n2} pieces.' + tie
 def push2104(s):
     i = s.right; v = s.nums[i]; big = big2104(s)
     if len(s.stack) == 1: return f'{v} waits until a {"larger" if big else "smaller"} value arrives to close its stretch.'
@@ -701,9 +713,7 @@ scene(2104, 'fast', view=view, start='def contribution',
                   calc=lambda s: f'{s.nums[s.index]} × {s.index - s.left} × {s.right - s.index} = {s.nums[s.index] * (s.index - s.left) * (s.right - s.index)}', say=pop2104),
              step('stack.append', where=lambda s: s.right < len(s.nums), expand=lambda s: ['push'], plan=lambda s: 1 if big2104(s) else 3, tone='info',
                   title=lambda s: f'{"Largest" if big2104(s) else "Smallest"} pass: {s.nums[s.right]} waits', say=push2104)],
-      facts=lambda s: [('pass', ('largest values' if big2104(s) else 'smallest values') if s._phase == 'step' else None, 'pink'),
-                       ('sum this pass', s.total if s._phase == 'step' else None, 'info'),
-                       ('sum of largest', sum2104(s._args['nums'], max) if s._phase == 'step' and not big2104(s) else None, 'good')],
+      facts=lambda s: [('sign', '−1 (largest)' if big2104(s) else '1 (smallest)', 'pink'), ('index', 'hidden')] + ([('=largest total', sum2104(s._args['nums'], max), 'good')] if stepping(s) and not big2104(s) else []),
       outro=lambda s: f'{sum2104(s._args["nums"], max)} − {sum2104(s._args["nums"], min)} = {s._result}. Two passes, and each position was handled once per pass.')
 
 # ---------------------------------------------------------------- 630 Course Schedule III
@@ -749,7 +759,7 @@ scene(630, 'brute', view=view, start='for size',
       steps=[step('if valid', plan=lambda s: 3 if s.valid else 2, tone=lambda s: 'good' if s.valid else 'bad',
                   title=lambda s: (f'{s.size} courses fit' if s.size > 1 else '1 course fits') if s.valid else f'{s.size} courses: this group fails', say=brute630)],
       routine={'for duration,deadline in candidate': 'adds the days of one group in order; the timeline shows the whole group and the text states the result'},
-      facts=lambda s: [('most that fit', s.best, 'good')],
+      facts=lambda s: [('candidate', ', '.join(f'C{sorted630(s).index(list(c)) + 1}' for c in s.candidate) if s.candidate else None, 'active')],
       outro=lambda s: f'At most {s._result} courses. The number of groups doubles with each extra course.')
 
 def view(s):
@@ -784,6 +794,7 @@ scene(630, 'fast', view=view, start='for duration',
       steps=[step('time+=duration', plan=1, tone=lambda s: 'bad' if s.time > s.deadline else 'good',
                   title=lambda s: f'Take the {s.duration} day course', calc=lambda s: f'day {s.time} {"≤" if s.time <= s.deadline else ">"} deadline {s.deadline}', say=take630),
              step('time+=heapq.heappop', plan=2, tone='move', title=lambda s: f'Give up {s._prev.time - s.time} days', calc=lambda s: f'{s._prev.time} − {s._prev.time - s.time} = {s.time}', say=drop630)],
+      facts=lambda s: [('heap', count_dd(s.heap, 'course', 'courses'), 'alt')],
       outro=lambda s: f'{s._result} courses. One sort, then each course is added once and dropped at most once.')
 
 # ---------------------------------------------------------------- 140 Word Break II
@@ -809,15 +820,19 @@ def brute_say140(s):
     seen = sum(1 for c in s._calls if c.name == 'visit' and c.args['start'] == i)
     if seen > 1: return f'"{rest}" was already solved on another branch, yet it is searched again.'
     return f'After "{used}", only "{fits[0]}" can start "{rest}".'
-def gap_cuts(s, what='in the dictionary'):
-    ends = [v['end'] for loop, v in s._gap if loop.startswith('for end')]
+def spans140(ends):
+    """[1, 2, 3, 5] as '1–3, 5'."""
+    runs = []
+    for e in sorted(set(ends)):
+        if runs and runs[-1][1] == e - 1: runs[-1][1] = e
+        else: runs.append([e, e])
+    return ', '.join(str(a) if a == b else f'{a}–{b}' for a, b in runs)
+def gap_cuts(s, what='dictionary word'):
+    ends = {v['end'] for loop, v in s._gap if loop.startswith('for end')}
     joins = sum(loop.startswith('for suffix') for loop, _ in s._gap)
     notes = []
-    if ends:
-        positions = ', '.join(map(str, ends))
-        notes.append(f'Cuts ending at letters {positions} are not {what}.')
-    if joins:
-        notes.append(f'Attach the first word to {joins} returned ending' + ('s.' if joins > 1 else '.'))
+    if ends: notes.append(f'The cut after letter {min(ends)} gives no {what}.' if len(ends) == 1 else f'Cuts after letters {spans140(ends)} give no {what}.')
+    if joins: notes.append(f'Joined to {joins} ending' + ('s.' if joins > 1 else '.'))
     return ' '.join(notes)
 scene(140, 'brute', view=view, start='visit(0,[])',
       plan=['Choose the next word at this position', 'Recurse on what is left', 'Nothing left: save the sentence'],
@@ -825,7 +840,7 @@ scene(140, 'brute', view=view, start='visit(0,[])',
       steps=[step('if start==len(s)', plan=lambda s: 2 if s._branch else 0, expand=lambda s: ['enter'], tone=lambda s: 'good' if s._branch else 'move' if starts140(s, s.start) else 'bad',
                   title=lambda s: 'A full sentence' if s._branch else f'Add "{s.path[-1]}"' if s.path else 'Start at position 0', say=brute_say140)],
       gap=gap_cuts,
-      facts=lambda s: [('sentences found', len(s.answer or []) + (1 if s._phase == 'step' and s._branch else 0), 'good')],
+      facts=lambda s: [('words', 'hidden'), ('path', count_dd(s.path, 'word', 'words'), 'alt'), ('answer', count_dd(list(s.answer or []) + ([s.path] if stepping(s) and s._branch else []), 'sentence', 'sentences'), 'alt')],
       outro=lambda s: f'Sentences: {", ".join(chr(34) + x + chr(34) for x in s._result)}. The ending "dog" was solved twice; saving each position\'s result avoids that.')
 
 rest140 = lambda s, i: s._args['s'][i:] or 'end'
@@ -840,18 +855,18 @@ def view(s):
 def ask140(s):
     i = s.start; rest = s._args['s'][i:]
     if s._branch:
-        if i == len(s._args['s']): return 'The end of the string has exactly one way to finish: add nothing. This was saved at the start.'
+        if i == len(s._args['s']): return 'The end has one way to finish: add nothing.'
         return f'"{rest}" was already solved. Reuse the saved list without searching again.'
     fits = starts140(s, i)
     if not fits: return f'"{rest}" is new, but no word begins it.'
-    if len(fits) == 1: return f'"{rest}" is new. Only "{fits[0]}" fits here, so solve what follows it.'
+    if len(fits) == 1: return f'"{rest}" is new. Only "{fits[0]}" fits here.'
     return f'"{rest}" is new. Words that fit here: {", ".join(chr(34) + w + chr(34) for w in fits)}. Solve what follows each one.'
 def ret140(s):
     i = s.start; got = s.sentences; rest = s._args['s'][i:]
-    if not got: return f'Nothing can start "{rest}", so save an empty list. A dead end is worth remembering too.'
+    if not got: return f'No word starts "{rest}". Save an empty list.'
     if got == [rest]: return f'"{rest}" is itself a word that reaches the end, so it is the one sentence from here.'
-    if i == 0: return 'Each first word is glued in front of every sentence for what follows it.'
-    return f'Put each fitting word in front of the saved endings. "{rest}" splits into {" and ".join(chr(34) + x + chr(34) for x in got)}.'
+    if i == 0: return 'Put each first word before its endings.'
+    return f'Word first, then its ending: {" and ".join(chr(34) + x + chr(34) for x in got)}.'
 scene(140, 'fast', view=view, start='return visit(0)',
       plan=['Ask: how can the rest be split?', 'Already saved? Reuse it', 'Otherwise join words with later endings', 'Save the list for this rest'],
       intro='Splitting the rest does not depend on earlier words. So solve each rest once and save it.',
@@ -860,6 +875,7 @@ scene(140, 'fast', view=view, start='return visit(0)',
              step('memo[start]=sentences', plan=3, tone=lambda s: 'good' if s.sentences else 'bad',
                   title=lambda s: f'"{rest140(s, s.start)}" has {len(s.sentences)} split' + ('' if len(s.sentences) == 1 else 's'), say=ret140)],
       gap=gap_cuts,
+      facts=lambda s: [('words', 'hidden'), ('memo', count_dd(s.memo, 'saved rest', 'saved rests'), 'alt'), ('sentences', count_dd(s.sentences, 'sentence', 'sentences'), 'alt')],
       outro=lambda s: f'Sentences: {", ".join(chr(34) + x + chr(34) for x in s._result)}. The rest "dog" was asked for twice and searched once.')
 
 # ---------------------------------------------------------------- 174 Dungeon Game
@@ -903,6 +919,7 @@ scene(174, 'brute', view=view,
       intro='Health must stay above zero. A route needs just enough to survive its worst moment. Walk every route.',
       steps=[step('if row==rows-1 and col==cols-1', where=lambda s: s._branch, plan=2, tone=lambda s: 'good' if brute174(s).count('Better') or count174(s) == 1 else 'info',
                   title=lambda s: f'Route {count174(s)} needs ' + str(paths174(s)[count174(s) - 1][2]), say=brute174)],
+      facts=lambda s: [('rows', 'hidden'), ('cols', 'hidden')] + ([('=row', s.row, 'info'), ('=col', s.col, 'info')] if stepping(s) else []),
       outro=lambda s: f'The cheapest route needs {s._result}. The number of routes explodes as the grid grows, and many share the same tails.')
 
 def shown174(s):
@@ -934,6 +951,7 @@ scene(174, 'fast', view=view, start='for row',
       steps=[step('dp[row][col]=max', plan=lambda s: 0 if (s.row, s.col) == (2, 2) else 3 if min(s.dp[s.row + 1][s.col], s.dp[s.row][s.col + 1]) - s.dungeon[s.row][s.col] < 1 else 1,
                   tone='good', title=lambda s: ('Centre' if s.row == s.col == 1 else f'{["Top", "Middle", "Bottom"][s.row]} {["left", "middle", "right"][s.col]}') + f' room: {s.dp[s.row][s.col]}',
                   calc=lambda s: f'max(1, {min(s.dp[s.row + 1][s.col], s.dp[s.row][s.col + 1])} − {"(" + fmt(s.dungeon[s.row][s.col]) + ")" if s.dungeon[s.row][s.col] < 0 else s.dungeon[s.row][s.col]}) = {s.dp[s.row][s.col]}', say=fast174)],
+      facts=lambda s: [('rows', 'hidden'), ('cols', 'hidden'), ('dp', f'{len(s.dp)} × {len(s.dp[0])} values' if s.dp else None, 'alt')],
       outro=lambda s: f'Start with {s._result} health. Each room was solved once from the rooms after it.')
 
 # ---------------------------------------------------------------- 188 Stock IV
@@ -968,7 +986,7 @@ def brute188(s):
     act = price + best188(p, d + 1, left - 1, False) if held else -price + best188(p, d + 1, left, True)
     verb = 'Selling' if held else 'Buying'
     if d == len(p) - 1:
-        return f'Last day with a share: selling earns {price}, waiting earns 0.' if held else f'Buying on the last day can never be sold, so the best is to stay out: 0.'
+        return f'Last day with a share: selling earns {price}, waiting earns 0.' if held else f'A share bought on the last day can never be sold, so it is best to stay out: 0.'
     if act > wait: return f'{verb} at {price} leads to {fmt(act)}, waiting gives {fmt(wait)}. {verb} wins.'
     if act == wait: return f'{verb} at {price} and waiting both lead to {fmt(wait)}.'
     return f'{verb} at {price} leads to {fmt(act)}, but waiting gives {fmt(wait)}. Wait.'
@@ -980,6 +998,7 @@ scene(188, 'brute', view=view,
       intro='At most 2 trades, one share at a time. Every day there are two choices: do nothing, or buy (when free) or sell (when owning). Try both.',
       steps=[step('if holding:return max', where=lambda s: s.holding, plan=2, tone='good', title=title188, say=brute188),
              step('return max(best,-', plan=2, tone='good', title=title188, say=brute188)],
+      facts=lambda s: [('k', s._args['k'], 'info'), ('day', f'{s.day} (d{s.day + 1})' if s.day is not None else None, 'active'), ('best', f'{fmt(s.best)} by waiting' if s.best is not None else None, 'good')],
       outro=lambda s: f'Best profit {s._result}. The tree doubles with every extra day, though only day, trades left and ownership really matter.')
 
 def hist188(p, k=2):
@@ -1033,6 +1052,7 @@ scene(188, 'fast', view=view, start='for price',
              step('sell[transaction]=max', expand=lambda s: ['sell'], plan=2, tone='good',
                   title=lambda s: f'Price {s.price}: {["", "1st", "2nd"][s.transaction]} sale is {s.sell[s.transaction]}',
                   calc=lambda s: f'max(old, {fmt(s.buy[s.transaction])} + {s.price}) = {s.sell[s.transaction]}', say=sell188)],
+      facts=lambda s: [('k', s._args['k'], 'info'), ('buy', count_dd(s.buy), 'alt'), ('sell', count_dd(s.sell), 'alt')],
       outro=lambda s: f'Best profit {s._result}: buy 2, sell 6, buy 1, sell 3. One pass over the prices with four numbers.')
 
 # ---------------------------------------------------------------- 312 Burst Balloons
@@ -1075,7 +1095,7 @@ def keep312(s):
     return len(remaining) > 1 or s._prev._phase == 'start'
 def gap312(s):
     values = [v['value'] for _, v in s._gap]
-    if len(values) == 1: return f'The remaining balloon, {values[0]}, bursts with 1 at both ends. It contributes {values[0]} coins to this total.'
+    if len(values) == 1: return f'The remaining balloon, {values[0]}, bursts with 1 at both ends. It contributes {values[0]} coin{'' if values[0] == 1 else 's'} to this total.'
     return f'The forced final bursts paid {", ".join(map(str, values))} coins respectively, with 1 at both ends each time.'
 
 
@@ -1086,6 +1106,7 @@ scene(312, 'brute', view=view,
                   title=lambda s: f'Row {" ".join(map(str, s._call.args["remaining"]))}: burst {s.value} now',
                   calc=lambda s: f'{s.left} × {s.value} × {s.right} + {coins312(s)[1]} = {sum(coins312(s))}', say=brute312)],
       gap=gap312,
+      facts=lambda s: [('remaining', count_dd(s.remaining, 'balloon', 'balloons'), 'alt'), ('index', 'hidden')] + ([('=right', s.right, 'info')] if stepping(s) else []),
       outro=lambda s: f'Best total {s._result}. The number of orders grows factorially, and bursting first leaves two sides that still affect each other.')
 
 def cells312(s):
@@ -1132,6 +1153,7 @@ scene(312, 'fast', view=view, start='for width',
       steps=[step('dp[left][right]=max', plan=lambda s: 1 if s.right - s.left == 2 else 2, tone=lambda s: 'good' if s.dp[s.left][s.last] + s.dp[s.last][s.right] + s.values[s.left] * s.values[s.last] * s.values[s.right] == s.dp[s.left][s.right] else 'info',
                   title=lambda s: f'Walls {s.left} and {s.right}: {s.values[s.last]} goes last',
                   calc=lambda s: f'{s.dp[s.left][s.last]} + {s.dp[s.last][s.right]} + {s.values[s.left]}×{s.values[s.last]}×{s.values[s.right]} = {s.dp[s.left][s.last] + s.dp[s.last][s.right] + s.values[s.left] * s.values[s.last] * s.values[s.right]}', say=fast312)],
+      facts=lambda s: [('values', 'hidden'), ('dp', f'{len(s.dp)} × {len(s.dp)} values' if s.dp else None, 'alt')] + ([('=last', s.last, 'active')] if stepping(s) else []),
       outro=lambda s: f'{s._result} coins for the whole row. Each gap was solved once from smaller gaps.')
 
 # ---------------------------------------------------------------- 354 Russian Doll Envelopes
@@ -1212,17 +1234,17 @@ def enter403(s):
     if not p: return 'The first jump must be exactly 1.'
     opts = [str(d) for d in (j - 1, j, j + 1) if d > 0]; sizes = ', '.join(opts[:-1]) + ' or ' + opts[-1]
     if not goals: return f'Arrived by {j}, so try {sizes}. No stone is at those distances.'
-    return f'Arrived by {j}, so try {sizes}. Stones in reach: {", ".join(map(str, goals))}.'
+    return f'Arrived by {j}, so try {sizes}. Can reach {" or ".join(map(str, goals))}.'
 def gap403(s):
     sizes = sorted({v['step'] for _, v in s._gap})
-    return f'Also checked: jumps of {", ".join(map(fmt, sizes))}. Those were not forward or found no stone, so no branch opened.'
+    return f'Jump{"s" if len(sizes) > 1 else ""} of {", ".join(map(fmt, sizes))} also checked: not forward, or no stone there.'
 scene(403, 'brute', view=view,
       plan=['Try a jump one shorter, same, or longer', 'Land only on a stone', 'No jump works? Go back', 'Reaching the last stone wins'],
       intro='The first jump is 1. Each later jump is one shorter, equal, or one longer than the last. Try routes one by one.',
       steps=[step('if position==stones[-1]', plan=lambda s: 3 if s._branch else 1 if not s.position else 0, tone=lambda s: 'good' if s._branch else 'move',
                   title=lambda s: 'Last stone reached' if s._branch else f'Land on {s.position}', say=enter403),
              step('return False', expand=lambda s: ['dead'], plan=2, tone='bad', title=lambda s: f'Dead end at {s.position}',
-                  say=lambda s: f'Every jump from {s.position} after {s.jump} has failed. Return to the previous stone and try its next option.')],
+                  say=lambda s: f'No jump works from {s.position} after arriving by {s.jump}. Go back and try another jump.')],
       gap=gap403,
       outro=lambda s: 'The frog can cross. Another route could explore the same stone and jump again; memory prevents that.')
 
@@ -1255,6 +1277,7 @@ scene(403, 'fast', view=view, start='for position',
       steps=[step('jumps[destination].add', plan=2, tone=lambda s: 'info' if s._prev.jumps and s.step in s._prev.jumps[s.destination] else 'good',
                   title=lambda s: f'{s.position} → {s.destination} with jump {s.step}', say=fast403)],
       gap=gap403f,
+      facts=lambda s: [('jumps', f'{sum(map(len, s.jumps.values()))} sizes noted' if s.jumps else None, 'alt')],
       outro=lambda s: f'The last stone, {s._args["stones"][-1]}, has an arriving jump, so the answer is yes. Each stone and jump pair was handled once.')
 
 # ---------------------------------------------------------------- 472 Concatenated Words
@@ -1300,7 +1323,8 @@ scene(472, 'brute', view=view, start='for word',
                   title=lambda s: f'Cut "{s.word[starts472(s)[-2]:s.start]}" from "{s.word}"', say=cut472),
              step('if word and visit(0)', expand=lambda s: ['done'], plan=lambda s: 3 if s.word in s.answer else 2, tone=lambda s: 'good' if s.word in s.answer else 'bad',
                   title=lambda s: f'"{s.word}" ' + ('counts' if s.word in s.answer else 'does not count'), say=whole472)],
-      gap=lambda s: gap_cuts(s, 'usable words here'),
+      gap=lambda s: gap_cuts(s, 'other listed word'),
+      facts=lambda s: [('start', '–' if stepping(s) and s._sub == 'done' else s.start, 'info'), ('answer', count_dd(s.answer, 'word', 'words'), 'alt')],
       outro=lambda s: f'Answer: {", ".join(s._result)}. The same leftover text can be searched repeatedly for one word.')
 
 def view(s):
@@ -1375,7 +1399,7 @@ scene(327, 'brute', view=view, start='for left',
       intro=lambda s: f'Count the contiguous pieces whose sum is from {fmt(s._args["lower"])} to {s._args["upper"]}. Directly: add up every piece.',
       steps=[step('if lower<=total<=upper', plan=2, tone=lambda s: 'good' if s.lower <= s.total <= s.upper else 'bad',
                   title=lambda s: f'Sum of {listing(s.nums[s.left:s.right + 1])}', calc=lambda s: f'sum = {fmt(s.total)}', say=brute327)],
-      facts=lambda s: [('counted', s.count, 'good')],
+      facts=lambda s: [('=lower to upper', f'{fmt(s.lower)} to {fmt(s.upper)}', 'pink')] if stepping(s) else [],
       outro=lambda s: f'{s._result} pieces. Ten sums for four numbers; the count of pieces grows with the square of the length.')
 
 def view(s):
@@ -1415,6 +1439,7 @@ scene(327, 'fast', view=view, start='return visit(prefix)',
                   calc=lambda s: f'{fmt(s.lower)} ≤ later − {"(" + fmt(s.value) + ")" if s.value < 0 else s.value} ≤ {s.upper}', say=count327),
              step('return count,merged', expand=lambda s: ['merge'], plan=3, tone='move', title=lambda s: f'Merge: {s.count} counted in this half', say=merge327)],
       gap=gap_merge,
+      facts=lambda s: [('left', count_dd(s.left), 'alt'), ('right', count_dd(s.right), 'alt'), ('values', 'hidden'), ('mid', 'hidden'), ('a', 'hidden'), ('b', 'hidden')] + ([('=count', s.count, 'good')] if stepping(s) else []) + ([('=low', s.low, 'info'), ('=high', s.high, 'active')] if s._sub == 'count' else [('low', 'hidden'), ('high', 'hidden')]),
       outro=lambda s: f'{s._result} pieces. Within each sorted right half the two borders only move forward, so each level costs linear time.')
 
 # ---------------------------------------------------------------- 493 Reverse Pairs
@@ -1435,7 +1460,6 @@ scene(493, 'brute', view=view, start='for left',
       intro='A reverse pair is an earlier number more than twice a later one. Directly: check every pair.',
       steps=[step('if nums[left]>2*nums[right]', plan=lambda s: 2 if s.nums[s.left] > 2 * s.nums[s.right] else 1, tone=lambda s: 'good' if s.nums[s.left] > 2 * s.nums[s.right] else 'bad',
                   title=lambda s: f'Positions {s.left} and {s.right}', calc=lambda s: f'{s.nums[s.left]} {">" if s.nums[s.left] > 2 * s.nums[s.right] else "≤"} 2 × {s.nums[s.right]}', say=brute493)],
-      facts=lambda s: [('pairs found', s.count, 'good')],
       gap=lambda s: f'Position {len(s.nums) - 1} holds the last number, so there is no later number to compare.',
       outro=lambda s: f'{s._result} reverse pairs after checking all 10. The work grows with the square of the length.')
 
@@ -1470,4 +1494,5 @@ scene(493, 'fast', view=view,
                   title=lambda s: f'Value {s.value}: {s.j} later partner' + ('' if s.j == 1 else 's'), calc=lambda s: f'count + {s.j} = {s.count}', say=count493),
              step('return count,merged', expand=lambda s: ['merge'], plan=3, tone='move', title=lambda s: f'Merge: {s.count} found in this half', say=merge493)],
       gap=lambda s: 'The two halves were merged one value at a time, always taking the smaller front value.',
+      facts=lambda s: [('left', count_dd(s.left), 'alt'), ('right', count_dd(s.right), 'alt'), ('values', 'hidden'), ('mid', 'hidden'), ('a', 'hidden'), ('b', 'hidden')] + ([('=count', s.count, 'good')] if stepping(s) else []) + ([('=value', s.value, 'active'), ('=j', s.j, 'info')] if s._sub == 'count' else [('value', 'hidden'), ('j', 'hidden')]),
       outro=lambda s: f'{s._result} reverse pairs. The border never moves back, so each level of halving costs linear time.')
