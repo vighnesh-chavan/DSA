@@ -103,17 +103,53 @@ class Call:
         return self.__dict__.get('args', {}).get(k)
 
 
+def single_pointer(init, name):
+    """Was this argument a node when the run began, such as a list head?"""
+    return isinstance(init and init[name], Node)
+
+
 def live_variables(s):
     """The code's own variables and what they hold now; containers show their size."""
     single, sized = [], []
     for name, v in s._vars.items():
-        if name.startswith('_') or name == 'answer' or name in s._args or v is None: continue
-        if isinstance(v, (bool, int, float, str)): single.append([name, fmt(v), 'info'])
-        elif isinstance(v, Obj):
-            if v.val is not None: single.append([name, f'node {fmt(v.val)}', 'info'])
+        if name.startswith('_') or name in s._stale or name in ('dr', 'dc') or name == 'answer' and not isinstance(v, (bool, int, float)): continue
+        given = ['input'] if name in s._args else []
+        if given and not isinstance(v, Node) and not (v is None and single_pointer(s._init, name)): continue
+        if v is None: single.append([name, 'None', 'info'] + given); continue
+        if v == '': single.append([name, '""', 'info'])
+        elif isinstance(v, (bool, int, float, str)): single.append([name, fmt(v), 'info'])
+        elif isinstance(v, tuple) and 0 < len(v) < 5 and all(isinstance(x, (bool, int, float, str)) for x in v):
+            single.append([name, '(' + ', '.join(map(fmt, v)) + ')', 'info'])
+        elif isinstance(v, (Node, Obj)):
+            if v.val is not None: single.append([name, f'node {fmt(v.val)}', 'info'] + given)
         elif isinstance(v, (list, dict, set, tuple)):
-            sized.append([name, f'{len(v)} ' + ('entry' if len(v) == 1 else 'entries'), 'alt'])
-    return (sized[:3] + single)[:5]
+            size = f'{len(v)} ' + ('entry' if len(v) == 1 else 'entries')
+            inner = list(v.values() if isinstance(v, dict) else v)
+            if inner and all(isinstance(x, (list, dict, set)) for x in inner):  # e.g. one set per row: show how full they are
+                held = sum(map(len, inner)); size = f'{held} ' + ('value' if held == 1 else 'values') + f' in {len(v)}'
+            sized.append([name, size, 'alt'])
+    return sized + single
+
+
+def value_cards(live, limit=5, always=()):
+    """Choose the same few variables for a whole walkthrough, preferring those that change."""
+    seen = {}
+    for cards in live:
+        for name, value, *_ in cards: seen.setdefault(name, set()).add(value)
+    # An input counts as a variable only when the code moves it, such as a list head used as a pointer.
+    live = [[card[:3] for card in cards if len(seen[card[0]]) > 1 or len(card) == 3 and not card[0].startswith('head')] for cards in live]
+    values = {}
+    for cards in live:
+        for name, value, tone in cards: values.setdefault((tone, name), []).append(value)
+    names = sorted(values, key=lambda k: (k[1] not in always, len(set(values[k])) == 1, k[0] != 'alt', list(values).index(k)))
+    # Variables of different phases may each get a place, as long as no single step shows too many.
+    keep, both = set(), {a: b for pair in (('row', 'col'), ('r', 'c'), ('nr', 'nc')) for a, b in (pair, pair[::-1])}
+    for tone, name in sorted(names, key=lambda k: (k[1] not in always, k[0] != 'alt')):
+        unit = {name, both.get(name, name)}  # half of a cell position says little
+        shown = [[card for card in cards if card[0] in keep | unit] for cards in live if any(card[0] == name for card in cards)]
+        if name in keep or max(map(len, shown)) > limit or max(sum(card[2] == 'alt' for card in cards) for cards in shown) > 3: continue
+        keep |= unit
+    return [[card for card in cards if card[0] in keep] for cards in live]
 
 
 class State:
@@ -127,7 +163,7 @@ class State:
     def __init__(self, vars, **meta):
         self.__dict__['_vars'] = vars
         self.__dict__.update(dict(_args={}, _prev=None, _init=None, _branch=None, _ret=None, _result=None,
-                                  _phase='step', _calls=[], _call=None, _nodes={}, _sub=None, _n=0))
+                                  _phase='step', _stale=frozenset(), _calls=[], _call=None, _nodes={}, _sub=None, _n=0))
         self.__dict__.update(meta)
     def __getattr__(self, k):
         if k.startswith('__'): raise AttributeError(k)
@@ -564,7 +600,44 @@ def trace(id, code, args, sc):
         active[frame, header] = len(passes)
         passes.append((header, values))
 
-    def shot(frame, **meta):
+    # Lines on which each name bound only by a for loop is meaningful, per function.
+    spans = {}
+    for owner in ast.walk(source):
+        if not isinstance(owner, ast.FunctionDef): continue
+        mine, todo = [], list(owner.body)
+        while todo:
+            node = todo.pop(); mine.append(node)
+            if not isinstance(node, (ast.FunctionDef, ast.Lambda, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)): todo += ast.iter_child_nodes(node)
+        params = {a.arg for a in owner.args.args}; within, other = {}, set(params)
+        for node in mine:
+            if isinstance(node, ast.For):
+                for x in ast.walk(node.target):
+                    if isinstance(x, ast.Name): within.setdefault(x.id, []).append((node.lineno, node.end_lineno))
+        targets = {x for node in mine if isinstance(node, ast.For) for x in ast.walk(node.target)}
+        other |= {x.id for x in mine if isinstance(x, ast.Name) and isinstance(x.ctx, ast.Store) and x not in targets}
+        spans[owner.name] = {k: v for k, v in within.items() if k not in other}
+        # A name written and read only inside one loop means nothing once that loop has ended.
+        uses = {}
+        for x in ast.walk(owner):
+            if isinstance(x, ast.Name): uses.setdefault(x.id, []).append(x)
+            elif isinstance(x, (ast.Nonlocal, ast.Global)): params |= set(x.names)
+        blocks = sorted(((n.lineno, n.end_lineno) for n in mine if isinstance(n, (ast.For, ast.While))), key=lambda b: b[1] - b[0])
+        for k, found in uses.items():
+            if k in params or k in spans[owner.name] or not any(isinstance(x.ctx, ast.Store) for x in found): continue
+            home = next((b for b in blocks if all(b[0] <= x.lineno <= b[1] for x in found)), None)
+            if home: spans[owner.name][k] = [home]
+
+    def stale(chainf, line):
+        """Names left over from a finished loop or an outer call, which would mislead as current values."""
+        out = set()
+        for f in reversed(chainf):
+            here = line if f is chainf[0] and line else f.f_lineno
+            for k in (*f.f_code.co_varnames, *f.f_code.co_cellvars): (out.discard if k in f.f_locals else out.add)(k)
+            for k, loops in spans.get(f.f_code.co_name, {}).items():
+                if not any(a <= here <= b for a, b in loops): out.add(k)
+        return out
+
+    def shot(frame, _at=None, **meta):
         w = _world(); chainf, f = [], frame
         while f is not None and f.f_code.co_filename == 'lesson.py': chainf.append(f); f = f.f_back
         v = {}
@@ -574,7 +647,7 @@ def trace(id, code, args, sc):
                 if y is not _SKIP: v[k] = y
         cs = [copy.copy(c) for c in calls]
         cid = info[frame]
-        return State(v, _args=args, _calls=cs, _call=cs[cid], _nodes=w, **meta)
+        return State(v, _args=args, _calls=cs, _call=cs[cid], _nodes=w, _stale=stale(chainf, _at), **meta)
 
     def record(frame, line, rule, snapshot, entered=None):
         # Use the matched statement's line, even when the tracer has already
@@ -614,7 +687,7 @@ def trace(id, code, args, sc):
         elif head.endswith(':'):
             branch = lineno is not None and lineno > line and all(indent[k] > indent[line - 1] for k in range(line, lineno) if norm[k])
         elif frame in tests: branch = tests.pop(frame)
-        sn = shot(frame, _branch=branch, _ret=ret)
+        sn = shot(frame, line, _branch=branch, _ret=ret)
         for r in rs:
             if not r['before']: record(frame, line, r, sn, entered)
 
@@ -768,7 +841,7 @@ def lint(id, kind, data):
         if len(f['say']) > 230: out.append(('E', f'frame {i}: explanation too long ({len(f["say"])})'))
         if not f['say']: out.append(('E', f'frame {i}: no explanation'))
         if 'None' in f['say'] and 'None' not in repr(f['view']) and 'None' in f['title']: out.append(('W', f'frame {i}: text mentions None'))
-        if i and f['view'] == fs[i - 1]['view'] and f.get('facts') == fs[i - 1].get('facts'):
+        if i and f['view'] == fs[i - 1]['view'] and f.get('facts') == fs[i - 1].get('facts') and f.get('live') == fs[i - 1].get('live'):
             out.append(('E' if i < n - 1 else 'W', f'frame {i} ({f["title"]}): nothing visible changed'))
         if 0 < i < n - 1 and f.get('plan') is None: out.append(('E', f'frame {i}: no plan index'))
         if len(f.get('facts', [])) > 5: out.append(('E', f'frame {i}: more than 5 facts'))

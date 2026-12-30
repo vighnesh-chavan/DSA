@@ -27,6 +27,10 @@ def passes(s, start):
     """Variables of the undrawn passes of loops beginning with ``start``."""
     return [v for loop, v in s._gap if loop.startswith(start)]
 
+def inside(name, where):
+    """Only while the loop over ``name`` runs, not when a flag is first set before it."""
+    return lambda s: name not in s._stale and where(s)
+
 def near(p, rows, cols):
     r, c = p
     return [(a, b) for a, b in ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)) if 0 <= a < rows and 0 <= b < cols]
@@ -157,7 +161,7 @@ def gap733(s):
 scene(733, 'brute', view=view733b, start='while changed',
       plan=['Scan every cell of the image', 'Add a cell of the same color that touches the region', 'Scan again until nothing is added', 'Paint the whole region'],
       intro=lambda s: f'Repaint the start cell and everything joined to it, side by side, with the same color {s.original}. The direct way: keep scanning the image and adding cells that touch the region.',
-      steps=[step('selected.add', plan=1, tone='info', where=kind733('add'), title=lambda s: f'Add the cell at {at_cell((s.row, s.col))}',
+      steps=[step('changed=True', plan=1, tone='info', where=inside('row', kind733('add')), title=lambda s: f'Add the cell at {at_cell((s.row, s.col))}',
                   calc=lambda s: f'region size {len(s.selected)}',
                   say=add_say733),
              step('while changed', plan=2, tone=lambda s: 'move' if s._branch else 'good', where=end_pass733,
@@ -165,7 +169,6 @@ scene(733, 'brute', view=view733b, start='while changed',
              step('return image', plan=3, tone='good', before=True, where=kind733('paint'),
                   title=lambda s: f'Paint {len(s.selected)} cells with color {s._args["color"]}',
                   say='Painting is left to the end, so the old color stays readable while the region is being collected.')],
-      facts=lambda s: [('start color', s.original, 'alt'), ('new color', s._args['color'], 'alt'), ('scans finished', pass733(s) if s._kind733 == 'pass' else None, 'info')] if s._phase != 'end' else [],
       gap=gap733,
       routine={'for row,col in selected': 'writes the new color into the collected cells; the Paint step says how many and shows them'},
       outro=lambda s: 'The region is painted. Every scan re-read all cells, including ones settled long ago; a long winding region would need many scans.')
@@ -209,7 +212,6 @@ scene(733, 'fast', view=view733f, start='stack=[',
              step('row,col=stack.pop()', plan=1, tone='info', where=kind733('pop'), title=lambda s: f'Check around {at_cell((s.row, s.col))}', say=pop_say733),
              step('stack.append((r,c))', plan=2, tone='good', where=kind733('paint'), title=lambda s: f'Paint {at_cell((s.r, s.c))}',
                   say=lambda s: f'It had color {s.original} and touches {at_cell((s.row, s.col))}. Painted now, checked later.')],
-      facts=lambda s: [('old color', s.original, 'alt'), ('new color', s._args['color'], 'alt')] if s._phase != 'end' else [],
       routine={'for r,c in ((row-1': 'checking the sides of one popped cell; the Check around step counts all its neighbors'},
       outro='The stack is empty, so the region is complete. Each region cell was taken once and looked at only its four sides.')
 
@@ -217,6 +219,11 @@ scene(733, 'fast', view=view733f, start='stack=[',
 # Left and right look equal at the root, yet node 3 deeper down leans heavily to one side.
 example(110, {'root': [1, 2, 3, 4, 5, None, 6, 7, None, None, None, None, 8]}, False)
 def ht110(n): return 0 if n is None else 1 + max(ht110(n.left), ht110(n.right))
+def measured110(s):
+    """Heights found by the walk the current node needs."""
+    cur = check110(s) if s._phase == 'step' else None
+    side = [] if cur is None else [cur.left] if s._kind110 == 'left' else [cur.left, cur.right]
+    return {i: ht110(s._nodes[i]) for n in side for i in ids_under(n)}
 def walks110(s):
     """How many times each node has been visited by the height function."""
     out = {}
@@ -248,8 +255,8 @@ def view110b(s):
         marks.update({i: 'info' for n in side for i in ids_under(n)})
         marks[cur.id] = 'active' if s._kind110 == 'left' else 'good' if abs(s.left - s.right) <= 1 else 'bad'
     if s._phase == 'end': marks = {i: 'done' if ok else 'bad' for i, ok in judged110(s._prev).items()}
-    return [tree('Under each node: how often height walks visited it', s._init.root, ptr=[('judging', cur, 'active')] if cur else [],
-                 mark=marks, sub={i: f'{n}×' for i, n in walks110(s).items()})]
+    return [tree('Blue: measured for this node, height below', s._init.root, ptr=[('judging', cur, 'active')] if cur else [],
+                 mark=marks, sub=measured110(s))]
 def verdict_say110(s):
     v, a, b = s.node.val, s.left, s.right
     if abs(a - b) > 1: return f'{v} has height {a} on the left and {b} on the right, {abs(a - b)} apart. One such node is enough to fail the whole tree.'
@@ -263,7 +270,6 @@ scene(110, 'brute', view=view110b,
              step('right=height(node.right)', plan=1, tone=lambda s: 'good' if abs(s.left - s.right) <= 1 else 'bad', where=verdict110,
                   title=lambda s: f'Node {s.node.val}: ' + ('balanced here' if abs(s.left - s.right) <= 1 else 'too uneven'),
                   calc=lambda s: f'heights {s.left} and {s.right}', say=verdict_say110)],
-      facts=lambda s: [('height walks', sum(walks110(s).values()), 'alt')],
       outro=lambda s: f'Not balanced. The height walks visited {sum(walks110(s).values())} nodes in a tree of {len(ids_under(s._init.root))}, because lower nodes were measured again for every ancestor.')
 
 def heights110(s):
@@ -335,7 +341,6 @@ scene(112, 'brute', view=view112b,
                   title=lambda s: f'Leaf {s.node.val}: ' + ('the sum matches' if sum(s.path) == s.targetSum else 'wrong sum'),
                   calc=lambda s: f'{plus112(s.path)} = {sum(s.path)}',
                   say=lambda s: f'That is exactly {s.targetSum}, and it ends at a leaf. One such path is enough, so stop searching.' if sum(s.path) == s.targetSum else f'{sum(s.path)} is {"over" if sum(s.path) > s.targetSum else "short of"} {s.targetSum}. Drop {s.node.val} and try the next branch.')],
-      facts=lambda s: [('target', s._args['targetSum'], 'alt')],
       outro='A matching path exists. But every leaf added its whole path again, repeating the sum of the shared upper part.')
 
 def view112f(s):
@@ -368,7 +373,6 @@ scene(112, 'fast', view=view112f,
                   title=lambda s: f'Leaf {s.node.val}: ' + ('nothing left over' if s.remaining == 0 else f'{fmt(s.remaining)} left over'),
                   calc=lambda s: f'{s._call.args["remaining"]} − {s.node.val} = {fmt(s.remaining)}',
                   say=lambda s: 'Nothing is missing and the path ends at a leaf: the answer is yes.' if s.remaining == 0 else (f'This leaf overshoots by {-s.remaining}. Return and try another branch.' if s.remaining < 0 else f'This leaf is {s.remaining} short and there is nowhere further down to go. Return and try another branch.'))],
-      facts=lambda s: [('target', s._args['targetSum'], 'alt')],
       outro='A matching path exists. Each node did one subtraction, and nothing but that single number was carried down.')
 
 # ---------------------------------------------------------------- 226 Invert Binary Tree
@@ -487,7 +491,7 @@ def shape_say572(s):
 scene(572, 'brute', view=view572b,
       plan=['Choose a node of the big tree as the start', 'Compare both trees node by node', 'Any difference: try the next start'],
       intro='A subtree is a node plus everything below it. Try each node as the start and compare node by node.',
-      steps=[step('return a.val==b.val', plan=1, before=True, where=fresh572, calc=lambda s: f'comparison number {compared572(s)}', tone=lambda s: 'info' if s.a.val == s.b.val else 'bad',
+      steps=[step('return a.val==b.val', plan=1, before=True, where=fresh572, tone=lambda s: 'info' if s.a.val == s.b.val else 'bad',
                   title=lambda s: f'{s.a.val} and {s.b.val}: ' + ('same' if s.a.val == s.b.val else 'different'),
                   say=lambda s: cmp_say572(s) if s.a.val == s.b.val else differ_say572(s)),
              step('return a is b', plan=2, before=True, tone='bad', where=lambda s: (s.a is None) != (s.b is None),
@@ -623,7 +627,7 @@ scene(102, 'brute', view=view102b, start='for depth',
              step('level.append(node.val)', plan=1, tone='good', where=kind102('take'), title=lambda s: f'Pick up {s.level[-1]}', say=take_say102),
              step('answer.append(level)', plan=2, tone='info', where=kind102('save'), title=lambda s: f'Level {len(s.answer) - 1} is {fmt(s.answer[-1])}',
                   say=lambda s: f'Left children were walked before right ones, so {listed(s.answer[-1])} {"is" if len(s.answer[-1]) == 1 else "are"} in left-to-right order.')],
-      facts=lambda s: [('node visits', visits102(s), 'alt')],
+      facts=lambda s: [('depth', len(s.answer), 'info')] if s._kind102 == 'take' else [],
       outro=lambda s: f'Three passes made {visits102(s)} node visits for {len(ids_under(s._init.root))} nodes. A tall, thin tree would revisit its top nodes on every single pass.')
 
 def view102f(s):
@@ -698,7 +702,6 @@ scene(235, 'brute', view=view235b,
                   title=lambda s: f'Found target {s._call.args["root"].val}' if is_target235(s) else f'Both sides hit at {s._call.args["root"].val}', say=found_say235),
              step('return left or right', plan=3, tone=lambda s: 'move' if s._ret is not None else 'info', where=tag235('pass'),
                   title=lambda s: f'{s._call.args["root"].val} passes up {s._ret.val}' if s._ret is not None else f'{s._call.args["root"].val} reports nothing', say=pass_say235)],
-      facts=lambda s: [('nodes finished', len(reports235(s)), 'info')] if s._phase != 'end' else [],
       outro=lambda s: f'The answer is {s._result}. All {len(ids_under(s._init.root))} nodes were candidates for the search, because the ordering of the values was never used.')
 
 def parents235(root):
@@ -762,11 +765,12 @@ def groups547(s):
             while len(out) <= group: out.append([])
             if city not in out[group]: out[group].append(city)
     return out
-def graph547(s, active=None, road=None, row=None):
+def graph547(s, active=None, road=None, row=None, done=()):
     marks, under = {}, {}
     for k, cities in enumerate(groups547(s)):
         for c in cities: marks[c] = TINTS547[k]; under[c] = f'group {k + 1}'
     if active is not None: marks[active] = 'active'
+    marks.update({c: 'good' for c in done})
     m = s._args['isConnected']
     cells, shown = {}, [''] * len(m)
     if row is not None:
@@ -796,7 +800,9 @@ def view547b(s):
     road, active = None, None
     if step_ and s._kind547 == 'grow': active = s.city; road = bridge547(s)[::-1]
     if step_ and s._kind547 == 'miss': active = s.city
-    return graph547(s, active=active, road=road, row=active)
+    panels = graph547(s, active=active, road=road, row=active)
+    if step_ and s._kind547 == 'shut': panels[0] = graph547(s, done=s.component)[0]
+    return panels
 scene(547, 'brute', view=view547b,
       plan=['Start a group from any unclaimed city', 'Pull in every city connected to a member', 'Repeat until a pass adds nothing'],
       intro='Cities joined directly or through others form one province. The direct way: start a group and keep sweeping all unclaimed cities, pulling in any that touch the group.',
@@ -804,13 +810,12 @@ scene(547, 'brute', view=view547b,
                   say=lambda s: f'City {s.city} has no direct link to {"city" if len(s.component) == 1 else "cities"} {listed(sorted(s.component))}, the group so far. It stays unclaimed for now.'),
              step('provinces+=1', plan=0, tone='move', where=open_b547, title=lambda s: f'Province {s.provinces} starts at city {min(s.component)}',
                   say=lambda s: f'No earlier group claimed city {min(s.component)}, so it opens a new province.'),
-             step('component.add(city)', plan=1, tone='good', where=grow547, title=lambda s: f'City {s.city} joins province {s.provinces}',
+             step('changed=True', plan=1, tone='good', where=inside('city', grow547), title=lambda s: f'City {s.city} joins province {s.provinces}',
                   calc=lambda s: f'city {s.city} is connected to city {bridge547(s)[1]}',
                   say=lambda s: f'A connection to any one member is enough. City {s.city} now counts as a member too.' if len(s.component) == 2 else f'City {s.city} has no direct link to where the group began. It gets in through city {bridge547(s)[1]}.'),
              step('while changed', plan=2, tone='info', where=shut547, title=lambda s: f'Province {s.provinces} is complete',
                   say=lambda s: f'A full sweep of the {len(s.remaining)} unclaimed cit{"y" if len(s.remaining) == 1 else "ies"} found no link to this group.' if s.remaining else f'No city is left unclaimed, so city {min(s.component)} forms the last province.')],
       gap=lambda s: 'The final sweep ran with no unclaimed cities left to compare.' if passes(s, 'while changed') and not s.remaining else '',
-      facts=lambda s: [('provinces', s.provinces or 0, 'good'), ('unclaimed', len(s.remaining) if s.remaining is not None else None, 'info'), ('group complete', f'province {s.provinces}' if s._kind547 == 'shut' else None)] if s._phase != 'end' else [],
       outro=lambda s: f'{s._result} provinces. Each sweep asked every unclaimed city about every member, including pairs already tried in the last sweep.')
 
 def view547f(s):
@@ -842,14 +847,13 @@ def take_say547(s):
 scene(547, 'fast', view=view547f,
       plan=['An unvisited city opens a new province', 'Read one found city\'s row of links', 'Mark and stack every new neighbor', 'Visited cities are skipped'],
       intro='Count one province each time the scan meets a city nobody has reached, then walk its connections immediately so the whole province is marked at once.',
-      steps=[step('provinces+=1', plan=0, tone='move', where=open_f547, title=lambda s: f'Province {s.provinces} starts at city {s.start}',
+      steps=[step('visited.add(start)', plan=0, tone='move', where=open_f547, title=lambda s: f'Province {s.provinces} starts at city {s.start}',
                   say=lambda s: f'The scan reached city {s.start} and no earlier walk marked it, so it belongs to a province not yet counted.'),
              step('city=stack.pop()', plan=1, tone='info', where=take547, title=lambda s: f'Read the links of city {s.city}', say=take_say547),
              step('stack.append(neighbor)', plan=2, tone='good', where=push547, title=lambda s: f'Reach city {s.neighbor}',
                   say=lambda s: f'Connected to city {s.city} and not seen before. Mark it now, and read its own row later.'),
              step('if start in visited', plan=3, tone='info', where=skip547, title=lambda s: f'Scan reaches city {s.start}: skip',
                   say=lambda s: f'City {s.start} was already marked while walking province {next(k + 1 for k, g in enumerate(groups547(s)) if s.start in g)}, so it adds nothing to the count.')],
-      facts=lambda s: [('provinces', s.provinces or 0, 'good')] if s._phase != 'end' else [],
       routine={'for neighbor,connected in enumerate': 'reading one row of the matrix; the Read the links step shows the row and describes it'},
       outro=lambda s: f'{s._result} provinces. Each city was stacked once and its row read once, with no repeated sweeps.')
 
@@ -927,7 +931,7 @@ scene(113, 'fast', view=lambda s: view113(s, 'Tree (target 22; number below = st
                   calc=lambda s: f'still needed: {fmt(s.remaining)}',
                   say=lambda s: f'At this leaf {s.remaining} is still missing.' if s.remaining > 0 else f'This path overshoots the target by {-s.remaining}.'),
              step('answer.append(path[:])', plan=1, tone='good', where=tag113('save'), title=judge_title113, calc=lambda s: f'still needed: {fmt(s.remaining)}',
-                  say=lambda s: 'Save a copy. The shared list keeps changing, so saving the list itself would lose this answer.' if len(s.answer) == 1 else 'A second exact match. Copy the list again: the two saved paths are independent.'),
+                  say=lambda s: 'Save a copy, because the shared list will keep changing.' if len(s.answer) == 1 else 'A second exact match. Copy the list again: the two saved paths are independent.'),
              step('path.pop()', plan=3, tone='move', where=tag113('back'), title=lambda s: f'Take {s.node.val} back off', say=back_say113)],
       outro=lambda s: f'{len(s._result)} paths. One list was reused for the whole walk, and it was copied only for the matches.')
 
@@ -979,7 +983,6 @@ scene(114, 'brute', view=view114b,
       steps=[step('nodes.append', plan=0, tone='info', where=kind114('save'), title=lambda s: f'Record {s.node.val}', say=save_say114),
              step('node.right=nodes', plan=1, tone='move', where=kind114('link'),
                   title=lambda s: f'Link {s.node.val} to {s.nodes[s.index + 1].val}' if s.index + 1 < len(s.nodes) else f'End the chain at {s.node.val}', say=link_say114)],
-      facts=lambda s: [('nodes saved', len(s.nodes or []), 'info'), ('linked', s.index + 1 if s._kind114 == 'link' else None, 'good')] if s._phase != 'end' else [],
       outro='The tree is now a single chain. It needed a list holding every node, on top of the tree itself.')
 
 def view114f(s):
@@ -1006,6 +1009,9 @@ def move_say114(s):
     was = s._prev.current if s._prev and s._prev.current is not None else s._init.root
     if s._prev and s._prev._kind114 == 'splice': return f'{was.val} is settled: nothing hangs on its left any more. Move down to {s.current.val}.'
     return f'{was.val} has no left child, so it is already in chain shape. Step right to {s.current.val}.'
+def gap114f(s):
+    if passes(s, 'while predecessor.right'): return f'The search for the last node went right from {s.current.left.val} to {s.predecessor.val}.'
+    return 'Node 6 has no left child either. Stepping right from it leaves the tree, so the walk ends.' if s._phase == 'end' else ''
 scene(114, 'fast', view=view114f, start='while current',
       plan=['No left child? Just step right', 'Find the last node of the left subtree', 'Hang the right subtree there, move left side over'],
       intro='In the final order, a node\'s right subtree comes straight after the last node of its left subtree. So hook it on there directly, one node at a time, with no list.',
@@ -1014,7 +1020,7 @@ scene(114, 'fast', view=view114f, start='while current',
              step('current.left=None', plan=2, tone='good', where=kind114('splice'), title=lambda s: f'Splice the left side of {s.current.val} into the chain',
                   say=lambda s: f'The old right subtree now hangs under {s.predecessor.val}. Then the left subtree moves to the right of {s.current.val}, leaving its left empty.'),
              step('current=current.right', plan=0, tone='move', where=step114, title=lambda s: f'Move down to {s.current.val}', say=move_say114)],
-      gap=lambda s: 'Node 6 has no left child either. Stepping right from it leaves the tree, so the walk ends.',
+      gap=gap114f,
       outro='One chain, with no extra list. Every right edge is walked only a few times, so the work grows with the number of nodes.')
 
 # ---------------------------------------------------------------- 399 Evaluate Division
@@ -1164,7 +1170,6 @@ scene(417, 'brute', view=view417b,
       plan=['Pour rain on one cell', 'Follow it downhill or level as far as it goes', 'Keep the cell if both oceans are reached'],
       intro='Rain flows to a neighbor that is not higher. Which cells can send water to both oceans? The direct way: pour water on every cell and see where it can go.',
       steps=[step('if pacific and atlantic', plan=2, tone=lambda s: 'good' if s.pacific and s.atlantic else 'bad', title=title417, calc=lambda s: f'row {s.row}, column {s.col}', say=say417)],
-      facts=lambda s: [('cells kept', len(s.answer or []) + (s._phase == 'step' and bool(s.pacific and s.atlantic) and [s.row, s.col] not in s.answer), 'good')],
       routine={'while stack': 'one flood from one start cell; the step shows every cell it wet', 'for nr,nc in': 'the four sides inside that flood; the step shows the finished flood'},
       outro=lambda s: f'{len(s._result)} cells drain both ways. One search per cell walked the same downhill routes over and over.')
 
@@ -1253,7 +1258,6 @@ scene(695, 'brute', view=view695b,
       intro='An island is land joined side by side; its area is the number of cells. The direct way: from every land cell, explore its island and count.',
       steps=[step('best=max', plan=2, tone=lambda s: 'good' if s.best > ((s._prev.best or 0) if s._prev else 0) else 'bad', where=flood695,
                   title=lambda s: f'From row {s.row}, column {s.col}: area {len(s.seen)}', say=say695b)],
-      facts=lambda s: [('largest', s.best, 'good')],
       gap=gap695b,
       routine={'while stack': 'one flood from one start cell; the step shows the whole island', 'for nr,nc in': 'the four sides inside that flood; the step shows the finished island'},
       outro=lambda s: f'The largest area is {s._result}. An island of size k was flooded k times, once from each of its cells.')
@@ -1305,7 +1309,6 @@ scene(695, 'fast', view=view695f, start='for row',
              step('best=max', plan=2, tone=lambda s: 'good' if s.area > (s._prev.best or 0) else 'bad', where=tag695('size'), title=lambda s: f'Island measured: area {s.area}', say=done_say695),
              step('if grid[row][col]!=1', plan=0, tone='info', where=skip695, title=lambda s: f'Row {s.row}, column {s.col} is already counted',
                   say='The scan meets land that a flood has marked, and passes over it at once. The same happens for every later counted cell.')],
-      facts=lambda s: [('this island', s.area if s._phase == 'step' and s._kind695 != 'skip' else None, 'info'), ('largest', s.best, 'good')],
       gap=gap695f,
       outro=lambda s: f'The largest area is {s._result}. Every cell was flooded at most once.')
 
@@ -1350,10 +1353,9 @@ scene(721, 'brute', view=view721b,
       plan=['Compare two groups\' email sets', 'Shared email: merge them and restart', 'Stop when no pair overlaps'],
       intro='Accounts belong to one person if they share an email, directly or through a chain. A shared name alone means nothing. The direct way: compare groups pair by pair.',
       steps=[step('if groups[left][1]&groups[right][1]', plan=0, tone='bad', where=miss721, title=lambda s: f'Groups {s.left + 1} and {s.right + 1}: no overlap', say=miss_say721),
-             step('groups.pop(right)', plan=1, tone='good', where=tag721('merge'), title=lambda s: f'Groups {s.left + 1} and {s.right + 1} overlap: merge', say=merge_say721),
+             step('changed=True', plan=1, tone='good', where=inside('right', tag721('merge')), title=lambda s: f'Groups {s.left + 1} and {s.right + 1} overlap: merge', say=merge_say721),
              step('while changed', plan=2, tone='good', where=lambda s: s.right is not None and quiet721(s), title='A full pass found no overlap', say='Every pair has been compared and none shares an email. The groups are final.')],
       gap=lambda s: 'The last group has no later group left to compare with.' if passes(s, 'for left in range(len(groups))') else '',
-      facts=lambda s: [('groups', len(s.groups) if s.groups is not None else len(s._args['accounts']), 'info')] if s._phase != 'end' else [],
       outro='Three people remain. Each merge restarted the pairwise comparisons, so the same unrelated pairs were tested again and again.')
 
 def root721(parent, i):
@@ -1392,7 +1394,6 @@ scene(721, 'fast', view=view721f,
                   calc=lambda s: f'accounts {s.index} and {s.owner[s.email]} are one person', say=join_say721),
              step('return sorted', plan=2, tone='good', before=True, where=tag721('collect'), title='Gather the emails by leader',
                   say=lambda s: f'Ask each email\'s account for its leader. {len(s.groups)} leaders remain, so there are {len(s.groups)} people, with their emails sorted.')],
-      facts=lambda s: [('emails seen', len(s.owner or {}), 'info')] if s._phase != 'end' else [],
       routine={'for email,index in owner': 'building the map of leader to emails; the Gather step describes it as a whole', 'while parent[index]': 'following arrows up to a leader inside that gathering'},
       outro='Each listed email was read once and each join moved one arrow. No pair of accounts was ever compared directly.')
 
@@ -1443,11 +1444,10 @@ def gap1091b(s):
 scene(1091, 'brute', view=view1091b, start='changed=True',
       plan=['Give the start 1, the rest unknown', 'Lower any cell using one of its 8 neighbors', 'Sweep again until nothing changes'],
       intro='Find the fewest cells on a path from top left to bottom right, stepping in any of 8 directions on open cells. The direct way: keep improving every cell until stable.',
-      steps=[step('distance[row][col]=distance', plan=1, tone='info', where=set1091, title=lambda s: f'({s.row}, {s.col}) can be reached in {s.distance[s.row][s.col]}',
+      steps=[step('changed=True', plan=1, tone='info', where=inside('row', set1091), title=lambda s: f'({s.row}, {s.col}) can be reached in {s.distance[s.row][s.col]}',
                   calc=lambda s: f'{s.distance[s.r][s.c]} + 1 = {s.distance[s.row][s.col]}', say=set_say1091),
              step('while changed', plan=2, tone=lambda s: 'move' if s._branch else 'good', where=sweep1091,
                   title=lambda s: f'Sweep {sweeps1091(s) + 1} is over', say=sweep_say1091)],
-      facts=lambda s: [('sweeps done', sweeps1091(s) + (s._kind1091 == 'sweep'), 'info')] if s._phase != 'end' else [],
       gap=gap1091b,
       outro=lambda s: f'The shortest path has {s._result} cells. Every sweep re-examined all cells and all their neighbors, mostly without changing anything.')
 
@@ -1477,6 +1477,10 @@ def tag1091(kind):
         s.__dict__['_kind1091'] = kind
         return True
     return where
+def pop1091(s):
+    if s.row == s.col == s.n - 1: return False
+    s.__dict__['_kind1091'] = 'pop'
+    return True
 def pop_say1091(s):
     opens = eight1091((s.row, s.col), s.grid)
     fresh = [q for q in opens if q not in s.visited]
@@ -1490,11 +1494,11 @@ def gap1091f(s):
 scene(1091, 'fast', view=view1091f, start='while queue',
       plan=['Take the nearest waiting cell', 'Queue each new open neighbor, one step further', 'The first arrival at the exit is shortest'],
       intro='Every step costs the same, so explore in rings: all cells 2 long, then all cells 3 long. A queue does exactly that, and the first time a cell is found is its best.',
-      steps=[step('row,col,distance=queue.popleft()', plan=0, tone='move', where=tag1091('pop'), title=lambda s: f'Take ({s.row}, {s.col}), path length {s.distance}', say=pop_say1091),
+      steps=[step('row,col,distance=queue.popleft()', plan=0, tone='move', where=pop1091, title=lambda s: f'Take ({s.row}, {s.col}), path length {s.distance}', say=pop_say1091),
              step('queue.append((r,c', plan=1, tone='info', where=tag1091('add'), title=lambda s: f'Find ({s.r}, {s.c}) at {s.distance + 1}',
                   say=lambda s: f'Reached from ({s.row}, {s.col}). Mark it now, so that a longer route found later can never add it again.' if len(s.visited) == 2 else f'One step beyond ({s.row}, {s.col}), so its path is {s.distance + 1} long. It waits behind every nearer cell.'),
              step('return distance', plan=2, tone='good', before=True, where=tag1091('exit'), title=lambda s: f'The exit comes off the queue at {s.distance}',
-                  say='Cells leave the queue in order of distance, so no shorter path to the exit can still be waiting.')],
+                  say=lambda s: f'({s.row}, {s.col}) is the exit, so stop. Cells leave the queue in order of distance: no shorter path can still be waiting.')],
       gap=gap1091f,
       outro=lambda s: f'The shortest path has {s._result} cells. Each open cell entered the queue once.')
 
@@ -1544,7 +1548,6 @@ scene(1631, 'brute', view=view1631b,
              step('if effort>=best', plan=1, tone='bad', where=cut1631, title=lambda s: f'Drop: effort {s.effort}, best is {s.best}', calc=lambda s: 'height changes ' + ', '.join(map(str, climbs1631(s))), say=cut_say1631),
              step('best=effort', plan=2, tone='good', where=arrive1631, title=lambda s: f'Reached the exit with effort {s.effort}', calc=lambda s: f'largest of {", ".join(map(str, climbs1631(s)))} is {s.effort}',
                   say=lambda s: f'The first complete path sets a bar of {s.effort}. Later routes must do strictly better.' if s._prev is None or (s._prev.best or float("inf")) == float("inf") else f'This route beats the previous best of {s._prev.best}.')],
-      facts=lambda s: [('best effort', s.best if s.best != float('inf') else 'none yet', 'good')] if s._phase != 'end' else [],
       gap=gap1631b,
       outro=lambda s: f'The smallest effort is {s._result}. The number of routes grows explosively with the grid, even with early dropping.')
 
@@ -1580,7 +1583,7 @@ def pop_say1631(s):
 def push_say1631(s):
     a, b = s.heights[s.row][s.col], s.heights[s.r][s.c]
     old = s._prev.distance[s.r][s.c] if s._prev and s._prev.distance else float('inf')
-    why = f'The route so far needs {s.effort} and this step changes height by {abs(a - b)}; the larger one counts.'
+    why = f'Route so far: {s.effort}. This step: {abs(a - b)}. The larger counts.'
     return why + (f' That beats the old {old}.' if old != float('inf') else '')
 scene(1631, 'fast', view=view1631f, start='while heap',
       plan=['Take the waiting cell with the least effort', 'Give neighbors the larger of effort, step', 'The exit, when taken, is optimal'],
@@ -1803,7 +1806,7 @@ def pop_say815(s):
 
 def gap815b(s):
     old = [v['neighbor'] for v in passes(s, 'for neighbor')]
-    return f'Bus {listed(old)} also connects here, but was already found, so it is not queued again.'
+    return f'{"Buses" if len(old) > 1 else "Bus"} {listed(old)} had already been found, so it is not queued again.' if old else 'Bus 3 is the last one, so no later bus is left to compare it with.' if s._kind815 == 'start' else ''
 def gap815f(s):
     out = []
     if passes(s, 'for bus,route'): out.append('First, the index was built from every stop of every bus.')
@@ -1932,10 +1935,10 @@ scene(827, 'brute', view=view827b,
              step('answer=largest()', plan=0, tone='move', where=trial827, title=lambda s: f'Without any change the best is {s.answer}',
                   say='This is the value to beat. Now try each water cell in turn.'),
              step('answer=max', plan=2, tone='good', where=trial827, title=lambda s: f'Trial ({flipped827(s)[0]}, {flipped827(s)[1]}) is done', say=trial_say827)],
-      facts=lambda s: [('best over trials', s.answer, 'good')] if s._phase == 'step' and s.answer is not None else [],
       routine={'while stack': 'one flood of one island; the step shows the whole island', 'for nr,nc in': 'the four sides inside that flood; the step shows the finished island'},
       gap=lambda s: 'Also scanned, not drawn: cells that start nothing. Islands skip water and counted cells; trials skip land.',
-      outro=lambda s: f'Filling (1, 1) gives {s._result}. Every trial flooded the whole grid again, although only one cell had changed.')
+      outro=lambda s: f'Filling (1, 1) gives {s._result}. Every trial flooded the whole grid again, although only one cell had changed.',
+      facts=lambda s: [('answer', s.answer, 'info')])
 
 def touching827(s):
     return sorted({s.labels[r][c] for r, c in near((s.row, s.col), len(s.grid), len(s.grid)) if s.labels[r][c]})
@@ -1985,7 +1988,7 @@ scene(827, 'fast', view=view827f,
                   say='The largest existing island is the value to beat. Now price each water cell.'),
              step('best=max(best,1+sum', plan=2, tone='good', where=tag827('try'), title=lambda s: f'Water cell ({s.row}, {s.col}): {1 + sum(s.areas[i] for i in touching827(s))} cells',
                   calc=sum827, say=try_say827)],
-      facts=lambda s: [('best', s.best, 'good')] if s._phase == 'step' and s.best is not None else [],
       routine={'while stack': 'numbering one island; the step shows every cell stamped', 'for nr,nc in': 'the four sides inside that flood; the step shows the finished island'},
       gap=lambda s: 'Also scanned: cells that start nothing. Numbering skips water and numbered cells; pricing skips land.',
-      outro=lambda s: f'Filling (1, 1) gives {s._result}. Each land cell was flooded once, and each water cell only looked at its four neighbors.')
+      outro=lambda s: f'Filling (1, 1) gives {s._result}. Each land cell was flooded once, and each water cell only looked at its four neighbors.',
+      facts=lambda s: [(k, s[k], 'info') for k in ('best', 'row', 'col')])

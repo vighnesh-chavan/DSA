@@ -37,8 +37,16 @@ RESULT_NOTES = {
 }
 
 
+# Groups where every lesson is reviewed: cards come from live variables and every breakdown is authored.
+REVIEWED_GROUPS = {'a_b', 'b_b', 'c_b'}
+
+
+def group_of(row):
+    return f"{row['sheet'][0]}_{row['group'][-1]}".lower()
+
+
 def breakdown_for(row, kind):
-    if row['id'] not in AUXILIARY_SPACE:
+    group = group_of(row)
+    if row['id'] not in AUXILIARY_SPACE and group not in REVIEWED_GROUPS:
         return None
-    group = f"{row['sheet'][0].lower()}_{row['group'][-1].lower()}"
     return import_module(f'breakdowns_{group}').BREAKDOWNS[row['id'], kind]

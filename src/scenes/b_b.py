@@ -42,7 +42,6 @@ scene(21, 'brute', view=view, start='nodes=[]',
                                  f'{s.nodes[2].val} is followed by {s.nodes[3].val}, taken from list 2.',
                                  f'{s.nodes[3].val} leads to {s.nodes[4].val}, the next value in the pile.',
                                  f'The last link joins the two nodes holding {s.nodes[5].val}.'][s.index])],
-      facts=lambda s: [('nodes collected', len(s.nodes or []), 'info')],
       outro='The chain is sorted. Sorting cost n log n comparisons for n nodes and needed a second list of references, although both inputs arrived sorted.')
 
 def parts21(s):
@@ -76,7 +75,6 @@ scene(21, 'fast', view=view, start='while list1 and list2',
                   calc=lambda s: f'fronts: {s.tail.val} and {(s.list2 if from1(s) else s.list1).val}', say=say21),
              step('tail.next=list1 or list2', plan=2, tone='good', title='One list is empty: attach the rest',
                   say=lambda s: f'The rest of {"list 1" if s.list1 else "list 2"} is already sorted and no smaller than {s.tail.val}. One arrow adds all of it.')],
-      facts=lambda s: [('merged nodes', chain(s.dummy).index(s.tail) if s.tail is not None and s._phase == 'step' and s.list1 and s.list2 else None, 'good')],
       outro='Every node was looked at once and no node was copied: only arrows changed. That is n + m steps with constant extra space.')
 
 # ---------------------------------------------------------------- 704 Binary Search
@@ -151,7 +149,6 @@ scene(160, 'brute', view=view, start='a=headA',
       steps=[step('if a is b', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: 'The same node: found the join' if s._branch else f'{s.a.val} and {s.b.val} are not the same node',
                   say=say160)],
-      facts=lambda s: [('comparisons', (chain(s._init.headA).index(s.a) * len(chain(s._init.headB)) + chain(s._init.headB).index(s.b) + 1) if s.a is not None and s.b is not None else None, 'info')],
       outro=lambda s: f'The join is the node holding {s._result}. B was walked again for every node of A, so the work is about n × m.')
 
 def view(s):
@@ -189,7 +186,6 @@ scene(160, 'fast', view=view, start='while a is not b',
                   tone=lambda s: 'good' if s.a == s.b else 'move',
                   title=lambda s: 'a and b meet' if s.a == s.b else 'a switches to list B' if s._prev.a is None else 'b switches to list A' if s._prev.b is None else f'Step: a → {name160(s.a)}, b → {name160(s.b)}',
                   say=say160f)],
-      facts=lambda s: [('steps each', s._n if s._phase == 'step' else None, 'info'), ('length of A', len(chain(s._init.headA))), ('length of B', len(chain(s._init.headB)))],
       outro=lambda s: f'They met on the node holding {s._result}. Each walked at most both lists once: n + m steps, and no extra memory.')
 
 # ---------------------------------------------------------------- 234 Palindrome Linked List
@@ -211,7 +207,6 @@ scene(234, 'brute', view=view, start='values=[]',
                   tone='good', title=lambda s: f'Outer pair {s._sub + 1}: {s.values[s._sub]} and {s.values[-1 - s._sub]}',
                   calc=lambda s: f'{s.values[s._sub]} = {s.values[-1 - s._sub]}',
                   say=lambda s: ['The first and last values agree.', 'One step in from both ends: they agree too.', 'The two middle values agree, so every mirror pair matches.'][s._sub])],
-      facts=lambda s: [('values copied', len(s.values or []), 'info')],
       outro=lambda s: f'Every mirror pair matched, so the answer is {s._result}. It took an extra array as long as the list.')
 
 def restore234(s):
@@ -287,7 +282,6 @@ scene(24, 'brute', view=view, start='nodes=[]',
                   title=lambda s: f'Link {s.nodes[s.index].val} → {s.nodes[s.index + 1].val}',
                   say=lambda s: ['The array order is now written into the arrows, starting with the new head.', 'This arrow closes the first pair and leads to the second.',
                                  'Inside the second pair the arrow now runs backwards.', 'The leftover node follows the second pair.'][s.index])],
-      facts=lambda s: [('nodes saved', len(s.nodes or []), 'info')],
       outro='The pairs are swapped. It worked, but it stored a reference to every node, when each swap only ever involves two nodes and the one before them.')
 
 def layout24(s):
@@ -415,7 +409,6 @@ scene(2, 'brute', view=view, start='def number',
                   calc=lambda s: f'{sums2(s)[0]} + {sums2(s)[1]} = {s.total}', say='The addition is one operation here. It only works if the whole number fits in one integer, which long lists can break in many languages.'),
              step('tail=tail.next', plan=2, tone='good', where=lambda s: s.tail != s.dummy, title=lambda s: f'Append digit {s.tail.val}',
                   say=lambda s: ['The result is also stored ones digit first, so read the sum from its right end.', 'Next is the tens digit of the sum.', 'The hundreds digit follows.', 'Then the thousands digit.', 'The leading digit of the sum goes last, at the tail.'][len(chain(s.dummy)) - 2])],
-      facts=lambda s: [('number 1', sums2(s)[0] if len(sums2(s)) > 0 else None, 'info'), ('number 2', sums2(s)[1] if len(sums2(s)) > 1 else None, 'alt'), ('sum', sum(sums2(s)) if s.dummy is not None else None, 'good')],
       outro='The result list reads the sum backwards. The detour through big integers is unnecessary: the digits already arrive in the order we add by hand.')
 
 def col2(s): return len(chain(s.dummy)) - 2
@@ -441,7 +434,6 @@ scene(2, 'fast', view=view, start='while l1 or',
       intro='Ones digits come first, which is exactly the order of addition by hand. Add one column at a time and keep only a carry.',
       steps=[step('l2=l2.next if l2', plan=2, tone='good', title=lambda s: f'Column {col2(s) + 1}: write {s.digit}',
                   calc=lambda s: f'{s.digit1} + {s.digit2} + carry {carried2(s)} = {s.total}', say=say2f)],
-      facts=lambda s: [('carry to next column', s.carry if s._phase == 'step' else None, 'alt')],
       outro='One pass over the longer list, plus at most one extra node. The numbers never had to fit in an integer.')
 
 # ---------------------------------------------------------------- 142 Linked List Cycle II
@@ -464,7 +456,6 @@ scene(142, 'brute', view=view, start='while head',
                                  'Still new.', 'Still new.', 'The last node in this layout. Its arrow goes back, not to None.'][len(s.seen) - 1]),
              step('if head in seen', plan=2, tone='good', where=lambda s: s._branch, title=lambda s: f'Node {fmt(s.head.val)} was seen before',
                   say='This is the first repeat. Every earlier node was visited once, so the loop must be entered exactly here.')],
-      facts=lambda s: [('nodes remembered', len(s.seen or []), 'info')],
       outro=lambda s: f'The loop starts at position {s._result}. It took memory for every node; two pointers can find the same node with none.')
 
 def view(s):
@@ -639,7 +630,7 @@ scene(148, 'fast', view=view, start='def merge',
       steps=[step('slow.next=None', plan=0, tone='move', title=lambda s: f'Split {vals148(s.head)} | {vals148(s.right)}', say=say148s),
              step('tail=tail.next', plan=2, tone='move', title=lambda s: f'Merging: take {s.tail.val}', say=say148w),
              step('return dummy.next', plan=2, tone='good', title=lambda s: f'Merge {vals148(s._call.args["left"])} with {vals148(s._call.args["right"])}', say=say148m)],
-      gap=lambda s: 'slow moved along one node at a time, fast two, until fast ran out: slow marks the middle.',
+      gap=lambda s: 'slow moved one node at a time and fast two, so slow marks the middle.',
       outro='Halving gives about log n levels, and each level merges all n nodes: n log n time with no array of nodes.')
 
 # ---------------------------------------------------------------- 150 Evaluate Reverse Polish Notation
@@ -668,7 +659,6 @@ scene(150, 'brute', view=view, start='work=tokens[:]',
              step('work[index-2:index+1]=', plan=2, tone='move', title=lambda s: f'Replace three tokens with {fmt(s.value)}', calc=calc150,
                   say=lambda s: 'Only the result is left, so this is the answer.' if len(s.work) == 1 else f'The expression is now {len(s.work)} tokens. ' + ('Start scanning from the front again.' if len(s.work) > 3 else 'One operation remains.'))],
       gap=lambda s: 'The scan first passes ' + ', '.join(v['operator'] for _, v in s._gap) + ': numbers, not operators.',
-      facts=lambda s: [('tokens left', len(s.work or s.tokens), 'info')],
       outro='Correct, but every operation rescanned from the start and shifted the array. A stack handles each token once.')
 
 L150 = 'Tokens, read left to right'
@@ -706,7 +696,6 @@ scene(162, 'brute', view=view, start='for index',
                   title=lambda s: f'{s.number} is a peak' if s._branch else f'{s.number} is not a peak',
                   say=lambda s: f'Higher than {s.left} on the left and {s.right} on the right.' if s._branch else
                       (f'Its right neighbour {s.right} is higher.' if s.index == 0 else f'The climb continues: {s.right} is higher than {s.number}.'))],
-      facts=lambda s: [('positions checked', None if s.index is None else s.index + 1, 'info')],
       outro=lambda s: f'Position {s._result} is a peak. The scan climbed the whole slope one step at a time, checking {s._result + 1} positions.')
 
 LP162 = 'Faded bars are ruled out; a peak is among the rest'
@@ -727,7 +716,6 @@ scene(162, 'fast', view=view, start='while left<right',
                   say=lambda s: f'From {s.nums[s.mid + 1]} the ground either keeps rising to the end or turns down. Both give a peak on the right, so drop mid and the left.'),
              step('right=mid', plan=2, tone='move', title=lambda s: 'Downhill: keep mid, go left', calc=lambda s: f'{s.nums[s.mid]} > {s.nums[s.mid + 1]}',
                   say=lambda s: 'Only two values were left and the left one is higher, so it is the peak.' if s.left == s.right else f'{s.nums[s.mid]} is higher than what follows. Either it is the peak or one lies further left.')],
-      facts=lambda s: [('positions in play', s.right - s.left + 1 if s.left is not None else None, 'info')],
       outro=lambda s: f'One position is left, so it is a peak: {s.nums[s._result]} at position {s._result}. Each comparison halved the range.')
 
 # ---------------------------------------------------------------- 287 Find the Duplicate Number
@@ -746,9 +734,8 @@ scene(287, 'brute', view=view, start='for left',
       steps=[step('if nums[left]==nums[right]', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'{s.nums[s.left]} and {s.nums[s.right]}: ' + ('the same' if s._branch else 'different'),
                   say=lambda s: f'Positions {s.left} and {s.right} hold the same value, so it is the repeated one.' if s._branch else
-                      (f'Now fix the {s.nums[s.left]} at position {s.left} and look only to its right.' if s.right == s.left + 1 else
+                      (f'Fix the {s.nums[s.left]} at position {s.left} and look only to its right.' if s.right == s.left + 1 else
                        f'No match at position {s.right}.' + (f' That was the last partner: {s.nums[s.left]} occurs only once.' if s.right == len(s.nums) - 1 else '')))],
-      facts=lambda s: [('pairs compared', None if s.right is None else s.left * len(s.nums) - s.left * (s.left + 1) // 2 + s.right - s.left, 'info')],
       outro=lambda s: f'The repeated value is {s._result}. In the worst case every pair is compared, about n² ÷ 2 of them.')
 
 POS287 = {0: (0, .9), 2: (.16, .45), 5: (.32, .9), 1: (.48, .45), 3: (.64, .9), 6: (.99, .9), 4: (.8, .1)}  # zigzag keeps arrows visible on a phone
@@ -849,7 +836,6 @@ scene(1011, 'brute', view=view, start='for capacity',
       steps=[step('load+=weight', plan=1, tone='info', where=loading(lambda s: s.capacity == max(s.weights)), title=lambda s: f'Capacity {s.capacity}: package {s.weight}', say=say_load1011),
              step('if needed<=days', where=verdict, plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'Capacity {s.capacity}: {s.needed} days', calc=lambda s: loads1011(s, s.capacity), say=say1011)],
-      facts=lambda s: [('days used', s.needed, 'info'), ('days allowed', s.days, 'alt')],
       outro=lambda s: f'The answer is {s._result}. Every capacity from the heaviest package upward meant another full pass over the packages.')
 
 def view(s):
@@ -874,7 +860,6 @@ scene(1011, 'fast', view=view, start='while left<right',
                   say=lambda s: f'Every capacity above {s.capacity} also works, but none of them is the smallest.' if s.left < s.right else f'Only {s.left} remains in the range, so it is the smallest that works.'),
              step('left=capacity+1', plan=2, tone='move', title=lambda s: f'Discard {s.capacity} and everything below', calc=lambda s: f'capacities {s.left} to {s.right}' if s.left < s.right else f'only {s.left} is left',
                   say=lambda s: f'A ship smaller than {s.capacity} would need at least as many days, so all of those fail too.' if s.left < s.right else f'Only {s.left} remains, and the range always kept a working capacity, so this is the answer.')],
-      facts=lambda s: [('days allowed', s.days, 'alt'), ('still possible', s.right - s.left + 1 if s.left is not None else None, 'info')],
       outro=lambda s: f'The answer is {s._result}. A handful of loading passes instead of one per capacity.')
 
 # ---------------------------------------------------------------- 17 Letter Combinations
@@ -915,7 +900,6 @@ scene(17, 'fast', view=view, start='backtrack(0)',
                       (f'Swap only the last letter: "{s.answer[-1][-1]}" replaces "{s.answer[-2][-1]}".' if s.answer[-1][0] == s.answer[-2][0] else f'The first recorded string under "{s.answer[-1][0]}".')),
              step('path.pop()', plan=3, tone='move', where=lambda s: s.index == 0 and len(s.path) == 0 and s.char != s.letters[s.digits[0]][-1],
                   title=lambda s: f'Undo "{s.char}"', say=lambda s: f'Everything starting with "{s.char}" has been recorded. Back at the top, try the next letter.')],
-      facts=lambda s: [('current string', f'"{"".join(s.path or [])}"', 'active'), ('recorded', len(s.answer or []), 'good')],
       outro=lambda s: f'{len(s._result)} combinations. The extra memory is just the current path, one letter per digit.')
 
 # ---------------------------------------------------------------- 39 Combination Sum
@@ -1073,7 +1057,7 @@ def say_bloom1482(s):
     i, b, d, run, k = item_of(s), s.bloom, s.day, s.consecutive, s.k
     if b > d and i and s.bloomDay[i - 1] > d: return f'Flower {i + 1} waits until day {b}: a closed neighbour follows a closed one, and the run stays 0.'
     if b > d: return f'Flower {i + 1} opens on day {b}, after day {d}. It is closed, so the run of neighbours drops to 0.'
-    if s._branch: return f'Flower {i + 1} is open and makes {k} in a row: one bouquet, and the run starts again from 0.'
+    if run == 0: return f'Flower {i + 1} is open and makes {k} in a row: one bouquet, and the run starts again from 0.'
     return f'Flower {i + 1} opened on day {b}, so it is open. The run is now {run} of {k}.'
 def gap1482(s):
     d = s.day
@@ -1092,10 +1076,10 @@ scene(1482, 'brute', view=view, start='for day',
       plan=['Check each bloom day in increasing order', 'Count runs of adjacent open flowers', 'The first day with enough bouquets wins'],
       intro=lambda s: f'Make {s.m} bouquets, each from {s.k} neighbouring open flowers, as early as possible. Only days when something opens matter; try them in order.',
       gap=gap1482,
-      steps=[step('if consecutive==k', plan=1, tone='info', where=loading(lambda s: s.day == min(s.bloomDay)), title=lambda s: f'Day {s.day}: check flower {item_of(s) + 1}', say=say_bloom1482),
+      steps=[step('consecutive=0', plan=1, tone='good', where=loading(lambda s: s.day == min(s.bloomDay)), title=lambda s: f'Day {s.day}: check flower {item_of(s) + 1}', say=say_bloom1482),
+             step('if consecutive==k', plan=1, tone='info', where=loading(lambda s: not s._branch and (lambda s: s.day == min(s.bloomDay))(s)), title=lambda s: f'Day {s.day}: check flower {item_of(s) + 1}', say=say_bloom1482),
              step('if bouquets>=m', where=verdict, plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'Day {s.day}: {made1482(s, s.day)}', say=say1482)],
-      facts=lambda s: [('bouquets needed', s.m, 'alt'), ('flowers in each', s.k, 'alt')],
       outro=lambda s: f'Day {s._result} is the answer. Each candidate day meant another walk along the whole row.')
 
 def view(s):
@@ -1110,14 +1094,14 @@ scene(1482, 'fast', view=view, start='while left<right',
       plan=['Pick the middle day', 'Count the bouquets possible on it', 'Enough: look earlier. Too few: look later'],
       intro='Flowers only ever open, never close. So once a day is good, every later day is good too, and binary search can find the first good day.',
       gap=gap1482,
-      steps=[step('if consecutive==k', plan=1, tone='info', where=loading(lambda s: s.day == (min(s.bloomDay) + max(s.bloomDay)) // 2), title=lambda s: f'Day {s.day}: check flower {item_of(s) + 1}', say=say_bloom1482),
+      steps=[step('consecutive=0', plan=1, tone='good', where=loading(lambda s: s.day == (min(s.bloomDay) + max(s.bloomDay)) // 2), title=lambda s: f'Day {s.day}: check flower {item_of(s) + 1}', say=say_bloom1482),
+             step('if consecutive==k', plan=1, tone='info', where=loading(lambda s: not s._branch and (lambda s: s.day == (min(s.bloomDay) + max(s.bloomDay)) // 2)(s)), title=lambda s: f'Day {s.day}: check flower {item_of(s) + 1}', say=say_bloom1482),
              step('if bouquets>=m', where=verdict, plan=1, tone=lambda s: 'good' if s._branch else 'bad', title=lambda s: f'Day {s.day}: {made1482(s, s.day)}',
                   say=lambda s: f'At least {s.m}, so day {s.day} is good enough. An earlier day may be too.' if s._branch else f'Fewer than {s.m}. With {open1482(s, s.day)} flowers open, day {s.day} is too early.'),
              step('right=day', plan=2, tone='info', title=lambda s: f'Keep day {s.day} and earlier', calc=lambda s: f'days {s.left} to {s.right}' if s.left < s.right else f'only {s.left} is left',
                   say=lambda s: f'Later days work as well, but cannot be the earliest. Day {s.day} stays as a candidate.'),
              step('left=day+1', plan=2, tone='move', title=lambda s: f'Discard day {s.day} and earlier', calc=lambda s: f'days {s.left} to {s.right}' if s.left < s.right else f'only {s.left} is left',
                   say=lambda s: f'Earlier days have even fewer open flowers than day {s.day}, so none of them can work.' if s.left < s.right else f'Only day {s.left} remains, and it is the first day that works.')],
-      facts=lambda s: [('bouquets needed', s.m, 'alt'), ('flowers in each', s.k, 'alt')],
       outro=lambda s: f'Day {s._result}. Only a few days were checked, however far apart the bloom days are.')
 
 # ---------------------------------------------------------------- 131 Palindrome Partitioning
@@ -1145,7 +1129,6 @@ scene(131, 'brute', view=view, start='for mask',
       steps=[step('parts.append(s[start:])', plan=2, tone=lambda s: 'good' if all(p == p[::-1] for p in s.parts) else 'bad',
                   title=lambda s: pieces131(s.parts) + (': all palindromes' if all(p == p[::-1] for p in s.parts) else ': rejected'), say=say131)],
       gap=lambda s: f'All {len(s.s) - 1} gaps are checked left to right: ' + ('cut after letter' + ('s ' if bin(s.mask).count('1') > 1 else ' ') + ', '.join(str(i + 1) for i in range(len(s.s) - 1) if s.mask & (1 << i)) if s.mask else 'no cut anywhere') + '.',
-      facts=lambda s: [('set of cuts', f'{s.mask + 1} of {1 << (len(s.s) - 1)}' if s.mask is not None and s._phase == 'step' else None, 'info')],
       outro=lambda s: f'{len(s._result)} splits. Every set of cuts was built in full, even when its first piece had already failed.')
 
 T131 = 'Pieces chosen from left to right'
@@ -1193,6 +1176,7 @@ def say131t(s):
     return f'Ends match. The table already says whether the inside "{t[l + 1:r]}" is one: {"yes" if s.palindrome[l + 1][r - 1] else "no"}.'
 scene(131, 'fast', view=view, start='for left',
       plan=['Record which stretches are palindromes', 'Cut off a palindrome from the front', 'Repeat on what is left', 'End reached: record the split'],
+      facts=lambda s: [(k, s[k], 'info') for k in ('start', 'end') if s[k] is not None],
       intro='Working back from the last letter, table which stretches are palindromes. Then cut only palindromes off the front.',
       steps=[step('palindrome[left][right]=', plan=0, tone=lambda s: 'good' if s.palindrome[s.left][s.right] else 'bad',
                   title=lambda s: f'"{stretch131(s)}": ' + ('palindrome' if s.palindrome[s.left][s.right] else 'not a palindrome'), say=say131t),
@@ -1204,7 +1188,6 @@ scene(131, 'fast', view=view, start='for left',
                   say=lambda s: f'The table says "{s.s[s.start:s.end + 1]}" is not a palindrome, so this branch is skipped.'),
              step('answer.append', plan=3, tone='good', title=lambda s: f'Record {pieces131(s.path)}',
                   say=lambda s: ['Nothing is left over, and every piece was checked as it was cut.', 'A longer last piece gives a second split.', 'Starting with "aa" gives the third.'][len(s.answer) - 1])],
-      facts=lambda s: [('splits recorded', len(s.answer), 'good') if s.answer is not None else None],
       outro=lambda s: f'{len(s._result)} splits. The table answered each palindrome question instantly, and bad pieces ended branches at once.')
 
 # ---------------------------------------------------------------- 224 Basic Calculator
@@ -1263,5 +1246,4 @@ scene(224, 'fast', view=view, start='while index<len(s)',
                   calc=lambda s: f'{fmt(s.outer)} {sgn224(s.outer_sign)} {fmt(s._prev.total)} = {fmt(s.total)}',
                   say=lambda s: 'The newest saved total comes back, and the bracket counts as one number with its saved sign.' if s.stack else 'The outermost bracket closes and nothing is left waiting.')],
       routine={'while index<len(s) and s[index].isdigit()': 'reads the digits of one number; the frame displays the number and applies its sign'},
-      facts=lambda s: [('total', s.total, 'good'), ('next sign', sgn224(s.sign) if s.sign is not None else None, 'alt')] if s._phase != 'end' else [],
       outro=lambda s: f'The value is {s._result}. One pass, and the stack is only as deep as the brackets are nested.')

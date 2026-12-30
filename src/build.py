@@ -17,7 +17,7 @@ for file in sorted((pathlib.Path(__file__).parent/'scenes').glob('?_?.py')):
     if not cli.group or file.stem==cli.group:importlib.import_module('scenes.'+file.stem)
 apply_examples(LESSONS,scene_engine.EXAMPLES)
 from explain import walkthrough
-from group_a_review import AUXILIARY_SPACE, RESULT_NOTES, breakdown_for
+from group_a_review import AUXILIARY_SPACE, RESULT_NOTES, REVIEWED_GROUPS, breakdown_for, group_of
 from structures import *
 ROOT=pathlib.Path(__file__).parent
 roadmap=json.loads((ROOT/'roadmap.json').read_text())
@@ -82,9 +82,15 @@ def lesson_page(row,lesson):
             result=run(lesson[kind],args,id)
             assert result==expected,(id,kind,args,result,expected)
         data[kind]=steady(scene_engine.frames(id,kind,lesson[kind],lesson['args'],lesson['expected']))
-        live=[frame.pop('live',[]) for frame in data[kind]['frames']]
-        if id in AUXILIARY_SPACE and not any(frame.get('facts') for frame in data[kind]['frames'][:-1]):
-            for frame,values in zip(data[kind]['frames'][:-1],live): frame['facts']=values
+        frames=data[kind]['frames'];live=[frame.pop('live',[]) for frame in frames];reviewed=group_of(row) in REVIEWED_GROUPS
+        if reviewed or id in AUXILIARY_SPACE and not any(frame.get('facts') for frame in frames[:-1]):
+            # A reviewed scene may still show an input worth keeping in view, or name a variable to always show or reword.
+            named=[{card[0]:card for card in frame.get('facts',[])} if reviewed else {} for frame in frames]
+            inputs=[[card for name,card in cards.items() if name in lesson['args']] for cards in named]
+            live=[[cards.get(card[0],card) for card in values] for values,cards in zip(live,named)]
+            live=scene_engine.value_cards(live,5-max(map(len,inputs)),{name for cards in named for name in cards})
+            for frame,kept,values in zip(frames[:-1],inputs,live): frame['facts']=kept+values
+        if reviewed: frames[-1]['facts']=[card for card in frames[-1]['facts'] if card[0]=='Answer']
     lessons=[r for r in roadmap if r['id'] in LESSONS];i=lessons.index(row)
     nav='<nav class="nav"><a href="../index.html">← Roadmap</a>'+ (f'<a href="{filename(lessons[i+1])}">Next: {e(lessons[i+1]["title"])} →</a>' if i+1<len(lessons) else '')+'</nav>'
     goal=header(f'{row["sheet"]} · {row["group"]} · Sr no. {row["serial"]} · LC #{id}',row['title'],row['difficulty']+' · '+row['type'])

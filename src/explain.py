@@ -118,7 +118,7 @@ def authored_walkthrough(code, sections):
     starts = []
     first = 0
     for anchor, _ in sections:
-        index = next((i for i in range(first, len(lines)) if lines[i].strip() == anchor), None)
+        index = next((i for i in range(first, len(lines)) if lines[i].strip().startswith(anchor)), None)
         if index is None:
             raise ValueError(f'Code breakdown section not found: {anchor!r}')
         starts.append(index)

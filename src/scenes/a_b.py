@@ -61,7 +61,6 @@ scene(387, 'brute', view=view, start='for index, char',
       intro='The answer is the earliest letter that appears only once. The direct way: for each position, scan the whole text and count that letter.',
       steps=[step('if s.count(char) == 1', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'Position {s.index}: "{s.char}" appears {times(s.s.count(s.char))}', say=check387)],
-      facts=lambda s: [('letters read so far', (s.index + 1) * len(s.s) if s.index is not None else 0, 'info')],
       outro=lambda s: f'Position {s._ret} is the answer. It took {s._ret + 1} full passes over {len(s.s)} letters, two of them counting a letter that had already been counted.')
 
 counting387 = lambda s: s.index is not None and sum((s.counts or {}).values()) == s.index + 1 and s._phase != 'end'
@@ -134,7 +133,6 @@ scene(217, 'brute', view=view, start='for left',
       intro='A duplicate is two positions holding the same value. The direct way to find one is to compare every pair of positions.',
       steps=[step('if nums[left] == nums[right]', plan=lambda s: 2 if s._branch else 0 if s.right == s.left + 1 else 1, tone=lambda s: 'good' if s._branch else 'info',
                   title=lambda s: f'Is {s.nums[s.left]} equal to {s.nums[s.right]}? ' + ('Yes' if s._branch else 'No'), say=pair217)],
-      facts=lambda s: [('pairs compared', sum(len(s.nums) - 1 - k for k in range(s.left)) + s.right - s.left if s.right is not None else 0, 'info')],
       outro=lambda s: 'True: a repeat exists. But each value was compared against the others one by one, which grows with the square of the list length.')
 
 def view(s):
@@ -394,7 +392,6 @@ scene(169, 'fast', view=view, start='for index',
       intro='Pair up two different values and throw both away. The majority has more copies than all the others combined, so it cannot be wiped out.',
       steps=[step('count += 1', plan=lambda s: 1 if s.count == 1 else 2, tone='good', title=lambda s: f'{s.number} is the candidate, count 1' if s.count == 1 else f'Another {s.number}: count {s.count}', say=back169),
              step('count -= 1', plan=2, tone='bad', title=lambda s: f'{s.number} cancels one {s.candidate}', calc=lambda s: f'count {s.count + 1} → {s.count}', say=against169)],
-      facts=lambda s: [('candidate', s.candidate, 'info'), ('count', s.count, 'info')] if s.candidate is not None else [],
       outro=lambda s: f'The survivor {s._result} is the majority. One pass and two variables were enough. A majority is promised here; otherwise the survivor would need one more count.')
 
 # ---------------------------------------------------------------- 14 Longest Common Prefix
@@ -832,8 +829,8 @@ def view(s):
 SHOWN36 = {
     (0, 0): 'Read the filled cells once, left to right, top to bottom. Each digit is noted in three places: its row, its column and its box.',
     (0, 1): 'None of this cell\'s three sets holds a 3, so it is noted. Row 0 and box 0 now share the digits 3 and 5.',
-    (0, 4): 'Column 4 lies in the next box, so this 7 starts the set for box 1. Row 0 still collects all its digits.',
-    (1, 0): 'A new row starts its own empty set. Box 0 already has 5 and 3, and 6 is not among them.',
+    (0, 4): 'Column 4 lies in the next box, so this 7 starts the set for box 1.',
+    (1, 0): 'A new row starts its own empty set. Box 0 has 5 and 3, but no 6.',
     (1, 5): 'A 5 sits at row 0, column 0, but in another row, column and box. No rule links the two, so it is legal.',
     (3, 0): 'Row 3 opens a new band of boxes: box 3 starts here. The 8 at row 2 belongs to box 0.',
     (4, 0): 'This 4 is new to row 4, column 0 and box 3. Box 3 now remembers 8 and 4, whichever rows they came from.',
@@ -843,24 +840,25 @@ def record36(s):
     if (s.row, s.col) in SHOWN36:
         return SHOWN36[s.row, s.col]
     r, c, b, d = s.row, s.col, s.box, s.digit
-    had = lambda group: ', '.join(sorted(group - {d})) or 'nothing'
-    return f'No {d} yet: row {r} had {had(s.rows[r])}; column {c} had {had(s.cols[c])}; box {b} had {had(s.boxes[b])}. Add {d} to all three.'
+    had = lambda group: ', '.join(sorted(group - {d})) or 'empty'
+    return f'No {d} yet in row {r} ({had(s.rows[r])}), column {c} ({had(s.cols[c])}) or box {b} ({had(s.boxes[b])}).'
 def empty36(s):
     """Empty cells passed since the previous drawn cell."""
     last = (s._prev.row, s._prev.col) if s._prev and s._prev.col is not None else (-1, 8)
     cells = [(r, c) for r in range(9) for c in range(9) if last < (r, c) < (s.row, s.col)]
-    return f'Empty, so skipped: {cells_text(cells)}.' if cells else ''
+    return f'Empty: {cells_text(cells)}.' if cells else ''
 def bad36(s):
     s.__dict__['_bad'] = True
     return True
 scene(36, 'fast', view=view, start='for row',
       plan=['Read each filled cell once', 'Look in its row, column and box sets', 'Already there: invalid. Otherwise record it'],
-      intro='Instead of going over the board three times, read it once and keep a set of digits for every row, every column and every box.',
+      intro='Read the board once, keeping a set of digits for every row, column and box.',
       steps=[step('boxes[box].add(digit)', plan=2, tone='info',
                   title=lambda s: f'Row {s.row}, column {s.col}: record {s.digit}', say=record36),
              step('return False', plan=2, tone='bad', where=bad36, title=lambda s: f'{s.digit} is already in box {s.box}',
                   say=lambda s: f'Row {s.row} and column {s.col} have no {s.digit}, but box {s.box} does, from row 4, column 0. That breaks the box rule, so stop here.')],
       gap=empty36,
+      facts=lambda s: [(k, f'{(n := sum(map(len, s[k])))} digit' + 's' * (n != 1), 'alt') for k in ('rows', 'cols', 'boxes')] if s.digit is not None else [],
       outro='Invalid, found in one pass as soon as the second 4 was read. The rest of the board did not matter.')
 
 # ---------------------------------------------------------------- 438 Find All Anagrams in a String
@@ -986,14 +984,11 @@ def best525(nums):
     spans_ = [(j - i + 1, -i, i, j) for i in range(len(nums)) for j in range(i, len(nums)) if 2 * sum(nums[i:j + 1]) == j - i + 1]
     top = max(spans_)
     return top[2], top[3]
-def longest525(s):
-    n = s.right - s.left + 1 if s.balance == 0 else 0
-    return max(s.max_length or 0, n)
 def found525(s):
     l, r, bal = s.left, s.right, s.balance
     n = r - l + 1
     bit = s.nums[r]
-    before = s.max_length or 0
+    before = s._prev.max_length or 0
     if bal != 0:
         if l == r:
             return f'Start {l} with a fresh balance. The {bit} at position {r} makes it {fmt(bal)}.'
@@ -1009,10 +1004,10 @@ def found525(s):
 scene(525, 'brute', view=view, start='for left',
       plan=['Start a stretch at every position', 'Extend it, adding +1 for a 1 and −1 for a 0', 'Balance zero: equal zeros and ones'],
       intro='Find the longest stretch with as many zeros as ones. The direct way: try every stretch and keep a running balance for each start.',
-      steps=[step('if balance == 0', plan=lambda s: 2 if s.balance == 0 else 0 if s.left == s.right else 1,
-                  tone=lambda s: 'good' if longest525(s) > (s.max_length or 0) else 'info',
-                  title=lambda s: f'Positions {s.left} to {s.right}: balance {fmt(s.balance)}', say=found525)],
-      facts=lambda s: [('balance', s.balance, 'info'), ('longest', longest525(s), 'good')] if s._phase == 'step' else [],
+      steps=[step('if balance == 0', plan=lambda s: 0 if s.left == s.right else 1, tone='info', where=lambda s: not s._branch,
+                  title=lambda s: f'Positions {s.left} to {s.right}: balance {fmt(s.balance)}', say=found525),
+             step('max_length = max', plan=2, tone=lambda s: 'good' if s.max_length > (s._prev.max_length or 0) else 'info',
+                  title=lambda s: f'Positions {s.left} to {s.right}: balance 0', say=found525)],
       outro=lambda s: f'The longest balanced stretch has length {s._result}. All 28 stretches were added up, including several balanced ones that never beat the longest.')
 
 def history525(nums, upto):
@@ -1067,7 +1062,6 @@ scene(525, 'fast', view=view, start='for index',
       intro='Keep one running balance. If it has the same value at two places, the values between added nothing in total: equal zeros and ones.',
       steps=[step('first_index[balance] = index', plan=1, tone='info', title=lambda s: f'New balance {fmt(s.balance)}', say=new525),
              step('max_length = max', plan=2, tone='good', title=lambda s: f'Balance {fmt(s.balance)} seen before: length {s.index - s.first_index[s.balance]}', say=seen525)],
-      facts=lambda s: [('balance', s.balance, 'info'), ('longest', s.max_length, 'good')] if s._phase != 'end' else [],
       outro=lambda s: f'The answer is {s._result}. One pass, and only the first position of each balance had to be stored.')
 
 # ---------------------------------------------------------------- 713 Subarray Product Less Than K
@@ -1098,9 +1092,9 @@ def grow713(s):
 scene(713, 'brute', view=view, start='for left',
       plan=['Start at each position', 'Multiply rightward, counting each product below k', 'Stop once the product reaches k'],
       intro='Count the stretches whose product is below 100. The direct way: from every start, keep multiplying to the right while the product stays small.',
-      steps=[step('if product >= k', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'bad' if s._branch else 'good',
-                  title=lambda s: f'Positions {s.left} to {s.right}: product {s.product}', say=grow713)],
-      facts=lambda s: [('k', s.k, 'info'), ('counted', (s.total or 0) + (1 if s.right is not None and s.product < s.k and s._phase == 'step' else 0), 'good')],
+      steps=[step('total += 1', plan=1, tone='good', title=lambda s: f'Positions {s.left} to {s.right}: product {s.product}', say=grow713),
+             step('if product >= k', plan=2, tone='bad', where=lambda s: s._branch, title=lambda s: f'Positions {s.left} to {s.right}: product {s.product}', say=grow713)],
+      facts=lambda s: [('k', s.k, 'info')],
       outro=lambda s: f'There are {s._result} such stretches. Each start multiplied the same numbers again from 1.')
 
 def view(s):
@@ -1145,7 +1139,6 @@ scene(713, 'fast', view=view, start='for right',
       steps=[step('product *= number', plan=0, tone=lambda s: 'bad' if s.product >= s.k else 'info', title=lambda s: f'Take in {s.number}: product {s.product}', say=enter713),
              step('left += 1', plan=1, tone='move', title=lambda s: f'Drop {s.nums[s.left - 1]}', calc=lambda s: f'{s.product * s.nums[s.left - 1]} ÷ {s.nums[s.left - 1]} = {s.product}', say=drop713),
              step('total += right - left + 1', plan=2, tone='good', title=lambda s: f'Count {s.right - s.left + 1} ending at position {s.right}', say=count713)],
-      facts=lambda s: [('product', s.product, 'info'), ('counted', s.total, 'good')] if s._phase != 'end' else [],
       outro=lambda s: f'The answer is {s._result}. Each value entered once and left at most once.')
 
 # ---------------------------------------------------------------- 567 Permutation in String
@@ -1250,7 +1243,6 @@ scene(152, 'brute', view=view, start='for left',
       intro='Find the largest product of a contiguous stretch. Negatives and zeros mean a small product can later become large. The direct way: try every stretch.',
       steps=[step('max_product = max(max_product, product)', plan=lambda s: 2 if note152(s) else 0 if s.left == s.right else 1, tone=lambda s: 'good' if note152(s) else 'info',
                   title=lambda s: f'Positions {s.left} to {s.right}: product {fmt(s.product)}', say=brute152)],
-      facts=lambda s: [('best', s.max_product, 'good')],
       outro=lambda s: f'The largest product is {s._result}. All 21 stretches were multiplied, restarting from 1 for each start.')
 
 def rows152(nums, upto):
@@ -1301,7 +1293,6 @@ scene(152, 'fast', view=view, start='for index',
       intro='For each position keep two products of stretches ending there: the largest and the smallest. A negative value swaps their roles, so both are needed.',
       steps=[step('max_product = max(max_product, current_max)', plan=lambda s: 2 if s.index == len(s.nums) - 1 else 1 if s.number < 0 else 0,
                   tone=lambda s: 'good' if s.number != 0 else 'bad', title=lambda s: f'Position {s.index}: largest {fmt(s.current_max)}, smallest {fmt(s.current_min)}', say=pick152)],
-      facts=lambda s: [('best so far', s.max_product, 'good')],
       outro=lambda s: f'The answer is {s._result}. One pass with two numbers carried along replaced all the restarts.')
 
 # ---------------------------------------------------------------- 73 Set Matrix Zeroes
@@ -1422,6 +1413,7 @@ scene(73, 'fast', view=view, start='m, n =',
              step('if first_col_zero', plan=3, tone='good', before=True, title='Finally the top row',
                   say='The notes have all been read, so the top row can be cleared. Column 0 had no zero of its own and stays as it is.')],
       gap=notes73,
+      facts=lambda s: [(k, s[k], 'info') for k in ('first_row_zero', 'first_col_zero')],
       outro='Same result with only two yes or no values of extra memory. Order mattered: notes first, the inner cells next, the edges last.')
 
 # ---------------------------------------------------------------- 54 Spiral Matrix
@@ -1592,6 +1584,7 @@ scene(151, 'brute', view=view,
                   say=lambda s: ['Splitting cuts at spaces. The space at the very start produces no word.', 'The double space counts as one gap, so no empty word appears.', 'The last word. The trailing space is dropped too.'][s._sub]),
              step('words.reverse()', plan=1, tone='move', title='Reverse the list', say=lambda s: f'Only the order of the words changes: "{s.words[0]}" moves to the front. The letters inside each word stay put.'),
              step('return " ".join(words)', plan=2, tone='good', before=True, where=joined151, title='Join with one space', say='Exactly one space goes between neighbours, so the messy spacing of the input is gone.')],
+      facts=lambda s: [('words', f'{s._sub + 1} ' + ('entry' if s._sub == 0 else 'entries'), 'alt')] if s._sub is not None else [],
       outro='Short and clear. An interviewer may then ask for the same thing without split and reverse.')
 
 def view(s):
@@ -1689,7 +1682,6 @@ scene(1004, 'brute', view=view, start='for left',
       steps=[step('if zeros > k', plan=1, tone='bad', where=lambda s: s._branch, title=lambda s: f'Start {s.left}: third zero at {s.right}', say=stop1004),
              step('max_length = max', plan=2, tone=lambda s: 'good' if s.max_length > (s._prev.max_length or 0) else 'info',
                   title=lambda s: f'Start {s.left}: reached the end' if s.right == len(s.nums) - 1 else f'Positions {s.left} to {s.right}: length {s.right - s.left + 1}', say=grow1004)],
-      facts=lambda s: [('longest', s.max_length, 'good')] if s._phase != 'end' else [],
       outro=lambda s: f'The answer is {s._result}. Every start recounted zeros that the previous start had already counted.')
 
 def view(s):
@@ -1717,19 +1709,20 @@ def shrink1004(s):
     gone = s.nums[s.left - 1]
     n = s.right - s.left + 1
     if s.right == 8:
-        return f'The newest zero was one too many. The left end is a zero, so one move repairs it: {n} values, level with the best.'
+        return f'The left end is a zero, so one move repairs the window: {n} values, level with the best.'
     if gone == 0:
         return f'A zero has left, giving its flip back. The window is legal again, but its {n} values do not beat {s.max_length}.'
     if s.left == 1:
-        return 'Three zeros are inside. Move left forward; dropping a 1 does not help yet, so keep going.'
+        return 'Move the left end forward. Dropping a 1 does not remove a zero: three are still inside, so keep going.'
     return 'Another 1 leaves. The extra zero is still inside, so the left end must move further.'
 scene(1004, 'fast', view=view, start='for right',
       plan=['Take in the next value and count zeros', 'More than k zeros: shrink from the left', 'Record the window length'],
       intro='Do not restart. Keep one window, let it grow to the right, and when it holds a third zero move only its left end until one zero is gone.',
-      steps=[step('left += 1', plan=1, tone='move', title=lambda s: f'Drop the {s.nums[s.left - 1]} at position {s.left - 1}', say=shrink1004),
+      steps=[step('zeros += 1', plan=0, tone='bad', where=lambda s: s.zeros > s.k, title=lambda s: f'Right end {s.right}: a third zero',
+                  say=lambda s: 'This zero makes three, but only two can be flipped. The window is not allowed, so its left end must move.' if s.right == 4 else 'Another zero comes in and makes three again. One of them has to leave on the left.'),
+             step('left += 1', plan=1, tone='move', title=lambda s: f'Drop the {s.nums[s.left - 1]} at position {s.left - 1}', say=shrink1004),
              step('max_length = max', plan=2, tone=lambda s: 'good' if s.max_length > (s._prev.max_length or 0) else 'info',
                   # Right after a shrink the window is already on screen, with its length in that step.
                   where=lambda s: (s._prev.left, s._prev.right) != (s.left, s.right),
                   title=lambda s: f'Right end {s.right}: length {s.right - s.left + 1}', say=fit1004)],
-      facts=lambda s: [('zeros inside', s.zeros, 'alt'), ('longest', s.max_length, 'good')] if s._phase != 'end' else [],
       outro=lambda s: f'The answer is {s._result}. Each end only moved forward, so the whole array was handled in one pass.')
