@@ -36,7 +36,6 @@ scene(303, 'brute', view=view, start='for left',
                   title=lambda s: f'Query {done303(s)}: positions {s.left} to {s.right} → {fmt(s.current_sum)}',
                   calc=lambda s: ' + '.join(f'({fmt(x)})' if x < 0 else fmt(x) for x in s.nums[s.left:s.right + 1]) + f' = {fmt(s.current_sum)}',
                   say=lambda s: 'Record it. Nothing learned here is kept for the next query.' if done303(s) == 1 else again303(s))],
-      facts=lambda s: [('additions so far', adds303(s, done303(s)) + (s.index - s.left + 1 if s._phase != 'end' and adding303(s) else 0), 'info')],
       outro=lambda s: f'{adds303(s, len(s.queries))} additions for {len(s.queries)} queries, and overlapping ranges were summed over and over. Saving running totals once removes that.')
 
 def pre303(s):
@@ -116,18 +115,19 @@ def xview(s):
             chips('Numbers met an odd number of times', odd, mark={j: 'good' for j in range(len(odd))} if s._phase == 'end' else {}),
             bits('XOR in binary', rows, width=3)]
 def xor268(s):
+    # Kept short: three panels leave little room on a laptop screen.
     i, x, n = s.index, s.number, len(s.nums)
-    if i == 0: return f'The total starts at {n}, the one candidate no position covers. XOR in position 0 and its value {x}. A number XORed in twice vanishes.'
+    if i == 0: return f'The total starts at {n}, the only candidate with no position of its own.'
     seen = [n] + list(range(i)) + s.nums[:i]
     gone = [v for v in dict.fromkeys((i, x)) if seen.count(v) % 2]
-    if i == n - 1: return f'The last pair is in. Every number from 0 to {n} has now appeared twice, except one: {s.missing}.'
+    if i == n - 1: return f'The last pair is in. Every number has now appeared twice, except {s.missing}.'
     if x == i: return f'Position and value are both {i}, so they cancel each other on the spot and the total does not move.'
     if len(gone) == 2: return f'Both {i} and {x} had one copy waiting, so both find their twin and cancel.'
     if gone: return f'{gone[0]} meets its twin and cancels. The other number, {x if gone[0] == i else i}, waits for its own.'
     return f'Neither {i} nor {x} has appeared before, so both stay unpaired for now.'
 scene(268, 'fast', view=xview, start='for index',
       plan=['Start the total at n', 'XOR in each position and its value', 'What never pairs up is the answer'],
-      intro=lambda s: f'Line up the positions 0 to {len(s.nums)} against the values. Every number appears in both groups except the missing one. XOR cancels pairs in any order.',
+      intro=lambda s: f'XOR cancels equal numbers. Mix all positions and values: only the missing one stays.',
       steps=[step('missing ^= index', plan=1, tone='move', title=lambda s: f'Mix in position {s.index} and value {s.number}',
                   calc=lambda s: f'{before268(s)} XOR {s.index} XOR {s.number} = {s.missing}', say=xor268)],
       outro=lambda s: f'Only {s._result} never found a partner. One pass and a single number of memory, with no searching and no extra list.')
@@ -158,7 +158,6 @@ scene(680, 'brute', view=view, start='for index',
       steps=[step('if candidate == candidate', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'Delete position {s.index}: ' + ('palindrome' if s._branch else 'no'),
                   calc=lambda s: f'"{s.candidate}"', say=del680)],
-      facts=lambda s: [('deletions tried', s.index + 1 if s.index is not None else 0, 'info')],
       outro=lambda s: 'One deletion makes a palindrome. But each try rebuilt and rechecked the whole word, including outer letters that had already matched.')
 
 example(680, {'s': 'xabcbabx'}, True)
@@ -249,7 +248,6 @@ scene(383, 'brute', view=view, start='for index',
       intro='Each magazine letter can be used once. The direct way: for every letter of the note, hunt through the magazine and cut out one copy.',
       steps=[step('available.remove', plan=1, tone='good', title=lambda s: f'Cut out one "{s.char}"', say=cut383),
              step('return False', plan=2, tone='bad', title=lambda s: f'No "{s.char}" is left', say=cut383)],
-      facts=lambda s: [('letters unused', len(s.available) if s.available is not None else len(s.magazine), 'info')],
       outro='The answer is False. Every letter needed a fresh search, and each removal shifted the letters behind it.')
 
 def cnt383(s):
@@ -321,7 +319,6 @@ scene(205, 'brute', view=view, start='for index',
                   title=lambda s: f'Positions {s.other} and {s.index}: ' + ('disagree' if s._branch else 'agree'),
                   calc=lambda s: f's: {s.s[s.other]} {"=" if s.s[s.other] == s.s[s.index] else "≠"} {s.s[s.index]} · t: {s.t[s.other]} {"=" if s.t[s.other] == s.t[s.index] else "≠"} {s.t[s.index]}',
                   say=cmp205)],
-      facts=lambda s: [('pairs compared', s.index * (s.index - 1) // 2 + s.other + 1 if s.index is not None and s.other is not None else 0, 'info')],
       gap=lambda s: 'Position 0 has no earlier position, so there is no pair to compare for it.',
       outro='The answer is False. Each position is compared with every earlier one until a clash, so the work grows with the square of the length.')
 
@@ -372,7 +369,6 @@ scene(724, 'brute', view=sides724, start='for index',
       steps=[step('if left_sum == right_sum', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'Position {s.index}: ' + ('balanced' if s._branch else 'unbalanced'),
                   calc=lambda s: f'left {s.left_sum} ' + ('=' if s._branch else '≠') + f' right {s.right_sum}', say=why724b)],
-      facts=facts724,
       outro=lambda s: f'Position {s._result} is the pivot. Neighbouring pivots share almost the same sides, yet every side was added again from the beginning.')
 def why724(s):
     i, l, r, x = s.index, s.left_sum, s.right_sum, s.nums[s.index]
@@ -388,7 +384,6 @@ scene(724, 'fast', view=sides724, start='total = sum',
              step('if left_sum == right_sum', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'Position {s.index}: ' + ('balanced' if s._branch else 'unbalanced'),
                   calc=lambda s: f'{s.total} − {s.left_sum} − {s.number} = {s.right_sum}', say=why724)],
-      facts=lambda s: [('total', s.total, 'good')] + facts724(s),
       outro=lambda s: f'Pivot {s._result}. One pass to total and one to scan, keeping only two running numbers.')
 
 # ---------------------------------------------------------------- 26 Remove Duplicates from Sorted Array
@@ -422,7 +417,6 @@ scene(26, 'brute', view=view, start='for index',
              step('nums[:len(unique)] = unique', plan=2, tone='move', title='Copy back to the front',
                   calc=lambda s: f'first {len(s.unique)} cells = {fmt(s.unique)}',
                   say=lambda s: f'The first {len(s.unique)} cells now hold the answer. Whatever remains after them is ignored.')],
-      facts=lambda s: [('kept', len(s.unique or []), 'good')],
       outro=lambda s: f'{s._result[0]} distinct values. The second list costs extra memory, yet the front of the array itself has room for them.')
 def two26(s):
     end = s._phase == 'end'
@@ -449,7 +443,6 @@ scene(26, 'fast', view=two26, start='for read',
       steps=[step('if nums[read] != nums[write - 1]', plan=1, tone='bad', where=lambda s: not s._branch,
                   title=lambda s: f'The {s.nums[s.read]} at position {s.read} is a repeat', calc=lambda s: f'{s.nums[s.read]} = {s.nums[s.write - 1]} (last kept)', say=skip26),
              step('write += 1', plan=2, tone='good', title=lambda s: f'{s.nums[s.read]} is new: write it', say=keep26)],
-      facts=lambda s: [('distinct so far', s.write, 'good')],
       outro=lambda s: f'{s._result[0]} distinct values sit at the front, in order. No second list: just two positions.')
 
 # ---------------------------------------------------------------- 977 Squares of a Sorted Array
@@ -529,7 +522,6 @@ scene(392, 'brute', view=view, start='for positions',
       intro=lambda s: f'A subsequence keeps the order but may skip letters. The direct way: try every group of {len(s.s)} positions in the text.',
       steps=[step('if candidate == s', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'"{s.candidate}": ' + ('matches' if s._branch else 'not it'), say=why392b)],
-      facts=lambda s: [('groups tried', s._n if s._phase != 'end' else None, 'info')],
       outro=lambda s: f'"{s.s}" is a subsequence. The number of position groups grows explosively with longer text, though one scan is enough.')
 def two392(s):
     end = s._phase == 'end'
@@ -604,7 +596,6 @@ scene(643, 'brute', view=view, start='for left',
                   tone=lambda s: 'good' if s.current_sum == s.max_sum else 'bad',
                   title=lambda s: f'Window {s.left} to {s.right}: sum {s.current_sum}',
                   calc=lambda s: ' + '.join(f'({fmt(x)})' if x < 0 else fmt(x) for x in s.nums[s.left:s.right + 1]) + f' = {fmt(s.current_sum)}', say=why643b)],
-      facts=facts643,
       outro=lambda s: f'Largest sum {s.max_sum}, average {fmt(s._result)}. Neighbouring windows share {s.k - 1} values, and those were added over and over.')
 def fview(s):
     if s._phase == 'end': l, r = best643(s); return [array('nums', s.nums, window=(l, r, 'good'))]
@@ -632,7 +623,6 @@ scene(643, 'fast', view=fview, start='for index',
              step('max_sum = max', plan=1, tone=lambda s: 'good' if newbest643(s) else 'bad',
                   title=lambda s: f'Slide: sum becomes {s.current_sum}',
                   calc=lambda s: f'{fmt(s._prev.current_sum)} + {fmt(s.nums[s.right])} − {fmt(s.nums[s.left - 1])} = {fmt(s.current_sum)}'.replace('− −', '+ '), say=why643)],
-      facts=facts643,
       outro=lambda s: f'Best sum {s.max_sum}, so the average is {fmt(s._result)}. Each slide cost one addition and one subtraction, whatever the window size.')
 
 # ---------------------------------------------------------------- 647 Palindromic Substrings
@@ -667,7 +657,7 @@ scene(647, 'brute', view=view, start='for left',
       intro='Count every substring that is a palindrome; equal text at different positions counts separately. The direct way tests all of them.',
       steps=[step('if candidate == candidate', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'"{s.candidate}" at {s.left} to {s.right}: ' + ('count it' if s._branch else 'no'), say=why647b)],
-      facts=lambda s: [('total', len(pals647(s, (s.left, s.right))) if s.left is not None and s._phase != 'end' else None, 'good')],
+      facts=lambda s: [('total', len(pals647(s, (s.left, s.right))), 'good')] if s.left is not None and s._phase != 'end' else [],
       outro=lambda s: f'{s._result} palindromes. Each test started over, although a longer palindrome is just a shorter one with a matching letter on each side.')
 
 def span647(s):
@@ -714,7 +704,6 @@ scene(647, 'fast', view=two647, start='for center',
                   calc=lambda s: f'total = {s.total}', say=grew647),
              step('left,right = center', plan=1, tone='bad', where=lambda s: not open647(s),
                   title=lambda s: f'No match between {s.center} and {s.center + 1}', say=none647)],
-      facts=lambda s: [('total', s.total, 'good')],
       outro=lambda s: f'{s._result} palindromes. Each comparison either counted one or closed a middle, so no palindrome was re-read from scratch.')
 
 # ---------------------------------------------------------------- 523 Continuous Subarray Sum
@@ -775,7 +764,7 @@ scene(523, 'fast', view=two523, start='for index',
              step('if index-first_index', plan=2, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'Remainder {s.remainder} again: ' + ('long enough' if s._branch else 'too short'),
                   calc=lambda s: f'{s.index} − {s.first_index[s.remainder] if s.first_index[s.remainder] >= 0 else "(−1)"} = {s.index - s.first_index[s.remainder]}', say=hit523)],
-      facts=lambda s: [('k', s.k, 'alt'), ('running total', s.prefix_sum, 'info')],
+      facts=lambda s: [('k', s.k, 'alt')],
       outro=lambda s: 'Such a run exists. One pass, with one lookup per value: the remainders replaced all the repeated adding.')
 
 # ---------------------------------------------------------------- 451 Sort Characters By Frequency
@@ -855,7 +844,6 @@ def view(s):
 def best16(s):
     if s.total is not None and s._phase == 'step' and near16(s, s.total, s.best): return s.total
     return s.best
-def facts16(s): return [('target', s.target, 'alt'), ('closest sum so far', best16(s), 'good')]
 trip16 = lambda s: ' + '.join(f'({fmt(x)})' if x < 0 else fmt(x) for x in (s.nums[s.first], s.nums[s.left], s.nums[s.right])) + f' = {fmt(s.total)}'
 def why16b(s):
     d, t = abs(s.total - s.target), fmt(s.total)
@@ -874,7 +862,7 @@ scene(16, 'brute', view=view, start='for first',
       intro=lambda s: f'Pick three values whose sum lands closest to {s.target}. The direct way tries every group of three.',
       steps=[step('if abs(total-target)', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'Sum {fmt(s.total)}: ' + ('closer' if s._branch else 'no better'), calc=trip16, say=why16b)],
-      facts=lambda s: [('target', s.target, 'alt'), ('closest sum so far', s.total if s._branch else s.best, 'good')],
+      facts=lambda s: [('target', s.target, 'alt'), ('best', best16(s), 'good')],
       outro=lambda s: f'The closest sum is {fmt(s._result)}. All ten triples were tried; with more values the count grows with n × n × n.')
 def why16(s):
     t, goal = s.total, s.target
@@ -890,7 +878,7 @@ scene(16, 'fast', view=view, start='for first',
       intro=lambda s: f'The values are sorted first. That gives a direction: moving b right raises the sum and moving c left lowers it, so most triples never need testing.',
       steps=[step('if total<target', plan=2, tone=lambda s: 'good' if s.total == s.best and (s._prev.best != s.best or s._prev.total is None) else 'move',
                   title=lambda s: f'Sum {fmt(s.total)}: ' + ('raise b' if s._branch else 'lower c'), calc=trip16, say=why16)],
-      facts=lambda s: [('target', s.target, 'alt'), ('closest sum so far', s.best, 'good')],
+      facts=lambda s: [('target', s.target, 'alt'), ('best', best16(s), 'good')],
       outro=lambda s: f'The closest sum is {fmt(s._result)}. For each first value the two pointers crossed the rest once, instead of testing every pair.')
 
 # ---------------------------------------------------------------- 986 Interval List Intersections
@@ -933,7 +921,6 @@ scene(986, 'brute', view=brute986, start='for left',
       intro='Find the times covered by both lists. Two intervals share the range from the later start to the earlier end. The direct way tries every pair.',
       steps=[step('if start<=end', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'{pair986(s)[0][0]}–{pair986(s)[0][1]} with {pair986(s)[1][0]}–{pair986(s)[1][1]}', calc=calc986, say=why986b)],
-      facts=lambda s: [('pairs tried', s.left * len(s.secondList) + s.right + 1 if s.start is not None and s._phase != 'end' else None, 'info')],
       outro=lambda s: f'{len(s._result)} shared pieces, but {len(s.firstList) * len(s.secondList) - len(s._result)} of the {len(s.firstList) * len(s.secondList)} pairs shared nothing. Because both lists are sorted, such pairs can be skipped.')
 def fast986(s):
     if s._phase == 'end' or s.start is None:
@@ -1082,7 +1069,6 @@ scene(904, 'brute', view=view, start='for left',
                   title=lambda s: f'From {s.left}: take the tree at {s.right}', say=take904),
              step('break', before=True, plan=lambda s: 2 if record904(s) else 1, tone=lambda s: 'good' if record904(s) else 'bad', title=lambda s: f'From {s.left}: ' + plural(size904(s), 'tree'), say=why904b),
              step('max_length=max', plan=2, tone='good', where=lambda s: s.right == len(s.fruits) - 1, title=lambda s: f'From {s.left}: ' + plural(size904(s), 'tree'), say=why904b)],
-      facts=lambda s: [('longest so far', s.max_length, 'good')],
       outro=lambda s: f'The longest walk takes {s._result} trees. Each start refilled the baskets from nothing, re-reading trees already counted.')
 def best904(s):
     return max((( i, j) for i in range(len(s.fruits)) for j in range(i, len(s.fruits)) if len(set(s.fruits[i:j + 1])) <= 2), key=lambda q: q[1] - q[0])
@@ -1110,7 +1096,6 @@ scene(904, 'fast', view=two904, start='for right',
                   say=lambda s: f'Types {", ".join(str(k) for k in s.counts if k != s.fruit)} fill both baskets. Trees must leave from the left until one of those types is gone.'),
              step('left+=1', plan=1, tone='move', title=lambda s: f'Drop a {s.outgoing} from the left', say=drop904),
              step('max_length=max', plan=2, tone='good', where=lambda s: s._prev.right != s.right, title=lambda s: f'Window of {s.right - s.left + 1}: trees {s.left} to {s.right}', say=grow904)],
-      facts=lambda s: [('longest so far', s.max_length, 'good')],
       outro=lambda s: f'The answer is {s._result}. Both ends only moved right, so every tree entered and left the window at most once.')
 
 # ---------------------------------------------------------------- 918 Maximum Sum Circular Subarray
@@ -1168,7 +1153,6 @@ scene(918, 'brute', view=view, start='for left',
                   title=lambda s: f'All runs from position {s.left}' if summary918(s) else f'Run of {s.length + 1} from {s.left}: sum {fmt(s.current_sum)}',
                   calc=calc918, say=why918b)],
       gap=gap918,
-      facts=lambda s: [('best', s.best, 'good')],
       outro=lambda s: f'The best run sums to {s._result}. That was {len(s.nums) * len(s.nums)} running sums, one for every start and length.')
 def runs918(s):
     """Positions of the best and worst runs ending at the current index."""
@@ -1218,7 +1202,6 @@ scene(918, 'fast', view=two918, start='for index',
                   calc=lambda s: f'best here {s.current_max}, worst here {fmt(s.current_min)}', say=why918),
              step('return max(max_sum', before=True, plan=2, tone='good', title='Compare straight with wrapping',
                   calc=lambda s: f'{s.total} − ({fmt(s.min_sum)}) = {s.total - s.min_sum}  vs  {s.max_sum}', say=end918)],
-      facts=lambda s: [('total', s.total if s.index is not None else None, 'alt'), ('best straight run', s.max_sum if s.index is not None else None, 'good'), ('worst run so far', s.min_sum if s.index is not None else None, 'bad')],
       outro=lambda s: f'The answer is {s._result}. One pass tracked both extremes, so wrapping needed no extra scanning.')
 
 # ---------------------------------------------------------------- 8 String to Integer (atoi)
@@ -1257,7 +1240,6 @@ scene(8, 'brute', view=view, start='while index',
              step('value=min', plan=2, tone=lambda s: 'bad' if s.value == 2 ** 31 else 'info',
                   title=lambda s: 'Build from the first digit' if s.value == 2 else 'After nine digits' if s.value == 214748364 else 'The tenth digit overflows' if s.value == 2 ** 31 else f'Build in the digit {s.digit}',
                   calc=lambda s: f'value = {s.value}' if s.value == 2 ** 31 else f'{s.value // 10} × 10 + {s.digit} = {s.value}', say=build8)],
-      facts=lambda s: [('sign', ('−' if s.sign == -1 else '+') if s.sign else None, 'alt'), ('value', s.value, 'good')],
       outro=lambda s: f'The answer is {fmt(s._result)}, the smallest 32-bit integer. It needed a list of digits and a second pass over them.')
 def two8(s):
     i = s.index if s._phase != 'end' else None
@@ -1291,7 +1273,6 @@ scene(8, 'fast', view=two8, start='while index<len(s) and s[index]==',
              step('value=value*10+digit', plan=2, tone='good', title=lambda s: f'Take the digit {s.digit}', calc=lambda s: f'value = {s.value}', say=digit8),
              step('return sign*limit', before=True, plan=3, tone='bad', title=lambda s: f'The digit {s.digit} would overflow',
                   calc=lambda s: f'{s.value} > ({s.limit} − {s.digit}) ÷ 10', say=over8)],
-      facts=lambda s: [('sign', ('−' if s.sign == -1 else '+') if s.sign else None, 'alt'), ('value', s.value, 'good'), ('limit', s.limit, 'info')],
       outro=lambda s: f'The answer is {fmt(s._result)}. One pass, one running number, and the value never left the safe range.')
 
 # ---------------------------------------------------------------- 6 Zigzag Conversion
@@ -1356,5 +1337,5 @@ scene(6, 'fast', view=two6, start='for row',
       intro=lambda s: f'The zigzag repeats every {2 * s.numRows - 2} letters. So the positions in each row can be calculated, and the answer read off directly.',
       steps=[step('answer.append(s[index])', plan=1, tone='good', title=lambda s: f'Row {s.row}: take position {s.index}', say=top6),
              step('answer.append(s[diagonal])', plan=2, tone='info', title=lambda s: f'Row {s.row}: take position {s.diagonal}', say=diag6)],
-      facts=lambda s: [('cycle length', s.cycle, 'alt'), ('answer so far', ''.join(s.answer) if s.answer and s._phase != 'end' else None, 'good')],
+      facts=lambda s: [('answer', ''.join(s.answer), 'good')] if s.answer else [],
       outro=lambda s: f'"{s._result}" was read straight from the text. No row lists, only the answer itself.')

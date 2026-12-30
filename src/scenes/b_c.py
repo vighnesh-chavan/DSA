@@ -102,7 +102,6 @@ scene(83, 'brute', view=view, start='while current',
                       f'The arrow jumps over the unsaved copies of {fmt(s.unique[s.index])}, which drops them from the list.'),
              step('unique[-1].next=None', plan=2, tone='move', where=lambda s: s._init._nodes[s.unique[-1].id].next is not None,
                   title=lambda s: f'End the list at {fmt(s.unique[-1])}', say=lambda s: f'The last saved node still pointed at a repeated {fmt(s.unique[-1])}. Clear that arrow.')],
-      facts=lambda s: [('saved', [n.val for n in s.unique or []], 'good')],
       outro='Correct, but it stored a reference for every different value. Neighbouring copies can instead be removed on the spot.')
 
 def view(s):
@@ -147,7 +146,6 @@ scene(876, 'brute', view=view, start='while current',
                   calc=lambda s: f'{s.length} ÷ 2 = {s.length // 2} steps',
                   say=lambda s: f'{s.length // 2} steps from the front lands on {fmt(s.middle)}. With an even length, this is the second of the two middle nodes.' if s.index + 1 == s.length // 2 else
                       f'This is the second walk. {plural(s.length // 2 - s.index - 1, "step")} still to go.')],
-      facts=lambda s: [('length', s.length, 'info')],
       outro=lambda s: f'The middle node is {fmt(s._ret)}. It took two passes; the first one existed only to learn the length.')
 
 def view(s):
@@ -163,7 +161,6 @@ scene(876, 'fast', view=view, start='while fast',
              step('fast=fast.next.next', plan=1, tone='move', title=lambda s: 'fast jumps off the end' if s.fast is None else f'fast takes two steps to {fmt(s.fast)}',
                   say=lambda s: f'There is no room for another jump, so the walk ends with slow on {fmt(s.slow)}.' if s.fast is None else
                       f'fast is {pos(s, s.fast)} steps from the head and slow is {pos(s, s.slow)}: still exactly double.')],
-      facts=lambda s: [('slow steps', pos(s, s.slow), 'good'), ('fast steps', len(chain(s._init.head)) if s.fast is None else pos(s, s.fast), 'active')] if s.slow is not None and s._phase != 'end' else [],
       outro=lambda s: f'slow stopped on {fmt(s._ret)}, the second middle node. One pass, and the length was never needed.')
 
 # ---------------------------------------------------------------- 225 Implement Stack using Queues
@@ -198,7 +195,6 @@ scene(225, 'brute', view=view, start='for operation',
                   say=lambda s: f'The spare queue takes over as the queue. ' + (f'{s.value} is back at the end.' if s.operation[0] == 'top' else f'{s.value} is gone for good.')),
              step('results.append(not queue)', before=True, plan=0, tone='info', title=lambda s: f'empty → {not s.queue}',
                   say=lambda s: f'The queue still holds {plural(len(s.queue), "value")}, so the stack is not empty.')],
-      facts=held225,
       outro='Push cost one step, but every top and pop moved the whole queue. Asking for the top repeatedly repeats all that work.')
 
 def view(s):
@@ -267,7 +263,7 @@ scene(35, 'fast', view=view, start='while left<right',
                   say=left35),
              step('right=mid', plan=2, tone='good', title=lambda s: f'{s.nums[s.mid]} ≥ {s.target}: keep it as the edge',
                   say=lambda s: f'Position {s.mid} could be the answer, but an earlier one might too. Nothing to the right of it can be first.')],
-      facts=lambda s: [('target', s.target, 'alt'), ('places left', s.right - s.left + 1, 'info') if s.right is not None else None],
+      facts=lambda s: [('target', s.target, 'alt')],
       outro=lambda s: f'left and right meet at position {s._result}: that is where {s.target} belongs. Three looks instead of eight.')
 
 # ---------------------------------------------------------------- 69 Sqrt(x)
@@ -287,7 +283,7 @@ scene(69, 'brute', view=view, start='while',
                   title=lambda s: f'{s.candidate + 1} still fits' if s._branch else f'{s.candidate + 1} overshoots',
                   say=lambda s: f'{(s.candidate + 1) ** 2} is not above {s.x}, so {s.candidate + 1} becomes the best root so far.' if s._branch else
                       f'Squares only grow from here, so the previous number, {s.candidate}, is the answer.')],
-      facts=lambda s: [('number', s.x, 'alt'), ('best root so far', (s.candidate + 1 if s._branch else s.candidate) if s._phase == 'step' else None, 'good')],
+      facts=lambda s: [('candidate', s.candidate + (1 if s._branch else 0), 'good')] if s.candidate is not None else [],
       outro=lambda s: f'The answer is {s._result}. Every number on the way was squared, so the work grows with the square root of the input.')
 
 def view(s):
@@ -307,7 +303,6 @@ scene(69, 'fast', view=view, start='while left<=right',
                   say=lambda s: f'{s.mid} is the best root found. Anything smaller is a worse answer, so only numbers above {s.mid} stay open.' + (' None are left.' if s.left > s.right else '')),
              step('right=mid-1', plan=2, tone='bad', title=lambda s: f'{s.mid} is too big',
                   say=lambda s: f'Every number above {s.mid} has an even larger square, so {s.mid} and all of them are ruled out.')],
-      facts=lambda s: [('number', s._args['x'], 'alt'), ('best so far', s.best, 'good'), ('still open', max(0, s.right - s.left + 1), 'info') if s.right is not None and s._phase != 'end' else None],
       outro=lambda s: f'No candidates are left, so the best one, {s._result}, is the answer. Five squarings, against six checks counting up; for large inputs the gap is huge.')
 
 # ---------------------------------------------------------------- 92 Reverse Linked List II
@@ -396,7 +391,6 @@ scene(61, 'brute', view=view, start='while head',
                       f'The old last node {fmt(s.nodes[s.index])} must now lead into the old first node {fmt(s.nodes[s.index + 1])}.'),
              step('nodes[-1].next=None', plan=3, tone='move', title=lambda s: f'{fmt(s.nodes[-1])} is the new end',
                   say=lambda s: f'Clearing the arrow of {fmt(s.nodes[-1])} finishes the rotation.')],
-      facts=lambda s: [('turns to make', s.k, 'alt')] if s._phase != 'end' else [],
       outro='Only two arrows really changed, yet every node was saved in an array to find them.')
 
 def view(s):
@@ -429,7 +423,7 @@ scene(61, 'fast', view=view, start='while tail.next',
                   say=lambda s: f'The node after the new tail starts the rotated list. Hold it before cutting.'),
              step('new_tail.next=None', plan=3, tone='bad', title=lambda s: f'Cut after {fmt(s.new_tail)}',
                   say=lambda s: f'The ring opens into a list again, starting at {fmt(s.new_head)} and ending at {fmt(s.new_tail)}.')],
-      facts=lambda s: [('length', s.length, 'info'), ('k', s.k, 'alt')] if s._phase != 'end' else [],
+      facts=lambda s: [('k', s.k, 'alt')] if s._phase != 'end' else [],
       outro='Two arrows changed: one to close the ring and one to cut it. No extra storage was needed.')
 
 # ---------------------------------------------------------------- 82 Remove Duplicates from Sorted List II
@@ -586,7 +580,6 @@ scene(445, 'brute', view=view, start='total=value(l1)',
              step('tail=tail.next', plan=2, tone='good', title=lambda s: f'Write digit {s.digit}',
                   say=lambda s: f'The sum {s.total} is written out from its first digit.' if len(chain(s.dummy.next)) == 1 else
                       f'Append {s.digit} after the digits already written.')],
-      facts=lambda s: [('sum', s.total if s.dummy is not None else None, 'good')] if s._phase != 'end' else [],
       outro='It works here, but the numbers can have hundreds of digits, too large for fixed-size integers in many languages. Adding digit by digit avoids that.')
 
 def view(s):
@@ -627,7 +620,7 @@ scene(445, 'fast', view=view, start='while l1',
              step('head=ListNode(digit,head)', plan=lambda s: 2, tone=lambda s: 'good' if not s.carry else 'move',
                   title=lambda s: f'Digit {s.digit}' + (f', carry {s.carry}' if s.carry else ''),
                   calc=lambda s: (f'{used(s, "first")} + {used(s, "second")} + {carry_in(s)} = {s.total}'), say=add_say)],
-      facts=lambda s: [('carry', s.carry, 'active')] if s._phase != 'end' else [],
+      facts=lambda s: [('carry', s.carry, 'alt')] if s.carry is not None else [],
       outro='Each digit went in and out of a stack once. Building the result from the front needs no reversing, and no number ever exceeds 19.')
 
 # ---------------------------------------------------------------- 71 Simplify Path
@@ -682,7 +675,6 @@ scene(71, 'fast', view=view, start='for part',
                   say='There is no folder to leave, and nothing exists above the root. The piece is ignored.'),
              step('stack.append(part)', plan=3, tone='good', title=lambda s: f'Enter "{s.part}"',
                   say=lambda s: f'"{s.part}" goes on top of the stack. ' + (f'The path so far is /{"/".join(s.stack)}.'))],
-      facts=lambda s: [('path so far', '/' + '/'.join(s.stack or []), 'good')] if s._phase != 'end' else [],
       outro=lambda s: f'Joining the stack from the bottom gives "{s._result}". Each piece was handled once, with no shifting.')
 
 # ---------------------------------------------------------------- 1249 Minimum Remove to Make Valid Parentheses
@@ -743,7 +735,6 @@ scene(1249, 'fast', view=view, start='for index',
                   say=lambda s: 'The stack is empty: no "(" before it is free. Mark this position for deletion.' + ('' if s.index == 0 else ' Earlier pairs are already taken.')),
              step('removed.update(stack)', plan=4, tone='bad', expand=lambda s: ['all'], title='Leftover "(" are faulty too',
                   calc=lambda s: f'waiting positions: {", ".join(map(str, s.stack)) or "none"}', say='The text has ended, so a waiting "(" can never be closed. Mark it for deletion.')],
-      facts=lambda s: [('marked to delete', len(s.removed or []), 'alt')] if s._phase != 'end' else [],
       outro=lambda s: f'Leaving out the red positions gives "{s._result}". One scan and one rebuild.')
 
 # ---------------------------------------------------------------- 735 Asteroid Collision
@@ -780,9 +771,12 @@ def view(s):
     cur = s.asteroid if s._phase == 'step' else None
     i = a.index(cur) if cur is not None else None
     mark = {j: 'done' for j in range(n if s._phase == 'end' else (i or 0))}
-    if i is not None: mark[i] = 'bad' if s.alive is False or (s._prev and s._prev.stack is not None and len(st_) < len(s._prev.stack) and s._prev.stack[-1] == -cur) else 'active'
+    if i is not None: mark[i] = 'bad' if s.alive is False or both735(s) else 'active'
     return [array('Arriving from left to right (+ goes right, − goes left)', a, ptr=[('now', i, 'active')], mark=mark, index=False),
             stack('Survivors so far (the right end is the nearest)', st_, show=fmt, side=False)]
+def both735(s):
+    q = s._prev
+    return bool(q and q.stack and s.stack is not None and len(s.stack) < len(q.stack) and q.stack[-1] == -s.asteroid)
 def push_say735(s):
     a = s.asteroid
     if len(s.stack) == 1 and a < 0: return f'Every right-mover ahead of {fmt(a)} is gone, and later asteroids cannot catch it. It survives for good.'
@@ -804,6 +798,7 @@ scene(735, 'fast', view=view, start='for asteroid',
                   calc=lambda s: f'size {s.stack[-1]} against size {-s.asteroid}',
                   say=lambda s: f'{s.stack[-1]} is bigger, so {fmt(s.asteroid)} explodes and never joins the stack.'),
              step('stack.append(asteroid)', plan=2, tone='good', title=lambda s: f'{fmt(s.asteroid)} joins the survivors', say=push_say735)],
+      facts=lambda s: [('alive', s.alive and not both735(s), 'info')] if s.alive is not None else [],
       outro=lambda s: f'{fmt(s._result)} survive. Each asteroid was pushed once and popped at most once, so one pass was enough.')
 
 # ---------------------------------------------------------------- 853 Car Fleet
@@ -840,7 +835,7 @@ scene(853, 'brute', view=view, start='for pos',
                       f'{who(s)} needs {hr(s.time)}, longer than this fleet\'s {hrs(s.arrival)}, so it can never catch it.'),
              step('fleets.append(time)', plan=3, tone='good', title=lambda s: f'Car {who(s)} starts a new fleet', calc=hours_calc,
                   say=lambda s: 'The front car has nobody to catch, so it leads the first fleet.' if len(s.fleets) == 1 else f'It is slower to arrive than every fleet ahead, so it leads fleet number {len(s.fleets)}.')],
-      facts=lambda s: [('fleet arrival times', [hrs(x) for x in s.fleets or []], 'good')] if s._phase != 'end' else [],
+      facts=lambda s: [('time', hrs(s.time), 'info')] if s.time is not None else [],
       outro=lambda s: f'{s._result} fleets. Comparing with every fleet was unnecessary: only the slowest one ahead, the latest arrival, can matter.')
 
 scene(853, 'fast', view=view, start='for pos',
@@ -850,7 +845,7 @@ scene(853, 'fast', view=view, start='for pos',
                   say=lambda s: f'No fleet is ahead, so {who(s)} starts the first one.' if s.fleets == 1 else f'{who(s)} needs {hr(s.time)}, longer than the {hrs(s._prev.latest)} of the fleet ahead, so it never catches up. It sets the new time to beat.'),
              step('if time>latest', plan=3, tone='info', where=lambda s: not s._branch, title=lambda s: f'Car {who(s)} joins the fleet ahead', calc=hours_calc,
                   say=lambda s: f'Alone it would take {hr(s.time)}, no longer than the {hrs(s.latest)} of the fleet ahead. It gets blocked and arrives with them.')],
-      facts=lambda s: [('time to beat', hrs(s.latest) if s.latest else None, 'alt'), ('fleets', s.fleets, 'good')] if s._phase != 'end' else [],
+      facts=lambda s: [('latest', hrs(s.latest), 'good'), ('time', hrs(s.time), 'info')] if s.time is not None else [],
       outro=lambda s: f'{s._result} fleets after sorting and a single pass, with one number remembered instead of a list.')
 
 # ---------------------------------------------------------------- 81 Search in Rotated Sorted Array II
@@ -901,7 +896,7 @@ scene(81, 'fast', view=view, start='while left<=right',
                       f'{s.target} lies inside the ordered left half, so keep only that side.'),
              step('left=mid+1', plan=3, tone='move', title=lambda s: f'Drop mid and everything left of it',
                   say=lambda s: f'{s.target} does not fit between {s.nums[s._prev.left]} and {s.nums[s.mid]}, the ordered left half. Search on the right.')],
-      facts=lambda s: [('target', s._args['target'], 'alt'), ('positions left', max(0, s.right - s.left + 1), 'info') if s.right is not None else None],
+      facts=lambda s: [('target', s._args['target'], 'alt')],
       outro=lambda s: f'The range is empty, so the answer is {s._result}. Trimming removes only two values at a time: a list full of repeats can still cost a full scan.')
 
 # ---------------------------------------------------------------- 40 Combination Sum II
@@ -939,7 +934,6 @@ scene(40, 'brute', view=view, start='for mask',
                   say=lambda s: f'Positions {", ".join(map(str, chosen40(s)))} hold the same values as an earlier answer. The set drops the copy, so building it was wasted.' if repeat40(s) else
                       f'The sum is exactly {s.target}, so {list(s.subset)} is stored.')],
       gap=gap40,
-      facts=lambda s: [('subsets tried', f'{s.mask + 1} of {2 ** len(s.candidates)}', 'info')] if s.mask is not None and s._phase == 'step' else [],
       outro=lambda s: f'{len(s._result)} combinations. All {2 ** len(s._args["candidates"])} subsets were built, including hopeless ones and repeats of the same values.')
 
 def view(s):
@@ -974,7 +968,7 @@ scene(40, 'fast', view=view,
              step('break', plan=2, tone='bad', expand=lambda s: ['stop'], title=lambda s: f'{s.candidates[s.index]} is too big: stop here',
                   calc=lambda s: f'{s.candidates[s.index]} > {s.remaining}',
                   say=lambda s: f'Only {s.remaining} is missing, and later numbers are no smaller.')],
-      facts=lambda s: [('still needed', s._call.args['remaining'] if s._phase == 'step' else None, 'active'), ('target', s._args['target'], 'alt')],
+      facts=lambda s: [('target', s._args['target'], 'alt')],
       outro=lambda s: f'{len(s._result)} groups, each found once. Skipping twins and stopping early avoided building repeats at all.')
 
 # ---------------------------------------------------------------- 90 Subsets II
@@ -1015,7 +1009,6 @@ scene(90, 'fast', view=view,
       steps=[step('answer.append', plan=lambda s: 1 if s.path else 0, tone='good', title=lambda s: f'Save {fmt(list(s.path))}', say=save_say90),
              step('continue', plan=2, tone='bad', expand=lambda s: ['skip'], title=lambda s: f'Skip the second {s.nums[s.index]} here',
                   say=lambda s: f'Under {fmt(list(s.path))}, the branch adding the first {s.nums[s.index]} already produced every subset this one could.')],
-      facts=lambda s: [('saved', len(s.answer or []), 'good')],
       outro=lambda s: f'{len(s._result)} subsets, none built twice. Repeats were cut off before they were generated, so no set was needed.')
 
 # ---------------------------------------------------------------- 973 K Closest Points to Origin
@@ -1050,7 +1043,7 @@ scene(973, 'brute', view=view, start='ranked=sorted',
                   say='Every point is put in order, including the far ones whose exact order is of no interest.'),
              step('return sorted(ranked[:k])', before=True, plan=2, tone='good', expand=lambda s: ['take'], title=lambda s: f'Take the first {s.k}',
                   say=lambda s: f'The {s.k} smallest distances belong to the closest points.')],
-      facts=lambda s: [('k', s._args['k'], 'alt')],
+      facts=lambda s: [('k', s._args['k'], 'alt'), ('ranked', 'not built yet' if isinstance(s._sub, int) else f'{len(s.points)} entries', 'alt')],
       outro=lambda s: f'Sorting ranked all {len(s._args["points"])} points to return {s._args["k"]} of them. A heap of size k avoids ordering the rest.')
 
 def view(s):
@@ -1075,11 +1068,11 @@ scene(973, 'fast', view=view, start='for index',
              step('heapq.heappop', plan=1, tone='bad', title=lambda s: f'Drop ({out973(s)[2]}, {out973(s)[3]}), the farthest',
                   say=lambda s: f'The new point was the farthest itself, so the kept set does not change.' if out973(s)[1] == s.index else
                       f'With squared distance {-out973(s)[0]} it is farther than the other two, so it can never be among the closest {s.k}.')],
-      facts=lambda s: [('kept', len(s.heap or []), 'info'), ('k', s._args['k'], 'alt')],
+      facts=lambda s: [('k', s._args['k'], 'alt')],
       outro=lambda s: f'The heap never held more than {s._args["k"] + 1} points, so each new point cost only about log k work instead of a full sort.')
 
 # ---------------------------------------------------------------- 51 N-Queens
-ROWS = lambda n: list(range(1, n + 1))
+ROWS = lambda n: list(range(n))
 def board(label, cols, n, mark):
     return grid(label, [['Q' if r < len(cols) and cols[r] == c else '' for c in range(n)] for r in range(n)], mark=mark, rows_head=ROWS(n), cols_head=ROWS(n))
 def clash(cols):
@@ -1087,8 +1080,8 @@ def clash(cols):
 def clash_say(s):
     a, b = clash(s.cols); old = s._prev.cols
     if old is not None and s._prev.valid is False and clash(old) == (a, b) and old[a] == s.cols[a] and old[b] == s.cols[b]:
-        return f'Only other rows changed. The queens in rows {a + 1} and {b + 1} stayed in columns {s.cols[a] + 1} and {s.cols[b] + 1}, so this board fails too.'
-    return f'The queens in rows {a + 1} and {b + 1}, at columns {s.cols[a] + 1} and {s.cols[b] + 1}, are on one diagonal.'
+        return f'Only other rows changed. The queens in rows {a} and {b} stayed in columns {s.cols[a]} and {s.cols[b]}, so this board fails too.'
+    return f'The queens in rows {a} and {b}, at columns {s.cols[a]} and {s.cols[b]}, are on one diagonal.'
 def view(s):
     n = s._args['n']
     cols = list(s.cols) if s.cols is not None and s._phase == 'step' else []
@@ -1097,21 +1090,20 @@ def view(s):
     mark = {(r, c): 'good' if bad is None else 'info' for r, c in enumerate(cols)}
     if bad: mark.update({(r, cols[r]): 'bad' for r in bad})
     return [board('The board (red: the two queens that clash)', cols, n, mark),
-            chips('Solutions, as queen columns row by row', [', '.join(str(r.index('Q') + 1) for r in b) for b in s.answer or []], side=True, empty='none yet')]
+            chips('Solutions, as queen columns row by row', [', '.join(str(r.index('Q')) for r in b) for b in s.answer or []], side=True, empty='none yet')]
 def pairs_note(s):
     cols = list(s.cols); n = len(cols)
-    hit = [f'{a + 1}–{b + 1}' for b in range(n) for a in range(b) if abs(cols[a] - cols[b]) == b - a]
+    hit = [f'{a}–{b}' for b in range(n) for a in range(b) if abs(cols[a] - cols[b]) == b - a]
     total = n * (n - 1) // 2
     return f'All {total} pairs of rows were compared. ' + (f'Pairs sharing a diagonal: {", ".join(hit)}.' if hit else 'None share a diagonal.')
 scene(51, 'brute', view=view, start='for cols', gap=pairs_note,
       plan=['Give every row its own column', 'Check every pair for a shared diagonal', 'Keep the boards with no clash'],
       intro=lambda s: f'Place {s.n} queens so that none attack each other. One direct way: give each row a different column, in every possible order, then test the diagonals.',
       steps=[step('if valid', plan=1, tone='bad', where=lambda s: not s.valid,
-                  title=lambda s: f'Columns {", ".join(str(c + 1) for c in s.cols)}: clash', say=clash_say),
+                  title=lambda s: f'Columns {", ".join(str(c) for c in s.cols)}: clash', say=clash_say),
              step('answer.append', plan=2, tone='good',
-                  title=lambda s: f'Columns {", ".join(str(c + 1) for c in s.cols)}: a solution',
+                  title=lambda s: f'Columns {", ".join(str(c) for c in s.cols)}: a solution',
                   say='No two queens share a row, column or diagonal, so this board is kept.')],
-      facts=lambda s: [('solutions', len(s.answer or []), 'good')],
       outro=lambda s: f'{len(s._result)} solutions, the first one shown. All 24 full boards were built, even when the first two queens already clashed.')
 
 def safe51(path, row, c): return all(c != pc and abs(c - pc) != row - r for r, pc in enumerate(path))
@@ -1124,31 +1116,30 @@ def view(s):
         mark.update({(row, c): 'alt' if safe51(path, row, c) else 'bad' for c in range(n)})
     if s._sub == 'undo': mark[(row - 1, path[-1])] = 'bad'
     return [board('Board (purple: safe in the next row, red: attacked)', path, n, mark),
-            chips('Solutions, as queen columns row by row', [', '.join(str(r.index('Q') + 1) for r in b) for b in s.answer or []], side=True, empty='none yet')]
-def open51(s): return [c + 1 for c in range(s.n) if safe51(s.path, len(s.path), c)]
+            chips('Solutions, as queen columns row by row', [', '.join(str(r.index('Q')) for r in b) for b in s.answer or []], side=True, empty='none yet')]
+def open51(s): return [c for c in range(s.n) if safe51(s.path, len(s.path), c)]
 def cols_words(a): return f'column {a[0]}' if len(a) == 1 else 'columns ' + ' and '.join(map(str, a))
 def place_say(s):
     r = len(s.path)
     if s._prev.path is not None and len(s._prev.path) > r:
         free = open51(s) if r < s.n else []
-        return f'No other column works in the rows below, so back up to row {r}. ' + (f'Now row {r + 1} can use {cols_words(free)}.' if free else f'Row {r + 1} has no safe square.')
-    if r == s.n: return f'Row {r} was the last one, and this queen is safe.'
+        return f'No other column works in the rows below, so back up to row {r - 1}. ' + (f'Now row {r} can use {cols_words(free)}.' if free else f'Row {r} has no safe square.')
+    if r == s.n: return f'Row {r - 1} was the last one, and this queen is safe.'
     free = open51(s)
-    if not free: return f'Every square of row {r + 1} is now attacked. This line of choices cannot be completed.'
-    return f'Row {r + 1} can still use {cols_words(free)}. Go on to that row.'
-def undo_title(s): return f'Undo row {len(s.path)}: nothing below works'
+    if not free: return f'Every square of row {r} is now attacked. This line of choices cannot be completed.'
+    return f'Row {r} can still use {cols_words(free)}. Go on to that row.'
+def undo_title(s): return f'Undo row {len(s.path) - 1}: nothing below works'
 def skipped51(s):
-    cols = [str(v['col'] + 1) for _, v in s._gap]
+    cols = [str(v['col']) for _, v in s._gap]
     if len(cols) == 1: return f'Column {cols[0]} was also tried since the last step. It is attacked, so it was passed over.'
     return f'Also tried since the last step: columns {", ".join(cols)}. Each was attacked, so it was passed over.'
 scene(51, 'fast', view=view, gap=skipped51,
       plan=['Fill one row at a time', 'Try only columns that are not attacked', 'No safe column? Undo the last queen', 'All rows filled: save the board'],
       intro=lambda s: f'Each row holds exactly one of the {s._args["n"]} queens. Place them row by row, and reject an attacked square at once, together with every board that would grow from it.',
-      steps=[step('path.append', plan=1, tone=lambda s: 'move' if len(s.path) == s.n or open51(s) else 'bad',
-                  title=lambda s: f'Row {len(s.path)}: queen in column {s.path[-1] + 1}', say=place_say),
+      steps=[step('ascending.add', plan=1, tone=lambda s: 'move' if len(s.path) == s.n or open51(s) else 'bad',
+                  title=lambda s: f'Row {len(s.path) - 1}: queen in column {s.path[-1]}', say=place_say),
              step('answer.append', plan=3, tone='good', title=lambda s: f'Solution {len(s.answer)} saved',
-                  say=lambda s: f'Columns {", ".join(str(c + 1) for c in s.path)}, reading down the rows. The search then backs up to look for more.'),
+                  say=lambda s: f'Columns {", ".join(str(c) for c in s.path)}, reading down the rows. The search then backs up to look for more.'),
              step('path.pop()', before=True, plan=2, tone='bad', expand=lambda s: ['undo'], where=lambda s: s._calls[-1].row == len(s.path) < s.n, title=undo_title,
-                  say=lambda s: f'Row {len(s.path) + 1} has no safe square while this queen is in column {s.path[-1] + 1} of row {len(s.path)}. Take this queen back.')],
-      facts=lambda s: [('queens placed', len(s.path or []), 'info'), ('solutions', len(s.answer or []), 'good')] if s._phase != 'end' else [],
+                  say=lambda s: f'Row {len(s.path)} has no safe square while this queen is in column {s.path[-1]} of row {len(s.path) - 1}. Take this queen back.')],
       outro=lambda s: f'{len(s._result)} solutions, the first one shown. Attacked squares were never extended, so whole families of boards were never built.')

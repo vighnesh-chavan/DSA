@@ -113,6 +113,8 @@ def live_variables(s):
     single, sized = [], []
     for name, v in s._vars.items():
         if name.startswith('_') or name in s._stale or name in ('dr', 'dc') or name == 'answer' and not isinstance(v, (bool, int, float)): continue
+        if name == 'operation' and isinstance(v, (list, tuple)): continue  # already drawn as the current call
+        if isinstance(v, Fraction): v = float(v)
         given = ['input'] if name in s._args else []
         if given and not isinstance(v, Node) and not (v is None and single_pointer(s._init, name)): continue
         if v is None: single.append([name, 'None', 'info'] + given); continue
