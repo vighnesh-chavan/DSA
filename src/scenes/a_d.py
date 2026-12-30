@@ -676,8 +676,8 @@ def view1438f(s):
         mk[hi[0]] = mk[lo[0]] = 'bad' if bad else 'alt'
     if end: mk = {k: 'good' for k in range(2, 6)}
     return [array('nums', nums, ptr=[('left', l, 'info'), ('right', r, 'active')] if r is not None else [], mark=mk, window=(l, r, 'bad' if bad else 'info') if r is not None else None),
-            queue('Candidates for highest (front is the highest)', [nums[i] for i in hi], mark={0: 'alt'}),
-            queue('Candidates for lowest (front is the lowest)', [nums[i] for i in lo], mark={0: 'alt'})]
+            queue('max_indices: position: value, highest at the front', [f'{i}: {fmt(nums[i])}' for i in hi], mark={0: 'alt'}),
+            queue('min_indices: position: value, lowest at the front', [f'{i}: {fmt(nums[i])}' for i in lo], mark={0: 'alt'})]
 gap1438 = lambda s: s.nums[s.max_indices[0]] - s.nums[s.min_indices[0]]
 calc1438 = lambda s: f'{s.nums[s.max_indices[0]]} − {s.nums[s.min_indices[0]]} = {gap1438(s)}' + (f' > {s.limit}' if gap1438(s) > s.limit else f' ≤ {s.limit}')
 def enter1438(s):

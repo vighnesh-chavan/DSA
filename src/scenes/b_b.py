@@ -94,7 +94,7 @@ scene(704, 'brute', view=view, start='for index',
                       ['Start at the far left.', f'{s.number} is too small. A scan learns only that this one position is wrong.',
                        'One more position ruled out, one at a time.', f'{s.number} < {s.target}, and sorted order says everything before it is smaller still. The scan never uses that.',
                        f'Still below {s.target}. Move right.'][min(s.index, 4)])],
-      facts=lambda s: [('target', s.target, 'alt'), ('values checked', None if s.index is None else s.index + 1)],
+      facts=lambda s: cards(s, 'target:alt index:active number'),
       outro=lambda s: f'Position {s._result}. In the worst case every one of the n values is read; sorted order makes something far faster possible.')
 
 def view(s):
@@ -119,7 +119,7 @@ scene(704, 'fast', view=view, start='while left<=right',
                   say=lambda s: f'Everything right of {s.nums[s.mid]} is even bigger, so the range ends just before the middle.'),
              step('return mid', before=True, plan=3, tone='good', expand=lambda s: ['found'], title=lambda s: f'{s.nums[s.mid]} is the target',
                   say=lambda s: f'Position {s.mid} is the answer. Only three values were ever read.')],
-      facts=lambda s: [('target', s.target, 'alt'), ('still possible', s.right - s.left + 1 if s.left is not None else None, 'info')],
+      facts=lambda s: cards(s, 'target:alt left right:alt mid:active'),
       outro=lambda s: f'Position {s._result}. The range halves every round, so even a million values need only about 20 looks.')
 
 # ---------------------------------------------------------------- 160 Intersection of Two Linked Lists
@@ -127,20 +127,23 @@ def rows160(s):
     a, b = chain(s._init.headA), chain(s._init.headB)
     shared = {n.id for n in a}
     return [a, [n for n in b if n.id not in shared]]
+def addr160(s):
+    a, b = rows160(s); shared = [n for n in chain(s._init.headB) if n in a]
+    return {**addresses([n for n in a if n not in shared]), **addresses(b, 'B'), **addresses(shared, 'C')}
 def join160(s): return next(n for n in chain(s._init.headB) if n in chain(s._init.headA))
-LABEL160 = 'List A (top) and list B (bottom) share a tail'
+LABEL160 = 'List A (top) and list B (bottom) share a tail. Addresses are below the nodes'
 def view(s):
     a, b = s.a, s.b
     hit = s._phase == 'end' or (a is not None and b is not None and a == b)
     if s._phase == 'end': a = b = s._ret
     ptr = [('a', a, 'good' if hit else 'active'), ('b', b, 'good' if hit else 'alt')] if s._phase != 'start' else []
-    return [linked(LABEL160, s, rows=rows160(s), fields=ARCS, ptr=ptr, mark={a: 'good'} if hit and a is not None else {})]
+    return [linked(LABEL160, s, rows=rows160(s), sub=addr160(s), fields=ARCS, ptr=ptr, mark={a: 'good'} if hit and a is not None else {})]
 def pos160(s):
     return chain(s._init.headA).index(s.a) + 1, chain(s._init.headB).index(s.b) + 1
 def say160(s):
     i, j = pos160(s)
-    if s.a == s.b: return f'Node {i} of A and node {j} of B are one and the same object. From here on the lists are identical, so this is the join.'
-    if s.a.val == s.b.val: return f'Both hold {s.a.val}, but they are two separate nodes (node {i} of A, node {j} of B). Equal values do not make an intersection.'
+    if s.a == s.b: return f'a and b both hold the address {addr160(s)[s.a]}, so they are on one and the same node. From here on the lists are identical: this is the join.'
+    if s.a.val == s.b.val: return f'Both hold {s.a.val}, but at different addresses, {addr160(s)[s.a]} and {addr160(s)[s.b]}. They are two separate nodes, so this is not the join.'
     if j == 1: return f'Fix node {i} of A and compare it with every node of B, starting from B\'s head.'
     return f'Node {i} of A against node {j} of B: different nodes.'
 scene(160, 'brute', view=view, start='a=headA',
@@ -156,17 +159,17 @@ def view(s):
     hit = s._phase == 'end' or (a is not None and a == b)
     if s._phase == 'end': a = b = s._ret
     tone = lambda t: 'good' if hit else t
-    return [linked(LABEL160, s, rows=rows160(s), fields=ARCS, ptr=[('a', a, tone('active')), ('b', b, tone('alt'))], mark={a: 'good'} if hit and a is not None else {})]
+    return [linked(LABEL160, s, rows=rows160(s), sub=addr160(s), fields=ARCS, ptr=[('a', a, tone('active')), ('b', b, tone('alt'))], mark={a: 'good'} if hit and a is not None else {})]
 def moves160(s): return s._prev.moves160 if s._prev is not None and s._prev.moves160 is not None else 0
 def say160f(s):
     na, nb = s._prev.a, s._prev.b
-    if s.a == s.b: return 'Both pointers have now travelled the same distance and stand on one node. That is the join.'
+    if s.a == s.b: return 'Both pointers have now travelled the same distance and hold the same address, ' + addr160(s)[s.a] + '. That is the join.'
     if na is None: return 'a had run off the end, so it restarts at the head of B. It now walks the part it has not covered.'
     if nb is None: return 'b had run off the end, so it restarts at the head of A. After this switch both have the same distance left to the join.'
     if s.a is None: return 'a has walked all of list A. Next round it switches to B.'
     if s.b is None: return 'b has walked all of list B, which is longer. a already started on B.'
     ca, cb = chain(s._init.headA), chain(s._init.headB)
-    if a_swapped160(s) and s.a.val == s.b.val: return f'Both show {s.a.val}, but these are two separate nodes. The next step takes both to the join.'
+    if a_swapped160(s) and s.a.val == s.b.val: return f'Both show {s.a.val}, but at different addresses, {addr160(s)[s.a]} and {addr160(s)[s.b]}. The next step takes both to the join.'
     if a_swapped160(s): return f'Each takes one more step on the other list: a is on {s.a.val}, b is on {s.b.val}.'
     return ['Both move one node each time. List B has more nodes before the join than list A, so they start out of step.',
             f'a is already inside the shared tail, on {s.a.val}, while b is still in the front part of B.',
@@ -446,16 +449,18 @@ def view(s):
         hit = s._branch and s.head in (s.seen or set())
         ptr = [('head', s.head, 'good' if hit else 'active')]
         mark = {**{n: 'done' for n in s.seen or []}, **({s.head: 'good'} if hit else {})}
-    return [linked(L142, s, rows=[row], ptr=ptr, mark=mark),
-            chips('Nodes already visited', [n.val for n in row if n in (s.seen or set())], empty='none yet')]
+    at = addresses(row)
+    return [linked(L142, s, rows=[row], ptr=ptr, mark=mark, sub=at),
+            chips('seen: addresses of the nodes visited', [at[n] for n in row if n in (s.seen or set())], empty='none yet', mark={row.index(s.head): 'good'} if s._phase == 'step' and s._branch and s.head in s.seen else {})]
+def at142(s): return addresses(chain(s._init.head))[s.head]
 scene(142, 'brute', view=view, start='while head',
       plan=['Walk the list', 'Remember every node visited', 'The first node seen twice starts the loop'],
       intro='Some list arrow leads back to an earlier node, so walking never ends. The goal is the node where the loop begins. The direct way: remember every node.',
-      steps=[step('seen.add', plan=1, tone='info', title=lambda s: f'Remember node {fmt(s.head.val)}',
-                  say=lambda s: ['Store the node itself, not just its value.', 'Not seen before. Keep walking.', 'Also new. Nothing tells us yet that this node will matter.',
+      steps=[step('seen.add', plan=1, tone='info', title=lambda s: f'Remember {at142(s)}, the address of node {fmt(s.head.val)}',
+                  say=lambda s: ['Each node has its own address, shown below it. Store the address, not the value: values can repeat.', 'Not seen before. Keep walking.', 'Also new. Nothing tells us yet that this node will matter.',
                                  'Still new.', 'Still new.', 'The last node in this layout. Its arrow goes back, not to None.'][len(s.seen) - 1]),
-             step('if head in seen', plan=2, tone='good', where=lambda s: s._branch, title=lambda s: f'Node {fmt(s.head.val)} was seen before',
-                  say='This is the first repeat. Every earlier node was visited once, so the loop must be entered exactly here.')],
+             step('if head in seen', plan=2, tone='good', where=lambda s: s._branch, title=lambda s: f'{at142(s)} is already in the set',
+                  say=lambda s: f'So node {fmt(s.head.val)} is the first repeat. Every earlier node was visited once, so the loop must be entered exactly here.')],
       outro=lambda s: f'The loop starts at position {s._result}. It took memory for every node; two pointers can find the same node with none.')
 
 def view(s):
@@ -1211,7 +1216,7 @@ scene(224, 'brute', view=view, start='expression=s.replace',
              step('return flat(expression)', before=True, plan=3, tone='good', title=lambda s: f'Add up {pretty224(s.expression)}',
                   say='A plain left to right sum, with each sign applying to the number after it.')],
       gap=lambda s: gap224(s),
-      facts=lambda s: [('brackets left', (s.expression if s.expression is not None else s.s).count('('), 'info')] if s._phase != 'end' else [],
+      facts=lambda s: cards(s, 'left right value:good'),
       outro=lambda s: f'The value is {s._result}. Every collapse rescanned and copied the text, so deep nesting repeats a lot of work.')
 
 def gap224(s):

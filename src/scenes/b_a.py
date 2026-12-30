@@ -73,23 +73,25 @@ scene(206, 'fast', view=view, start='while current',
 def view(s):
     hit = s.current is not None and s.current in (s.seen or set()) and s._branch
     end = s._phase == 'end'
-    return [linked('List', s, ptr=[('current', s.current, 'good' if hit or end else 'active')] if s.current else [], mark={**{n: 'done' for n in s.seen or []}, **({s.current: 'good'} if hit or end else {})}),
-            chips('Nodes visited', s.seen or [], side=True)]
+    at = addresses(chain(s._init.head))
+    return [linked('List, with the address of each node below it', s, sub=at, ptr=[('current', s.current, 'good' if hit or end else 'active')] if s.current else [], mark={**{n: 'done' for n in s.seen or []}, **({s.current: 'good'} if hit or end else {})}),
+            chips('seen: addresses of the nodes visited', [a for n, a in at.items() if n in (s.seen or ())], side=True, mark={list(at).index(s.current): 'good'} if hit else {})]
+def at141(s): return addresses(chain(s._init.head))[s.current]
 def keep141(s):
     k, c = len(s.seen), fmt(s.current)
-    if k == 1: return 'Not seen before. Store the node itself, not its value: two different nodes may hold equal values.'
+    if k == 1: return f'Not seen before. Store its address {at141(s)}, not its value {c}: two different nodes may hold equal values.'
     if k == len(chain(s._init.head)): return f'{c} is new as well. It is the last node in line: without a cycle its arrow would lead to None.'
     return f'{c} is new, so the arrows have not come back on themselves yet.' if k == 2 else f'{c} has not been met either. {k} different nodes are now remembered.'
 def follow141(s):
     c = fmt(s.current)
     if len(s.seen) == 1: return f'Move on to {c}, then ask whether that node has been visited.'
-    if s.current in s.seen: return f'The arrow does not lead to None. It goes back to {c}, a node already passed.'
-    return f'The arrow leads forward to {c}. Check it against the nodes remembered so far.'
+    if s.current in s.seen: return f'The arrow does not lead to None. It goes back to {c} at {at141(s)}, a node already passed.'
+    return f'The arrow leads forward to {c}. Is its address {at141(s)} in the set?'
 scene(141, 'brute', view=view, start='while current',
       plan=['Look at the current node', 'Seen it before? There is a cycle', 'Otherwise remember it and follow its arrow'],
       intro='In a list without a cycle the arrows run out. With a cycle, they eventually lead back to a node we have already visited.',
-      steps=[step('if current in seen', plan=1, tone='good', where=lambda s: s._branch, title=lambda s: f'Node {fmt(s.current)} again', say='The set already holds this very node, so following the arrows would go round forever.'),
-             step('seen.add', plan=2, tone='info', title=lambda s: f'Remember node {fmt(s.current)}', say=keep141),
+      steps=[step('if current in seen', plan=1, tone='good', where=lambda s: s._branch, title=lambda s: f'{at141(s)} is already in the set', say=lambda s: f'The set holds the address {at141(s)}, so this is the very same node {fmt(s.current)}. Following the arrows would go round forever.'),
+             step('seen.add', plan=2, tone='info', title=lambda s: f'Remember {at141(s)}, the address of node {fmt(s.current)}', say=keep141),
              step('current=current.next', plan=0, tone='move', title=lambda s: f'Follow the arrow to {fmt(s.current)}', say=follow141)],
       facts=lambda s: cards(s, 'current:active seen'),
       outro='A node repeated, so the list contains a cycle. The cost is remembering every node on the way.')
@@ -258,10 +260,19 @@ def pick138(s):
     orig = chain(s._init.head); ids = {n.id for n in orig}
     return orig, [n for i, n in s._nodes.items() if i not in ids]
 LABEL138 = 'Originals on top, each copy below its original'
+def addr138(s):
+    orig, copies = pick138(s)
+    return {**addresses(orig), **addresses(copies, 'B')}
+def at138(s, n, tick=''):
+    return 'None' if n is None else f'{far138(n, tick)} ({addr138(s)[n]})'
+MAP138 = 'clones: address of original → address of its copy'
+def map138(s, mark=None):
+    at = addr138(s)
+    return mapping(MAP138, s.clones or {}, key=lambda n: at[n], value=lambda n: at[n], mark=mark)
 def view(s):
-    orig, copies = pick138(s); clones = s.clones or {}; sub = s._sub; c = s.current; hot = {}; mm = {}
+    orig, copies = pick138(s); sub = s._sub; c = s.current; hot = {}; mm = {}
     if s._phase == 'end' or sub == 'return':
-        return [pairs(LABEL138, s, orig, copies, [('answer' if s._phase == 'end' else 'return', copies[0], 'good')], link=True), mapping('clones: original → its copy', clones, value=far138)]
+        return [pairs(LABEL138, s, orig, copies, [('answer' if s._phase == 'end' else 'return', copies[0], 'good')], link=True, addr=addr138(s)), map138(s, {orig[0]: 'good'} if s._phase == 'step' else None)]
     hide = {n: ('next', 'random') for n in copies}
     if s._phase == 'step' and s['clone'] is not None and c is not None:
         at = orig.index(c)
@@ -272,30 +283,32 @@ def view(s):
         if getattr(c, sub) is not None: mm = {getattr(c, sub): 'good'}
     elif s._tag == 'make': mm = {c: 'good'}
     ptr = [('current', c, 'active')] + ([('clone', s['clone'], 'good')] if sub in ('next', 'random') else [])
-    return [pairs(LABEL138, s, orig, copies, ptr, hot, hide, link=True, quiet=s._phase == 'step'), mapping('clones: original → its copy', clones, value=far138, mark=mm)]
+    return [pairs(LABEL138, s, orig, copies, ptr, hot, hide, link=True, quiet=s._phase == 'step', addr=addr138(s)), map138(s, mm)]
 def make138(s):
-    k = len(s.clones)
-    if k == 1: return 'Make a copy with the same value and store the pair in the map. The key is the node itself, so equal values cannot clash.'
-    if s.current.next is None: return f'current moved to {fmt(s.current)}, the last node. Every original now has a copy.'
-    return f'current moved to {fmt(s.current)}. Make its copy and store the pair.'
+    k, c = len(s.clones), s.current; a, b = addr138(s)[c], addr138(s)[s.clones[c]]
+    if k == 1: return f'{fmt(c)} is stored at address {a}, and its new copy at {b}. The map stores these two addresses, not the values, so two nodes with equal values cannot clash.'
+    if c.next is None: return f'current moved to {fmt(c)} at {a}, the last node. Its copy is at {b}. Every original now has a copy.'
+    return f'current moved to {fmt(c)} at {a}. Its copy is made at {b}, so the map stores {a} → {b}.'
 def next138(s):
-    c = s.current
-    if c.next is None: return f'{fmt(c)} is the last node, so its copy also ends with None.'
-    return f'{fmt(c)} points to {fmt(c.next)}. The map gives the copy of {fmt(c.next)}, so {fmt(c)}′ points to {fmt(c.next)}′.'
+    c, t = s.current, s.current.next
+    if t is None: return f'{fmt(c)} is the last node, so its copy also ends with None.'
+    a, b = addr138(s)[t], addr138(s)[s.clones[t]]
+    return f'The next of {fmt(c)} is the node at {a}. Find {a} in the map: it gives {b}. So {fmt(c)}′ points to {b}, which is {fmt(t)}′.'
 def random138(s):
     c, t = s.current, s.current.random
     if t is None: return f'The random of {fmt(c)} is None, so the copy gets None too.'
-    return f'The random of {fmt(c)} is {fmt(t)}. The map gives {fmt(t)}′, so the copy points there and not at the original.'
+    a, b = addr138(s)[t], addr138(s)[s.clones[t]]
+    return f'The random of {fmt(c)} is the node at {a}. Find {a} in the map: it gives {b}. So {fmt(c)}′ points to {b}, not to the original at {a}.'
 scene(138, 'brute', view=view, start='while current',
-      plan=['Pass 1: copy each node, store it in the map', 'Pass 2: connect next and random by lookup', 'Return the first copy'],
-      intro='A copied arrow must point to a copy, never to an original. So first make every copy and remember which original it belongs to. Then connect the arrows.',
-      steps=[step('clones[current]=Node', plan=0, tone='info', where=tag('make'), title=lambda s: f'Make {fmt(s.current)}′ and store {fmt(s.current)} → {fmt(s.current)}′', say=make138),
+      plan=['Pass 1: copy each node, store both addresses', 'Pass 2: find each address, connect its copy', 'Return the first copy'],
+      intro='A copied arrow must point to a copy, never to an original. So make every copy first, and let a map remember where each one is. A1, A2 … are the addresses of the originals.',
+      steps=[step('clones[current]=Node', plan=0, tone='info', where=tag('make'), title=lambda s: f'Make {fmt(s.current)}′ and store {addr138(s)[s.current]} → {addr138(s)[s.clones[s.current]]}', say=make138),
              step('current=head', where=lambda s: bool(s.clones), plan=1, tone='move', title=lambda s: f'Go back to {fmt(s.current)} to connect the arrows', say='Every copy exists now, so any arrow has a copy to point to.'),
-             step('clone.next=clones.get', plan=1, tone='good', expand=lambda s: ['next'], title=lambda s: f'{fmt(s.current)}′ next → {far138(s.current.next)}', say=next138),
-             step('clone.random=clones.get', plan=1, tone='good', expand=lambda s: ['random'], title=lambda s: f'{fmt(s.current)}′ random → {far138(s.current.random)}', say=random138),
+             step('clone.next=clones.get', plan=1, tone='good', expand=lambda s: ['next'], title=lambda s: f'{fmt(s.current)}′ next → {at138(s, s.clones.get(s.current.next), '′')}', say=next138),
+             step('clone.random=clones.get', plan=1, tone='good', expand=lambda s: ['random'], title=lambda s: f'{fmt(s.current)}′ random → {at138(s, s.clones.get(s.current.random), '′')}', say=random138),
              step('return clones.get(head)', before=True, plan=2, tone='good', expand=lambda s: ['return'], title=lambda s: f'Return {fmt(s._init.head)}′',
-                  say=lambda s: f'The map gives the copy of the original head. {fmt(s._init.head)}′ is the head of the new list.')],
-      facts=lambda s: [('current', far138(s.current, ''), 'active'), ('clone', far138(s['clone']) if s._sub in ('next', 'random') else 'hidden', 'good')],
+                  say=lambda s: f'The original head is at A1. The map gives B1, so {fmt(s._init.head)}′ is the head of the new list.')],
+      facts=lambda s: [('current', at138(s, s.current), 'active'), ('clone', at138(s, s['clone'], '′') if s._sub in ('next', 'random') else 'hidden', 'good')],
       outro='The copy has the same shape as the original, and no arrow crosses between them. The price is a map with one entry for every node.')
 
 def view(s):
@@ -378,8 +391,9 @@ def view(s):
     ptr = [('unlinked' if t != 'make' else 'new', loose, 'bad' if t == 'oldest' else 'active')] if loose is not None else [('recent', s.node, 'good')] if t == 'recent' else []
     mm = {s.key: 'good'} if t in ('make', 'answer') and s.key in (s.nodes or {}) else {s.oldest.key: 'bad'} if t == 'oldest' else {}
     return [ops('Calls, one at a time', ops_items(s), current=call_at(s), results=s.results or [], side=False),
-            linked('LRU end (left) to MRU end (right)', s, rows=([row] if row else []) + ([[loose]] if loose is not None else []), fields=('next', 'prev', 'random'), ptr=ptr),
-            mapping('Stored key → node', s.nodes or {}, side=True, mark=mm)]
+            linked('LRU end (left) to MRU end (right)', s, sub=addr146(s), rows=([row] if row else []) + ([[loose]] if loose is not None else []), fields=('next', 'prev', 'random'), ptr=ptr),
+            mapping('nodes: key → address of its node', s.nodes or {}, value=lambda n: addr146(s)[n], side=True, mark=mm)]
+def addr146(s): return addresses([n for n in s._nodes.values() if n.key is not None])
 def recent146f(s):
     if len(s.nodes) == 1: return f'Node {s.key} is linked just before the MRU end. It is the only node.'
     return f'Four links change and node {s.key} is the most recent. Node {s.head.next.key} is now at the LRU end.'
@@ -387,10 +401,10 @@ scene(146, 'fast', view=view, start='for operation',
       plan=['Look the key up in the map', 'Full? Unlink the LRU node', 'Link the node at the MRU end'],
       intro='Keep the keys in a doubly linked list, least recent at one end and most recent at the other. A map finds any node directly, so moving a node is just relinking its two neighbours.',
       steps=[miss146('the map has'),
-             step('unlink(node)', plan=0, tone='move', where=tag('lift'), title=lambda s: f'{said146(s)}: unlink node {s.key}', say=lambda s: f'The map leads straight to node {s.key}, with no search. Its two neighbours are linked to each other.'),
+             step('unlink(node)', plan=0, tone='move', where=tag('lift'), title=lambda s: f'{said146(s)}: unlink node {s.key}', say=lambda s: f'The map gives {addr146(s)[s.node]}, the address of node {s.key}, so there is no search. Its two neighbours are linked to each other.'),
              step('unlink(oldest)', plan=1, tone='bad', where=tag('oldest'), title=lambda s: f'{said146(s)}: full, so unlink node {s.oldest.key}', say=lambda s: f'{s.capacity} nodes are stored already. The node right after the LRU end is the least recent one, {s.oldest.key}.'),
              step('del nodes[oldest.key]', plan=1, tone='bad', where=tag('drop'), title=lambda s: f'Delete {s.oldest.key} from the map', say=lambda s: f'The list and the map must agree, so {s.oldest.key} leaves both. There is room for {s.key} now.'),
-             step('nodes[key]=node', plan=2, tone='good', where=tag('make'), title=lambda s: f'{said146(s)}: make a node and save it in the map', say=lambda s: f'Node {s.key} is in the map, but it is not linked into the list yet.'),
+             step('nodes[key]=node', plan=2, tone='good', where=tag('make'), title=lambda s: f'{said146(s)}: make a node, save its address', say=lambda s: f'The map stores {s.key} → {addr146(s)[s.node]}. The node is not linked into the list yet.'),
              step('append(node)', plan=2, tone='move', where=tag('recent'), title=lambda s: f'Link node {s.key} at the MRU end', say=recent146f),
              step('results.append(node.val)', plan=0, tone='good', where=tag('answer'), title=lambda s: f'get {s.key} returns {fmt(s.results[-1])}', say=lambda s: f'The value is read from node {s.key} itself.')],
       facts=lambda s: cards(s, 'capacity:alt key node nodes oldest', **({} if s._tag in ('oldest', 'drop') else dict(oldest=None)), **({} if s._tag in ('lift', 'make', 'recent') else dict(node=None))),
@@ -904,7 +918,7 @@ def base981(s, mark, ptr, window=None):
     done = list(s.results or []) + ([s.answer] if s._sub == 'return' else [])
     return [ops('Calls, one at a time (@ is the time)', ops981(s), current=cur, results=['""' if r == '' else r for r in done]),
             array('Records of the key in this call, oldest first', [v for _, v in recs], index=False, heads=[f't={t}' for t, _ in recs], mark=mark, ptr=ptr, window=window),
-            mapping('Records stored per key', s.storage or {}, side=True, value=len)]
+            mapping('storage: key → its list of records', s.storage or {}, side=True, value=lambda v: f'{len(v)} record' + ('s' if len(v) > 1 else ''))]
 def answered981(s, recs):
     return next((i for i, (_, v) in enumerate(recs) if v == s.answer), None) if s.answer else None
 def view(s):
@@ -1047,7 +1061,7 @@ def view(s):
     if s._tag == 'pop': fronts.append(('taken', s.node, 'active'))
     merged = linked('Merged list', State({}, _nodes=s._nodes, _prev=s._prev, _init=s._init) if built else s, rows=[built], ptr=[('tail', s.tail, 'good')] if s.tail is not None else [], mark={s.node: 'good'} if s._tag == 'link' else {})
     return [input23(s, [n for n in nodes if n.id in taken] if s._phase != 'end' else nodes, fronts),
-            chips('Heap: front values, smallest first', sorted(x[0] for x in heap_), mark={0: 'active'} if heap_ else {}, side=True),
+            chips('Heap: front nodes, smallest first', [f'{fmt(x[0])} · list {next(k for k, r in enumerate(rows23(s), 1) if x[2] in r)}' for x in sorted(heap_, key=lambda x: x[:2])], mark={0: 'active'} if heap_ else {}, side=True),
             mark_ends23(merged) if s._phase == 'end' else merged]
 def enter23(s):
     k = len(s.heap)

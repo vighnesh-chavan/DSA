@@ -772,7 +772,7 @@ def view(s):
         seen = {m[0] for m in moments[:n] if m[1] == 'open'}
     if s._phase == 'end': now = None
     return [grid1353('Events, earliest first day first (✓ = day attended)', order, taken, lost, now if kind != 'lost' else None, day, shown=seen),
-            chips('Open now, ending soonest first', [f'{names1353[i]} ends day {e}' for e, i in heap], mark={0: 'info'} if heap else {}, empty='none')]
+            chips('Heap of last days, soonest first (letter = whose day it is)', [f'day {e} ({names1353[i]})' for e, i in heap], mark={0: 'info'} if heap else {}, empty='none')]
 m1353f = lambda s: fast1353(s.events)[1][s._n - 1]
 def say1353t(s):
     me, heap, day = m1353f(s)[0], m1353f(s)[5], s.day - 1

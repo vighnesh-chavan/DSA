@@ -248,7 +248,7 @@ tree(p,W){
  const by={},pos={};p.nodes.forEach(n=>by[n.id]=n);let k=0,D=0;
  const go=(id,d)=>{const n=by[id];if(!n||pos[id])return;pos[id]=[0,d];go(n.l,d+1);pos[id]=[k++,d];D=Math.max(D,d);go(n.r,d+1)};(p.roots||[]).forEach((r,i)=>{if(i)k+=.6;go(r,0)});
  if(!k)return '<div class="empty">empty tree</div>';
- const ps=group(p.ptr),sub=p.sub||{},hasL=(p.ptr||[]).length>0,g=clamp(40,(W-24)/k,68),r=g<46?18:W<500||g<60?22:26,lh=clamp(56,(330-r*2)/Math.max(1,D),hasL||Object.keys(sub).length?84:72),x=id=>12+(pos[id][0]+.5)*g,y=id=>r+(hasL?24:6)+pos[id][1]*lh;let out='',lab='',fx=null;
+ const ps=group(p.ptr),sub=p.sub||{},hasL=(p.ptr||[]).length>0,g=clamp(40,(W-24)/k,68),r=g<46?18:W<500||g<60?22:26,lh=clamp(56,(330-r*2)/Math.max(1,D),hasL||Object.keys(sub).length?(D>2&&!Object.keys(sub).length?78:84):72),x=id=>12+(pos[id][0]+.5)*g,y=id=>r+(hasL?24:6)+pos[id][1]*lh;let out='',lab='',fx=null;
  p.nodes.forEach(n=>{[n.l,n.r].forEach(c=>{if(pos[c]){const on=(p.mark||{})[n.id]&&(p.mark||{})[c]&&!['dim','plain'].includes(p.mark[c]);out+='<path d="M'+x(n.id)+' '+y(n.id)+' L'+x(c)+' '+y(c)+'" stroke="'+(on?K(p.mark[c]):'var(--link)')+'" stroke-width="'+(on?3:2)+'"/>'}});if(n.n&&pos[n.n])lab+=arrow(x(n.id)+r+2,y(n.id),x(n.n)-r-3,y(n.n),'info',{dash:1,w:2})});
  p.nodes.forEach(n=>{const t=(p.mark||{})[n.id]||ps[n.id]?.[0]?.[2],X=x(n.id),Y=y(n.id),fs=String(n.v).length>3?13:17;if(t==='active'||fx===null&&ps[n.id])fx=X;
   out+='<circle cx="'+X+'" cy="'+Y+'" r="'+r+'" fill="var(--panel)"/><g'+(t==='dim'?' opacity=".38"':'')+'><circle cx="'+X+'" cy="'+Y+'" r="'+r+'" fill="'+tokFill(t)+'" stroke="'+(t&&t!=='dim'?K(t):'var(--line)')+'" stroke-width="'+(t&&t!=='dim'?3:1.8)+'"/>'+T(X,Y+fs*.35,n.v,{s:fs,w:700})+'</g>';
@@ -282,7 +282,7 @@ graph(p,W){
   let best=cand[0],low=1e9;cand.forEach((c,k)=>{const L=c[3],U=c[4],hit=(a,b,m)=>a>L-m&&a<L+B+m&&b>U-m&&b<U+15+m;let cost=k*.6+(L<0||L+B>w||U<0||U+15>h?40:0);
    p.v.forEach((_,o)=>{if(o!==i){const nx=clamp(L,x(o),L+B),ny=clamp(U,y(o),U+15);if(Math.hypot(nx-x(o),ny-y(o))<r+2)cost+=30}});
    p.e.forEach(([a,b])=>{for(let f=.1;f<.95;f+=.05)if(hit(x(a)+(x(b)-x(a))*f,y(a)+(y(b)-y(a))*f,0)){cost+=3;break}});placed.forEach(q=>{if(L<q[0]+B+6&&L+B+6>q[0]&&U<q[1]+17&&U+17>q[1])cost+=20});if(cost<low){low=cost;best=c}});placed.push([best[3],best[4]]);return best}):[];
- p.v.forEach((v,i)=>{const t=(p.mark||{})[i]||ps[i]?.[0]?.[2],X=x(i),Y=y(i);out+='<circle cx="'+X+'" cy="'+Y+'" r="'+r+'" fill="var(--panel)"/><g'+(t==='dim'?' opacity=".4"':'')+'><circle cx="'+X+'" cy="'+Y+'" r="'+r+'" fill="'+tokFill(t)+'" stroke="'+(t&&t!=='dim'?K(t):'var(--line)')+'" stroke-width="'+(t&&t!=='dim'?3.2:1.8)+'"/>'+T(X,Y+5.5,v,{s:String(v).length>4?13:16,w:700})+'</g>';if(ps[i])lab+=T(X,Y-r-6,ps[i].map(q=>q[0]).join(' · '),{s:13,w:700,c:K(ps[i][0][2]),halo:1});if((p.sub||{})[i]!==undefined){const q=spots[i];lab+=T(X+q[0],Y+q[1],p.sub[i],{s:13,w:700,a:q[2],c:K('alt'),halo:1})}});
+ p.v.forEach((v,i)=>{const t=(p.mark||{})[i]||ps[i]?.[0]?.[2],X=x(i),Y=y(i);out+='<circle cx="'+X+'" cy="'+Y+'" r="'+r+'" fill="var(--panel)"/><g'+(t==='dim'?' opacity=".4"':'')+'><circle cx="'+X+'" cy="'+Y+'" r="'+r+'" fill="'+tokFill(t)+'" stroke="'+(t&&t!=='dim'?K(t):'var(--line)')+'" stroke-width="'+(t&&t!=='dim'?3.2:1.8)+'"/>'+T(X,Y+5.5,v,{s:String(v).length>4?13:16,w:700})+'</g>';if(ps[i]){const nm=ps[i].map(q=>q[0]).join(' · '),hw=tw(nm,13)/2+3,fit=v=>clamp(hw,v,Math.max(hw,w-hw)),hits=([q,b])=>p.v.some((_,o)=>o!==i&&Math.hypot(clamp(q-hw,x(o),q+hw)-x(o),clamp(b-11,y(o),b+3)-y(o))<r+2)||p.e.some(e=>{const u=(x(e[0])+x(e[1]))/2,v=(y(e[0])+y(e[1]))/2;return e[2]!==''&&Math.abs(u-q)<hw+tw(e[2],14)/2+1&&v+8>b-12&&v-8<b+4}),tries=[[fit(X),Y-r-6],...(p.sub||Y+r+18>h?[]:[[fit(X),Y+r+16]]),...[14,-14,26,-26,38,-38].map(d=>[fit(X+d),Y-r-6]),...(Y-r>26?[[fit(X),Y-r-18]]:[]),...[50,-50].map(d=>[fit(X+d),Y-r-2])],[lx,ly]=tries.find(q=>!hits(q))||tries[0];lab+=T(lx,ly,nm,{s:13,w:700,c:K(ps[i][0][2]),halo:1})}if((p.sub||{})[i]!==undefined){const q=spots[i];lab+=T(X+q[0],Y+q[1],p.sub[i],{s:13,w:700,a:q[2],c:K('alt'),halo:1})}});
  return svg(w,h,out+lab,p.label);
 },
 map(p,W,old){
@@ -334,7 +334,7 @@ numline(p,W){
 },
 /* Originals above their copies. Nodes never move: weaving and separating only change the arrows. */
 pairs(p,W){
- const n=p.rows[0].length,sm=W<500,NB=sm?38:50,nw=sm?38:62,nh=sm?42:52,fs=sm?16:21,left=6,ga=clamp(12,(W-left*2-NB-n*nw)/n,sm?26:74),rise=52,mid=sm?58:62,ys=[rise+nh/2+4,rise+nh*1.5+mid+4],w=left*2+n*(nw+ga)+NB,h=ys[1]+nh/2+rise+6;
+ const n=p.rows[0].length,sm=W<500,NB=sm?38:50,nw=sm?38:62,ad=p.rows[0].some(q=>q.a),nh=(sm?42:52)+(ad?13:0),fs=sm?16:21,left=6,ga=clamp(12,(W-left*2-NB-n*nw)/n,sm?26:74),rise=52,mid=sm?58:62,ys=[rise+nh/2+4,rise+nh*1.5+mid+4],w=left*2+n*(nw+ga)+NB,h=ys[1]+nh/2+rise+6;
  const pos={},by=group(p.ptr),mark=p.mark||{},hot=p.hot||{};p.rows.forEach((r,j)=>r.forEach((q,i)=>pos[q.id]=[left+i*(nw+ga)+nw/2,ys[j],j,i]));
  const low=id=>pos[id][1]+nh/2+(by[id]?12:2),nx=left+n*(nw+ga)+NB/2;let back='',front='',nodes='';
  for(let i=p.rows[1].length;i<n;i++)back+='<rect x="'+(left+i*(nw+ga))+'" y="'+(ys[1]-nh/2)+'" width="'+nw+'" height="'+nh+'" rx="11" fill="none" stroke="var(--line)" stroke-width="1.3" stroke-dasharray="4 5" opacity=".5"/>';
@@ -349,10 +349,10 @@ pairs(p,W){
   else{const [u,v,k]=pos[to];a=k===j?arrow(x+nw/2+3,y,u-nw/2-4,v,t,o):k>j?arrow(x,low(q.id),u,v-nh/2-4,t,o):arrow(x+nw/2-7,y-nh/2-3,u-nw/2+(by[to]&&sm?0:7),low(to)+3,t,o)}
   if(on)front+=a;else back+=rnd&&p.quiet?'<g opacity=".38">'+a+'</g>':a})});
  p.rows.flat().forEach(q=>{const [x,y,j]=pos[q.id],b=by[q.id],t=b?.[0]?.[2]||mark[q.id]||(j?'good':null);
-  nodes+='<rect x="'+(x-nw/2)+'" y="'+(y-nh/2)+'" width="'+nw+'" height="'+nh+'" rx="11" fill="'+tokFill(t)+'" stroke="'+(t?K(t):'var(--line)')+'" stroke-width="'+(b||mark[q.id]?3:1.8)+'"/>'+T(x,y+fs*.36-(b?3:0),q.v,{s:fs,w:700});
+  nodes+='<rect x="'+(x-nw/2)+'" y="'+(y-nh/2)+'" width="'+nw+'" height="'+nh+'" rx="11" fill="'+tokFill(t)+'" stroke="'+(t?K(t):'var(--line)')+'" stroke-width="'+(b||mark[q.id]?3:1.8)+'"/>'+(q.a?T(x,y-nh/2+fs+(sm?2:3),q.v,{s:fs,w:700})+T(x,y-nh/2+fs+(sm?17:20),q.a,{s:sm?12:13.5,w:700,c:K('info')}):T(x,y+fs*.36-(b?3:0),q.v,{s:fs,w:700}));
   if(b){const s=b.map(z=>z[0]).join(', '),z=sm?11.5:13,pw=tw(s,z)+12,px=Math.max(pw/2+1,x);nodes+='<rect x="'+(px-pw/2)+'" y="'+(y+nh/2-8)+'" width="'+pw+'" height="18" rx="9" fill="'+K(t)+'"/>'+T(px,y+nh/2+5,s,{s:z,w:700,c:'var(--bg)'})}});
  const key=(c,d,s)=>'<span style="display:inline-flex;align-items:center;gap:6px"><i style="width:'+(d?20:12)+'px;height:'+(d?0:12)+'px;'+(d?'border-top:2px dashed '+c:'border:2px solid '+c+';border-radius:4px')+'"></i>'+s+'</span>';
- return svg(w,h,back+front+nodes,p.label,null)+'<div style="display:flex;flex-wrap:wrap;gap:2px 14px;font-size:.8rem;color:var(--muted)">'+key('var(--line)',0,'original')+key(K('good'),0,'copy ′')+key(K('alt'),1,'original random')+key(K('good'),1,'copied random')+'</div>';
+ return svg(w,h,back+front+nodes,p.label,null)+'<div style="display:flex;flex-wrap:wrap;gap:2px 14px;font-size:.8rem;color:var(--muted)">'+key('var(--line)',0,'original')+key(K('good'),0,'copy ′')+key(K('alt'),1,'original random')+key(K('good'),1,'copied random')+(ad?'<span><b style="color:'+K('info')+'">A1, B1</b> address of the node</span>':'')+'</div>';
 },
 plane(p,W){
  const X=p.v.map(q=>q[0]),Y=p.v.map(q=>q[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),w=clamp(300,W,560),h=300,x=v=>38+(v-x0)*(w-76)/Math.max(1,x1-x0),y=v=>h-34-(v-y0)*(h-74)/Math.max(1,y1-y0);let out='<path d="M14 '+(h-10)+' H'+(w-10)+' M14 '+(h-10)+' V10" stroke="var(--line)" fill="none"/>';

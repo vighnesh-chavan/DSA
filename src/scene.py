@@ -10,7 +10,7 @@ snapshot ``s`` of its live state, so the picture can never disagree with the cod
 Nothing about source lines is ever sent to the page. See SCENES.md for the guide.
 """
 import re
-from pointer_names import POINTER_NAMES
+from pointer_names import ARROWS, POINTER_NAMES
 import ast, copy, dis, math, random, sys
 from collections import deque, defaultdict
 from fractions import Fraction
@@ -409,19 +409,25 @@ def linked(label, s, rows=None, ptr=None, mark=None, none=None, left_none=False,
                   ln=1 if left_none else None, ring=ring, nr=1 if null_random else None, tight=1 if tight else None, sub={(k.id if isinstance(k, Node) else k): fmt(v) for k, v in (sub or {}).items()})
 
 
-def pairs(label, s, originals, copies, ptr=None, hot=None, hide=None, link=False, quiet=False, mark=None):
+def addresses(nodes, letter='A'):
+    """A short made-up memory address for each node: A1, A2, ... Used wherever code stores or compares nodes themselves."""
+    return {n: f'{letter}{i}' for i, n in enumerate(nodes, 1)}
+
+
+def pairs(label, s, originals, copies, ptr=None, hot=None, hide=None, link=False, quiet=False, mark=None, addr=None):
     """Each original with its copy straight below it. Nodes stay put, so only arrows change.
 
     hot    {(node, field): token} the arrows this step follows or sets
     hide   {node: fields} references the code has not set yet
     link   dotted line from an original to its copy, for a map that pairs them
     quiet  fade the random arrows this step does not use
+    addr   {node: address} written inside each node, for a map that stores nodes and not values
     """
     def row(nodes, tick):
         out = []
         for n in nodes:
             n = s._nodes.get(n.id, n); far = lambda f: getattr(getattr(n, f), 'id', None)
-            out.append({'id': n.id, 'v': fmt(n.val) + tick, 'l': {f: far(f) for f in ('next', 'random') if f not in (hide or {}).get(n, ())}})
+            out.append({'id': n.id, 'v': fmt(n.val) + tick, 'l': {f: far(f) for f in ('next', 'random') if f not in (hide or {}).get(n, ())}, **({'a': addr[n]} if addr else {})})
         return out
     return _panel('pairs', label, False, rows=[row(originals, ''), row(copies, '′')], ptr=[[name, n.id, t] for name, n, t in ptr or [] if n is not None],
                   hot={f'{n.id}.{f}': t for (n, f), t in (hot or {}).items()}, link=1 if link else None, quiet=1 if quiet else None, mark={n.id: t for n, t in (mark or {}).items()})
@@ -837,6 +843,22 @@ def _named(panel, names):
     return panel
 
 
+def _card_arrows(view, s, wanted, hidden):
+    """Add an arrow for each listed variable that is in use, at the place its value names."""
+    for name, at, shift in ((w, 0, 0) if isinstance(w, str) else (*w, 0)[:3] for w in wanted):
+        v = s._vars.get(name)
+        if v is None or name in s._stale or name in hidden: continue
+        panel = view[at]
+        if panel['t'] == 'tree': place = v.id if any(n['id'] == v.id for n in panel['nodes']) else None
+        else:
+            v = v + shift if shift else v
+            if panel['t'] == 'graph': place = panel['v'].index(fmt(v)) if fmt(v) in panel['v'] else None
+            else: place = v if 0 <= v < len(panel['v']) else None
+        if place is None: continue
+        tone = panel.get('mark', {}).get(str(place), panel.get('mark', {}).get(place, 'active'))
+        panel.setdefault('ptr', []).append([name, place, 'active' if tone in ('dim', 'plain') else tone])
+
+
 def frames(id, kind, code, args, result, audit=None):
     """Build the serialisable frames for one approach."""
     sc = SCENES[id, kind]; boot, events = trace(id, code, args, sc)
@@ -858,7 +880,9 @@ def frames(id, kind, code, args, result, audit=None):
         if sc['facts']:
             fr['facts'] = [[f[0], fmt(f[1]), f[2] if len(f) > 2 else 'plain'] for f in sc['facts'](s) if f and f[1] is not None]
         if s._phase == 'end': fr['facts'] = [['Answer', fmt(s._result) if s._result != '' else '"" (empty)', 'good']] + [f for f in fr.get('facts', []) if f[1] != fmt(s._result)]
-        if s._phase == 'step': fr['live'] = live_variables(s)
+        if s._phase == 'step':
+            fr['live'] = live_variables(s)
+            _card_arrows(view, s, ARROWS.get((id, kind), ()), {f[0] for f in fr.get('facts', []) if f[1] == 'hidden'})
         out.append(fr); prev = s
 
     passes, lines, seen = boot['passes'], code.splitlines(), 0

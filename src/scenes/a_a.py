@@ -472,7 +472,7 @@ scene(121, 'fast', view=view, start='for index',
       outro=lambda s: f'The best profit is {s._result}. Each day was seen once, and the cheapest price was carried forward instead of searched again.')
 
 # ---------------------------------------------------------------- 49 Group Anagrams
-def sig(k): return ''.join(chr(97 + i) * c for i, c in enumerate(k) if c)
+def sig(k): return ' '.join(f'{chr(97 + i)}{c}' for i, c in enumerate(k) if c)
 def view(s):
     gs = s.groups or []
     rows = [[str(k + 1), ', '.join(g)] for k, g in enumerate(gs)]
@@ -515,24 +515,24 @@ def view(s):
     cur = tuple(s.counts) if s.counts is not None and live else None
     done = len(s.strs) if ended else (s.index or 0)
     return [array('words', s.strs, ptr=[('now', s.index, 'active')] if live else [], mark={j: 'done' for j in range(done)}),
-            mapping('Groups by signature', s.groups, key=sig, value=lambda w: ', '.join(w), mark={cur: 'info'} if cur else {}, side=False)]
+            mapping('groups: letter counts → words (a1 e1 t1 = one a, one e, one t)', s.groups, key=sig, value=lambda w: ', '.join(w), mark={cur: 'info'} if cur else {}, side=False)]
 def key49(s):
-    if s.index == 0: return 'Count how often each letter occurs. Anagrams give identical counts, so the counts can serve as the key.'
+    if s.index == 0: return 'Count how often each letter occurs. Anagrams give identical counts, so the counts themselves are the key. The letters are not sorted.'
     if s.key in s.groups: return f'"{s.word}" counts exactly like "{s.groups[s.key][0]}", so it produces the same key.'
     return f'No stored key has these counts, so "{s.word}" is not an anagram of any earlier word.'
 def add49(s):
-    if s.key in (s._prev.groups or {}): return f'The "{sig(s.key)}" list grows to {", ".join(s.groups[s.key])}. No other group was looked at.'
-    if s.index == 0: return f'The map is empty, so key "{sig(s.key)}" gets a new list holding "{s.word}".'
-    return f'Key "{sig(s.key)}" gets its own list, starting with "{s.word}".'
+    if s.key in (s._prev.groups or {}): return f'The list under {sig(s.key)} grows to {", ".join(s.groups[s.key])}. No other group was looked at.'
+    if s.index == 0: return f'The map is empty, so the key {sig(s.key)} gets a new list holding "{s.word}".'
+    return f'The key {sig(s.key)} gets its own list, starting with "{s.word}".'
 scene(49, 'fast', view=view, start='groups = {}',
       plan=['Count the letters of each word', 'Use the counts as the group key', 'Add the word to its key\'s list'],
       intro='Anagrams use each letter the same number of times. So the letter counts can be the group key, and each word goes straight into its group.',
-      steps=[step('key = tuple(counts)', plan=1, tone='info', title=lambda s: f'"{s.word}" has the signature "{sig(s.key)}"',
+      steps=[step('key = tuple(counts)', plan=1, tone='info', title=lambda s: f'"{s.word}" has the counts {sig(s.key)}',
                   calc=lambda s: ', '.join(f'{chr(97 + i)} × {c}' for i, c in enumerate(s.counts) if c),
                   say=key49),
              step('groups.setdefault(key, []).append(word)', plan=2,
                   tone=lambda s: 'info' if s.key in (s._prev.groups or {}) else 'good',
-                  title=lambda s: f'"{s.word}" joins the "{sig(s.key)}" group' if s.key in (s._prev.groups or {}) else f'New group for "{sig(s.key)}"',
+                  title=lambda s: f'"{s.word}" joins the group {sig(s.key)}' if s.key in (s._prev.groups or {}) else f'New group for {sig(s.key)}',
                   say=add49)],
       gap=lambda s: f'The letters of "{s.word}" were counted one at a time. The key shows the finished counts.',
       facts=lambda s: cards(s, 'index word key groups', groups=None if s.groups is None else f'{len(s.groups)} entr' + ('y' if len(s.groups) == 1 else 'ies'), key=s.key and ' '.join(f'{chr(97 + i)}{n}' for i, n in enumerate(s.key) if n)),

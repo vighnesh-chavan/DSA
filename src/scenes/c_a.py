@@ -630,14 +630,14 @@ def safe_graph(*args, **kw):
     panel.setdefault('e', []); panel.setdefault('xy', [])
     return panel
 def graph133(label, vals, edges, **kw):
-    return safe_graph(label, vals, edges, pos=POS133, height=170, **kw)
+    return safe_graph(label, vals, edges, pos=POS133, height=150, **kw)
 def both133(s, copies, cur_o=None, done=(), edge=None):
     o = orig133(s); vals = sorted(o)
     und = sorted({tuple(sorted((a, n.val))) for a, x in o.items() for n in x.neighbors})
     have = sorted(c.val for c in copies)
     made = [(c.val, n.val) for c in copies for n in c.neighbors]
-    return [graph133('Original graph', vals, und, mark={**{v: 'done' for v in done}, **({cur_o: 'active'} if cur_o else {})}),
-            graph133('Copy being built', have, made, directed=True, names={v: f'{v}′' for v in have}, mark={cur_o: 'active'} if cur_o in have else {}, edge_mark={edge: 'good'} if edge else {})]
+    return [graph133('Original graph, addresses A1 to A4', vals, und, sub={v: f'A{v}' for v in vals}, mark={**{v: 'done' for v in done}, **({cur_o: 'active'} if cur_o else {})}),
+            graph133('Copy being built, addresses B1 to B4', have, made, directed=True, sub={v: f'B{v}' for v in have}, names={v: f'{v}′' for v in have}, mark={cur_o: 'active'} if cur_o in have else {}, edge_mark={edge: 'good'} if edge else {})]
 def view133b(s):
     step_ = s._phase == 'step'
     cur = None; edge = None
@@ -657,7 +657,7 @@ def link133(s):
     total = sum(len(n.neighbors) for n in s.originals)
     made = sum(len(c.neighbors) for c in s.copies)
     back = a in [n.val for n in s.copies[pos - 1].neighbors]
-    if made == 1: return f'Which copy stands for {b}? Scan the list from the start: {b} is entry {pos}, so take copy {pos}.'
+    if made == 1: return f'Which copy stands for {b}? Scan the list for its address A{b}: that is entry {pos}, so take copy {pos}, at B{b}.'
     if made == total: return f'This is the last of {total} links, and each one needed its own search of the list.'
     if back: return f'{b}′ already points to {a}′, but each direction is stored separately. The list is searched again and finds {b} at entry {pos}.'
     return f'A fresh search of the list finds {b} at entry {pos}, so {a}′ links to copy {pos}.'
@@ -679,7 +679,7 @@ def view133f(s):
     clones = dict(s.clones or {})
     cur = s.current.val if step_ else None
     edge = (s.current.val, s.neighbor.val) if step_ and s.neighbor is not None and s.copy is not None and s.copy.val == s.current.val and s.copy.neighbors and s.copy.neighbors[-1].val == s.neighbor.val else None
-    return both133(s, list(clones.values()), cur, [n.val for n in clones], edge) + [mapping('original → copy', {k.val: f'{v.val}′' for k, v in clones.items()}, mark={cur: 'active'} if cur in {k.val for k in clones} else {})]
+    return both133(s, list(clones.values()), cur, [n.val for n in clones], edge) + [mapping('clones: address of original → address of copy', {f'A{k.val}': f'B{v.val}' for k, v in clones.items()}, mark={f'A{cur}': 'active'} if cur in {k.val for k in clones} else {})]
 def chain133(s):
     by = {c.id: c for c in s._calls}; c, out = s._call, []
     while c is not None and c.name == 'clone': out.append(c.current.val); c = by.get(c.parent)
@@ -687,13 +687,13 @@ def chain133(s):
 def new133(s):
     v = s.current.val; have = {k.val for k in s.clones}
     seen = [n.val for n in s.current.neighbors if n.val in have]; new = [n.val for n in s.current.neighbors if n.val not in have]
-    if len(have) == 1: return f'Record {v}′ before visiting neighbors {andj(new)}, so any path that loops back to {v} finds this copy.'
+    if len(have) == 1: return f'The map stores the two addresses. Do it before visiting neighbors {andj(new)}, so any path that loops back to A{v} finds the copy at B{v}.'
     if not new: return f'{v} is the last unseen node. Its neighbors {andj(seen)} are both in the map already.'
     return f'{v}′ goes into the map at once. Neighbor {andj(seen)} is known already; {andj(new)} is still to be copied.'
 def again133(s):
     v = s.current.val; chain = chain133(s); asker = chain[1]
-    if v in chain[1:]: return f'{asker} points back to {v}, which is still being copied. The map returns {v}′ at once, so the walk cannot loop forever.'
-    return f'{asker} also lists {v}, finished earlier. The map hands back the same {v}′, so no second copy appears.'
+    if v in chain[1:]: return f'{asker} points back to {v}, which is still being copied. The map gives B{v} for A{v} at once, so the walk cannot loop forever.'
+    return f'{asker} also lists {v}, finished earlier. The map gives B{v} for A{v}, the same {v}′, so no second copy appears.'
 def again133_shown(s):
     return len(s.clones) == 2 or s.current.val not in chain133(s)[1:]
 def tie133(s):
@@ -708,9 +708,9 @@ def tie133(s):
 scene(133, 'fast', view=view133f,
       plan=['First visit: create the copy and record it', 'Seen before: hand back the recorded copy', 'Link the copy to each neighbor copy'],
       intro='Graphs have loops, so copying neighbors blindly never ends. Keep a map from each original to its copy: it stops repeats and finds the right copy instantly.',
-      steps=[step('clones[current]=copy', where=tag('new'), plan=0, tone='info', title=lambda s: f'Create {fmt(s.current)}′ and record it',
+      steps=[step('clones[current]=copy', where=tag('new'), plan=0, tone='info', title=lambda s: f'Create {fmt(s.current)}′ and store A{fmt(s.current)} → B{fmt(s.current)}',
                   say=new133),
-             step('return clones[current]', plan=1, tone='move', title=lambda s: f'{fmt(s.current)} was seen: reuse {fmt(s.current)}′',
+             step('return clones[current]', plan=1, tone='move', title=lambda s: f'A{fmt(s.current)} is in the map: reuse {fmt(s.current)}′ at B{fmt(s.current)}',
                   say=again133, where=tag('seen', again133_shown)),
              step('copy.neighbors.append', plan=2, tone='good', title=lambda s: f'Link {fmt(s.current)}′ → {fmt(s.neighbor)}′',
                   say=tie133)],

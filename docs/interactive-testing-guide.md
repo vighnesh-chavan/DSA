@@ -75,6 +75,14 @@ questions; only looking at the pictures can.
 - [ ] **Why, not only what.** Each decision gives its reason in simple words.
 - [ ] **The two approaches show the gain.** After both, a beginner can say what
       the optimized one avoids.
+- [ ] **Nothing misleads.** The picture shows what the code really stores and
+      compares, not a simplified stand-in:
+      nodes in a map or set appear as addresses (`A1 → B1`), not values;
+      stored positions appear as positions (`4: 7` = position: value);
+      a key appears as the real key (letter counts, not sorted letters);
+      a count is labelled as a count (`4 records`, not `4`);
+      equal items can be told apart (`1 · list 2`);
+      every card is a real variable; no text claims more than is true.
 - [ ] After the last step, a beginner could explain the method in their own
       words. If not, name what is missing and redesign that part. Fixing only
       the reported sentence is not enough.

@@ -595,8 +595,8 @@ def view(s):
     return [linked('List (#1, #2, … are positions)', s, rows=[order], fields=ARCS_D, mark=mark, sub=pos328(s),
                    ptr=[('head', s._ret, 'good')] if s._phase == 'end' else [('rewired', s.nodes[s.index], 'active')] if s._sub == 'link' else
                        [('head', s.head, 'active')] if s.head is not None and s.odd is not None and s._phase == 'step' else []),
-            chips('Odd positions', [fmt(n) for n in odd], mark={i: 'info' for i in range(len(odd))}),
-            chips('Even positions', [fmt(n) for n in even], mark={i: 'alt' for i in range(len(even))})]
+            chips('odd: nodes from positions 1, 3, 5 …', [fmt(n) for n in odd], mark={i: 'info' for i in range(len(odd))}),
+            chips('even: nodes from positions 2, 4, 6 …', [fmt(n) for n in even], mark={i: 'alt' for i in range(len(even))})]
 scene(328, 'brute', view=view, start='while head',
       plan=['Sort the nodes into two groups by position', 'Relink: odd group first, then even group'],
       intro='Nodes in positions 1, 3, 5 go first, then those in positions 2, 4, 6. Position matters, not the value. The simple way: collect the two groups, then relink.',

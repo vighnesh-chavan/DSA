@@ -369,3 +369,28 @@ POINTER_NAMES = {
     (148, 'brute'): {'saving': 'head'},
     (102, 'brute'): {'collect': 'node'},
 }
+
+
+"""Arrows drawn from the value cards themselves: (lesson, approach) -> variables.
+
+Each entry is a name, or (name, panel) when the picture is not the first panel, or (name, panel, shift)
+when the picture counts from another number than the code. scene.py adds the arrow in every step where
+the variable is in use, so an arrow can never disagree with its card."""
+ARROWS = {
+    (637, 'brute'): ['node'], (637, 'fast'): ['node'],
+    (783, 'brute'): ['node', ('index', 1)], (783, 'fast'): ['node'],
+    (513, 'brute'): ['node'],
+    (1129, 'brute'): ['a', 'b'], (1129, 'fast'): ['node', 'neighbor'],
+    (1334, 'brute'): ['a', 'b', 'via'], (1334, 'fast'): ['node', 'neighbor', ('source', 1)],
+    (1462, 'brute'): ['source', 'target', 'node'], (1462, 'fast'): ['a', 'b', 'via'],
+    (1557, 'brute'): ['node', 'a', 'b'], (1557, 'fast'): ['a', 'b'],
+    (1722, 'brute'): ['index', ('node', 1)],
+    (2115, 'fast'): ['item', 'recipe'],
+    (2316, 'brute'): ['start', 'node'], (2316, 'fast'): ['start', 'node'],
+    (847, 'brute'): ['start', 'node', 'neighbor'], (847, 'fast'): ['node', 'neighbor'],
+    (924, 'brute'): ['removed', 'node'], (924, 'fast'): ['start', 'node'],
+    (1192, 'brute'): ['a', 'b', 'node'], (1192, 'fast'): ['node', 'neighbor'],
+    (1697, 'brute'): ['source', 'target', 'node'], (1697, 'fast'): ['a', 'b'],
+    (2050, 'brute'): [('course', 0, 1)], (2050, 'fast'): [('course', 0, 1), ('neighbor', 0, 1)],
+    (2092, 'brute'): ['a', 'b'], (2092, 'fast'): ['person', 'neighbor'],
+}

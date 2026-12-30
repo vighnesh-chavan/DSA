@@ -349,14 +349,14 @@ def view959b(s):
     for r in range(m):
         for c in range(m):
             if raster[r][c] == 1: cells[r][c] = '█'; mark[r, c] = 'dim' if end else 'plain'
-    return [grid('Each input cell blown up to 3 × 3 squares', cells, mark=mark, axis=False)]
+    return [grid('Each input cell blown up to 3 × 3 squares', cells, mark=mark)]
 def paint959(s):
     r, c = s.row, s.col
     ch = s.grid[r][c]
     way = 'top right down to bottom left' if ch == '/' else 'top left down to bottom right'
     if (r, c) == (0, 0): return f'A slash cuts a cell diagonally, which is awkward to search. Blown up to 3 × 3, it becomes a wall of three squares running {way}.'
     if (r, c) == (1, 1): return 'All four slashes are walls now. Together they outline a diamond around the middle of the picture.'
-    return f'The cell in row {r + 1}, column {c + 1} holds "{ch}", so its wall runs from {way}.'
+    return f'The cell in row {r}, column {c} holds "{ch}", so its wall runs from {way}.'
 def fill959(s):
     size = len(regions959(s.raster)[s.regions - 1])
     if s.regions == 1: return f'From one free square, spread up, down, left and right until the walls stop it. These {size} squares are one region.'
@@ -418,7 +418,7 @@ def inside959(s):
     pairs = 'top with left, and right with bottom' if ch == '/' else 'top with right, and bottom with left'
     if (s.row, s.col) == (0, 0): return f'Cut every cell into four triangles. A "{ch}" leaves {pairs} on the same side, so join those. Each join that merges two groups lowers the count.'
     if closed959(s): return f'This "{ch}" joins {pairs}. One of those two is already connected the long way round (red), so it closes a loop and only one merge counts.'
-    return f'"{ch}" in row {s.row + 1}, column {s.col + 1} keeps {pairs} together.'
+    return f'"{ch}" in row {s.row}, column {s.col} keeps {pairs} together.'
 def closed959(s): return bool(replay959(tries959(s))[2])
 def border959(s):
     if closed959(s): return 'These two are already connected, the long way round through the other three cells. Joining them closes a loop, so the count stays.'
@@ -428,7 +428,7 @@ def border959(s):
 scene(959, 'fast', view=view959f, start='for row', routine={'while parent[node]!=node': 'climbing to the root inside find; the step shows the merged groups'},
       plan=['Split every cell into 4 triangles', 'Join the triangles its slash leaves together', 'Join across borders to neighbours', 'Count the groups left'],
       intro='No enlarged picture is needed. A cell is at most four triangles, and union-find can merge the ones that touch. Each group left at the end is a region.',
-      steps=[step('if row+1<n', before=True, expand=lambda s: ['inside'], plan=1, tone='move', title=lambda s: f'Inside row {s.row + 1}, column {s.col + 1}', calc=lambda s: f'{s.count} groups', say=inside959),
+      steps=[step('if row+1<n', before=True, expand=lambda s: ['inside'], plan=1, tone='move', title=lambda s: f'Inside row {s.row}, column {s.col}', calc=lambda s: f'{s.count} groups', say=inside959),
              step('if col+1<n', where=lambda s: s.row + 1 < 2 or s.col + 1 < 2, expand=lambda s: ['border'], plan=2, tone=lambda s: 'bad' if closed959(s) else 'move',
                   title=lambda s: 'Already connected' if closed959(s) else 'Join across the borders', calc=lambda s: f'{s.count} groups', say=border959)],
       facts=lambda s: [('count', s.count, 'good')] + [('cell', 'hidden', 'info'), ('n', 'hidden', 'info')],
@@ -707,7 +707,7 @@ def view1462f(s):
     ans = {}
     if s._sub is not None:
         a, b = qs[s._sub]; mark = {(a, b): 'good' if r[a][b] else 'bad'}; gm = {a: 'active', b: 'active'}
-    return [graph1462(s, mark=gm, height=118, side=True),
+    return [graph1462(s, mark=gm, height=100, side=True),
             grid('Is row before column?', cells, mark=mark, rows_head=range(5), cols_head=range(5), axis=False)]
 def facts1462(s):
     if s._phase == 'start' or (s._phase == 'step' and s._sub is None): return []
@@ -717,16 +717,16 @@ def via1462(s):
     v = s.via
     into = [a for a in range(5) if s.reach[a][v]]; out = [b for b in range(5) if s.reach[v][b]]
     if not into: return f'No course comes before {v}, so no chain can pass through it. Nothing to add.'
-    if not out: return f'{listed(into)} come before {v}, but nothing comes after {v}. Passing through it leads nowhere new.'
-    return f'{listed(into)} come before {v}, and {v} before {listed(out)}. So {listed(into)} come before {listed(out)} too.'
+    if not out: return f'Nothing comes after {v}, so passing through it leads nowhere new.'
+    return f'Before {v}: {listed(into)}. After {v}: {listed(out)}. The first come before the second too.'
 def new1462(s): return bool(s._prev.reach) and s.reach[s.a][s.b] and not s._prev.reach[s.a][s.b]
 scene(1462, 'fast', view=view1462f, start='for via', gap=lambda s: 'Pairs with no new tick.' if gapped(s, 'for a in') or gapped(s, 'for b in') else '',
       routine={'for a,b in prerequisites:reach': 'writes the direct arrows into the table, which the first frame shows'},
-      plan=['Write down the direct links', 'Let chains pass through one more course', 'Answer each question by lookup'],
+      plan=['Write down the direct links', 'Allow one more course in between', 'Answer each question by lookup'],
       intro='Find every "comes before" pair once. Start with the direct arrows.',
       steps=[step('for via', where=lambda s: s._branch, plan=1, tone='info', title=lambda s: f'Chains through course {s.via}', say=via1462),
-             step('reach[a][b]=reach[a][b] or', where=new1462, plan=1, tone='good', title=lambda s: f'{s.a} comes before {s.b}', calc=lambda s: f'{s.a} → {s.via} → {s.b}',
-                  say=lambda s: f'{s.a} comes before {s.via}, and {s.via} before {s.b}. Tick the pair {s.a}, {s.b}.' if s.b != 4 else {0: '0 before 2 was just ticked, so a three-arrow chain to 4 needs one check.', 1: '1 has a direct arrow to 2, and 2 has one to 4. One tick records the two-step chain.', 3: '3 before 2 was also learned earlier, so 3 inherits everything that follows 2.'}[s.a]),
+             step('reach[a][b]=reach[a][b] or', where=new1462, plan=1, tone='good', title=lambda s: f'{s.a} comes before {s.b}: {s.a} → {s.via} → {s.b}',
+                  say=lambda s: f'{s.a} is before {s.via}, and {s.via} is before {s.b}.' if s.b != 4 else {0: '0 before 2 is ticked, and 2 is before 4.', 1: '1 is before 2, and 2 is before 4.', 3: '3 before 2 is ticked, and 2 is before 4.'}[s.a]),
              step('return [reach', before=True, expand=lambda s: range(len(s.queries)), plan=2, tone=lambda s: 'good' if s.reach[s.queries[s._sub][0]][s.queries[s._sub][1]] else 'bad',
                   title=lambda s: f'Look up {s.queries[s._sub][0]} before {s.queries[s._sub][1]}',
                   say=lambda s: ['Row 0, column 4 is ticked. No walking.', 'Row 4 has no tick at all: nothing comes after course 4.', 'Row 3, column 2 was ticked when chains through course 1 were allowed.', 'Row 0, column 3 is empty. No arrow ever points into 3.'][s._sub])],
@@ -1150,7 +1150,7 @@ scene(847, 'fast', view=view847f, start='while queue',
              step('if state not in seen', where=lambda s: not s._branch, expand=lambda s: ['seen'], plan=1, tone='bad', title=edge847, say=attempt847),
              step('if mask==full:return', where=lambda s: s.mask == s.full, plan=2, tone='good', title='Every node seen',
                   say=lambda s: f'This is the first state that has seen every node. All shorter walks came out first, so {s.distance} is the minimum.')],
-      facts=lambda s: [('mask', None if s.mask is None else f'{s.mask:04b}', 'alt')],
+      facts=lambda s: [('mask', None if s.mask is None else f'{s.mask:04b} (seen {listed([v for v in range(4) if s.mask >> v & 1])})', 'alt')],
       outro='One search, stopped at its first complete walk. The set of seen nodes is what lets a node be revisited without going round in circles.')
 
 # ---------------------------------------------------------------- 924 Minimize Malware Spread
@@ -1357,7 +1357,7 @@ def grids1368(s, src=None, dst=None, tone='good', final=False):
     if src: cm = {src: 'info'}
     if dst: cm[dst] = tone
     if final: cm = {(2, 2): 'good'}
-    return [grid('Each cell: its arrow, then cheapest cost so far', [[f'{ARW[g[r][c]]} {cost[r][c]}' for c in range(3)] for r in range(3)], mark=cm, axis=False)]
+    return [grid('Each cell: its arrow, then cheapest cost so far', [[f'{ARW[g[r][c]]} {cost[r][c]}' for c in range(3)] for r in range(3)], mark=cm)]
 def view1368b(s):
     live = s._phase == 'step' and s._sub is None
     return grids1368(s, (s.row, s.col) if live else None, (s.r, s.c) if live else None, final=s._phase == 'end')
@@ -1365,7 +1365,7 @@ def why1368(s):
     a, b = (s.row, s.col), (s.r, s.c)
     way = WORD1368[STEP1368[s.r - s.row, s.c - s.col]]
     free = s.grid[s.row][s.col] == STEP1368[s.r - s.row, s.c - s.col]
-    head = f'Step {way} from row {s.row + 1}, column {s.col + 1}. '
+    head = f'Step {way} from row {s.row}, column {s.col}. '
     return head + ('Its arrow already points that way, so it costs nothing extra.' if free else 'Its arrow points elsewhere, so this costs 1 change.')
 def sweep1368(s):
     p = s._prev
@@ -1378,7 +1378,7 @@ def better1368(s):
 scene(1368, 'brute', view=view1368b, start='while changed', gap=lambda s: 'Directions that leave the grid or are no cheaper than the cost already known.' if s._gap else '',
       plan=['Start cell costs 0, the rest unknown', 'Try to improve every neighbour of every cell', 'Repeat until a whole sweep changes nothing'],
       intro='Following an arrow is free, going any other way costs 1 to rewrite it. Sweep the grid and keep lowering costs until nothing changes.',
-      steps=[step('distance[r][c]=candidate', plan=1, tone='good', title=lambda s: f'Row {s.r + 1}, column {s.c + 1} costs {s.candidate}', calc=lambda s: f'{s.distance[s.row][s.col]} + {s.candidate - s.distance[s.row][s.col]} = {s.candidate}', say=better1368),
+      steps=[step('distance[r][c]=candidate', plan=1, tone='good', title=lambda s: f'Row {s.r}, column {s.c} costs {s.candidate}', calc=lambda s: f'{s.distance[s.row][s.col]} + {s.candidate - s.distance[s.row][s.col]} = {s.candidate}', say=better1368),
              step('return distance', before=True, expand=lambda s: ['last'], plan=2, tone='info', title='A sweep with no change',
                   say='Every cell tried all four directions again and nothing got cheaper, so these costs are final.')],
       facts=lambda s: [('directions', 'hidden', 'info'), ('index', 'hidden', 'info')],
@@ -1389,7 +1389,7 @@ def view1368f(s):
     stop = s._phase == 'step' and s._sub == 'stop'
     q = [] if s._phase == 'end' else list(s.queue) if s.queue is not None else [(0, 0, 0)]
     gs = grids1368(s, (s.row, s.col) if s._phase == 'step' and not stop else None, (s.r, s.c) if s._phase == 'step' and not stop else None, final=stop or s._phase == 'end')
-    return gs + [queue('Cells to expand (cost @ row, column)', [f'{c} @ {r + 1},{k + 1}' for c, r, k in q])]
+    return gs + [queue('Cells to expand (cost @ row, column)', [f'{c} @ {r},{k}' for c, r, k in q])]
 def free1368(s):
     lead = 'A free move: the cost does not rise, so this cell goes to the front of the line. '
     if (s.r, s.c) == (0, 1): return lead + 'It will be expanded before anything that costs more.'
@@ -1402,8 +1402,8 @@ def paid1368(s):
 scene(1368, 'fast', view=view1368f, start='while queue', gap=lambda s: 'Moves off the grid or no cheaper, and queued cells whose moves improve nothing.' if s._gap else '',
       plan=['Take the cheapest cell from the front', 'Free move: add it to the front', 'Paid move: add it to the back', 'Stop when the goal comes out'],
       intro='Every move costs only 0 or 1. A double-ended queue keeps cells in cost order by itself: free moves jump to the front, paid ones line up behind.',
-      steps=[step('else:queue.appendleft', plan=1, tone='good', title=lambda s: f'Row {s.r + 1}, column {s.c + 1} is free: {s.candidate}', say=free1368),
-             step('if edge_cost:queue.append', where=lambda s: s._branch, plan=2, tone='move', title=lambda s: f'Row {s.r + 1}, column {s.c + 1} costs {s.candidate}', say=paid1368),
+      steps=[step('else:queue.appendleft', plan=1, tone='good', title=lambda s: f'Row {s.r}, column {s.c} is free: {s.candidate}', say=free1368),
+             step('if edge_cost:queue.append', where=lambda s: s._branch, plan=2, tone='move', title=lambda s: f'Row {s.r}, column {s.c} costs {s.candidate}', say=paid1368),
              step('if (row,col)==', where=lambda s: s._branch, expand=lambda s: ['stop'], plan=3, tone='good', title=lambda s: f'Goal taken out at cost {s.cost}',
                   say='The goal reached the front of the queue. Everything cheaper was expanded first, so no better route can still turn up.')],
       facts=lambda s: [('directions', 'hidden', 'info'), ('index', 'hidden', 'info')],
@@ -1470,7 +1470,7 @@ scene(1579, 'brute', view=view1579b, start='for mask', gap=gap1579,
       steps=[step('if len(seen)!=n', where=lambda s: s.mask < 16 or s.mask >= 40, plan=lambda s: s.person,
                   tone=lambda s: 'good' if len(s.seen) == 4 else 'bad', title=lambda s: f'Set {s.mask + 1}: check {WHO1579[s.person]}', say=check1579),
              step('if valid:best=kept', where=lambda s: s._branch, expand=lambda s: ['best'], plan=3, tone='good', title=lambda s: f'{count1579(s)} edges are enough', say=ok1579)],
-      facts=lambda s: [('mask', None if s.mask is None else f'{s.mask:06b}', 'alt'), ('kept', s.kept, 'info'), ('person', s.person, 'info')] + [('graph', 'hidden', 'info'), ('stack', 'hidden', 'info')],
+      facts=lambda s: [('mask', None if s.mask is None else f'{s.mask:06b}', 'alt'), ('kept', s.kept, 'info'), ('person', None if s.person is None else f'{s.person} ({WHO1579[s.person]})', 'info')] + [('graph', 'hidden', 'info'), ('stack', 'hidden', 'info')],
       outro=lambda s: f'At most {s._result} edges can be removed. There are 64 subsets of 6 edges, and every extra edge doubles that number.')
 
 def root1579(p, x):
