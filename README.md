@@ -34,4 +34,4 @@ Open `index.html` in a browser. Every lesson is a self-contained HTML page. Init
 ## Maintain
 The source files live in `src/`. Run `python src/build.py` to generate `src/site/`, then copy its contents to the repository root (preserving README and src). Python examples and edge tests are checked as part of generation. Run `node src/test_events.js src/site/lessons` to verify every event changes visual/working state. `src/test_site.py` provides a browser regression test; it needs Playwright and Chromium installed.
 
-For GitHub Pages, choose **Settings → Pages → Deploy from a branch → main → / (root)** if not already enabled. Batch verified changes to main at most once an hour to avoid unnecessary deployments.
+For GitHub Pages, choose **Settings → Pages → Deploy from a branch → main → / (root)** if not already enabled. Push verified changes to main whenever ready.
