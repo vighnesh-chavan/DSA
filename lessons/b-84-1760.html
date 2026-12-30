@@ -157,7 +157,7 @@ grid(p,W,old,side){
  const R=p.v.length;if(!R)return '<div class="empty">empty</div>';
  const C=Math.max(...p.v.map(r=>r.length)),ax=p.axis!==0,rh=p.rh||(ax?p.v.map((_,i)=>i):null),ch=p.ch||(ax?Array.from({length:C},(_,i)=>i):null);
  const L=rh?Math.max(20,Math.max(...rh.map(s=>tw(s,14)))+12):0,top=ch?24:2,gap=p.blocks?2:4,budget=(W<500?330:350);
- let sz=clamp(30,Math.min((W-L-4)/C-gap,(budget-top)/R-gap),p.cell||(R*C<=30?54:48));const fs=clamp(13,sz*.38,19);
+ let sz=clamp(Math.min(30,p.cell||30),Math.min((W-L-4)/C-gap,(budget-top)/R-gap),p.cell||(R*C<=30?54:48));const fs=clamp(13,sz*.38,19);
  const need=Math.max(0,...p.v.flat().filter(v=>v!==null).map(v=>tw(v,fs)))+10,cw=Math.max(sz,need);
  const x=c=>L+c*(cw+gap)+cw/2+(p.blocks?Math.floor(c/p.blocks)*5:0),y=r=>top+r*(sz+gap)+sz/2+(p.blocks?Math.floor(r/p.blocks)*5:0),m=p.mark||{},by=group(p.ptr);let out='',fx=null;
  if(ch)ch.forEach((s,c)=>out+=T(x(c),15,s,{s:14,w:p.ch?700:500,c:p.ch?'var(--text)':'var(--muted)'}));
