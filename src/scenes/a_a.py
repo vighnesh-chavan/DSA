@@ -901,7 +901,7 @@ scene(3, 'fast', view=view, start='for right',
       plan=['Take the next letter', 'Seen inside the window? Jump the start past it', 'Record the window length'],
       intro='Keep one window with no repeats. When a repeat arrives, the start can jump straight past the earlier copy. A map of last positions says where that is.',
       steps=[step('left = max', plan=1, tone=lambda s: 'bad' if moved3(s) else 'info',
-                  title=lambda s: f'"{s.char}" repeats: start jumps to {s.left}' if moved3(s) else f'Old "{s.char}" is already outside',
+                  title=lambda s: f'"{s.char}" repeats: left jumps to {s.left}' if moved3(s) else f'Old "{s.char}" is already outside',
                   calc=lambda s: f'larger of {s._prev.left} and {s.last_seen[s.char]} + 1 = {s.left}',
                   say=lambda s: f'Everything up to the earlier "{s.char}" is dropped in one jump, with no rechecking.' if moved3(s) else
                       f'That "{s.char}" is left of the window, so it causes no repeat. The start must never move backwards.'),

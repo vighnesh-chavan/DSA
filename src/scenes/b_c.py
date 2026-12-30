@@ -551,10 +551,11 @@ example(445, {'l1': [9, 2, 4, 3], 'l2': [8, 6, 4]}, [1, 0, 1, 0, 7])
 def still(s):
     """The same nodes without the solution's dummy, which the engine would otherwise add to row one."""
     return State({}, _nodes=s._nodes, _init=s._init, _prev=s._prev)
-def digits445(s, built, ptr, mark):
+def digits445(s, built, ptr, mark, heads=None):
     a, b = chain(s._init.l1), chain(s._init.l2)
-    return linked('Rows from the top: first number (A), second (B), then their sum', still(s), rows=[a, b] + ([built] if built else []),
-                  ptr=[('A', a[0], 'info'), ('B', b[0], 'alt')] + ptr, mark=mark)
+    one, two = heads or (a[0], b[0])
+    return linked('Rows from the top: l1, l2, then their sum', still(s), rows=[a, b] + ([built] if built else []),
+                  ptr=[(name, node, tone) for name, node, tone in (('l1', one, 'info'), ('l2', two, 'alt')) if node is not None] + ptr, mark=mark)
 def view(s):
     built = chain(s.dummy.next) if s.dummy is not None else []
     if s._phase == 'end': built = chain(s._ret)
@@ -566,7 +567,7 @@ def view(s):
     return [digits445(s, built, [], mark)]
 def num445(node):
     return int(''.join(str(n.val) for n in chain(node)))
-which445 = lambda s: 'A' if s._call.id == 1 else 'B'
+which445 = lambda s: 'l1' if s._call.id == 1 else 'l2'
 scene(445, 'brute', view=view, start='total=value(l1)',
       plan=['Turn each list into one whole number', 'Add the two numbers', 'Build a list from the digits of the sum'],
       intro='The digits are stored with the largest first, but addition starts from the smallest. One way round that: rebuild each full number, add, and write the answer out again.',
@@ -594,9 +595,9 @@ def view(s):
     if built and s._phase == 'step': mark = {built[0]: 'good'}
     adding = s._phase == 'step' and s._prev is not None and s.head is not None and s._prev.head != s.head
     first, second = (s._prev.first, s._prev.second) if adding else (s.first, s.second)
-    return [digits445(s, built, ptr, mark),
-            stack('Stack of A', first or [], side=True),
-            stack('Stack of B', second or [], side=True)]
+    return [digits445(s, built, ptr, mark, (s.l1, s.l2) if s._phase == 'step' else None),
+            stack('first · digits of l1', first or [], side=True),
+            stack('second · digits of l2', second or [], side=True)]
 def used(s, name):
     old = s._prev[name] or []
     return old[-1] if old else 0
@@ -605,17 +606,17 @@ def add_say(s):
     a, b = s._prev.first or [], s._prev.second or []
     if not a and not b: return f'Both numbers are used up, but a carry of {carry_in(s)} is left. It needs its own digit at the front.'
     end = f'Write {s.digit} at the front and carry {s.carry}.' if s.carry else f'Write {s.digit} at the front; nothing carries.'
-    if not b: return f'B has no digits left, so it counts as 0. {end}'
+    if not b: return f'l2 has no digits left, so it counts as 0. {end}'
     if not (s._prev.carry is not None): return f'The tops of the stacks are the units digits. {end}'
     return f'The next column is now on top. {end}'
 scene(445, 'fast', view=view, start='while l1',
       plan=['Push each list onto its own stack', 'Pop one digit from each and add the carry', 'Put the new digit in front of the result'],
       intro='Addition must start at the last digit, and these arrows only go forwards. A stack hands values back in reverse order, so push all the digits first.',
-      steps=[step('first.append(l1.val)', plan=0, tone='info', title=lambda s: f'Push {s.first[-1]} from A',
+      steps=[step('first.append(l1.val)', plan=0, tone='info', title=lambda s: f'Push {s.first[-1]} from l1',
                   say=lambda s: 'The first digit goes in first, so it will come out last.' if len(s.first) == 1 else
-                      f'{s.first[-1]} lands on top of {s.first[-2]}.' + (' The units digit of A is now first out.' if len(s.first) == len(chain(s._init.l1)) else '')),
-             step('second.append(l2.val)', plan=0, tone='info', title=lambda s: f'Push {s.second[-1]} from B',
-                  say=lambda s: 'B gets a separate stack, so the two numbers stay apart.' if len(s.second) == 1 else
+                      f'{s.first[-1]} lands on top of {s.first[-2]}.' + (' The units digit of l1 is now first out.' if len(s.first) == len(chain(s._init.l1)) else '')),
+             step('second.append(l2.val)', plan=0, tone='info', title=lambda s: f'Push {s.second[-1]} from l2',
+                  say=lambda s: 'l2 gets a separate stack, so the two numbers stay apart.' if len(s.second) == 1 else
                       f'{s.second[-1]} covers {s.second[-2]}.' + (' Both units digits are now on top.' if len(s.second) == len(chain(s._init.l2)) else '')),
              step('head=ListNode(digit,head)', plan=lambda s: 2, tone=lambda s: 'good' if not s.carry else 'move',
                   title=lambda s: f'Digit {s.digit}' + (f', carry {s.carry}' if s.carry else ''),

@@ -1163,7 +1163,7 @@ def jump_say45(s):
 
 scene(45, 'fast', view=view45f, start='for index',
       plan=['Scan the stretch the current jumps reach', 'Track the farthest point any of it reaches', 'At the edge, count a jump and extend'],
-      intro='Think in stretches: what 1 jump reaches, then 2, and so on. The "edge" ends the current stretch. While scanning it, note how far the next can go.',
+      intro='Think in stretches: what 1 jump reaches, then 2, and so on. "end" is where the current stretch stops. While scanning it, note how far the next can go.',
       steps=[step('farthest=max', plan=1, tone='info', title=lambda s: f'At {s.index}: farthest reach is {s.farthest}',
                   calc=lambda s: f'max(before, {s.index} + {s._args["nums"][s.index]}) = {s.farthest}', say=far_say45),
              step('end=farthest', plan=2, tone='good', title=lambda s: f'Jump {s.jumps}: reach up to {s.end}', say=jump_say45)],

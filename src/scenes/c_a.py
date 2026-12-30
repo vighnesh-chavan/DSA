@@ -326,7 +326,7 @@ def view105f(s):
     root = None if not step_ or s.value is None else pre.index(s.value)
     lo, hi = (c.left, c.right) if step_ else (None, None)
     m = s.split if step_ and s.split is not None and lo <= s.split <= hi else None
-    return [array('Preorder · "next" is the next root to use', pre, small=True, ptr=[('root', root, 'active'), ('next', cursor if step_ or s._phase == 'start' else None, 'alt')], ends=True, mark=span(0, cursor - 1, 'done') if cursor else {}),
+    return [array('Preorder · "cursor" is the next root to use', pre, small=True, ptr=[('root', root, 'active'), ('next', cursor if step_ or s._phase == 'start' else None, 'alt')], ends=True, mark=span(0, cursor - 1, 'done') if cursor else {}),
             array('Inorder · a map already knows each position', ino, small=True, window=(lo, hi), mark={**(span(lo, m - 1, 'alt') if m is not None else {}), **(span(m + 1, hi, 'pink') if m is not None else {}), **({m: 'active'} if m is not None else {})}),
             tree105(s, items105f(s) if s.cursor else [])]
 def above105f(s):
@@ -541,7 +541,7 @@ def view236b(s):
     if s._phase == 'end': mark = {**ends236(s), **ans236(s)}
     at = next((i for i, n in enumerate(first) if n == s.a), None) if step_ and not finding else None
     hl = {} if at is None else {at: 'good' if s.a == s.b else 'bad'}
-    return [tree(f'Tree · purple = {fmt(s.p)} and {fmt(s.q)}, blue = current path', s._init.root, ptr=[('here', cur, 'active')] if cur else [], mark=mark),
+    return [tree(f'Tree · purple = {fmt(s.p)} and {fmt(s.q)}, blue = current path', s._init.root, ptr=[] if not cur else [('node', cur, 'active')] if finding else [('a', s.a, 'active'), ('b', s.b, 'active')], mark=mark),
             chips(f'Path from the root to {fmt(s.p)}', [fmt(n) for n in first], mark=hl, side=True),
             chips(f'Path from the root to {fmt(s.q)}', [fmt(n) for n in second], mark=hl, side=True)]
 def try236(s):
@@ -739,7 +739,7 @@ def view200b(s):
 def size200(s): return len(s.component)
 def seed200(s):
     (r, c), = s.component
-    if s.islands == 1: return f'The set gives row {r}, column {c} as its first seed. Count its island now. The scans only grow it.'
+    if s.islands == 1: return f'The first unclaimed land cell, reading row by row, is row {r}, column {c}. Count its island now. The scans only grow it.'
     left = len(s.land) + 1
     return f'{left} land {"cells are" if left > 1 else "cell is"} still unclaimed, so there is another island. Seed it at row {r}, column {c}.'
 def join200(s):
@@ -777,12 +777,12 @@ def close200(s):
     if not s.land: return 'No land is left anywhere, so this island is complete and so is the count.'
     if n == 1: return 'No leftover cell touches this one: a single cell is an island by itself.'
     if s.islands == 1: return f'A full scan added nothing: no leftover land touches these {n} cells.'
-    return f'The other {len(s.land)} land cells touch neither of these {n}, so island {s.islands} is closed.'
+    return f'No land still unclaimed touches these {n} cells, so island {s.islands} is closed.'
 scene(200, 'brute', view=view200b, start='while land',
-      plan=['Take any unclaimed cell from the set', 'Test the remaining land in set iteration order', 'A scan that adds nothing ends the island'],
-      intro='Take a seed from the set of unclaimed land. Each sweep checks a snapshot of that set in its iteration order, so the highlighted cell can jump between rows.',
+      plan=['Take the first unclaimed land cell', 'Test all remaining land, row by row', 'A scan that adds nothing ends the island'],
+      intro='Start an island at the first unclaimed land cell. Then sweep all remaining land, row by row, and add every cell that touches the island. Repeat until a sweep adds nothing.',
       steps=[step('islands+=1', plan=0, tone='move', where=tag('seed'), title=lambda s: f'Island {s.islands} starts', say=seed200),
-             step('changed=True', where=lambda s: s.cell is not None and s.cell in s.component, plan=1, tone='info', title=lambda s: f'Row {s.cell[0]}, column {s.cell[1]} joins', calc=lambda s: f'island size {size200(s)}',
+             step('changed=True', where=lambda s: s.cell is not None and s.cell in s.component and len(s.component) > 1, plan=1, tone='info', title=lambda s: f'Row {s.cell[0]}, column {s.cell[1]} joins', calc=lambda s: f'island size {size200(s)}',
                   say=join200),
              step('if any(', plan=1, tone='bad', where=lambda s: not s._branch,
                   title=lambda s: f'Row {s.cell[0]}, column {s.cell[1]} does not touch', say=apart200),

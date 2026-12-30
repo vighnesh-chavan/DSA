@@ -499,12 +499,15 @@ scene(394, 'fast', view=view, start='for index',
 # ---------------------------------------------------------------- 75 Sort Colors
 example(75, {'nums': [2, 1, 0, 2, 1, 0]}, [0, 0, 1, 1, 2, 2])
 COLOR_NAMES = ['red', 'white', 'blue']
+def paint75(nums): return {i: 'bad' if v == 0 else 'info' for i, v in enumerate(nums) if v in (0, 2)}
 def view(s):
     nums = list(s.nums or []); counts = s.counts or [0, 0, 0]; w = s.write
-    if s._phase == 'end': ptr, mark = [], {i: 'done' for i in range(len(nums))}
-    elif w is None: ptr, mark = ([('now', s.index, 'active')] if s.index is not None else []), {}
-    else: ptr, mark = ([('write', w, 'active')] if w < len(nums) else []), {i: 'done' for i in range(w)}
-    return [array('Colors, in the array', nums, ptr=ptr, mark=mark), array('Tally: how many of each', counts, heads=COLOR_NAMES)]
+    if s._phase == 'end': ptr = []
+    elif w is None: ptr = [('now', s.index, 'active')] if s.index is not None else []
+    else: ptr = [('write', w, 'active')] if w < len(nums) else []
+    # The cells wear their real colour; the shaded band is the part already rewritten.
+    return [array('0 red, 1 white, 2 blue. Green band: already rewritten', nums, ptr=ptr, mark=paint75(nums), window=(0, w - 1, 'good') if w and s._phase != 'end' else None),
+            array('Tally: how many of each', counts, heads=COLOR_NAMES, mark={0: 'bad', 2: 'info'})]
 def tally75(s):
     return ['Only three colors exist, so one counter for each is enough. Nothing in the array moves yet.',
             'A white goes into its own counter. Its place in the array does not matter for counting.',
@@ -530,12 +533,11 @@ scene(75, 'brute', view=view, start='counts=',
       outro='Two passes: one to count, one to write. It works because only three colors exist, so the tally fits in three numbers.')
 
 def view(s):
-    nums = list(s.nums or []); n = len(nums); label = 'Reds | checked whites | unknown | blues'
-    if s._phase == 'end': return [array(label, nums, mark={i: 'done' for i in range(n)})]
+    nums = list(s.nums or []); n = len(nums); label = '0 red, 1 white, 2 blue. Orange band: not checked yet'
+    if s._phase == 'end': return [array(label, nums, mark=paint75(nums))]
     low, mid, high = s.low or 0, s.mid, s.high
-    if mid is None or high is None: return [array(label, nums)]
-    settled = {**{i: 'done' for i in range(low)}, **{i: 'done' for i in range(high + 1, n)}}
-    return [array(label, nums, ptr=[('low', low, 'info'), ('mid', mid, 'active'), ('high', high, 'alt')], mark=settled)]
+    if mid is None or high is None: return [array(label, nums, mark=paint75(nums))]
+    return [array(label, nums, ptr=[('low', low, 'good'), ('mid', mid, 'active'), ('high', high, 'alt')], mark=paint75(nums), window=(mid, high, 'active'))]
 def red75(s): return s._prev._tag == 'low'
 def low75(s):
     if s.low - 1 == s.mid: return f'low and mid were both on position {s.mid}, so the red was already in place. The front zone grows by one.'
@@ -1009,7 +1011,7 @@ def view(s):
     seen = [n for r in rows23(s) for n in r]
     taken = seen[:len(values)] if s.tail is None else seen
     merged = linked('New list', s, rows=[built], ptr=[('tail', s.tail, 'good')] if s.tail is not None and s._phase != 'end' else [])
-    return [input23(s, taken if s._phase != 'end' else [], [('now', taken[-1], 'active')] if s.tail is None and taken and s._phase == 'step' and s._prev is not None and len(s._prev.values or []) < len(values) else [], 'The sorted lists (green = value collected)'),
+    return [input23(s, taken if s._phase != 'end' else [], [('current', s.current, 'active')] if s.tail is None and s.dummy is None and s.current is not None and s._phase == 'step' else [], 'The sorted lists (green = value collected)'),
             chips('Collected values', values, mark={len(values) - 1: 'info'} if values and s.dummy is None and s._phase == 'step' else {}),
             mark_ends23(merged) if s._phase == 'end' else merged]
 def list23(s): return next(i for i, r in enumerate(rows23(s)) if s.current in r)
@@ -1087,6 +1089,7 @@ def view(s):
     if s._phase == 'end': ptr = [('new head', s._ret, 'good')]
     elif s._sub == 'terminate': ptr = [('tail', nodes[-1], 'active')]
     elif s.index is not None: ptr = [('rewired', s.nodes[s.index], 'active')]
+    elif s._phase == 'step' and s.start is None and s.current is not None: ptr = [('current', s.current, 'active')]
     g = s.start if s._phase == 'step' and s.index is None else None
     if g is not None: mark = {i: 'active' for i in range(g, g + s.k)}
     return [linked('List, one group per row', s, rows=groups25(s), ptr=ptr),
@@ -1156,7 +1159,7 @@ scene(25, 'fast', view=view, start='while True',
              step('previous=current', plan=1, tone='move', where=tag('prev'), title=lambda s: f'previous moves to {fmt(s.previous)}', say=lambda s: f'The next node to flip will point at {fmt(s.previous)}.' if s.next_node != s.group_next else f'{fmt(s.previous)} is the new front of this group.'),
              step('current=next_node', plan=1, tone='move', where=tag('curr'), title=lambda s: f'current moves to {fmt(s.current)}', say=lambda s: f'{fmt(s.current)} is after the group, so every arrow in the group is done.' if s.current == s.group_next else f'{fmt(s.current)} is still in the group, so its arrow is next.'),
              step('group_prev.next=kth_node', plan=2, tone='good', where=tag('join'), title=lambda s: f'Connect the front to {fmt(s.kth_node)}', say=join25),
-             step('group_prev=old_start', plan=2, tone='move', where=tag('ahead'), title=lambda s: f'"before" moves to {fmt(s.group_prev)}', say=lambda s: f'{fmt(s.group_prev)} is now the last node of the finished group. The next group is counted from here.'),
+             step('group_prev=old_start', plan=2, tone='move', where=tag('ahead'), title=lambda s: f'Next group starts after {fmt(s.group_prev)}', say=lambda s: f'{fmt(s.group_prev)} is now the last node of the finished group. The next group is counted from here.'),
              step('if not kth_node', plan=0, tone='bad', where=lambda s: s._branch, title='Not enough nodes for another group',
                   say=lambda s: f'Only {" and ".join(fmt(n) for n in chain(s.group_prev.next))} follow node {fmt(s.group_prev)}, fewer than {s.k}. Their links stay unchanged, including the tail’s next reference to None.')],
       routine={'for index in range(k)': 'counting k nodes ahead to find the end of one group; the step names that end node'},

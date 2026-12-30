@@ -145,7 +145,6 @@ POINTER_NAMES = {
     (40, 'fast'): {'now': 'index'},
     (61, 'brute'): {'now': 'head'},
     (86, 'brute'): {'now': 'head'},
-    (445, 'brute'): {'A': 'l1', 'B': 'l2'},
     (735, 'fast'): {'now': 'asteroid'},
     (81, 'brute'): {'now': 'index'},
     (90, 'fast'): {'now': 'index'},

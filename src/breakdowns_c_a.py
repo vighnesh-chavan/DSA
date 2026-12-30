@@ -28,9 +28,9 @@ BREAKDOWNS = {
         ("visit(root,0)", "Start at depth zero and return the recorded values from top to bottom."),
     ],
     (200, "brute"): [
-        ('land={(r,c) for r in range(len(grid)) for c in range(len(grid[0])) if grid[r][c]=="1"}', "Collect the coordinates of every land cell. The set supports membership and removal, and its iteration can jump between rows."),
-        ("while land:", "Remove an arbitrary unclaimed cell as a seed. As every prior component is already complete, the seed belongs to another island."),
-        ("while changed:", "Repeat the sweep as long as the last one grew the component. Copy the set to a list so removing cells cannot invalidate the iterator."),
+        ('land={(r,c) for r in range(len(grid)) for c in range(len(grid[0])) if grid[r][c]=="1"}', "Collect the coordinates of every land cell. A set makes it quick to test and remove a cell."),
+        ("while land:", "Take the first unclaimed cell in reading order as a seed. As every prior component is already complete, the seed belongs to another island."),
+        ("while changed:", "Repeat the sweep as long as the last one grew the component. Sorting visits the cells row by row, and it makes a separate list, so removing cells from the set during the loop is safe."),
         ("if any(abs(cell[0]-r)+abs(cell[1]-c)==1 for r,c in component):", "A Manhattan distance of one means shared sides. Claim any cell that touches the component and arrange another pass if anything joined."),
         ("return islands", "Once every component has been removed from the land set, the number of seeds is the number of islands."),
     ],

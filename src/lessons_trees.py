@@ -289,12 +289,14 @@ def numIslands(grid):
     land={(r,c) for r in range(len(grid)) for c in range(len(grid[0])) if grid[r][c]=="1"}
     islands=0
     while land:
-        component={land.pop()}
+        seed=min(land)
+        land.remove(seed)
+        component={seed}
         islands+=1
         changed=True
         while changed:
             changed=False
-            for cell in list(land):
+            for cell in sorted(land):
                 if any(abs(cell[0]-r)+abs(cell[1]-c)==1 for r,c in component):
                     component.add(cell)
                     land.remove(cell)

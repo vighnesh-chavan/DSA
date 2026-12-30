@@ -221,6 +221,11 @@ function pointers(cols,y,W=1e9){
 const tokFill=t=>t&&t!=='plain'&&t!=='dim'?'color-mix(in srgb,'+K(t)+' 20%,var(--cell))':'var(--cell)';
 
 const NARY=[[19,46,14],[16,38,10],[14,30,8]]; // text size, box height, gap
+/* Height a graph needs so that nodes stacked above each other keep a visible edge between them. */
+function tall(p,r,w,mx,my,h,W){
+ let need=h;p.xy.forEach((a,i)=>p.xy.forEach((b,k)=>{const dy=Math.abs(a[1]-b[1]);if(k>i&&dy>.05&&Math.abs(a[0]-b[0])*(w-2*mx)<2*r+4)need=Math.max(need,(2*r+(W<500&&h<200?14:20))/dy+2*my)}));
+ return Math.min(need,Math.max(h,330));
+}
 const draw={
 array(p,W,old){
  const n=p.v.length,ends=p.ends?1:0,slots=n+2*ends,fsMax=p.small?17:21,cap=p.small?46:62;
@@ -337,14 +342,19 @@ nary(p,W){
  return svg(X,y(D)+bh/2+4,out,p.label,fx);
 },
 graph(p,W){
- const n=p.v.length,r=clamp(W<500?19:24,Math.max(...p.v.map(s=>tw(s,15)))/2+8,34),w=Math.min(W,Math.max(320,Math.min(620,150+n*64))),spread=new Set(p.xy.map(q=>q[1])).size,h=p.h||(spread<=1?120:spread<=3?230:300),mx=r+16,my=r+22,x=i=>mx+p.xy[i][0]*(w-2*mx),y=i=>my-6+p.xy[i][1]*(h-2*my),ps=group(p.ptr),both=new Set(p.e.map(e=>e[0]+'-'+e[1]));let out='',lab='',top='';
+ const n=p.v.length,r=clamp(W<500&&p.h<200?17:W<500||p.h<200?19:24,Math.max(...p.v.map(s=>tw(s,15)))/2+8,34),w=Math.min(W,Math.max(320,Math.min(620,150+n*64))),spread=new Set(p.xy.map(q=>q[1])).size,mx=r+16,my=r+(W<500&&p.h<200&&!p.sub&&!(p.ptr||[]).length&&!p.e.some(e=>e[0]===e[1])?10:22),h=tall(p,r,w,mx,my,p.h||(spread<=1?120:spread<=3?230:300),W),x=i=>mx+p.xy[i][0]*(w-2*mx),y=i=>my-6+p.xy[i][1]*(h-2*my),ps=group(p.ptr),both=new Set(p.e.map(e=>e[0]+'-'+e[1]));let out='',lab='',top='';
  p.e.forEach(([a,b,wt,t])=>{const dx=x(b)-x(a),dy=y(b)-y(a),d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,on=t!=='plain',c=on?t:'link',two=p.dir&&both.has(b+'-'+a);let mxx=(x(a)+x(b))/2,myy=(y(a)+y(b))/2,s;
   if(a===b){s=arrow(x(a)-8,y(a)-r,x(a)+9,y(a)-r-1,c,{q:[x(a),y(a)-r-44],head:!!p.dir})}
   else if(two){const cx=mxx-uy*26,cy=myy+ux*26,l1=Math.hypot(cx-x(a),cy-y(a)),l2=Math.hypot(x(b)-cx,y(b)-cy);s=arrow(x(a)+(cx-x(a))/l1*r,y(a)+(cy-y(a))/l1*r,x(b)-(x(b)-cx)/l2*(r+3),y(b)-(y(b)-cy)/l2*(r+3),c,{q:[cx,cy],w:on?3.4:2});mxx=(mxx+cx)/2;myy=(myy+cy)/2}
   else s=arrow(x(a)+ux*r,y(a)+uy*r,x(b)-ux*(r+(p.dir?3:0)),y(b)-uy*(r+(p.dir?3:0)),c,{w:on?3.6:2,head:!!p.dir});
   if(t==='dim')s='<g opacity=".35">'+s+'</g>';if(on)top+=s;else out+=s;if(wt!=='')lab+=T(mxx,myy+5,wt,{s:14,w:700,c:on&&t!=='dim'?K(t):'var(--muted)',halo:1})});
  out+=top;
- p.v.forEach((v,i)=>{const t=(p.mark||{})[i]||ps[i]?.[0]?.[2],X=x(i),Y=y(i);out+='<circle cx="'+X+'" cy="'+Y+'" r="'+r+'" fill="var(--panel)"/><g'+(t==='dim'?' opacity=".4"':'')+'><circle cx="'+X+'" cy="'+Y+'" r="'+r+'" fill="'+tokFill(t)+'" stroke="'+(t&&t!=='dim'?K(t):'var(--line)')+'" stroke-width="'+(t&&t!=='dim'?3.2:1.8)+'"/>'+T(X,Y+5.5,v,{s:String(v).length>4?13:16,w:700})+'</g>';if(ps[i])lab+=T(X,Y-r-6,ps[i].map(q=>q[0]).join(' · '),{s:13,w:700,c:K(ps[i][0][2]),halo:1});if((p.sub||{})[i]!==undefined)lab+=T(X,Y+r+15,p.sub[i],{s:13,w:700,c:K('alt'),halo:1})});
+ /* The note of a node goes where it covers no other node, and if possible no edge: below, above, right or left. */
+ const placed=[],spots=p.sub?p.v.map((_,i)=>{const X=x(i),Y=y(i),B=Math.max(54,tw(String(p.sub[i]??''),13)),cand=[[0,r+15,'middle',X-B/2,Y+r+3],[0,-r-7-(p.ptr?16:0),'middle',X-B/2,Y-r-19],[r+6,5,'start',X+r+4,Y-8],[-r-6,5,'end',X-r-4-B,Y-8]];
+  let best=cand[0],low=1e9;cand.forEach((c,k)=>{const L=c[3],U=c[4],hit=(a,b,m)=>a>L-m&&a<L+B+m&&b>U-m&&b<U+15+m;let cost=k*.6+(L<0||L+B>w||U<0||U+15>h?40:0);
+   p.v.forEach((_,o)=>{if(o!==i){const nx=clamp(L,x(o),L+B),ny=clamp(U,y(o),U+15);if(Math.hypot(nx-x(o),ny-y(o))<r+2)cost+=30}});
+   p.e.forEach(([a,b])=>{for(let f=.1;f<.95;f+=.05)if(hit(x(a)+(x(b)-x(a))*f,y(a)+(y(b)-y(a))*f,0)){cost+=3;break}});placed.forEach(q=>{if(L<q[0]+B+6&&L+B+6>q[0]&&U<q[1]+17&&U+17>q[1])cost+=20});if(cost<low){low=cost;best=c}});placed.push([best[3],best[4]]);return best}):[];
+ p.v.forEach((v,i)=>{const t=(p.mark||{})[i]||ps[i]?.[0]?.[2],X=x(i),Y=y(i);out+='<circle cx="'+X+'" cy="'+Y+'" r="'+r+'" fill="var(--panel)"/><g'+(t==='dim'?' opacity=".4"':'')+'><circle cx="'+X+'" cy="'+Y+'" r="'+r+'" fill="'+tokFill(t)+'" stroke="'+(t&&t!=='dim'?K(t):'var(--line)')+'" stroke-width="'+(t&&t!=='dim'?3.2:1.8)+'"/>'+T(X,Y+5.5,v,{s:String(v).length>4?13:16,w:700})+'</g>';if(ps[i])lab+=T(X,Y-r-6,ps[i].map(q=>q[0]).join(' · '),{s:13,w:700,c:K(ps[i][0][2]),halo:1});if((p.sub||{})[i]!==undefined){const q=spots[i];lab+=T(X+q[0],Y+q[1],p.sub[i],{s:13,w:700,a:q[2],c:K('alt'),halo:1})}});
  return svg(w,h,out+lab,p.label);
 },
 map(p,W,old){
