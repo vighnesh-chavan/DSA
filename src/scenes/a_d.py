@@ -23,6 +23,7 @@ def pair290(s):
 scene(290, 'brute', view=view290b, start='for index',
       plan=['Take each position', 'Compare it with every earlier one', 'Letters match exactly when words match'],
       intro='Every letter must stand for one word, and every word for one letter. Check it the direct way: compare each pair of positions.',
+      gap=lambda s: 'Position 0 is taken first, but nothing comes before it, so there is no pair to compare yet.',
       steps=[step('if (pattern[index]==pattern[other])', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'bad' if s._branch else 'info',
                   title=lambda s: f'Positions {s.other} and {s.index}: ' + ('they disagree' if s._branch else 'consistent'),
                   calc=lambda s: f'letters {"match" if s.pattern[s.index] == s.pattern[s.other] else "differ"}, words {"match" if s.words[s.index] == s.words[s.other] else "differ"}',
@@ -78,12 +79,11 @@ def view844b(s):
             stack('Screen text (newest on top)', built, mark={len(built) - 1: 'info'} if built else {})]
 text844 = lambda xs: '"' + ''.join(xs) + '"'
 def type844(s):
-    start = s.index
-    while start and s.text[start - 1] != '#': start -= 1
-    run = s.text[start:s.index + 1]
-    if start == 0 and not s.texts: return f'Act like the editor. Typing "{run}" puts those letters on a stack, because a backspace only ever removes the newest one.'
-    if start == 0: return f'Now replay t on an empty screen. It starts by typing "{run}".'
-    return f'Typing "{run}" on top of what survived gives {text844(s.stack)}.'
+    c, before = s.char, s.stack[:-1]
+    if s.index == 0 and not s.texts: return f'Act like the editor. Typed letters go on a stack, because a backspace only ever removes the newest one. "{c}" goes on first.'
+    if s.index == 0: return f'Now replay t on an empty screen. It starts by typing "{c}".'
+    if s.text[s.index - 1] == '#': return f'After the backspace{"s" if s.index > 1 and s.text[s.index - 2] == "#" else ""}, "{c}" is typed on top of what survived, {text844(before)}.'
+    return f'"{c}" is an ordinary letter, so it goes on top of {text844(before)}.'
 def erase844(s):
     gone = s._prev.stack[-1]
     if not s.stack: return f'The backspace removes "{gone}". The screen is empty.'
@@ -92,8 +92,7 @@ def erase844(s):
 scene(844, 'brute', view=view844b, start='for text',
       plan=['Replay one input on a stack', 'A # pops the newest letter', 'Compare the two finished texts'],
       intro='Each # erases the letter typed just before it. The direct way is to build what each input leaves on screen, then compare the results.',
-      steps=[step('stack.append(char)', plan=0, tone='move', where=lambda s: s.index + 1 == len(s.text) or s.text[s.index + 1] == '#',
-                  title=lambda s: f'Screen now reads {text844(s.stack)}', say=type844),
+      steps=[step('stack.append(char)', plan=0, tone='move', title=lambda s: f'Type "{s.char}": screen reads {text844(s.stack)}', say=type844),
              step('stack.pop()', plan=1, tone='bad', title=lambda s: f'Backspace erases "{s._prev.stack[-1]}"', say=erase844),
              step('texts.append(stack)', plan=2, tone='info', title=lambda s: f'{"s" if len(s.texts) == 1 else "t"} leaves {text844(s.stack)}',
                   say=lambda s: f'That finishes s. Keep {text844(s.stack)} and start t from an empty screen.' if len(s.texts) == 1 else f'Both are built: {text844(s.texts[0])} and {text844(s.texts[1])}. Only now can they be compared.')],
@@ -116,10 +115,11 @@ def view844f(s):
         mk = {k: 'good' if k in kept else 'dim' for k in range((i if i is not None else -1) + 1, len(text))}
         ptr = []
         if i is not None and i >= 0:
-            look = 'good' if s._sub == 'match' else 'active' if text[i] == '#' or i in kept else 'bad'
-            mine = s._sub in (tag, 'match') or s._phase == 'start'
+            look = 'good' if s._sub in ('match', f'{tag} kept') else 'active' if text[i] == '#' or i in kept else 'bad'
+            mine = s._sub in (tag, f'{tag} kept', 'match') or s._phase == 'start'
             mk[i] = look if mine else 'info'
-            ptr = [(f'{name[-1]} reads', i, look if mine else 'info')]
+            label = 'kept' if s._sub == f'{tag} kept' else 'reads'
+            ptr = [(f'{name[-1]} {label}', i, look if mine else 'info')]
         out.append(array(name, list(text), ptr=ptr, mark=mk))
     return out
 def hash844(s, i, skip, name):
@@ -143,10 +143,16 @@ def mk844(at, side, kind):
         return step(at, plan=0, tone='info', expand=lambda s: [side], title=lambda s: f'{name}: found a backspace', calc=lambda s: f'letters to skip in {name}: {s[skip]}', say=lambda s: hash844(s, s[ptr], skip, name))
     return step(at, plan=1, tone='bad', expand=lambda s: [side], title=lambda s: f'{name}: skip the erased "{(s._init.s if name == "s" else s._init.t)[s[ptr]]}"',
                 calc=lambda s: f'letters to skip in {name}: {s[skip]}', say=lambda s: skip844(s, s[ptr], skip, name))
+def keep844(at, side, name, skip):
+    return step(at, plan=2, tone='good', where=lambda s: not s._branch and not s[skip],
+                expand=lambda s: [f'{side} kept'], title=lambda s: f'{name}: keep "{s[name][s[side]]}"',
+                say=lambda s: f'No backspace is waiting to erase "{s[name][s[side]]}". It is the next surviving letter in {name}.')
 scene(844, 'fast', view=view844f, start='while left>=0 or right>=0',
       plan=['A # adds one letter to skip', 'Skip letters while some are owed', 'Compare the two surviving letters'],
       intro='A backspace only affects letters to its left. Read both inputs from the end, and each # is known before the letter it erases.',
       steps=[mk844('skip_s+=1', 'left', 'hash'), mk844('skip_s-=1', 'left', 'skip'), mk844('skip_t+=1', 'right', 'hash'), mk844('skip_t-=1', 'right', 'skip'),
+             keep844('if s[left]=="#"', 'left', 's', 'skip_s'),
+             keep844('if t[right]=="#"', 'right', 't', 'skip_t'),
              step('if s[left]!=t[right]', plan=2, tone='good', expand=lambda s: ['match'], title=lambda s: f'"{s.s[s.left]}" matches "{s.t[s.right]}"',
                   calc=lambda s: f'"{s.s[s.left]}" = "{s.t[s.right]}"', say=match844)],
       facts=lambda s: [('skip in s', s.skip_s, 'bad'), ('skip in t', s.skip_t, 'bad')] if s._phase == 'step' else [],
@@ -180,8 +186,10 @@ scene(349, 'brute', view=view349b, start='for left',
                   calc=lambda s: f'found after {s.right + 1} comparison' + ('s' if s.right else ''), say=found349),
              step('if number not in answer', plan=1, tone='info', where=lambda s: not s._branch, expand=lambda s: ['dup'], title=lambda s: f'{s.number} is already in the answer',
                   say=lambda s: f'This is a second {s.number} in nums1. An intersection lists a value once, so do not even search.'),
-             step('if number==nums2[right]', plan=2, tone='bad', where=lambda s: not s._branch and s.right == len(s.nums2) - 1, expand=lambda s: ['miss'],
-                  title=lambda s: f'{s.number} is not in nums2', say=miss349)],
+             step('if number==nums2[right]', plan=2, tone='bad', where=lambda s: not s._branch, expand=lambda s: ['miss' if s.right == len(s.nums2) - 1 else 'cmp'],
+                  title=lambda s: f'{s.number} is not in nums2' if s._sub == 'miss' else f'{s.number} against {s.nums2[s.right]}: no match',
+                  calc=lambda s: f'{s.number} ≠ {s.nums2[s.right]}',
+                  say=lambda s: miss349(s) if s._sub == 'miss' else f'nums2 holds {s.nums2[s.right]} at position {s.right}, not {s.number}. Try position {s.right + 1}.')],
       outro=lambda s: f'The answer is {fmt(s._result)}. nums2 was rescanned from the start again and again; a set can answer "is it there?" in one step.')
 
 def view349f(s):
@@ -266,6 +274,7 @@ def take350f(s):
 scene(350, 'fast', view=view350f, start='for number',
       plan=['Count the values of nums1', 'Look up each value of nums2', 'Count above 0? Take one copy'],
       intro='All that matters about nums1 is how many copies of each value it offers. Count them once, then let nums2 spend those counts.',
+      routine={'for number in nums1': 'building the count map; the counting step shows the finished map and describes it'},
       steps=[step('answer=[]', plan=0, tone='info', expand=lambda s: ['count'], title='Count every value in nums1',
                   say=lambda s: f'Six values collapse into {len(s.counts)} counters. For example, 4 has a count of {s.counts[4]}: it can be matched twice and no more.'),
              step('answer.append', plan=2, tone='good', expand=lambda s: ['take'], title=lambda s: f'Spend one {s.number}', say=take350f),
@@ -312,10 +321,11 @@ def view448f(s):
     mk, ptr = {k: 'info' for k, v in enumerate(nums) if v < 0}, []
     if s._sub == 'flag':
         mk[s.marker] = 'good'; ptr = [('read', s.index, 'active'), ('flag', s.marker, 'good')]
-    elif s._sub in ('check', 'miss') or end:
-        mk = {k: 'done' if k in present else 'info' for k in range(len(nums))}
-        if s._sub == 'check' or end: mk = {k: 'done' if k in present else 'bad' for k in range(len(nums))}
-        if s._sub == 'miss': mk.update({k: 'bad' for k in range(s.index + 1) if k not in present}); ptr = [('check', s.index, 'bad')]
+    elif s._sub in ('seen', 'miss'):
+        mk.update({k: 'done' if k in present else 'bad' for k in range(s.index + 1)})
+        ptr = [('check', s.index, 'bad' if s._sub == 'miss' else 'active')]
+    elif s._sub == 'check' or end:
+        mk = {k: 'done' if k in present else 'bad' for k in range(len(nums))}
     ans = list(s.answer or [])
     if s._sub == 'miss' and s.index + 1 not in ans: ans.append(s.index + 1)
     if end: ans = s._result
@@ -334,6 +344,8 @@ scene(448, 'fast', view=view448f, start='for index',
                   calc=lambda s: f'value {s.number} → slot labelled {s.number}', say=flag448),
              step('answer=[]', plan=2, tone='info', expand=lambda s: ['check'], title='All values read: check the signs',
                   say=lambda s: f'Negative means "that value was seen". The slots labelled {" and ".join(str(k + 1) for k, v in enumerate(s.nums) if v > 0)} stayed positive.'),
+             step('if number>0', plan=2, tone='info', where=lambda s: not s._branch, expand=lambda s: ['seen'], title=lambda s: f'Slot {s.index + 1} is negative: {s.index + 1} was seen',
+                  say=lambda s: f'The slot labelled {s.index + 1} holds {fmt(s.number)}. The minus sign records that {s.index + 1} was read, so it is not missing. Flip it back to {abs(s.number)}.'),
              step('answer.append', plan=2, tone='bad', expand=lambda s: ['miss'], title=lambda s: f'{s.index + 1} was never seen',
                   say=lambda s: f'The slot labelled {s.index + 1} is still positive, so no value ever pointed here: {s.index + 1} is missing. Earlier slots already have their signs restored.' if len(s.answer) == 1 else f'The next slot is positive as well, so {s.index + 1} is also missing.')],
       outro=lambda s: f'The answer is {fmt(s._result)}. The check also flips every negative back, so the array ends as it began.')
@@ -628,18 +640,20 @@ def view1438b(s):
                   window=(l, r, 'bad' if bad else 'info') if l is not None else None)]
 diff1438 = lambda s: f'{s.maximum} − {s.minimum} = {s.maximum - s.minimum}'
 def ok1438(s):
-    n = s.right - s.left + 1
-    if s.left == 0: return f'A single value differs from itself by 0, so length 1 is a safe start. The limit is {s.limit}.'
+    n, v = s.right - s.left + 1, s.nums[s.right]
+    if s.right == 0: return f'A single value differs from itself by 0, so length 1 is a safe start. The limit is {s.limit}.'
     if s.right == len(s.nums) - 1:
-        if s.left == 2: return f'The 2 fits between the values already there. Length {n} reaches the end and is the best so far.'
+        if s.left == 2: return f'The {v} fits between the values already there. Length {n} reaches the end and is the best so far.'
         return f'This start reaches the end with length {n}, short of {s.best}.'
-    return f'The spread stays within {s.limit}, so length {n} is a new best.'
+    if s.right == s.left: return f'A new start at position {s.left}: {v} alone is valid, with a gap of 0. Extend from here.'
+    if n > s._prev.best: return f'The spread stays within {s.limit}, so length {n} is a new best.'
+    return f'Adding {v} keeps the gap within {s.limit}, but length {n} does not beat {s.best}.'
 scene(1438, 'brute', view=view1438b, start='for left',
       plan=['Fix a left end', 'Extend right, tracking lowest and highest', 'Stop once their gap exceeds the limit'],
       intro=lambda s: f'No two values in the subarray may differ by more than {s.limit}. Only the highest and lowest matter. Try every start and extend it.',
       steps=[step('if maximum-minimum>limit', plan=2, tone='bad', where=lambda s: s._branch, expand=lambda s: ['bad'], title=lambda s: f'Start {s.left}: {s.nums[s.right]} breaks it', calc=diff1438,
                   say=lambda s: f'Adding {s.nums[s.right]} stretches the gap past {s.limit}. Any longer subarray from position {s.left} keeps both offenders, so stop.'),
-             step('best=max', plan=1, tone='good', expand=lambda s: ['ok'], where=lambda s: s.right - s.left + 1 > (s._prev.best or 0) or s.right == len(s.nums) - 1,
+             step('best=max', plan=1, tone='good', expand=lambda s: ['ok'],
                   title=lambda s: f'Start {s.left}: length {s.right - s.left + 1} works', calc=diff1438, say=ok1438)],
       facts=lambda s: [('limit', s.limit, 'alt'), ('best', s.best, 'good')],
       outro=lambda s: f'The answer is {s._result}. Every start rebuilt its lowest and highest from nothing, repeating most of the previous work.')
@@ -669,12 +683,16 @@ def enter1438(s):
     if len(s.max_indices) == 1: return f'{n} beats every earlier high candidate. They are older and smaller, so they can never be the highest again: drop them.'
     if len(s.min_indices) == 1: return f'{n} is lower than everything waiting in the low queue, which is therefore cleared down to {n}.'
     return f'{n} removes candidates it dominates and lines up behind the rest, ready for when the fronts leave.'
+def gap1438f(s):
+    out = [s.nums[i] for i in reversed(s._prev.min_indices) if i not in s.min_indices]
+    return f'{" then ".join(map(str, out))} left the low queue one at a time: each is older and larger than {s.number}.'
 def left1438(s):
     out = s.nums[s.left - 1]
     return f'{out} leaves the window. It was a front candidate, so it leaves that queue too, and the next one is already waiting.'
 scene(1438, 'fast', view=view1438f, start='for right',
       plan=['Add the new value to both queues', 'Drop values it makes useless', 'Gap too big? Move left forward', 'Record the window length'],
       intro='Keep one window and two queues: one remembers who could be its highest, the other who could be its lowest. Both answers are then at the fronts.',
+      gap=gap1438f,
       steps=[step('min_indices.append', plan=1, tone=lambda s: 'bad' if gap1438(s) > s.limit else 'info', expand=lambda s: ['in'], title=lambda s: f'{s.number} enters the window', calc=calc1438, say=enter1438),
              step('left+=1', plan=2, tone='move', expand=lambda s: ['out'], title=lambda s: f'Move left to {s.left}', calc=calc1438, say=left1438),
              step('best=max', plan=3, tone='good', expand=lambda s: ['best'], where=lambda s: s.best > (s._prev.best or 0), title=lambda s: f'New best length: {s.best}',
@@ -744,31 +762,28 @@ def view1358b(s):
     end = s._phase == 'end'
     text = s._init.s
     l, r = (None, None) if end or not s._sub else (s.left, s.right)
-    mk = {}
-    if l is not None:
-        mk = {k: 'info' for k in range(l, r + 1)}
-        if s._sub == 'hit': mk.update({k: 'good' for k in range(r, len(text))})
-    ptr = [('start', l, 'info')] if l is not None else []
-    if s._sub == 'hit': ptr.append(('first full', r, 'good'))
-    return [array('s (green: every end that works for this start)', list(text), ptr=ptr, mark=mk, window=(l, r, 'good' if s._sub == 'hit' else 'bad') if l is not None else None)]
-def total1358(s):
-    if s._phase == 'end': return s._result
-    if s._sub == 'hit': return s.total - 1 + len(s.s) - s.right
-    return s.total
+    tone = 'good' if s._sub == 'hit' else 'info'
+    mk = {} if l is None else {k: tone for k in range(l, r + 1)}
+    ptr = [('start', l, 'info'), ('end', r, 'good' if s._sub == 'hit' else 'active')] if l is not None else []
+    return [array('s (green: a substring that is counted)', list(text), ptr=ptr, mark=mk, window=(l, r, tone) if l is not None else None)]
+part1358 = lambda s: s.s[s.left:s.right + 1]
 def hit1358(s):
-    n = len(s.s) - s.right; part = s.s[s.left:s.right + 1]
-    if s.left == 0: return f'"{part}" is the shortest from this start with a, b and c. Adding letters cannot lose any, so this end and every later one count: {n} in all.'
-    if n == 1: return f'Only at the very last letter does this start collect all three, giving a single substring, "{part}".'
-    return f'From position {s.left}, "{part}" completes the set. {n} substrings qualify, and this method still counts them one at a time.'
+    part, c = part1358(s), s.s[s.right]
+    if len(set(s.s[s.left:s.right])) == 3: return f'"{part}" still holds a, b and c: adding "{c}" loses nothing. One more for start {s.left}.'
+    if s.right == len(s.s) - 1: return f'Only at the very last letter does start {s.left} collect all three, giving a single substring, "{part}".'
+    return f'"{part}" is the first from start {s.left} with a, b and c. Longer ones keep all three, so keep extending and counting.'
+def miss1358(s):
+    have = ' and '.join(sorted(s.seen))
+    if s.right < len(s.s) - 1: return f'From position {s.left}, "{part1358(s)}" holds only {have}. Extend by one more letter.'
+    if len(s.seen) > 1: return f'The text runs out with only {have} collected, so no substring from position {s.left} qualifies.'
+    return f'The last letter alone holds only {have}.'
 scene(1358, 'brute', view=view1358b, start='for left',
       plan=['Fix a start', 'Extend until a, b and c are all inside', 'Count every substring that has all three'],
       intro='Count the substrings holding at least one a, one b and one c. The direct way: from every start, extend letter by letter and test each one.',
-      steps=[step('total+=1', plan=2, tone='good', expand=lambda s: ['hit'], where=lambda s: len(set(s.s[s.left:s.right])) < 3,
-                  title=lambda s: f'Start {s.left}: {len(s.s) - s.right} substring' + ('' if len(s.s) - s.right == 1 else 's'), say=hit1358),
-             step('if len(seen)==3', plan=1, tone='bad', expand=lambda s: ['miss'], where=lambda s: not s._branch and s.right == len(s.s) - 1,
-                  title=lambda s: f'Start {s.left}: nothing to count',
-                  say=lambda s: f'The text runs out with only {" and ".join(sorted(s.seen))} collected, so no substring from here qualifies.' if len(s.seen) > 1 else f'The last letter alone holds only {next(iter(s.seen))}.')],
-      facts=lambda s: [('total', total1358(s), 'good')],
+      steps=[step('total+=1', plan=2, tone='good', expand=lambda s: ['hit'], title=lambda s: f'Count "{part1358(s)}"', calc=lambda s: f'total = {s.total}', say=hit1358),
+             step('if len(seen)==3', plan=1, tone='bad', expand=lambda s: ['miss'], where=lambda s: not s._branch,
+                  title=lambda s: f'"{part1358(s)}": ' + ('nothing to count' if s.right == len(s.s) - 1 else 'a letter is missing'), say=miss1358)],
+      facts=lambda s: [('total', s.total, 'good')],
       outro=lambda s: f'The answer is {s._result}. Each start walked forward again, although the next start needs almost the same letters.')
 
 def view1358f(s):
@@ -870,7 +885,11 @@ def del1493(s):
     if s.nums[i] == 1: return {1: f'Deleting a 1 shortens its own group: the best run here is only {n}.', 2: f'A 1 from the middle of the first group is no better, again {n}.', 3: f'The third 1 of that group gives {n} too: its neighbour 0 still blocks the next group.'}.get(i, f'Removing the 1 at position {i} joins nothing, so the run stays at {n}.')
     if i == 4: return f'Deleting this 0 glues three 1s to two 1s: a run of {n}.'
     return f'This 0 separates two 1s from one, so removing it gives {n}.'
-scene(1493, 'brute', view=view1493b, start='for index',
+def gap1493(s):
+    xs = s._prev.remaining
+    runs = [len(g) for g in ''.join(map(str, xs)).split('0') if g]
+    return f'After deleting position {s._prev.index}, every value left was read in turn. Its runs of 1s: {", ".join(map(str, runs))}. Longest: {max(runs)}.'
+scene(1493, 'brute', view=view1493b, start='for index', gap=gap1493,
       plan=['Delete one element', 'Scan what is left for the longest run', 'Keep the best over all deletions'],
       intro='One element must be deleted, then we want the longest unbroken run of 1s. The direct way: try deleting each element in turn.',
       steps=[step('remaining=', plan=1, tone=lambda s: 'good' if runs1493(s.remaining)[0] > (s.best or 0) else 'info', expand=lambda s: ['del'],
@@ -931,23 +950,29 @@ def view1838b(s):
     l = s.left + 1 if over else s.left
     ptr = [('target', r, 'active'), ('too far', s.left, 'bad') if over else ('farthest', l if l != r else None, 'good')]
     return bars1838(s, l, r, ptr, {s.left: 'bad'} if over else {r: 'active'})
+def walk1838(s):
+    r, l = s.right, s.left
+    target, v = s.nums[r], s.nums[l]
+    if r == 0: return aim1838(s)
+    if l == r: return f'Aim for {target} at position {r}. It needs no increments itself. Now walk left and pay for each neighbour.'
+    done = f' Nothing is left to the left: {r + 1} values can all equal {target}.' if l == 0 else ''
+    if target == v: return f'The {v} at position {l} already equals {target}, so it is free: cost stays {s.cost}.' + done
+    spent = 'exactly the whole budget' if s.cost == s.k else f'within {s.k}'
+    return f'Raising the {v} at position {l} to {target} costs {target - v} more. Total {s.cost}, {spent}.' + done
 def aim1838(s):
     r, nums = s.right, s.nums
     if r == 0: return 'The smallest value has nothing below it to raise, so its group is just itself.'
-    if s._sub == 'break':
-        n = r - s.left
-        return f'Also lifting the {nums[s.left]} would cost {s.cost} in total, over {s.k}. So {nums[r]} reaches {n} copies, and values further left cost even more.'
-    n = r + 1
-    if nums[r] == nums[r - 1]: return f'This {nums[r]} is already at the target, so it adds nothing to the cost: still {s.cost}, now with {n} equal values.'
-    if s.cost == s.k: return f'Lifting everything on the left to {nums[r]} uses the whole budget, exactly. That is {n} equal values.'
-    return f'Every smaller value can be lifted to {nums[r]} for {s.cost}, within the budget. {n} equal values.'
+    n = r - s.left
+    return f'Also lifting the {nums[s.left]} would cost {s.cost} in total, over {s.k}. So {nums[r]} reaches {n} copies, and values further left cost even more.'
 sort1838 = step('nums=sorted', plan=0, tone='move', title='Sort the values', say='Only increments are allowed, so the cheapest values to raise into a target are those just below it. Sorting puts them side by side.')
 scene(1838, 'brute', view=view1838b,
       plan=['Sort the values', 'Pick a target value', 'Walk left, paying to raise each value', 'Stop when the budget is exceeded'],
       intro=lambda s: f'With at most {s.k} increments of 1, make as many elements equal as possible. Try each value as the one the others are raised to.',
       steps=[sort1838,
              step('if cost>k', plan=3, tone='bad', expand=lambda s: ['break'], where=lambda s: s._branch, title=lambda s: f'Target {s.nums[s.right]}: the budget breaks', calc=lambda s: f'cost {s.cost} > {s.k}', say=aim1838),
-             step('if cost>k', plan=2, tone='good', expand=lambda s: ['full'], where=lambda s: not s._branch and s.left == 0, title=lambda s: f'Target {s.nums[s.right]}' + (' again' if s.right and s.nums[s.right] == s.nums[s.right - 1] else '') + ': all the way left', calc=lambda s: f'cost {s.cost} ≤ {s.k}', say=aim1838)],
+             step('if cost>k', plan=2, tone='good', expand=lambda s: ['full'], where=lambda s: not s._branch,
+                  title=lambda s: f'Target {s.nums[s.right]}' + (' again' if s.right and s.nums[s.right] == s.nums[s.right - 1] else '') + (': all the way left' if s.left == 0 else f': start at position {s.left}' if s.left == s.right else f': include position {s.left}'),
+                  calc=lambda s: f'cost {s.cost} ≤ {s.k}', say=walk1838)],
       facts=lambda s: [('budget', s.k, 'alt'), ('best', (max(s.best or 0, s.right - s.left + 1) if s._sub == 'full' else s.best) if s._phase == 'step' else None, 'good')],
       outro=lambda s: f'The answer is {s._result}. Each target re-added the costs from scratch, although the next target could reuse the window.')
 
@@ -1000,9 +1025,11 @@ def row240(s):
 scene(240, 'brute', view=view240b, start='for row',
       plan=['Go through the rows', 'Compare every cell with the target', 'Stop at a match'],
       intro=lambda s: f'Is {s.target} in the matrix? The direct way reads cell after cell and ignores the sorted order.',
-      steps=[step('if matrix[row][col]==target', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad', where=lambda s: s._branch or s.col == len(s.matrix[0]) - 1,
-                  title=lambda s: f'Found at row {s.row}, column {s.col}' if s._branch else f'Row {s.row} has no {s.target}',
-                  say=lambda s: f'{s.target} turns up after {s.row * len(s.matrix[0]) + s.col + 1} comparisons.' if s._branch else row240(s))],
+      steps=[step('if matrix[row][col]==target', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
+                  title=lambda s: f'Found at row {s.row}, column {s.col}' if s._branch else f'Row {s.row} has no {s.target}' if s.col == len(s.matrix[0]) - 1 else f'Row {s.row}, column {s.col}: not {s.target}',
+                  calc=lambda s: f'{s.matrix[s.row][s.col]} {"=" if s._branch else "≠"} {s.target}',
+                  say=lambda s: f'{s.target} turns up after {s.row * len(s.matrix[0]) + s.col + 1} comparisons.' if s._branch else row240(s) if s.col == len(s.matrix[0]) - 1
+                      else f'This cell holds {s.matrix[s.row][s.col]}. Move right to column {s.col + 1}.')],
       facts=lambda s: [('target', s.target, 'alt'), ('cells read', 15 if s._phase == 'end' else 0 if s.col is None else s.row * len(s.matrix[0]) + s.col + 1)],
       outro='The answer is True. In the worst case every cell is read. Sorted rows and columns allow a whole line to be discarded per comparison.')
 
@@ -1111,13 +1138,20 @@ def hit930(s):
     if s.nums[s.right] == 0: return 'Extending by a 0 leaves the sum unchanged, so this longer subarray counts too.'
     if s.total == 3: return 'Starting one later, the sum only reaches the goal at the final element.'
     return 'Dropping the 0 in front changes nothing in the sum: one more distinct subarray.'
+ends930 = lambda s: s.right == len(s.nums) - 1 and s.current_sum < s.goal
+def miss930(s):
+    if ends930(s):
+        n = len(s.nums) - s.left
+        return f'Only {n} element{"s are" if n > 1 else " is"} left from position {s.left}, with too few ones.'
+    if s.current_sum > s.goal: return f'Adding this {s.nums[s.right]} lifts the sum to {s.current_sum}, past {s.goal}, so this subarray does not count.'
+    return f'From position {s.left} to {s.right} the sum is {s.current_sum}, still short of {s.goal}. Extend.'
 scene(930, 'brute', view=view930b, start='for left',
       plan=['Fix a start', 'Extend and keep a running sum', 'Count each time the sum equals the goal'],
       intro=lambda s: f'Count the subarrays of 0s and 1s whose sum is exactly {s.goal}. The direct way: from every start, extend and add.',
       steps=[step('total+=1', plan=2, tone='good', expand=lambda s: ['hit'], title=lambda s: f'Positions {s.left} to {s.right} count', calc=lambda s: ' + '.join(map(str, s.nums[s.left:s.right + 1])) + f' = {s.current_sum}', say=hit930),
-             step('if current_sum==goal', plan=1, tone='bad', expand=lambda s: ['miss'], where=lambda s: not s._branch and s.right == len(s.nums) - 1 and s.current_sum < s.goal,
-                  title=lambda s: f'Start {s.left} never reaches {s.goal}', calc=lambda s: f'sum ends at {s.current_sum}',
-                  say=lambda s: f'Only {len(s.nums) - s.left} element{"s are" if len(s.nums) - s.left > 1 else " is"} left from position {s.left}, with too few ones.')],
+             step('if current_sum==goal', plan=1, tone='bad', expand=lambda s: ['miss'], where=lambda s: not s._branch,
+                  title=lambda s: f'Start {s.left} never reaches {s.goal}' if ends930(s) else f'Positions {s.left} to {s.right}: sum {s.current_sum}',
+                  calc=lambda s: ' + '.join(map(str, s.nums[s.left:s.right + 1])) + f' = {s.current_sum}', say=miss930)],
       facts=lambda s: [('goal', s.goal, 'alt'), ('total', s.total, 'good')],
       outro=lambda s: f'The answer is {s._result}. Every start recomputed sums that earlier starts had already added.')
 
@@ -1180,12 +1214,14 @@ def view443b(s):
 def letter443(s):
     c, n = s.chars[s.left], s.right - s.left
     if n == 1: return f'"{c}" stands alone. A run of one is written as just the letter, with no number.'
-    if s.left == 0: return f'Scan forward while the letter stays the same: {n} copies of "{c}". First write the letter itself.'
+    if s.left == 0: return f'The next letter differs, so the run is over: {n} copies of "{c}". First write the letter itself.'
     return f'The next run is {n} copies of "{c}". Its letter goes out first.'
 scene(443, 'brute', view=view443b, start='while left',
       plan=['Measure a run of equal letters', 'Write the letter, then the count if above 1', 'Copy the output back'],
       intro='Each run of the same letter becomes the letter followed by its length. The simple way: build the compressed form separately, then copy it in.',
-      steps=[step('answer.append(chars[left])', plan=0, tone='info', expand=lambda s: ['letter'], title=lambda s: f'Run of "{s.chars[s.left]}": length {s.right - s.left}', say=letter443),
+      steps=[step('right+=1', plan=0, tone='move', expand=lambda s: ['scan'], title=lambda s: f'The run of "{s.chars[s.left]}" reaches length {s.right - s.left}',
+                  say=lambda s: f'Position {s.right - 1} is also "{s.chars[s.left]}", so it joins the run that began at position {s.left}.'),
+             step('answer.append(chars[left])', plan=0, tone='info', expand=lambda s: ['letter'], title=lambda s: f'Run of "{s.chars[s.left]}": length {s.right - s.left}', say=letter443),
              step('answer.extend', plan=1, tone='good', expand=lambda s: ['digit'], title=lambda s: f'Write the count {s.count}',
                   say=lambda s: f'The {s.count} goes after the letter. A count such as 12 would take two cells, "1" and "2".' if s.left == 0 else f'Add the {s.count} behind the "{s.chars[s.left]}".'),
              step('chars[:len(answer)]=answer', plan=2, tone='move', expand=lambda s: ['copy'], title='Copy the result over the front',
@@ -1203,6 +1239,7 @@ def view443f(s):
     mk = {k: 'good' for k in range(done)}
     if r is not None:
         mk.update({k: 'dim' for k in range(done, r)})
+        if s._sub == 'scan': mk.update({k: 'active' for k in range(s.start, r)})
         if s._sub == 'begin': mk.update({k: 'active' for k in range(r, len(chars)) if all(x == chars[r] for x in chars[r:k + 1])})
     if end: mk.update({k: 'dim' for k in range(w, len(chars))})
     ptr = [('write', w, 'info')]
@@ -1212,9 +1249,14 @@ def begin443(s):
     c = s.char
     run = 0
     while s.read + run < len(s.chars) and s.chars[s.read + run] == c: run += 1
-    if s.read == 0: return f'read marks the start of a run and walks to its end: {run} copies of "{c}".'
+    if s.read == 0: return f'read marks the start of a run of "{c}" and will walk to its end.'
     if run == 1: return f'The next run is a single "{c}".'
     return f'A new run begins with "{c}" and covers {run} cells.'
+def scan443(s):
+    c, r = s.char, s.read
+    if r == len(s.chars): return f'The reader is past the last cell, so the run of "{c}" is complete.'
+    if s.chars[r] == c: return f'Position {r} holds "{c}" as well, so the reader carries on.'
+    return f'Position {r} holds "{s.chars[r]}", not "{c}". The run ends here.'
 def letter443f(s):
     c = s.char
     if s.write == 0: return 'Write the letter at the front. It lands on a cell the reader has already passed, so nothing is lost.'
@@ -1224,6 +1266,7 @@ scene(443, 'fast', view=view443f, start='while read',
       plan=['Read to the end of a run', 'Write its letter', 'Write the count if above 1'],
       intro='Compressed text is never longer than the run it replaces, so it can be written over the original. One index reads, another writes behind it.',
       steps=[step('start=read', plan=0, tone='info', expand=lambda s: ['begin'], title=lambda s: f'Read the run of "{s.char}"', say=begin443),
+             step('read+=1', plan=0, tone='move', expand=lambda s: ['scan'], title=lambda s: f'"{s.char}" counted: run length {s.read - s.start}', say=scan443),
              step('chars[write]=char', plan=1, tone='good', expand=lambda s: ['letter'], title=lambda s: f'Write "{s.char}" at {s.write}', say=letter443f),
              step('chars[write]=digit', plan=2, tone='good', expand=lambda s: ['digit'], title=lambda s: f'Write the count "{s.digit}"',
                   say=lambda s: f'The run had {s.count}, so "{s.digit}" follows the letter. Longer counts are written one digit per cell.' if s.start == 0 else f'Put "{s.digit}" after the "{s.char}".')],

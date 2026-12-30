@@ -9,7 +9,7 @@ The Python solution is executed for real; every callback receives a read-only
 snapshot ``s`` of its live state, so the picture can never disagree with the code.
 Nothing about source lines is ever sent to the page. See SCENES.md for the guide.
 """
-import ast, copy, math, random, sys
+import ast, copy, dis, math, random, sys
 from collections import deque, defaultdict
 from fractions import Fraction
 import structures as st
@@ -145,7 +145,8 @@ def scene(id, kind, steps, view, plan, intro, outro, facts=None, start=None, con
 
     start     source statement before which the opening snapshot is taken
               (default: before the first statement, only the input exists)
-    condense  (head, tail): when there are more frames, keep that many from each end
+    condense  (head, tail): when there are more frames, keep that many from each end.
+              An optional third entry takes the omitted frames and describes their work.
     gap       function of the state, called when loop passes ran since the previous frame without
               being drawn. s._gap lists them as (loop source, {variable: value}). Return the
               sentence shown to the learner: what was tried in between, and why it did not matter
@@ -511,6 +512,18 @@ def trace(id, code, args, sc):
     """Run the solution once and snapshot only the authored moments."""
     lines = code.splitlines(); norm = [_norm(l) for l in lines]
     indent = [len(l) - len(l.lstrip()) for l in lines]
+    source = ast.parse(code, 'lesson.py')
+    loop_bodies = defaultdict(list)
+    inline_bodies = {}
+    loop_headers = {}
+    for node in ast.walk(source):
+        if isinstance(node, (ast.For, ast.While)):
+            loop_headers[node.lineno] = node
+            if node.body[0].lineno == node.lineno:
+                inline_bodies[node.lineno] = node.body[0].col_offset
+                continue
+            for line in range(node.body[0].lineno, node.body[-1].end_lineno + 1):
+                loop_bodies[line].append(node.lineno)
     rules = {}
     for r in sc['steps']:
         at = _norm(r['at']); hits = [i + 1 for i, n in enumerate(norm) if n.startswith(at)]
@@ -521,12 +534,22 @@ def trace(id, code, args, sc):
         at = _norm(sc['start']); start_lines = {i + 1 for i, n in enumerate(norm) if n.startswith(at)}
         if not start_lines: raise SceneError(f'start: no statement starts with {sc["start"]!r}')
     ns = {'ListNode': st.ListNode, 'Node': st.GraphNode if id == 133 else st.Node, 'TreeNode': st.TreeNode}
-    exec(compile(code, 'lesson.py', 'exec'), ns)
+    exec(compile(source, 'lesson.py', 'exec'), ns)
     fn = next(v for k, v in ns.items() if callable(v) and k not in ('ListNode', 'Node', 'TreeNode'))
     inputs = prepare(id, args)
     events, calls, info, pending, tests = [], [], {}, {}, {}
-    passes, last = [], {}     # every loop pass: (events recorded before it, header line, loop variables)
+    passes, active, last = [], {}, {}
+    inline_entries, inline_offsets = {}, {}
     boot = {'init': None, 'start': None, 'end': None}
+
+    def enter(frame, header):
+        loop = loop_headers[header]
+        binding = loop.target if isinstance(loop, ast.For) else loop.test
+        names = {node.id for node in ast.walk(binding) if isinstance(node, ast.Name)}
+        values = {k: v for k, v in frame.f_locals.items() if k in names and (
+            type(v) in (int, str) or isinstance(v, tuple) and len(v) <= 12 and all(type(x) in (int, str) for x in v))}
+        active[frame, header] = len(passes)
+        passes.append((header, values))
 
     def shot(frame, **meta):
         w = _world(); chainf, f = [], frame
@@ -540,23 +563,47 @@ def trace(id, code, args, sc):
         cid = info[frame]
         return State(v, _args=args, _calls=cs, _call=cs[cid], _nodes=w, **meta)
 
+    def record(frame, line, rule, snapshot, entered=None):
+        # Use the matched statement's line, even when the tracer has already
+        # reached the next statement. A helper also inherits its caller's pass.
+        drawn = set()
+        if entered is not None:
+            drawn.add(active[frame, entered])
+        while frame is not None and frame.f_code.co_filename == 'lesson.py':
+            for header in loop_bodies.get(line, ()):
+                if (frame, header) in active:
+                    drawn.add(active[frame, header])
+            frame = frame.f_back
+            if frame is not None:
+                line = frame.f_lineno
+                header = inline_offsets.get(frame.f_code, {}).get(frame.f_lasti)
+                if (frame, header) in active:
+                    drawn.add(active[frame, header])
+        events.append((rule, snapshot, len(passes), drawn))
+
     def settle(frame, lineno, ret=None):
         """The pending statement of this frame has completed."""
         p = pending.get(frame)
         if not p: return
-        line, rs = p
+        line, rs, begin = p
         head = norm[line - 1]
-        loop = head.startswith(('for', 'while')) and head.endswith(':')
-        if lineno == line and not loop and ' for ' in lines[line - 1]: return   # comprehension iteration
+        entered = line if lineno is not None and line in loop_bodies.get(lineno, ()) else None
+        if line in inline_bodies and active.get((frame, line), -1) >= begin:
+            entered = line
+        if lineno == line and line not in loop_headers and ' for ' in lines[line - 1]: return   # comprehension iteration
         del pending[frame]
         branch = None
-        if head.endswith(':'):
+        if line in inline_bodies:
+            if entered is None: return
+        elif line in loop_headers:
+            branch = entered is not None
+            if isinstance(loop_headers[line], ast.For) and not branch: return
+        elif head.endswith(':'):
             branch = lineno is not None and lineno > line and all(indent[k] > indent[line - 1] for k in range(line, lineno) if norm[k])
-            if head.startswith('for') and not branch: return
         elif frame in tests: branch = tests.pop(frame)
         sn = shot(frame, _branch=branch, _ret=ret)
         for r in rs:
-            if not r['before']: events.append((r, sn))
+            if not r['before']: record(frame, line, r, sn, entered)
 
     def tracer(frame, event, arg):
         if frame.f_code.co_filename != 'lesson.py' or frame.f_code.co_name.startswith('<'): return None
@@ -566,20 +613,36 @@ def trace(id, code, args, sc):
             w = _world()
             info[frame] = len(calls)
             calls.append(Call(len(calls), info.get(par), frame.f_code.co_name, {k: _none(_snap(v, w)) for k, v in frame.f_locals.items()}))
+            if inline_bodies and frame.f_code not in inline_entries:
+                # A one-line suite shares its source line with the condition.
+                # The first instruction in its body runs only on a real pass.
+                first, offsets = {}, {}
+                for op in dis.get_instructions(frame.f_code):
+                    line, col = op.positions.lineno, op.positions.col_offset
+                    if line in inline_bodies and col is not None and col >= inline_bodies[line]:
+                        first.setdefault(line, op.offset)
+                        offsets[op.offset] = line
+                inline_entries[frame.f_code] = {offset: line for line, offset in first.items()}
+                inline_offsets[frame.f_code] = offsets
             return tracer
-        if event == 'line':
-            settle(frame, frame.f_lineno)
+        if event == 'opcode':
+            header = inline_entries[frame.f_code].get(frame.f_lasti)
+            if header is not None: enter(frame, header)
+        elif event == 'line':
+            if inline_entries.get(frame.f_code): frame.f_trace_opcodes = True
             h = last.get(frame); last[frame] = frame.f_lineno
-            if h and norm[h - 1].startswith(('for', 'while')) and (indent[frame.f_lineno - 1] > indent[h - 1] and frame.f_lineno > h or frame.f_lineno == h and not norm[h - 1].endswith(':')):
-                names = re.findall(r'[a-z_]\w*', lines[h - 1].split(' in ')[0] if norm[h - 1].startswith('for') else lines[h - 1])
-                passes.append((len(events), h, {k: v for k, v in frame.f_locals.items() if k in names and isinstance(v, (int, str)) and not isinstance(v, bool)}))
+            if h in loop_bodies.get(frame.f_lineno, ()):
+                enter(frame, h)
+            settle(frame, frame.f_lineno)
             if boot['init'] is None: boot['init'] = shot(frame)
             if boot['start'] is None and frame.f_lineno in start_lines: boot['start'] = shot(frame)
             rs = rules.get(frame.f_lineno)
             if rs and frame not in pending:
                 if any(r['before'] for r in rs):
-                    sn = shot(frame); events.extend((r, sn) for r in rs if r['before'])
-                pending[frame] = (frame.f_lineno, rs)
+                    sn = shot(frame)
+                    for r in rs:
+                        if r['before']: record(frame, frame.f_lineno, r, sn)
+                pending[frame] = (frame.f_lineno, rs, len(passes))
                 t = _inline_test(lines[frame.f_lineno - 1].strip())
                 if t:
                     try: tests[frame] = bool(eval(t, {**frame.f_globals, **frame.f_locals}))
@@ -597,6 +660,7 @@ def trace(id, code, args, sc):
     finally: sys.settrace(old)
     if boot['end'] is None: raise SceneError('solution did not finish')
     boot['passes'] = passes
+    boot['loop_headers'] = loop_headers
     return boot, events
 
 
@@ -623,16 +687,16 @@ def frames(id, kind, code, args, result, audit=None):
         if s._phase == 'end': fr['facts'] = [['Answer', fmt(s._result) if s._result != '' else '"" (empty)', 'good']] + [f for f in fr.get('facts', []) if f[1] != fmt(s._result)]
         out.append(fr); prev = s
 
-    passes, lines, seen = boot['passes'], code.splitlines(), -1
+    passes, lines, seen = boot['passes'], code.splitlines(), 0
     calm = tuple(_norm(k) for k in sc['routine'])
     for k in calm:
-        if not any(_norm(l).startswith(k) for l in lines): raise SceneError(f'routine: no loop starts with {k!r}')
+        if not any(_norm(lines[h - 1]).startswith(k) for h in boot['loop_headers']):
+            raise SceneError(f'routine: no loop starts with {k!r}')
 
-    def missed(k):
-        """Loop passes since the previous frame that no frame shows (the last one belongs to this frame)."""
-        here = [p for p in passes if p[0] > seen and (k is None or p[0] <= k)]
-        keep = [p for i, p in enumerate(here) if k is None or any(q[1] == p[1] for q in here[i + 1:])]
-        return [(lines[h - 1].strip(), v) for _, h, v in keep if not _norm(lines[h - 1]).startswith(calm or ('\0',))]
+    def missed(stop, drawn):
+        """Return the passes between frames that this frame does not depict."""
+        return [(lines[h - 1].strip(), v) for i, (h, v) in enumerate(passes[seen:stop], seen)
+                if i not in drawn and not _norm(lines[h - 1]).startswith(calm)]
 
     def note(s, gone):
         if not gone: return
@@ -644,19 +708,24 @@ def frames(id, kind, code, args, result, audit=None):
     def out_prev(): return before[0]
     first = (boot['start'] or init).clone(_phase='start')
     emit(first, 'Start', sc['intro'], None, None, None)
-    for k, (r, s) in enumerate(events):
+    for r, s, stop, drawn in events:
         for sub in (r['expand'](s.clone(_init=init, _prev=prev)) if r['expand'] else [None]):
             t = s.clone(_sub=sub, _init=init, _prev=prev)
             if r['where'] and not r['where'](t): continue
             before[0] = prev; emit(t, r['title'], r['say'], r['calc'], r['plan'], r['tone'])
-            note(t, missed(k)); seen = k
+            note(t, missed(stop, drawn)); seen = stop
     end = boot['end'].clone(_phase='end', _result=result); before[0] = prev
-    emit(end, 'Done', sc['outro'], None, None, 'good'); note(end, missed(None))
+    emit(end, 'Done', sc['outro'], None, None, 'good'); note(end, missed(len(passes), ()))
     if sc['condense']:
-        head, tail = sc['condense']
+        head, tail, *description = sc['condense']
         if len(out) > head + tail + 1:
-            skipped = len(out) - head - tail
-            out = out[:head] + out[-tail:]; out[head]['skipped'] = skipped
+            omitted = out[head:-tail]
+            out = out[:head] + out[-tail:]
+            if description:
+                text = description[0](omitted)
+                out[head]['gap'] = ' '.join(filter(None, (text, out[head].get('gap'))))
+            else:
+                out[head]['skipped'] = len(omitted)
     return {'plan': sc['plan'], 'frames': out}
 
 

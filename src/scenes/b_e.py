@@ -87,13 +87,18 @@ def view(s):
     while len(t) > len(cur):
         k = next(k for k in range(len(t) - 1) if bad1544(t[k], t[k + 1]))
         removed.append(t[k:k + 2]); t = t[:k] + t[k + 2:]
-    return [array('Current string', cur, ptr=[('left', i, 'bad'), ('right', None if i is None else i + 1, 'bad')],
-                  mark={i: 'bad', i + 1: 'bad'} if i is not None else ({j: 'good' for j in range(len(cur))} if end else {})),
+    tok = 'bad'
+    if s._sub == 'ok': i, tok = s.index, 'active'
+    return [array('Current string', cur, ptr=[('left', i, tok), ('right', None if i is None else i + 1, tok)],
+                  mark={i: tok, i + 1: tok} if i is not None else ({j: 'good' for j in range(len(cur))} if end else {})),
             chips('Pairs removed, in order', removed, empty='none yet')]
 scene(1544, 'brute', view=view, start='while True',
       plan=['Scan neighbours from the left', 'Delete the first bad pair, start over', 'A full scan with no bad pair: done'],
       intro='A bad pair is one letter in both cases side by side, like "bB" or "Ee". Deleting it can bring two new letters together, so the simplest method deletes one pair and scans again from the start.',
-      steps=[step('s=s[:index]', before=True, plan=1, tone='bad',
+      steps=[step('if s[index]!=s[index+1]', plan=0, tone='info', expand=lambda s: ['ok'], where=lambda s: not s._branch,
+                  title=lambda s: f'"{s.s[s.index]}" and "{s.s[s.index + 1]}": not a bad pair',
+                  say=lambda s: f'They are different letters, so both stay for now and the scan moves one place right.'),
+             step('s=s[:index]', before=True, plan=1, tone='bad',
                   title=lambda s: f'Bad pair "{s.s[s.index:s.index + 2]}" at positions {s.index} and {s.index + 1}',
                   calc=lambda s: f'"{s.s}" → "{s.s[:s.index] + s.s[s.index + 2:]}"',
                   say=lambda s: (f'The scan reached it after {s.index} good neighbour pair{"s" if s.index != 1 else ""}. Delete both letters, then scan again from position 0.' if s.index else
@@ -380,10 +385,27 @@ def view(s):
     win = (start, i - 1 if s.char == ',' else i, 'info') if i is not None and start is not None and i >= start else None
     return [array('Text handled by this call', list(text), ptr=[('now', i, 'active')], mark=mark, window=win),
             calltree('Calls: text → value built', s, name=lambda c: c.s, only='deserialize', result=lambda c: (show385(c.ret), 'done'), skip_root=False)]
+def say385(s):
+    text, c = s._call.s, s.char
+    if s.depth:
+        if c == '-': return 'This minus sign sits inside the inner list. This call only passes over it, and the inner call will read it again.'
+        if text[s.index - 1] == '-': return f'"{c}" completes a negative number inside the inner list. Here only the depth matters, not the value.'
+        return f'"{c}" comes after the inner comma but still inside the brackets, so it is left for the inner call too.'
+    if s.index == s.start:
+        if c == '-': return 'The next item starts with a minus sign, which will be part of its number.'
+        return f'A new item of this list starts at "{c}". It runs until the next comma at depth 0, or the closing bracket.'
+    return f'The item grows to "{text[s.start:s.index + 1]}". No comma has ended it yet.'
 scene(385, 'brute', view=view, start='if not s.startswith("[")',
       plan=['Not a list? It is one number', 'Cut the list at its own commas', 'Parse each piece with the same method'],
       intro='A list is its items separated by commas, and each item is again a number or a list. So cut the text into items and parse each one the same way. The catch: commas inside an inner list do not separate outer items.',
-      steps=[step('return int(s)', before=True, plan=0, tone='good', title=lambda s: f'"{s._call.s}" is a number',
+      steps=[step('depth+=1', plan=1, tone='info', title=lambda s: f'"[" at position {s.index}: one level deeper',
+                  calc=lambda s: f'depth {s.depth}', say='An inner list opens. Until it closes, commas belong to it and are not cut here.'),
+             step('depth-=1', plan=1, tone='info', title=lambda s: f'"]" at position {s.index}: back one level',
+                  calc=lambda s: f'depth {s.depth}', say='The inner list is closed. The next comma at depth 0 separates items of this list again.'),
+             step('elif char=="]"', plan=1, tone='info', where=lambda s: s.char not in '[],',
+                  title=lambda s: f'Read "{s.char}" at position {s.index}',
+                  say=lambda s: say385(s)),
+             step('return int(s)', before=True, plan=0, tone='good', title=lambda s: f'"{s._call.s}" is a number',
                   calc=lambda s: f'value {int(s._call.s)}', say=lambda s: f'It does not start with "[", so there is nothing to cut. ' + ('The minus sign belongs to the number.' if s._call.s.startswith('-') else 'Convert it and hand it back.')),
              step('elif char=="," and depth==0', where=lambda s: s.char == ',' and s.depth > 0, plan=1, tone='info',
                   title=lambda s: f'Comma at position {s.index} is inside an inner list',
@@ -429,6 +451,9 @@ scene(385, 'fast', view=view, start='for index',
                   say=lambda s: ('A minus sign can only start a number. Keep it with the digits that follow.' if s.char == '-' else
                                  f'"{s.number}" may not be complete: the next character could be another digit.' if len(s.number) == 1 else
                                  f'"{s.char}" extends what was read before, giving "{s.number}" rather than two numbers.')),
+             step('elif char in ",]"', plan=2, tone='info', where=lambda s: s.char == ',' and not s.number,
+                  title='"," after a closed list: nothing to store',
+                  say='No number is being built, because the item before this comma was a list. It was already placed when it opened.'),
              step('stack[-1].append(int(number))', plan=2, tone='good', title=lambda s: f'"{s.char}" ends the number {int(s.number)}',
                   calc=lambda s: f'store {int(s.number)} in the list on top',
                   say=lambda s: f'Only now is the number known to be complete. It belongs to the list opened {"first" if len(s.stack) == 1 else "most recently"}.'),
@@ -523,6 +548,7 @@ def view(s):
             chips('Orderings saved', [text47(p) for p in s.answer or []], side=True, empty='none yet')]
 def undo47(s): return f'Take {s.number} back'
 scene(47, 'fast', view=view, start='backtrack()',
+      routine={'for number in sorted': 'counts the copies once before the search; the table of unused copies shows the result'},
       plan=['Offer each different value once per slot', 'Use up one copy and go deeper', 'Full length: save the ordering', 'Give the copy back, try the next value'],
       intro='Count the copies of each value instead of treating positions as different. Each slot then offers every value at most once, so the same ordering can never be built twice.',
       steps=[step('if len(path)==len(nums)', where=lambda s: bool(s._call.path), plan=1, tone='move',
@@ -571,11 +597,15 @@ def say93(s):
     if s._branch: return f'All four parts lie in 0 to 255 with no leading zero, so {".".join(s.pieces)} is kept.'
     extra = sum(1 for p in s.pieces if why93(p)) - 1
     return f'"{bad}" {why93(bad)}, so the whole split is rejected' + (f' ({extra} more bad part{"s" if extra > 1 else ""}).' if extra else '.')
-scene(93, 'brute', view=view, start='for a',
+def gap93(s):
+    if any(src.startswith('for a ') for src, _ in s._gap):
+        return 'A second dot after digit 5, or a first dot after digit 4 or 5, leaves no room for the rest, so there is no split to test.'
+    return 'A second dot after digit 5 leaves no place for the third dot, so there is no split to test there.'
+scene(93, 'brute', view=view, start='for a', gap=gap93,
       plan=['Choose where the three dots go', 'Check all four parts', 'Keep the split if every part is valid'],
       intro=lambda s: f'An address is 4 numbers from 0 to 255, written without extra leading zeros. Place 3 dots into "{s.s}" in every possible way and test each result.',
       steps=[step('if all(', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
-                  title=lambda s: '.'.join(s.pieces) + (' is valid' if s._branch else ' is not'),
+                  title=lambda s: '.'.join(s.pieces) + (' is valid' if s._branch else ' is not valid'),
                   calc=lambda s: f'dots after digits {s.a}, {s.b}, {s.c}', say=say93)],
       facts=lambda s: [('splits tried', s._n if s._phase == 'step' else None, 'info')],
       outro=lambda s: f'{len(s._result)} addresses from 10 splits. Each split is built in full before testing, so the same bad part, such as "01", is rejected in more than one split.')
@@ -610,6 +640,10 @@ scene(93, 'fast', view=view, start='backtrack(0)',
                   title=lambda s: f'Save {".".join(s.path)}' if len(s.path) == 4 and not dead93(s) else f'Part {len(s.path)} is "{s.path[-1]}"' + (': dead end' if dead93(s) else ''),
                   calc=lambda s: f'{left93(s)} digit{"" if left93(s) == 1 else "s"} left, {4 - len(s.path)} part{"" if 4 - len(s.path) == 1 else "s"} to go',
                   say=say93f),
+             step('if len(piece)!=length', where=lambda s: s._branch, plan=2, tone='bad',
+                  title=lambda s: f'No {s.length}-digit part after {".".join(s.path)}',
+                  calc=lambda s: f'{len(s.s) - s.start} digit{"" if len(s.s) - s.start == 1 else "s"} remain{"s" if len(s.s) - s.start == 1 else ""}, {s.length} needed',
+                  say=lambda s: f'After {".".join(s.path)}, only "{s.s[s.start:]}" is left to cut from, too short for {s.length} digits.' + (' A longer part cannot fit either.' if s.length < 3 else ' This level is finished.')),
              step('if (length>1 and piece[0]=="0")', where=lambda s: s._branch, plan=1, tone='bad',
                   title=lambda s: f'"{s.piece}" {why93(s.piece)}',
                   calc=lambda s: f'after {".".join(s.path)}' if s.path else 'as the first part',
@@ -627,7 +661,12 @@ def view(s):
     found = list(s.answer or []) + ([sub] if ok else [])  # this frame is taken just before the set is stored
     return [array('Numbers 1 to 9: the highlighted ones are in this set', list(range(1, 10)), index=False, mark={x - 1: 'good' if ok else 'active' for x in sub}),
             chips('Sets with the right sum', [plus216(a) for a in found], empty='none yet')]
-scene(216, 'brute', view=view, start='for mask', condense=(9, 3),
+def gap216(s):
+    first = s._gap[0][1]['mask']
+    last = 511 if s._phase == 'end' else s._gap[-1][1]['mask']
+    which = f'Pattern {first} does' if first == last else f'Patterns {first} to {last} do'
+    return f'{which} not switch on exactly {s.k} numbers, so no sum was taken.'
+scene(216, 'brute', view=view, start='for mask', condense=(9, 3), gap=gap216,
       plan=['Walk every on/off pattern of 1 to 9', 'Keep only patterns with k numbers', 'Keep those whose sum is right'],
       intro=lambda s: f'Choose {s.k} different numbers from 1 to 9 that add to {s.n}. The direct way: look at all 512 subsets and filter them by size, then by sum.',
       steps=[step('if sum(subset)==n', plan=2, tone=lambda s: 'good' if s._branch else 'bad',
@@ -652,6 +691,7 @@ def say216(s):
     if r <= s.path[-1]: return f'The next number must be bigger than {s.path[-1]}, yet only {r} is missing. This branch cannot succeed.'
     return f'{left} more number{"s" if left > 1 else ""} must add to {r}, all bigger than {s.path[-1]}.'
 scene(216, 'fast', view=view, start='backtrack(1,n)',
+      gap=lambda s: f'In one branch, {s._gap[0][1]["number"]} was already more than what was missing, so that loop stopped without adding it.',
       plan=['Pick numbers in increasing order', 'A number above what is left: stop', 'Full size and nothing left: save'],
       intro=lambda s: f'Build the set one number at a time, always larger than the last, so each set appears once. Track how much of {s.n} is still missing and give up as soon as it cannot be met.',
       steps=[step('if len(path)==k', where=lambda s: bool(s._call.path), plan=lambda s: 2 if len(s.path) == s.k else 0,
@@ -660,10 +700,10 @@ scene(216, 'fast', view=view, start='backtrack(1,n)',
                   calc=lambda s: f'{s.n} − {"(" + plus216(s.path) + ")" if len(s.path) > 1 else s.path[0]} = {s.remaining}', say=say216),
              step('answer.append', plan=2, tone='good', title=lambda s: f'Save {plus216(s.path)}',
                   calc=lambda s: f'{plus216(s.path)} = {s.n}', say=lambda s: f'Set number {len(s.answer)}. Its numbers were picked in rising order, so no reordering of it will ever be built.'),
-             step('if number>remaining', where=lambda s: s._branch and s.number > max(s.path or [0]) and (len(s.path) <= 1 or list(s.path) == [1, 2]), plan=1, tone='bad',
+             step('if number>remaining', where=lambda s: s._branch and s.number > max(s.path or [0]) and list(s.path) != [2, 6], plan=1, tone='bad',
                   title=lambda s: f'{s.number} is more than the {s.remaining} missing',
                   calc=lambda s: f'after {plus216(s.path)}' if s.path else 'at the first slot',
-                  say=lambda s: f'Every later number is even bigger than {s.number}, so the whole rest of this loop is skipped, not just {s.number}.')],
+                  say=lambda s: (f'After {plus216(s.path)}, ' if s.path else 'At the first slot, ') + f'every number past {s.number} is bigger still, so none of them is tried either.')],
       facts=lambda s: [('target sum', s.n, 'alt'), ('saved', len(s.answer or []), 'good')],
       outro=lambda s: f'{len(s._result)} sets. Branches died as soon as the next number was too large, long before reaching all 84 triples.')
 
@@ -716,7 +756,7 @@ m1353 = lambda s: brute1353(s.events)[1][s._n - 1]
 scene(1353, 'brute', view=view, start='for start,end',
       plan=['Handle events by earliest last day', 'Try its days from the first one', 'Take the first free day, if any'],
       intro='One event per day, and an event can be attended on any single day inside its range. Serve the event that expires soonest first, and give it the earliest day still free.',
-      steps=[step('day+=1', plan=1, tone='bad', title=lambda s: f'Day {s.day - 1} is taken, try day {s.day}',
+      steps=[step('day+=1', plan=1, tone='bad', title=lambda s: f'Day {s.day - 1} is taken' + (f', try day {s.day}' if s.day <= s.end else f': no day left for {names1353[m1353(s)[0]]}'),
                   calc=lambda s: f'event {names1353[m1353(s)[0]]}',
                   say=lambda s: f'Another event already uses day {s.day - 1}. Event {names1353[m1353(s)[0]]} lasts until day {s.end}, so ' + ('a later day may still work.' if s.day <= s.end else 'no day is left to try.')),
              step('attended.add(day)', plan=2, tone='good', title=lambda s: f'Attend {names1353[m1353(s)[0]]} on day {s.day}',
@@ -750,6 +790,7 @@ def say1353(s):
     front = heap[0][1]
     if len(heap) == 1: return f'Its first day has arrived and nothing else is waiting, so {names1353[me]} is alone among the open events.'
     if front == me: return f'{names1353[me]} ends soonest of the {len(heap)} open events, so it goes to the front of the line.'
+    if heap[0][0] < s.day: return f'{names1353[me]} joins the open events. {names1353[front]} is still at the front although its last day, {heap[0][0]}, has passed, so it has to be cleared out next.'
     return f'{names1353[me]} joins the open events behind {names1353[front]}, which ends on day {heap[0][0]} and so is more urgent or equal.'
 scene(1353, 'fast', view=view, start='while index<len(events)',
       plan=['Open every event that has started', 'Discard open events that expired', 'Attend the one ending soonest', 'Go to the next day'],
@@ -1045,7 +1086,14 @@ def facts37(s):
 def legal37(s):
     b = [list(row) for row in s.board]; b[s.row][s.col] = '.'
     return can37(b, s.row, s.col)
-scene(37, 'brute', view=view, start='solve()',
+def gap37(s):
+    digits = [v['digit'] for src, v in s._gap if src.startswith('for digit')]
+    if s._phase == 'end': return 'The last call read the whole board, found no empty cell and reported success.'
+    parts = []
+    if len(digits) < len(s._gap): parts.append('Filled cells were passed over while looking for an empty one.')
+    if digits: parts.append(f'Digit{"s" if len(digits) > 1 else ""} {", ".join(digits)} broke a rule.')
+    return ' '.join(parts)
+scene(37, 'brute', view=view, start='solve()', gap=gap37,
       plan=['Take the first empty cell, row by row', 'Try a digit its row, column and box allow', 'No digit fits: go back and change'],
       intro='Fill the empty cells one at a time with any digit that breaks no rule. A digit that is legal now can still be wrong later, so be ready to undo it.',
       steps=[step('board[row][col]=digit', plan=1, tone='move', title=lambda s: f'Try {s.digit} in {cell37(s.row, s.col)}',
@@ -1084,6 +1132,7 @@ def effect37(s):
     parts = [f'{cell37(*p)} is left with {"/".join(can37(s.board, *p))}' for p in changed]
     return f'This removes {s.digit} from the cells that share a row, column or box: ' + ' and '.join(parts) + '.'
 scene(37, 'fast', view=view, start='solve()',
+      gap=lambda s: f'First all 81 cells were read once, to record the used digits and list the {len(BLANKS37)} empty cells.',
       plan=['Track digits used per row, column, box', 'Pick the empty cell with fewest options', 'Place a digit, undo it only if stuck'],
       intro='Guessing is what costs time, so choose where to guess. Keep the used digits of every row, column and box, and always fill the empty cell that has the fewest digits left.',
       steps=[step('candidates=sorted', plan=1, tone='info', title=lambda s: f'Choose {cell37(s.row, s.col)}',
@@ -1116,8 +1165,12 @@ def say52(s):
     if not bad: return f'No two queens share a diagonal. This is solution number {len(solved52(s))}.'
     a, b = bad[0]
     more = f' There {"are" if len(bad) > 2 else "is"} {len(bad) - 1} more clashing pair{"s" if len(bad) > 2 else ""} too.' if len(bad) > 1 else ''
-    return f'The queens in rows {a + 1} and {b + 1} are {b - a} apart both down and across, so they attack diagonally.' + more
-scene(52, 'brute', view=view, start='for cols', condense=(17, 3),
+    return f'Rows {a + 1} and {b + 1}, columns {s.cols[a] + 1} and {s.cols[b] + 1}: {b - a} apart both down and across, so they attack.' + more
+def pairs52(s):
+    cols = list(s.cols); n = len(cols)
+    hit = [f'{a + 1}–{b + 1}' for a, b in clash52(cols)]
+    return f'All {n * (n - 1) // 2} pairs of rows were compared. ' + (f'Pairs sharing a diagonal: {", ".join(hit)}.' if hit else 'None share a diagonal.')
+scene(52, 'brute', view=view, start='for cols', gap=pairs52,
       plan=['Give every row a different column', 'Check every pair of rows for a diagonal clash', 'Count the boards with no clash'],
       intro=lambda s: f'Place {s.n} queens so none attack each other. Using a different column in each row rules out row and column attacks. So try all {factorial(s.n)} column orders and check diagonals.',
       steps=[step('if valid', plan=lambda s: 2 if s.valid else 1, tone=lambda s: 'good' if s.valid else 'bad',
@@ -1155,7 +1208,7 @@ scene(52, 'fast', view=view, start='return search(0,0,0)',
              step('if columns==full', where=lambda s: s._branch, plan=3, tone='good', title=lambda s: f'All {s.n} rows filled',
                   calc=lambda s: f'columns {" ".join(str(c + 1) for c in s.path)}', say=lambda s: 'Every row has a queen and each was safe when placed, so this board counts.')],
       facts=lambda s: [('solutions', sum(1 for c in s._calls if c.name == 'search' and len(c.path) == s.n), 'good')],
-      outro=lambda s: f'{s._result} solutions. A clash in an early row cut off every board beneath it, so far fewer positions were visited than the 24 full boards.')
+      outro=lambda s: f'{s._result} solutions from {sum(c.name == "search" for c in s._calls)} positions visited, against 24 full boards. A clash in an early row cuts off every board beneath it.')
 
 # ---------------------------------------------------------------- 2402 Meeting Rooms III
 example(2402, {'n': 2, 'meetings': [[0, 10], [1, 5], [2, 7], [3, 4], [12, 15]]}, 0)

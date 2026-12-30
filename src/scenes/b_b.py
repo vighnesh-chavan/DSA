@@ -214,6 +214,11 @@ scene(234, 'brute', view=view, start='values=[]',
       facts=lambda s: [('values copied', len(s.values or []), 'info')],
       outro=lambda s: f'Every mirror pair matched, so the answer is {s._result}. It took an extra array as long as the list.')
 
+def restore234(s):
+    n = s.previous
+    if n.next is None: return f'Restoring starts at {n.val}, the original tail: it points at nothing again.'
+    if s.node is None: return f'The node holding {n.val} points at the node holding {n.next.val} again. The half is back in its original order.'
+    return f'{n.val} points at {n.next.val} again, as it did before the check.'
 calls234 = lambda s: sum(c.name == 'reverse' for c in s._calls)
 def comparing234(s): return s.left is not None
 def view(s):
@@ -238,17 +243,17 @@ scene(234, 'fast', view=view, start='while fast.next',
       steps=[step('fast=fast.next.next', plan=0, tone='move', title=lambda s: f'slow to node {s.slow.val}, fast to node {s.fast.val}',
                   say=lambda s: 'fast moves two nodes while slow moves one, so slow will be halfway when fast reaches the end.' if s.fast.next and s.fast.next.next else
                       'fast cannot jump two more. slow stands on the last node of the first half.'),
-             step('node=next_node', plan=1, tone='move', where=lambda s: calls234(s) == 1,
-                  title=lambda s: f'Turn the arrow of {s.previous.val} backwards',
-                  say=lambda s: 'This node will be the end of the reversed half, so it points to None.' if s.previous.next is None else
+             step('node=next_node', plan=lambda s: 1 if calls234(s) == 1 else 3, tone='move',
+                  title=lambda s: f'Turn the arrow of {s.previous.val} ' + ('backwards' if calls234(s) == 1 else 'forward again'),
+                  say=lambda s: restore234(s) if calls234(s) == 2 else 'This node will be the end of the reversed half, so it points to None.' if s.previous.next is None else
                       ('The last arrow is flipped. The second half can now be read from its far end.' if s.node is None else f'It now points back toward the node holding {s.previous.next.val}.')),
              step('if left.val!=right.val', plan=2, tone=lambda s: 'bad' if s._branch else 'good',
                   title=lambda s: f'Compare {s.left.val} with {s.right.val}',
                   calc=lambda s: f'{s.left.val} {"≠" if s._branch else "="} {s.right.val}',
                   say=lambda s: 'left starts at the head and right at the old tail, the two outermost values.' if s.left == s._init.head else
                       ('The second half has no node after this one, so this is the last pair to check.' if s.right.next is None else 'Both step inward and the values still agree.')),
-             step('slow.next=reverse(second)', plan=3, tone='move', title='Put the second half back',
-                  say='Reversing the same half again restores every arrow. A check should not leave the caller\'s list damaged.')],
+             step('slow.next=reverse(second)', plan=3, tone='good', title='Join the two halves again',
+                  say=lambda s: f'slow ends up pointing at {s.slow.next.val}, the start of the restored half. A check should not leave the caller\'s list damaged.')],
       outro=lambda s: f'Every pair matched, so the answer is {s._result}. One pass to the middle, one over each half, and no extra array.')
 
 # ---------------------------------------------------------------- 24 Swap Nodes in Pairs
@@ -583,6 +588,9 @@ L148 = 'Sublists: split downwards, sorted on the way back'
 vals148 = lambda n: ' '.join(str(x.val) for x in chain(n))
 def table148(s):
     c = s._call
+    if s._phase == 'step' and c.name == 'merge' and s._ret is None:
+        done = [n.val for n in chain(s.dummy)[1:chain(s.dummy).index(s.tail) + 1]]
+        return [['left part', vals148(s.left)], ['right part', vals148(s.right)], ['merged', ' '.join(map(str, done))]]
     if s._phase == 'step' and c.name == 'merge':
         return [['left part', vals148(c.args['left'])], ['right part', vals148(c.args['right'])], ['merged', vals148(s._ret)]]
     if s._phase == 'step' and s.right is not None:
@@ -590,10 +598,18 @@ def table148(s):
     return []
 def view(s):
     c = s._call
-    merged = c is not None and c.name == 'merge' and s._phase == 'step'
+    merged = c is not None and c.name == 'merge' and s._phase == 'step' and s._ret is not None
+    calls = {k.id: k for k in s._calls}
+    def segment(k):
+        """The values this call was given, before any arrow was changed."""
+        if k.parent is None or calls[k.parent].name != 'sortList': return [n.val for n in chain(s._init.head)]
+        whole = segment(calls[k.parent])
+        half = (len(whole) + 1) // 2
+        first = min(i for i, x in calls.items() if x.parent == k.parent and x.name == 'sortList')
+        return whole[:half] if k.id == first else whole[half:]
     def name(k):
         if merged and k.id == c.parent: return vals148(s._ret)
-        return '' if k.done else vals148(k.args['head'])
+        return '' if k.done else ' '.join(map(str, segment(k)))
     tree_ = calltree(L148, s, name, only='sortList', skip_root=False, result=lambda k: (vals148(k.ret), 'done'))
     if s._phase == 'start': tree_ = nary(L148, [(0, None, vals148(s._init.head), 'info')])
     if s._phase == 'end': tree_ = calltree(L148, s, name, only='sortList', skip_root=False, result=lambda k: (vals148(k.ret), 'good' if k.id == 0 else 'done'))
@@ -604,6 +620,14 @@ def say148s(s):
     if len(a) == 1 and len(b) == 1: return f'Cut into {a[0].val} and {b[0].val}. A single node is already sorted, so both can be merged straight away.'
     if len(a) == 2: return f'The left piece {vals148(s.head)} is still longer than one node, so it will be split again.'
     return f'Now the other half of the original list: cut it into {vals148(s.head)} and {vals148(s.right)}.'
+def say148w(s):
+    left, right, got = chain(s.left), chain(s.right), s.tail.val
+    after = s.tail.next
+    other = right if left and after is not None and after.id == left[0].id else left
+    if not left or not right:
+        rest = left or right
+        return f'{got} is taken, and that empties one side. {" ".join(str(n.val) for n in rest)} will be attached as it is.'
+    return f'Fronts compared: {got} is smaller than {other[0].val}, so {got} joins the merged list.'
 def say148m(s):
     a, b, m = chain(s._call.args['left']), chain(s._call.args['right']), chain(s._ret)
     if len(m) == len(chain(s._init.head)): return f'Both halves are sorted. Take the smaller front each time: {a[0].val} and {b[0].val} are compared first, and {m[0].val} leads the answer.'
@@ -613,7 +637,9 @@ scene(148, 'fast', view=view, start='def merge',
       plan=['Cut the list in the middle', 'Sort each half the same way', 'Merge the two sorted halves'],
       intro='Merge sort suits linked lists: cutting is one arrow change, and merging two sorted lists needs no extra array. Split until every piece has one node, then merge upward.',
       steps=[step('slow.next=None', plan=0, tone='move', title=lambda s: f'Split {vals148(s.head)} | {vals148(s.right)}', say=say148s),
+             step('tail=tail.next', plan=2, tone='move', title=lambda s: f'Merging: take {s.tail.val}', say=say148w),
              step('return dummy.next', plan=2, tone='good', title=lambda s: f'Merge {vals148(s._call.args["left"])} with {vals148(s._call.args["right"])}', say=say148m)],
+      gap=lambda s: 'slow moved along one node at a time, fast two, until fast ran out: slow marks the middle.',
       outro='Halving gives about log n levels, and each level merges all n nodes: n log n time with no array of nodes.')
 
 # ---------------------------------------------------------------- 150 Evaluate Reverse Polish Notation
@@ -641,6 +667,7 @@ scene(150, 'brute', view=view, start='work=tokens[:]',
                                  '*': 'The last operator has exactly two numbers before it.'}.get(s.operator, 'Its operands are the two numbers just before it.')),
              step('work[index-2:index+1]=', plan=2, tone='move', title=lambda s: f'Replace three tokens with {fmt(s.value)}', calc=calc150,
                   say=lambda s: 'Only the result is left, so this is the answer.' if len(s.work) == 1 else f'The expression is now {len(s.work)} tokens. ' + ('Start scanning from the front again.' if len(s.work) > 3 else 'One operation remains.'))],
+      gap=lambda s: 'The scan first passes ' + ', '.join(v['operator'] for _, v in s._gap) + ': numbers, not operators.',
       facts=lambda s: [('tokens left', len(s.work or s.tokens), 'info')],
       outro='Correct, but every operation rescanned from the start and shifted the array. A stack handles each token once.')
 
@@ -763,39 +790,66 @@ scene(287, 'fast', view=view, start='while True',
       outro=lambda s: f'{s._result} is the repeat. The array was never changed and only a few variables were used, in linear time.')
 
 # ---------------------------------------------------------------- 1011 Capacity To Ship Packages
-example(1011, {'weights': [5, 4, 3, 6, 2, 7], 'days': 2}, 15)
 def plan1011(weights, cap):
     days = [[]]
     for w in weights:
         if sum(days[-1]) + w > cap: days.append([])
         days[-1].append(w)
     return days
+def loading(where):
+    """Mark the frames that show one item of the first trial being processed."""
+    def test(s):
+        k = sum(1 for p in history_b(s) if p._phase == 'step' and p._item is not None)
+        s.__dict__['_item'] = k if where(s) else None
+        return s._item is not None
+    return test
+def history_b(s):
+    p = s._prev
+    while p is not None:
+        yield p
+        p = p._prev
+def verdict(s):
+    s.__dict__['_item'] = None
+    return True
+item_of = lambda s: s._item if s._phase == 'step' else None
 def load1011(s, cap):
     days = [] if cap is None else plan1011(s.weights, cap)
     day_of = [d for d, group in enumerate(days) for _ in group]
+    if item_of(s) is not None: day_of = day_of[:item_of(s) + 1]
     return array('Packages in shipping order, coloured by day', s.weights,
                  mark={i: 'bad' if d >= s.days else ('info', 'alt')[d % 2] for i, d in enumerate(day_of)},
-                 heads=[f'day {d + 1}' for d in day_of] if day_of else [''] * len(s.weights))
+                 ptr=[('now', item_of(s), 'active')] if item_of(s) is not None else [],
+                 heads=[f'day {d + 1}' for d in day_of] + [''] * (len(s.weights) - len(day_of)))
 loads1011 = lambda s, cap: ' | '.join('+'.join(map(str, d)) for d in plan1011(s.weights, cap))
 tested1011 = lambda s: {cap: 'good' if len(plan1011(s.weights, cap)) <= s.days else 'bad' for cap in range(max(s.weights), (s.capacity or 0) + 1)}
 def view(s):
     lo, hi = max(s.weights), sum(s.weights)
     cap = s._result if s._phase == 'end' else s.capacity
     marks = {} if s.capacity is None else tested1011(s)
+    if item_of(s) is not None: marks = {}
     return [numline('Ship capacity, from heaviest package to total weight', lo, hi, mark=marks, ptr=[('try', cap, 'good' if s._phase == 'end' else 'active')] if cap is not None else []),
             load1011(s, cap)]
+def say_load1011(s):
+    w, i = s.weight, item_of(s)
+    if i == 0: return f'Test one capacity by loading in order. Package {w} goes on day 1, giving load {s.load} of {s.capacity}.'
+    if s.load == w: return f'Adding {w} would pass {s.capacity}, so day {s.needed} starts with it.'
+    return f'{w} still fits: day {s.needed} now carries {s.load} of {s.capacity}.'
+def gap1011(s):
+    return f'All {len(s.weights)} packages are loaded again, in order, at capacity {s.capacity}. The split below is the result.'
 def say1011(s):
     c, need = s.capacity, s.needed
     if need <= s.days: return f'It fits in {s.days} days. Every smaller capacity was tried and failed, so {c} is the least.'
-    if c == max(s.weights): return f'Start at {c}, the heaviest package: a smaller ship could never carry it at all.'
+    if c == max(s.weights): return f'{c} is the heaviest package, so no smaller ship could work. Even this one is far too slow.'
     if plan1011(s.weights, c) == plan1011(s.weights, c - 1): return f'One more unit changes no day at all: the loads are exactly the same as at {c - 1}.'
     return f'The days regroup, but {need} is still more than {s.days} allowed.'
 scene(1011, 'brute', view=view, start='for capacity',
       plan=['Try capacities from small to large', 'Load packages in order, new day when full', 'The first capacity that is fast enough wins'],
       intro=lambda s: f'Packages must leave in this order within {s.days} days. Find the smallest ship that manages it. The direct way: try each capacity in turn.',
-      steps=[step('if needed<=days', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
+      gap=gap1011,
+      steps=[step('load+=weight', plan=1, tone='info', where=loading(lambda s: s.capacity == max(s.weights)), title=lambda s: f'Capacity {s.capacity}: package {s.weight}', say=say_load1011),
+             step('if needed<=days', where=verdict, plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'Capacity {s.capacity}: {s.needed} days', calc=lambda s: loads1011(s, s.capacity), say=say1011)],
-      facts=lambda s: [('days needed', s.needed, 'info'), ('days allowed', s.days, 'alt')],
+      facts=lambda s: [('days used', s.needed, 'info'), ('days allowed', s.days, 'alt')],
       outro=lambda s: f'The answer is {s._result}. Every capacity from the heaviest package upward meant another full pass over the packages.')
 
 def view(s):
@@ -803,7 +857,7 @@ def view(s):
     cap = s._result if s._phase == 'end' else s.capacity
     l, r = s.left, s.right
     mark = {}
-    if cap is not None and s._phase == 'step': mark = {cap: 'good' if s.needed <= s.days else 'bad'}
+    if cap is not None and s._phase == 'step' and item_of(s) is None: mark = {cap: 'good' if s.needed <= s.days else 'bad'}
     if s._phase == 'end': mark = {s._result: 'good'}
     return [numline('Shaded: capacities that can still be the answer', lo, hi, window=(l, r) if l is not None else None, mark=mark,
                     ptr=[('try', cap, 'active')] if cap is not None and s._phase == 'step' else []),
@@ -811,7 +865,9 @@ def view(s):
 scene(1011, 'fast', view=view, start='while left<right',
       plan=['Guess the middle capacity', 'Count the days it needs', 'Fast enough: go smaller. Too slow: go bigger'],
       intro='A bigger ship never needs more days. So capacities split into "too small" followed by "big enough", and binary search can find where that changes.',
-      steps=[step('if needed<=days', plan=1, tone=lambda s: 'good' if s._branch else 'bad',
+      gap=gap1011,
+      steps=[step('load+=weight', plan=1, tone='info', where=loading(lambda s: s.capacity == (max(s.weights) + sum(s.weights)) // 2), title=lambda s: f'Capacity {s.capacity}: package {s.weight}', say=say_load1011),
+             step('if needed<=days', where=verdict, plan=1, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'Try {s.capacity}: needs {s.needed} day' + ('s' if s.needed > 1 else ''), calc=lambda s: loads1011(s, s.capacity),
                   say=lambda s: f'Within {s.days} days, so {s.capacity} works. Something smaller might work too.' if s._branch else f'More than {s.days} days, so {s.capacity} is too small.'),
              step('right=capacity', plan=2, tone='info', title=lambda s: f'Keep {s.capacity} and everything below', calc=lambda s: f'capacities {s.left} to {s.right}' if s.left < s.right else f'only {s.left} is left',
@@ -863,7 +919,6 @@ scene(17, 'fast', view=view, start='backtrack(0)',
       outro=lambda s: f'{len(s._result)} combinations. The extra memory is just the current path, one letter per digit.')
 
 # ---------------------------------------------------------------- 39 Combination Sum
-example(39, {'candidates': [2, 3, 7], 'target': 7}, [[2, 2, 3], [7]])
 combo39 = lambda xs: '[' + ', '.join(map(str, xs)) + ']'
 def view(s):
     cands = s.candidates
@@ -873,19 +928,31 @@ def view(s):
                   mark={i: 'good' if hit else 'bad' if s.total > s.target else 'info' for i, k in enumerate(counts or []) if k}),
             chips('Combinations found', [combo39(a) for a in s.answer or []] + ([combo39([c for c, k in zip(cands, counts) for _ in range(k)])] if hit else []), empty='none yet', mark={len(s.answer or []): 'good'} if hit else {})]
 sum39 = lambda s: ' + '.join(f'{k}×{c}' for c, k in zip(s.candidates, s.counts))
+def grouped39(s):
+    return (3, 1, 0, 0) <= s.counts <= (3, 2, 0, 0)
+def gap39(s):
+    totals = [sum(c * k for c, k in zip(s.candidates, v['counts'])) for _, v in s._gap]
+    return f'Still using three 2s, the next {len(totals)} mixes total {", ".join(map(str, totals))}. All exceed {s.target}.'
 def say39(s):
     t, goal = s.total, s.target
     if t == goal: return f'Exactly {goal}. These copies make a combination.'
     if t == 0: return 'Zero copies of everything. The search begins with the empty choice.'
     last = s.counts[-1]
-    if t > goal: return f'{t} overshoots {goal}' + (', yet this blind search still builds every larger choice after it.' if last == 0 else '. Adding the largest number made it worse.')
-    return f'{t} is still short of {goal}, so this choice is not a combination.'
-scene(39, 'brute', view=view, start='for counts', condense=(16, 3),
+    top = s.candidates[-1]
+    base = t - last * top
+    if t > goal and last and base > goal: return f'This was already over at {base} before any {top} was added. Now it is {t}.'
+    if t > goal and last and base == goal: return f'{base} was exactly right, so one {top} on top of it can only spoil it: {t}.'
+    if t > goal and last: return f'{base} still fitted, but adding {top} jumps to {t}, over by {t - goal}.'
+    if t > goal: return f'{t} overshoots {goal} by {t - goal}. The direct search still builds mixes that add more to these counts.'
+    return f'{t} is {goal - t} short of {goal}, so this choice is not a combination.'
+scene(39, 'brute', view=view, start='for counts',
       plan=['Limit how many copies of each value can fit', 'Try every mix of copy counts', 'Keep the mixes that add to the target'],
       intro=lambda s: f'Values may be reused. Find every mix adding up to {s.target}. The direct way: decide how many copies of each value, trying all possible counts.',
       steps=[step('if total==target', plan=lambda s: 2 if s.total == s.target else 1, tone=lambda s: 'good' if s.total == s.target else 'bad',
-                  title=lambda s: f'Sum is {s.total}', calc=lambda s: f'{sum39(s)} = {s.total}', say=say39)],
+                  where=lambda s: not grouped39(s), title=lambda s: f'Sum is {s.total}', calc=lambda s: f'{sum39(s)} = {s.total}', say=say39)],
+      gap=gap39,
       facts=lambda s: [('target', s.target, 'alt')],
+      routine={'for c,count in zip': 'adding up or writing out the copies of one mix; the step shows the full sum'},
       outro=lambda s: f'{len(s._result)} combinations. Many mixes were already too large early on, but all of them were still built.')
 
 T39 = 'Choices so far, with what is still needed'
@@ -929,12 +996,12 @@ def say46(s):
     d = next(x for x in ch if ch.count(x) > 1)
     if ch.count(d) == n: return f'{d} fills every slot. The other values are missing, so it is thrown away.'
     return f'{d} is used twice in {" ".join(map(str, ch))}, so one value is missing.'
-scene(46, 'brute', view=view, start='for choices', condense=(12, 7),
+scene(46, 'brute', view=view, start='for choices',
       plan=['Fill every slot with any value', 'Reject arrangements that repeat a value', 'Keep the rest'],
       intro=lambda s: f'A permutation uses every value exactly once. The direct way: let each of the {len(s.nums)} slots hold any value, then filter out the repeats.',
       steps=[step('if len(set(choices))', plan=lambda s: 2 if len(set(s.choices)) == len(s.nums) else 1, tone=lambda s: 'good' if len(set(s.choices)) == len(s.nums) else 'bad',
                   title=lambda s: f'{" ".join(map(str, s.choices))}: ' + ('keep' if len(set(s.choices)) == len(s.nums) else 'reject'), say=say46)],
-      outro=lambda s: f'{len(s._result)} permutations out of {len(s._args["nums"]) ** len(s._args["nums"])} arrangements. Most were doomed from the second slot, but were still built in full.')
+      outro=lambda s: f'{len(s._result)} permutations out of {len(s._args["nums"]) ** len(s._args["nums"])} arrangements. Some, like 1 1 1, were doomed from the second slot, yet were still built in full.')
 
 T46 = 'Each level fills one more slot'
 def view(s):
@@ -943,7 +1010,9 @@ def view(s):
     t = calltree(T46, s, name, only='backtrack', skip_root=True, result=lambda c: ('', 'good') if len(c.args['path']) == n else ('', 'done'))
     if s._phase == 'start': t = nary(T46, [(0, None, 'start', 'info')])
     used = s.used or set()
-    return [array('Values: faded ones are already used', s.nums, index=False, mark={i: 'dim' for i, x in enumerate(s.nums) if x in used and s._phase == 'step'}, side=True), t,
+    mark = {i: 'dim' for i, x in enumerate(s.nums) if x in used and s._phase == 'step'}
+    if s._phase == 'step' and s._skip: mark[list(s.nums).index(s.number)] = 'bad'
+    return [array('Values: faded ones are already used', s.nums, index=False, mark=mark, side=True), t,
             chips('Permutations recorded', [' '.join(map(str, a)) for a in s.answer or []], empty='none yet', side=True)]
 def say46f(s):
     p = s.path
@@ -951,15 +1020,26 @@ def say46f(s):
     free = [x for x in s.nums if x not in s.used]
     if len(free) == 1: return f'Only {free[0]} is unused, so the last slot is forced.'
     return f'{p[0]} takes the first slot. Either {free[0]} or {free[1]} can come next, never {p[0]} again.'
+def skip46(k):
+    def where(s):
+        s.__dict__['_skip'] = k
+        return s._branch if k else True
+    return where
+def say_skip46(s):
+    at = s.path.index(s.number) + 1
+    n, k, so_far = s.number, len(s.path) + 1, ' '.join(map(str, s.path))
+    if n == s.path[-1]: return f'{n} was only just placed in slot {at}. Offering it again for slot {k} would repeat it.'
+    return f'{n} has been in use since slot {at}, so {so_far} passes over it for slot {k}.'
 scene(46, 'fast', view=view, start='backtrack()',
       plan=['Pick an unused value for the next slot', 'Recurse to fill the rest', 'All slots full: record it', 'Release the value and try another'],
       intro='Never create a repeat in the first place: remember which values are in use and only choose from the others.',
-      steps=[step('if len(path)==len(nums)', plan=0, tone='info', where=lambda s: len(s.path) < len(s.nums),
+      steps=[step('if number in used', plan=0, tone='bad', where=skip46(True), title=lambda s: f'Skip {s.number}: already used', say=say_skip46),
+             step('if len(path)==len(nums)', plan=0, tone='info', where=lambda s: skip46(False)(s) and len(s.path) < len(s.nums),
                   title=lambda s: f'Fill slot {len(s.path) + 1}', say=say46f),
-             step('answer.append', plan=2, tone='good', title=lambda s: f'Record {" ".join(map(str, s.path))}',
+             step('answer.append', plan=2, tone='good', where=skip46(False), title=lambda s: f'Record {" ".join(map(str, s.path))}',
                   say=lambda s: ['Every slot is filled, so this is the first permutation.', 'After releasing values, the last two were placed in the other order.', f'Now {s.path[0]} leads.',
                                  f'The other order behind {s.path[0]}.', f'{s.path[0]} leads for the first time.', 'The final one: every branch has been explored.'][len(s.answer) - 1]),
-             step('path.pop()', plan=3, tone='move', where=lambda s: len(s.path) == 0 and s.number != s.nums[-1],
+             step('path.pop()', plan=3, tone='move', where=lambda s: skip46(False)(s) and len(s.path) == 0 and s.number != s.nums[-1],
                   title=lambda s: f'Release {s.number}', say=lambda s: f'Every arrangement starting with {s.number} is recorded. It is free again for later slots.')],
       outro=lambda s: f'{len(s._result)} permutations, and not one invalid arrangement was ever built.')
 
@@ -974,6 +1054,11 @@ def garden1482(s, day):
     groups = [] if day is None else bouquets1482(s, day)
     mark = {} if day is None else {i: 'info' if b <= day else 'dim' for i, b in enumerate(s.bloomDay)}
     heads = [''] * len(s.bloomDay)
+    k = item_of(s)
+    if k is not None:
+        mark = {i: t for i, t in mark.items() if i <= k}
+        groups = [g for g in groups if g[-1] <= k]
+        mark[k] = 'active' if s.bloomDay[k] <= day else 'bad'
     for g, members in enumerate(groups):
         for i in members: mark[i] = ('good', 'alt')[g % 2]; heads[i] = 'ABCDE'[g]
     return array('Bloom day of each flower; letters mark bouquets', s.bloomDay, mark=mark, heads=heads)
@@ -982,8 +1067,21 @@ open1482 = lambda s, day: sum(b <= day for b in s.bloomDay)
 def view(s):
     days = sorted(set(s.bloomDay))
     day = s._result if s._phase == 'end' else s.day
-    marks = {} if day is None else {d: 'good' if len(bouquets1482(s, d)) >= s.m else 'bad' for d in days if d <= day}
+    marks = {} if day is None or item_of(s) is not None else {d: 'good' if len(bouquets1482(s, d)) >= s.m else 'bad' for d in days if d <= day}
     return [numline('Day to check', min(days), max(days), mark=marks, ptr=[('day', day, 'good' if s._phase == 'end' else 'active')] if day is not None else []), garden1482(s, day)]
+def say_bloom1482(s):
+    i, b, d, run, k = item_of(s), s.bloom, s.day, s.consecutive, s.k
+    if b > d and i and s.bloomDay[i - 1] > d: return f'Flower {i + 1} waits until day {b}: a closed neighbour follows a closed one, and the run stays 0.'
+    if b > d: return f'Flower {i + 1} opens on day {b}, after day {d}. It is closed, so the run of neighbours drops to 0.'
+    if s._branch: return f'Flower {i + 1} is open and makes {k} in a row: one bouquet, and the run starts again from 0.'
+    return f'Flower {i + 1} opened on day {b}, so it is open. The run is now {run} of {k}.'
+def gap1482(s):
+    d = s.day
+    runs, n = [], 0
+    for b in s.bloomDay + [d + 1]:
+        if b <= d: n += 1
+        elif n: runs.append(n); n = 0
+    return f'All {len(s.bloomDay)} flowers walked again for day {d}. Open neighbours come in runs of ' + ', '.join(map(str, runs)) + '.'
 def say1482(s):
     d, got = s.day, len(bouquets1482(s, s.day))
     if got >= s.m: return f'Enough bouquets for the first time, so day {d} is the earliest.'
@@ -993,7 +1091,9 @@ def say1482(s):
 scene(1482, 'brute', view=view, start='for day',
       plan=['Check each bloom day in increasing order', 'Count runs of adjacent open flowers', 'The first day with enough bouquets wins'],
       intro=lambda s: f'Make {s.m} bouquets, each from {s.k} neighbouring open flowers, as early as possible. Only days when something opens matter; try them in order.',
-      steps=[step('if bouquets>=m', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
+      gap=gap1482,
+      steps=[step('if consecutive==k', plan=1, tone='info', where=loading(lambda s: s.day == min(s.bloomDay)), title=lambda s: f'Day {s.day}: check flower {item_of(s) + 1}', say=say_bloom1482),
+             step('if bouquets>=m', where=verdict, plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'Day {s.day}: {made1482(s, s.day)}', say=say1482)],
       facts=lambda s: [('bouquets needed', s.m, 'alt'), ('flowers in each', s.k, 'alt')],
       outro=lambda s: f'Day {s._result} is the answer. Each candidate day meant another walk along the whole row.')
@@ -1003,13 +1103,15 @@ def view(s):
     day = s._result if s._phase == 'end' else s.day
     mark = {}
     if s._phase == 'end': mark = {s._result: 'good'}
-    elif day is not None: mark = {day: 'good' if len(bouquets1482(s, day)) >= s.m else 'bad'}
+    elif day is not None and item_of(s) is None: mark = {day: 'good' if len(bouquets1482(s, day)) >= s.m else 'bad'}
     return [numline('Shaded: days that can still be the answer', lo, hi, window=(s.left, s.right) if s.left is not None else None, mark=mark,
                     ptr=[('day', day, 'active')] if day is not None and s._phase == 'step' else []), garden1482(s, day)]
 scene(1482, 'fast', view=view, start='while left<right',
       plan=['Pick the middle day', 'Count the bouquets possible on it', 'Enough: look earlier. Too few: look later'],
       intro='Flowers only ever open, never close. So once a day is good, every later day is good too, and binary search can find the first good day.',
-      steps=[step('if bouquets>=m', plan=1, tone=lambda s: 'good' if s._branch else 'bad', title=lambda s: f'Day {s.day}: {made1482(s, s.day)}',
+      gap=gap1482,
+      steps=[step('if consecutive==k', plan=1, tone='info', where=loading(lambda s: s.day == (min(s.bloomDay) + max(s.bloomDay)) // 2), title=lambda s: f'Day {s.day}: check flower {item_of(s) + 1}', say=say_bloom1482),
+             step('if bouquets>=m', where=verdict, plan=1, tone=lambda s: 'good' if s._branch else 'bad', title=lambda s: f'Day {s.day}: {made1482(s, s.day)}',
                   say=lambda s: f'At least {s.m}, so day {s.day} is good enough. An earlier day may be too.' if s._branch else f'Fewer than {s.m}. With {open1482(s, s.day)} flowers open, day {s.day} is too early.'),
              step('right=day', plan=2, tone='info', title=lambda s: f'Keep day {s.day} and earlier', calc=lambda s: f'days {s.left} to {s.right}' if s.left < s.right else f'only {s.left} is left',
                   say=lambda s: f'Later days work as well, but cannot be the earliest. Day {s.day} stays as a candidate.'),
@@ -1042,6 +1144,7 @@ scene(131, 'brute', view=view, start='for mask',
       intro=lambda s: f'Split "{s.s}" so every piece reads the same both ways, in all possible ways. There are {len(s.s) - 1} gaps between letters; try cutting every set of them.',
       steps=[step('parts.append(s[start:])', plan=2, tone=lambda s: 'good' if all(p == p[::-1] for p in s.parts) else 'bad',
                   title=lambda s: pieces131(s.parts) + (': all palindromes' if all(p == p[::-1] for p in s.parts) else ': rejected'), say=say131)],
+      gap=lambda s: f'All {len(s.s) - 1} gaps are checked left to right: ' + ('cut after letter' + ('s ' if bin(s.mask).count('1') > 1 else ' ') + ', '.join(str(i + 1) for i in range(len(s.s) - 1) if s.mask & (1 << i)) if s.mask else 'no cut anywhere') + '.',
       facts=lambda s: [('set of cuts', f'{s.mask + 1} of {1 << (len(s.s) - 1)}' if s.mask is not None and s._phase == 'step' else None, 'info')],
       outro=lambda s: f'{len(s._result)} splits. Every set of cuts was built in full, even when its first piece had already failed.')
 
@@ -1083,13 +1186,15 @@ def cuts131(s, call):
 stretch131 = lambda s: s.s[s.left:s.right + 1]
 def say131t(s):
     l, r, t = s.left, s.right, s.s
+    if l == r: return ['One letter always reads the same both ways, so it is marked at once.', f'The single "{t[l]}" at position {l} is a palindrome too.',
+                       f'A lone "{t[l]}" at position {l}: yes. Longer stretches will lean on it.', f'Position {l} by itself, "{t[l]}", is also marked yes.'][len(t) - 1 - l]
     if t[l] != t[r]: return f'The ends "{t[l]}" and "{t[r]}" differ, so it cannot be a palindrome.'
     if r - l < 2: return f'Two equal letters side by side: a palindrome.'
     return f'Ends match. The table already says whether the inside "{t[l + 1:r]}" is one: {"yes" if s.palindrome[l + 1][r - 1] else "no"}.'
 scene(131, 'fast', view=view, start='for left',
       plan=['Record which stretches are palindromes', 'Cut off a palindrome from the front', 'Repeat on what is left', 'End reached: record the split'],
       intro='Working back from the last letter, table which stretches are palindromes. Then cut only palindromes off the front.',
-      steps=[step('palindrome[left][right]=', plan=0, tone=lambda s: 'good' if s.palindrome[s.left][s.right] else 'bad', where=lambda s: s.right > s.left,
+      steps=[step('palindrome[left][right]=', plan=0, tone=lambda s: 'good' if s.palindrome[s.left][s.right] else 'bad',
                   title=lambda s: f'"{stretch131(s)}": ' + ('palindrome' if s.palindrome[s.left][s.right] else 'not a palindrome'), say=say131t),
              step('if start==n', plan=2, tone='info', where=lambda s: s.start < s.n,
                   title=lambda s: f'Split what is left: "{s.s[s.start:]}"' if s.start else 'Start cutting from the front',
@@ -1103,7 +1208,6 @@ scene(131, 'fast', view=view, start='for left',
       outro=lambda s: f'{len(s._result)} splits. The table answered each palindrome question instantly, and bad pieces ended branches at once.')
 
 # ---------------------------------------------------------------- 224 Basic Calculator
-example(224, {'s': '9-(4-(1+2))'}, 8)
 pretty224 = lambda t: t.replace('-', '−')
 def view(s):
     e = s.expression if s.expression is not None else s.s.replace(' ', '')
@@ -1117,14 +1221,23 @@ scene(224, 'brute', view=view, start='expression=s.replace',
       intro='Brackets must be worked out from the inside. The direct way: rewrite the text again and again, each time collapsing one innermost bracket into its value.',
       steps=[step('value=flat', before=True, plan=0, tone='info', expand=lambda s: ['pick'],
                   title=lambda s: f'Innermost pair: {pretty224(s.expression[s.left:s.right + 1])}',
-                  say=lambda s: 'The first closing bracket and the last opener before it enclose no other brackets.' if '(' in s.expression[:s.left] else 'This is the only pair left.'),
+                  say=lambda s: 'The first closing bracket and the last opener before it enclose no other brackets.' if '(' in s.expression[:s.left] else
+                      'This pair is ready to collapse. Another separate pair lies to its right.' if s.expression.count('(') > 1 else 'This is the only pair left.'),
              step('expression=expression[:left]', plan=2, tone='good', expand=lambda s: ['done'],
                   title=lambda s: f'Write {fmt(s.value)} in its place', say=lambda s: f'The text is now {pretty224(s.expression)}. It gets searched from the start once more.' if '(' in s.expression else 'No brackets remain.'),
              step('return flat(expression)', before=True, plan=3, tone='good', title=lambda s: f'Add up {pretty224(s.expression)}',
                   say='A plain left to right sum, with each sign applying to the number after it.')],
+      gap=lambda s: gap224(s),
       facts=lambda s: [('brackets left', (s.expression if s.expression is not None else s.s).count('('), 'info')] if s._phase != 'end' else [],
       outro=lambda s: f'The value is {s._result}. Every collapse rescanned and copied the text, so deep nesting makes it quadratic.')
 
+def gap224(s):
+    if s._phase == 'end':
+        inside, value = s.expression, s._result
+    else:
+        p = s._prev
+        inside, value = p.expression[p.left + 1:p.right], s.value
+    return f'{pretty224(inside)} is read left to right, one character at a time, giving {fmt(value)}.'
 sgn224 = lambda v: '+' if v > 0 else '−'
 def view(s):
     text = list(pretty224(s.s))
@@ -1139,7 +1252,9 @@ scene(224, 'fast', view=view, start='while index<len(s)',
                   calc=lambda s: f'{fmt(s._prev.total or 0)} {sgn224(s.sign)} {s.s[s.start:s.index]} = {fmt(s.total)}',
                   say=lambda s: 'The first number of the whole expression goes straight into the total.' if s.start == 0 else
                       ('The first number inside this bracket starts its own total.' if s.s[s.start - 1] == '(' else 'It is applied with the sign seen just before it.')),
-             step('sign=1', plan=1, tone='move', where=lambda s: s.char == '+', title='Plus: the next number is added', say='Only the sign changes. Nothing can be added until the number is read.'),
+             step('sign=1', plan=1, tone='move', where=lambda s: s.char == '+', title='Plus: add the next part',
+                  say=lambda s: f'Keep the subtotal of {fmt(s.total)}. The whole next bracket will be added to it.' if s.s[s.index + 1] == '(' else
+                      f'Keep {fmt(s.total)} and add {s.s[s.index + 1]} when it is read.'),
              step('sign=-1', plan=1, tone='move', title='Minus: the next part is subtracted',
                   say=lambda s: 'What follows is a whole bracket, so the minus must apply to its final value.' if s.s[s.index + 1] == '(' else 'It applies to the number that follows.'),
              step('total,sign=0,1', plan=2, tone='move', title=lambda s: f'Open bracket: save total {fmt(s.stack[-1][0])}',
@@ -1147,5 +1262,6 @@ scene(224, 'fast', view=view, start='while index<len(s)',
              step('total=outer+outer_sign*total', plan=3, tone='good', title=lambda s: f'Close bracket: total is {fmt(s.total)}',
                   calc=lambda s: f'{fmt(s.outer)} {sgn224(s.outer_sign)} {fmt(s._prev.total)} = {fmt(s.total)}',
                   say=lambda s: 'The newest saved total comes back, and the bracket counts as one number with its saved sign.' if s.stack else 'The outermost bracket closes and nothing is left waiting.')],
+      routine={'while index<len(s) and s[index].isdigit()': 'reads the digits of one number; the frame displays the number and applies its sign'},
       facts=lambda s: [('total', s.total, 'good'), ('next sign', sgn224(s.sign) if s.sign is not None else None, 'alt')] if s._phase != 'end' else [],
       outro=lambda s: f'The value is {s._result}. One pass, and the stack is only as deep as the brackets are nested.')

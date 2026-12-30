@@ -62,6 +62,8 @@ def out648(s):
     if got != w: return f'Only {len(got)} letters of "{w}" were read, and no other root was looked at. Write "{got}".'
     if not s.prefix: return f'No root starts with "{w[0]}", so one look at the top of the tree is enough. "{w}" stays.'
     return f'The path stops after "{s.prefix}": there is no "{w[len(s.prefix)]}" below it and no root ended on the way. "{w}" stays.'
+def gap648(s):
+    return f'The letters of "{s.word}" before the last one were added or followed one box at a time.'
 scene(648, 'fast', view=view,
       plan=['Put every root into a letter tree', 'Follow the word down the tree', 'Stop at the first root end', 'If the path breaks, keep the word'],
       intro='Roots that start alike can share a path. Then a word only needs to walk down its own letters to find the shortest root.',
@@ -72,6 +74,7 @@ scene(648, 'fast', view=view,
              step('answer.append', expand=lambda s: ['out'], plan=lambda s: 2 if s.answer[-1] != s.word else 3,
                   tone=lambda s: 'good' if s.answer[-1] != s.word else 'info',
                   title=lambda s: f'Write "{s.answer[-1]}"' if s.answer[-1] != s.word else f'Keep "{s.word}"', say=out648)],
+      gap=gap648,
       outro=lambda s: f'Result: "{s._result}". After the tree is built, each word costs at most its own length, however many roots there are.')
 
 # ---------------------------------------------------------------- 731 My Calendar II
@@ -128,6 +131,7 @@ def decide731(s):
 scene(731, 'brute', view=view, start='for start,end',
       plan=['Take the next request', 'Test it against every pair of bookings', 'Book it only if no pair clashes'],
       intro='Two bookings may overlap, three may not. A request is rejected when it shares time with a pair that already overlaps. The direct way checks every pair.',
+      gap=lambda s: f'The scan reaches {rng731((s._gap[-1][1]["a"], s._gap[-1][1]["b"]))} last. No booking follows it, so there is no new pair to test.',
       steps=[step('if max(start,a,c)<min(end,b,d)', expand=lambda s: ['pair'], plan=1, tone=lambda s: 'bad' if hit731(s)[0] < hit731(s)[1] else 'info',
                   title=lambda s: f'{rng731((s.start, s.end))}: ' + ('this pair clashes' if hit731(s)[0] < hit731(s)[1] else 'this pair is fine'),
                   calc=lambda s: f'latest start {hit731(s)[0]}, earliest end {hit731(s)[1]}', say=pair731),
@@ -165,6 +169,7 @@ scene(731, 'fast', view=view, start='for start,end',
                   title=lambda s: f'Reject {rng731((s.start, s.end))}' if s._branch else f'{rng731((s.start, s.end))} is allowed', say=test731),
              step('booked.append', expand=lambda s: ['yes'], plan=lambda s: 2 if len(s.doubles) > len(s._prev.doubles) else 3, tone='good',
                   title=lambda s: f'Book {rng731((s.start, s.end))}', say=add731)],
+      gap=lambda s: f'The request was compared with all {len(s.booked) - 1} earlier bookings, one at a time, to find the overlaps.',
       outro='Each request is compared only with the doubled stretches and then with the bookings once, not with every pair.')
 
 # ---------------------------------------------------------------- 343 Integer Break
@@ -186,21 +191,21 @@ def view(s):
                      result=lambda c: (c.ret, 'good') if c.args['value'] > 1 else (c.ret, 'dim'))]
 def seen343(s, v): return sum(1 for c in s._calls if c.name == 'visit' and c.done and c.args['value'] == v)
 def brute343(s):
-    v, best = s._call.args['value'], s.best
-    a = next(a for a in range(1, v) if a * max(v - a, memo343(v - a)) == best)
-    rest = v - a
-    kept = 'kept whole' if rest >= memo343(rest) else f'split further into {memo343(rest)}'
-    if v == s.n: return f'The winner for {v} takes {a} first, with the remaining {rest} {kept}. {a} × {max(rest, memo343(rest))} = {best}.'
-    again = seen343(s, v)
-    if not again and v == 3: return 'A total of 2 can only give 1, so it is better kept whole. For 3 that makes 1 × 2 = 2 the best.'
-    if again: return f'The best for {v} is {best}, the same as before. This total has now been solved {again + 1} times.'
-    return f'First piece {a}, remaining {rest} {kept}: {a} × {max(rest, memo343(rest))} = {best} is the best for {v}.'
+    v, a, best = s._call.args['value'], s.first, s.best
+    rest = v - a; sub = memo343(rest); use = max(rest, sub)
+    if v == 2: return f'A total of 2 can only be 1 + 1, worth 1. This is solve number {seen343(s, 2) + 1} of that same total.'
+    how = f'{rest} split again gives {sub}, more than {rest}' if sub > rest else f'{rest} is used whole'
+    before = max((b * max(v - b, memo343(v - b)) for b in range(1, a)), default=0)
+    tail = f'The best for {v} rises to {best}.' if a * use > before else f'The best for {v} stays {best}.'
+    return f'For total {v}, first piece {a}: {how}, so {a} × {use} = {a * use}. {tail}'
 scene(343, 'brute', view=view,
       plan=['Choose the first piece', 'Keep the rest whole or split it again', 'Return the largest product'],
       intro='Break 6 into at least two whole numbers with the largest product. Try every first piece; the rest is either used whole or broken again by the same question.',
-      steps=[step('return best', where=lambda s: s._call.args['value'] > 2, plan=2, tone='good', expand=lambda s: ['ret'],
-                  title=lambda s: f'Best for {s._call.args["value"]} is {s.best}',
-                  calc=lambda s: ', '.join(f'{a}×{max(s._call.args["value"] - a, memo343(s._call.args["value"] - a))}' for a in range(1, s._call.args['value'])), say=brute343)],
+      steps=[step('best=max', expand=lambda s: ['ret'], plan=lambda s: 2 if s.first == s._call.args['value'] - 1 else 1,
+                  tone=lambda s: 'good' if s.first * max(s._call.args['value'] - s.first, memo343(s._call.args['value'] - s.first)) == s.best else 'info',
+                  title=lambda s: f'Total {s._call.args["value"]}: first piece {s.first}',
+                  calc=lambda s: f'{s.first} × {max(s._call.args["value"] - s.first, memo343(s._call.args["value"] - s.first))} = {s.first * max(s._call.args["value"] - s.first, memo343(s._call.args["value"] - s.first))}', say=brute343)],
+      gap=lambda s: 'Stepping down first: cut off ' + ', then '.join(str(v['first']) for _, v in s._gap) + '. Each leftover total is solved before its sum is shown.',
       facts=lambda s: [('boxes opened', len([c for c in s._calls if c.name == 'visit']) if s._phase == 'step' else None, 'info')],
       outro=lambda s: f'Answer {s._result}. The same small totals were solved again and again. Saving each total\'s best once removes that repetition.')
 
@@ -304,6 +309,7 @@ scene(368, 'fast', view=view, start='for right',
              step('index=parent[index]', expand=lambda s: ['back'], plan=3, tone='move', title=lambda s: f'Collect {s.answer[-1]}',
                   say=lambda s: f'{s.answer[-1]} extended {s.nums[s.index]}, so step back to {s.nums[s.index]}.' if s.index >= 0 else f'{s.answer[-1]} extended nothing, so the chain starts here. Reverse the list to finish.')],
       facts=lambda s: [('length of this chain', s.dp[s.right] if s._sub == 'try' else None, 'good')],
+      gap=lambda s: 'The first number has no earlier number to extend, so its chain is just itself, length 1.',
       outro=lambda s: f'{fmt(s._result)}. Each pair of numbers was compared once, instead of testing every possible group.')
 
 # ---------------------------------------------------------------- 738 Monotone Increasing Digits
@@ -319,9 +325,9 @@ def brute738(s):
     if i is None: return f'Every digit is at least the one before it. Counting downward, this is the first such number, so it is the largest.'
     a, b = d[i - 1], d[i]
     if s.candidate == s.n: return f'{a} is followed by the smaller {b}, so the digits go down. Try the next number below.'
-    if s.candidate % 10 == 9: return f'The last digit is now 9, but the earlier {a} before {b} still goes down.'
+    if s.candidate % 10 == 9: return f'{s.candidate} ends in 9, but the earlier {a} before {b} still goes down.'
     return f'The pair {a} then {b} goes down, so {s.candidate} is rejected.'
-scene(738, 'brute', view=view, condense=(5, 4),
+scene(738, 'brute', view=view,
       plan=['Start at n and count downward', 'Check the digits never decrease', 'Return the first number that passes'],
       intro=lambda s: f'Find the largest number up to {s._args["n"]} whose digits never go down from left to right. The direct way: test n, then n − 1, and so on.',
       steps=[step('if all(', plan=lambda s: 1 if drop738(str(s.candidate)) else 2, tone=lambda s: 'bad' if drop738(str(s.candidate)) else 'good',
@@ -377,7 +383,7 @@ def brute870(s):
         return f'{w} wins beats the previous best, so save this ordering.'
     lost = [f'{a} ≤ {b}' for a, b in zip(s.candidate, s.nums2) if a <= b]
     return f'Losing places: {", ".join(lost)}. Only {w} win{"s" if w != 1 else ""}, not more than {s.best}.'
-scene(870, 'brute', view=view, start='for candidate', condense=(13, 3),
+scene(870, 'brute', view=view, start='for candidate',
       plan=['Try the next ordering of nums1', 'Count places where it is larger', 'Keep the ordering with most wins'],
       intro='Reorder nums1 so that as many positions as possible beat nums2. The direct way: try all 24 orderings and count wins.',
       steps=[step('answer=list(candidate)', plan=2, tone='good',
@@ -492,6 +498,9 @@ def read677(s):
     if len(s.results) == 2: return 'Walk "a" then "p" and read the number stored there. No keys are scanned.'
     if len(s.results) == 5: return 'Now "ape" is included in the 5. "ant" sits on another branch, so it never entered this total.'
     return 'The same two steps give the updated total, because the change was already applied on the way down.'
+def gap677(s):
+    if s.action == 'insert': return f'The change was added box by box, one letter of "{s.key}" at a time.'
+    return f'The boxes for "{s.key}" were walked one letter at a time.'
 scene(677, 'fast', view=view, start='for action',
       plan=['On insert, find how much the value changed', 'Add that change along the key\'s path', 'On sum, walk the prefix', 'Read the total stored there'],
       intro='A sum asks about one prefix. So give every prefix its own box in a tree and keep that box\'s total up to date during inserts.',
@@ -499,6 +508,7 @@ scene(677, 'fast', view=view, start='for action',
                   calc=lambda s: f'change = {s.rest[0]} − {s.rest[0] - s.delta} = {fmt(s.delta)}', say=delta677),
              step('results.append(None)', expand=lambda s: ['paint'], plan=1, tone='move', title=lambda s: f'Update the path of "{s.key}"', say=paint677),
              step('results.append(node', expand=lambda s: ['sum'], plan=3, tone='good', title=lambda s: f'Sum "{s.key}" is {s.results[-1]}', say=read677)],
+      gap=gap677,
       outro=lambda s: 'Insert and sum now cost only the length of the key or prefix, no matter how many keys are stored.')
 
 # ---------------------------------------------------------------- 962 Maximum Width Ramp
@@ -516,11 +526,12 @@ def brute962(s):
     if a > b: return f'The right value {b} is below the left value {a}, so these two ends do not form a ramp.'
     if w > prev: return f'{a} ≤ {b}, so it is a ramp of width {w}. It beats the previous widest, {prev}.'
     return f'{a} ≤ {b} is a ramp, but width {w} does not beat {prev}.'
-scene(962, 'brute', view=view, start='for left', condense=(13, 3),
+scene(962, 'brute', view=view, start='for left',
       plan=['Fix the left end', 'Try each right end after it', 'Keep the widest pair that does not go down'],
       intro='A ramp is a pair of positions where the left value is not larger than the right one. Find the widest. The direct way: test every pair.',
       steps=[step('if nums[left]<=nums[right]', plan=lambda s: 2 if s.nums[s.left] <= s.nums[s.right] else 1, tone=lambda s: 'good' if s.nums[s.left] <= s.nums[s.right] else 'bad',
                   title=lambda s: f'Positions {s.left} and {s.right}', calc=lambda s: f'{s.nums[s.left]} {"≤" if s.nums[s.left] <= s.nums[s.right] else ">"} {s.nums[s.right]}', say=brute962)],
+      gap=lambda s: f'Position {len(s.nums) - 1} is the last value, so there is no right end to try after it.',
       facts=lambda s: [('widest so far', s.best, 'good')],
       outro=lambda s: f'Widest ramp: {s._result}. All 28 pairs were tried, although most left positions can never be the best start.')
 
@@ -555,6 +566,7 @@ scene(962, 'fast', view=view,
                   title=lambda s: f'Right end {s.nums[s.right]} reaches no start',
                   say=lambda s: f'The easiest remaining start is {s.nums[s.stack[-1]]}, still larger than {s.nums[s.right]}. Move the right end left.')],
       facts=lambda s: [('widest', s.best, 'good')],
+      gap=lambda s: 'No start is left on the stack, so right ends at positions ' + ', '.join(str(v['right']) for _, v in s._gap) + ' have nothing to match.',
       outro=lambda s: f'Widest ramp: {s._result}. Each position was pushed and popped at most once.')
 def push962_scan(s):
     v = s.value
@@ -736,6 +748,7 @@ scene(630, 'brute', view=view, start='for size',
       intro='Courses are studied one at a time, and each must finish by its deadline. Take as many as possible. Directly: test groups of growing size.',
       steps=[step('if valid', plan=lambda s: 3 if s.valid else 2, tone=lambda s: 'good' if s.valid else 'bad',
                   title=lambda s: (f'{s.size} courses fit' if s.size > 1 else '1 course fits') if s.valid else f'{s.size} courses: this group fails', say=brute630)],
+      routine={'for duration,deadline in candidate': 'adds the days of one group in order; the timeline shows the whole group and the text states the result'},
       facts=lambda s: [('most that fit', s.best, 'good')],
       outro=lambda s: f'At most {s._result} courses. The number of groups doubles with each extra course.')
 
@@ -796,11 +809,22 @@ def brute_say140(s):
     seen = sum(1 for c in s._calls if c.name == 'visit' and c.args['start'] == i)
     if seen > 1: return f'"{rest}" was already solved on another branch, yet it is searched again.'
     return f'After "{used}", only "{fits[0]}" can start "{rest}".'
+def gap_cuts(s, what='in the dictionary'):
+    ends = [v['end'] for loop, v in s._gap if loop.startswith('for end')]
+    joins = sum(loop.startswith('for suffix') for loop, _ in s._gap)
+    notes = []
+    if ends:
+        positions = ', '.join(map(str, ends))
+        notes.append(f'Cuts ending at letters {positions} are not {what}.')
+    if joins:
+        notes.append(f'Attach the first word to {joins} returned ending' + ('s.' if joins > 1 else '.'))
+    return ' '.join(notes)
 scene(140, 'brute', view=view, start='visit(0,[])',
       plan=['Choose the next word at this position', 'Recurse on what is left', 'Nothing left: save the sentence'],
       intro='Cut the string into dictionary words in every possible way. Directly: pick a first word, then solve the rest the same way.',
       steps=[step('if start==len(s)', plan=lambda s: 2 if s._branch else 0, expand=lambda s: ['enter'], tone=lambda s: 'good' if s._branch else 'move' if starts140(s, s.start) else 'bad',
                   title=lambda s: 'A full sentence' if s._branch else f'Add "{s.path[-1]}"' if s.path else 'Start at position 0', say=brute_say140)],
+      gap=gap_cuts,
       facts=lambda s: [('sentences found', len(s.answer or []) + (1 if s._phase == 'step' and s._branch else 0), 'good')],
       outro=lambda s: f'Sentences: {", ".join(chr(34) + x + chr(34) for x in s._result)}. The ending "dog" was solved twice; saving each position\'s result avoids that.')
 
@@ -835,6 +859,7 @@ scene(140, 'fast', view=view, start='return visit(0)',
                   title=lambda s: ('Saved already: ' if s._branch else 'Solve ') + f'"{rest140(s, s.start)}"', say=ask140),
              step('memo[start]=sentences', plan=3, tone=lambda s: 'good' if s.sentences else 'bad',
                   title=lambda s: f'"{rest140(s, s.start)}" has {len(s.sentences)} split' + ('' if len(s.sentences) == 1 else 's'), say=ret140)],
+      gap=gap_cuts,
       outro=lambda s: f'Sentences: {", ".join(chr(34) + x + chr(34) for x in s._result)}. The rest "dog" was asked for twice and searched once.')
 
 # ---------------------------------------------------------------- 174 Dungeon Game
@@ -1011,17 +1036,29 @@ scene(188, 'fast', view=view, start='for price',
       outro=lambda s: f'Best profit {s._result}: buy 2, sell 6, buy 1, sell 3. One pass over the prices with four numbers.')
 
 # ---------------------------------------------------------------- 312 Burst Balloons
-example(312, {'nums': [3, 1, 5]}, 35)
 def best312(a):
     return max(((a[i - 1] if i else 1) * v * (a[i + 1] if i + 1 < len(a) else 1) + best312(a[:i] + a[i + 1:]) for i, v in enumerate(a)), default=0)
+def burst_tree312(s):
+    label = 'Burst orders: balloons left → best remaining coins'
+    if s._phase == 'start':
+        return nary(label, [(0, None, ' '.join(map(str, s._args['nums'])))])
+    calls = {c.id: c for c in s._calls if c.name == 'visit' and c.args['remaining']}
+    current = s._call if s._phase == 'step' else next(iter(calls.values()))
+    path = set()
+    it = current
+    while it is not None:
+        path.add(it.id)
+        it = calls.get(it.parent)
+    return nary(label, [(c.id, c.parent if c.parent in calls else None,
+                         ' '.join(map(str, c.args['remaining'])) + (f' → {c.ret}' if c.done else ''),
+                         'active' if c.id == current.id else 'info' if c.id in path else 'done')
+                        for c in calls.values() if c.id in path or c.parent == current.id])
 def view(s):
     step_ = s._phase == 'step'
     rem = list(s._call.args['remaining']) if step_ else list(s._args['nums'])
     i = s.index if step_ else None
-    tree_ = nary('Burst orders: each box is the balloons left', [(0, None, ' '.join(map(str, rem)))]) if s._phase == 'start' else None
     return [array('Balloons left at this point (red: burst now)', rem, ptr=[('burst', i, 'bad')], mark={i: 'bad'} if step_ else {}, index=False),
-            tree_ or calltree('Burst orders: each box is the balloons left', s, name=lambda c: ' '.join(map(str, c.args['remaining'])) or 'none', only='visit', skip_root=False,
-                     result=lambda c: (c.ret, 'good'))]
+            burst_tree312(s)]
 def coins312(s):
     r = s._call.args['remaining']; i = s.index
     return s.left * s.value * s.right, best312(r[:i] + r[i + 1:])
@@ -1033,12 +1070,22 @@ def brute312(s):
     if s.index == 0: return lead + ' It is the first option here.'
     before = max((r[j - 1] if j else 1) * r[j] * (r[j + 1] if j + 1 < len(r) else 1) + best312(r[:j] + r[j + 1:]) for j in range(s.index))
     return lead + (f' That beats {before}.' if total > before else f' Not more than {before}.')
-scene(312, 'brute', view=view, condense=(12, 4),
+def keep312(s):
+    remaining = s._call.args['remaining']
+    return len(remaining) > 1 or s._prev._phase == 'start'
+def gap312(s):
+    values = [v['value'] for _, v in s._gap]
+    if len(values) == 1: return f'The remaining balloon, {values[0]}, bursts with 1 at both ends. It contributes {values[0]} coins to this total.'
+    return f'The forced final bursts paid {", ".join(map(str, values))} coins respectively, with 1 at both ends each time.'
+
+
+scene(312, 'brute', view=view,
       plan=['Choose which balloon bursts next', 'Coins: left × this × right', 'Solve the remaining row', 'Keep the best order'],
       intro='Bursting a balloon pays the product of it and its two current neighbours. Neighbours change after every burst. Directly: try every order.',
-      steps=[step('best=max', plan=lambda s: 3 if len(s._call.args['remaining']) > 1 else 1, tone=lambda s: 'good' if sum(coins312(s)) >= s.best else 'info',
+      steps=[step('best=max', where=keep312, plan=lambda s: 3 if len(s._call.args['remaining']) > 1 else 1, tone=lambda s: 'good' if sum(coins312(s)) >= s.best else 'info',
                   title=lambda s: f'Row {" ".join(map(str, s._call.args["remaining"]))}: burst {s.value} now',
                   calc=lambda s: f'{s.left} × {s.value} × {s.right} + {coins312(s)[1]} = {sum(coins312(s))}', say=brute312)],
+      gap=gap312,
       outro=lambda s: f'Best total {s._result}. The number of orders grows factorially, and bursting first leaves two sides that still affect each other.')
 
 def cells312(s):
@@ -1061,13 +1108,15 @@ def view(s):
         amark.update({l: 'info', r: 'info', m: 'active'})
         gm = {at(l, r): 'active'}
         for i, j in ((l, m), (m, r)):
-            if j - i > 1: gm[at(i, j)] = 'alt'; arrows.append((at(l, r), at(i, j), 'alt'))
+            if j - i > 1: gm[at(i, j)] = 'alt'; arrows.append((at(i, j), at(l, r), 'alt'))
     if s._phase == 'end': gm = {at(0, len(vals) - 1): 'good'}
     full = cells312(s)
     return [array('Balloons, with a fixed 1 at each end', vals, ptr=[('left wall', l, 'info'), ('last', m, 'active'), ('right wall', r, 'info')], mark=amark,
                   window=(l + 1, r - 1) if step_ else None),
-            grid('Best coins between a left and a right wall', [[full[i][j] if j - i > 1 else None for j in range(2, 5)] for i in range(3)], mark=gm, arrows=arrows,
-                 rows_head=[f'left {i}' for i in range(3)], cols_head=[f'right {j}' for j in range(2, 5)])]
+            grid('Best coins between a left and a right wall',
+                 [[full[i][j] if j - i > 1 else None for j in range(2, len(vals))] for i in range(len(nums))],
+                 mark=gm, arrows=arrows, rows_head=[f'left {i}' for i in range(len(nums))],
+                 cols_head=[f'right {j}' for j in range(2, len(vals))])]
 def fast312(s):
     l, r, m, v = s.left, s.right, s.last, s.values
     pay = v[l] * v[m] * v[r]; total = s.dp[l][m] + s.dp[m][r] + pay
@@ -1110,6 +1159,7 @@ scene(354, 'brute', view=view, start='for right',
       intro='One envelope fits inside another only if both width and height are strictly smaller. After sorting, check every earlier envelope for each one.',
       steps=[step('if a<w and b<h', plan=lambda s: 2 if s.a < s.w and s.b < s.h else 1, tone=lambda s: 'good' if s.a < s.w and s.b < s.h else 'bad',
                   title=lambda s: f'Can {s.a}×{s.b} go inside {s.w}×{s.h}?', say=brute354)],
+      gap=lambda s: 'The first envelope in sorted order has none before it, so its stack is just itself.',
       outro=lambda s: f'Deepest nesting: {s._result}. Every pair was compared, which is too slow for many envelopes.')
 
 order354 = lambda s: sorted(s._args['envelopes'], key=lambda e: (e[0], -e[1]))
@@ -1163,6 +1213,9 @@ def enter403(s):
     opts = [str(d) for d in (j - 1, j, j + 1) if d > 0]; sizes = ', '.join(opts[:-1]) + ' or ' + opts[-1]
     if not goals: return f'Arrived by {j}, so try {sizes}. No stone is at those distances.'
     return f'Arrived by {j}, so try {sizes}. Stones in reach: {", ".join(map(str, goals))}.'
+def gap403(s):
+    sizes = sorted({v['step'] for _, v in s._gap})
+    return f'Also checked: jumps of {", ".join(map(fmt, sizes))}. Those were not forward or found no stone, so no branch opened.'
 scene(403, 'brute', view=view,
       plan=['Try a jump one shorter, same, or longer', 'Land only on a stone', 'No jump works? Go back', 'Reaching the last stone wins'],
       intro='The first jump is 1. Each later jump is one shorter, equal, or one longer than the last. Try routes one by one.',
@@ -1170,6 +1223,7 @@ scene(403, 'brute', view=view,
                   title=lambda s: 'Last stone reached' if s._branch else f'Land on {s.position}', say=enter403),
              step('return False', expand=lambda s: ['dead'], plan=2, tone='bad', title=lambda s: f'Dead end at {s.position}',
                   say=lambda s: f'Every jump from {s.position} after {s.jump} has failed. Return to the previous stone and try its next option.')],
+      gap=gap403,
       outro=lambda s: 'The frog can cross. Another route could explore the same stone and jump again; memory prevents that.')
 
 def jumps403(s, i): return ', '.join(map(str, sorted(s.jumps[s._args['stones'][i]]))) if s.jumps else ''
@@ -1189,11 +1243,18 @@ def fast403(s):
     if not p: return 'The only first move is a jump of 1, onto position 1.'
     if d == s.stones[-1]: return f'Arrived with {j}, a jump of {step_} ({rel}) lands on the last stone, {d}.'
     return f'Arrived at {p} with a jump of {j}, so {step_} ({rel}) is allowed and {d} is a stone. Note {step_} under {d}.'
+def gap403f(s):
+    if not any('step' in v for _, v in s._gap): return ''
+    first = s._prev.position or 0
+    last = s._args['stones'][-1] if s._phase == 'end' else s.position
+    where = f'stone {first}' if first == last else f'stones {first} to {last}'
+    return f'Other jumps from {where} were tried too. Each was not forward or landed on no stone, so nothing was noted.'
 scene(403, 'fast', view=view, start='for position',
       plan=['Visit stones from left to right', 'Try each arriving jump: −1, same, +1', 'Note the jump on the landing stone', 'Last stone has a jump: success'],
       intro='What a frog can do next depends only on its stone and its last jump. So keep, for every stone, the set of jump sizes that can land there.',
       steps=[step('jumps[destination].add', plan=2, tone=lambda s: 'info' if s._prev.jumps and s.step in s._prev.jumps[s.destination] else 'good',
                   title=lambda s: f'{s.position} → {s.destination} with jump {s.step}', say=fast403)],
+      gap=gap403f,
       outro=lambda s: f'The last stone, {s._args["stones"][-1]}, has an arriving jump, so the answer is yes. Each stone and jump pair was handled once.')
 
 # ---------------------------------------------------------------- 472 Concatenated Words
@@ -1239,6 +1300,7 @@ scene(472, 'brute', view=view, start='for word',
                   title=lambda s: f'Cut "{s.word[starts472(s)[-2]:s.start]}" from "{s.word}"', say=cut472),
              step('if word and visit(0)', expand=lambda s: ['done'], plan=lambda s: 3 if s.word in s.answer else 2, tone=lambda s: 'good' if s.word in s.answer else 'bad',
                   title=lambda s: f'"{s.word}" ' + ('counts' if s.word in s.answer else 'does not count'), say=whole472)],
+      gap=lambda s: gap_cuts(s, 'usable words here'),
       outro=lambda s: f'Answer: {", ".join(s._result)}. The same leftover text can be searched repeatedly for one word.')
 
 def view(s):
@@ -1265,6 +1327,9 @@ def close472(s):
     if not any(s.dp[1:]): return f'No shorter word fits anywhere from the front of "{w}". It does not count, but longer words may use it.'
     n = max(i for i, x in enumerate(s.dp) if x)
     return f'Pieces reach only {n} of {len(w)} letters: "{w[n:]}" is not a word. "{w}" does not count, but it can still be a piece.'
+def gap472(s):
+    if not any(a.startswith('for start') for a, _ in s._gap): return ''
+    return f'Other cuts of "{s.word}" were tried: the front was not buildable, or the rest was not a stored word.'
 scene(472, 'fast', view=view, start='for word',
       plan=['Process words from short to long', 'Mark which front parts can be built', 'Extend a built part by a stored word', 'Store the word for longer ones'],
       intro='A word can only be made from shorter words. So go by length: when a word is checked, every possible piece is already stored.',
@@ -1272,6 +1337,7 @@ scene(472, 'fast', view=view, start='for word',
                   calc=lambda s: f'{s.start} letters + "{s.word[s.start:s.end]}" → {s.end}'),
              step('dictionary.add', expand=lambda s: ['close'], plan=3, tone=lambda s: 'good' if s.dp[-1] else 'info',
                   title=lambda s: f'"{s.word}" ' + ('counts' if s.dp[-1] else 'is stored'), say=close472)],
+      gap=gap472,
       outro=lambda s: f'Answer: {", ".join(s._result)}. Each word was checked once against stored pieces, with no repeated searching.')
 
 # ---------------------------------------------------------------- 327 and 493: merge-sort counting
@@ -1338,6 +1404,9 @@ def merge327(s):
     m = sorted(list(s.left) + list(s.right))
     if len(m) == len(s._args['nums']) + 1: return f'All pairs across the last split are counted. The total is {s.count}.'
     return f'All crossing pairs are counted. Merge into {listing(m)}, sorted, ready for the level above.'
+def gap_merge(s):
+    if s._gap[0][0].startswith('for number'): return 'The running sums were first built one number at a time. They are the top row.'
+    return 'The two halves were merged one value at a time, always taking the smaller front value.'
 scene(327, 'fast', view=view, start='return visit(prefix)',
       plan=['Turn pieces into differences of sums', 'Split in halves and solve each', 'Count pairs that cross the middle', 'Merge so the half is sorted'],
       intro='A piece\'s sum is a later running sum minus an earlier one. So count pairs of running sums whose difference is in bounds, using sorted halves.',
@@ -1345,6 +1414,7 @@ scene(327, 'fast', view=view, start='return visit(prefix)',
                   title=lambda s: f'Start at sum {fmt(s.value)}: {s.high - s.low} found',
                   calc=lambda s: f'{fmt(s.lower)} ≤ later − {"(" + fmt(s.value) + ")" if s.value < 0 else s.value} ≤ {s.upper}', say=count327),
              step('return count,merged', expand=lambda s: ['merge'], plan=3, tone='move', title=lambda s: f'Merge: {s.count} counted in this half', say=merge327)],
+      gap=gap_merge,
       outro=lambda s: f'{s._result} pieces. Within each sorted right half the two borders only move forward, so each level costs linear time.')
 
 # ---------------------------------------------------------------- 493 Reverse Pairs
@@ -1366,6 +1436,7 @@ scene(493, 'brute', view=view, start='for left',
       steps=[step('if nums[left]>2*nums[right]', plan=lambda s: 2 if s.nums[s.left] > 2 * s.nums[s.right] else 1, tone=lambda s: 'good' if s.nums[s.left] > 2 * s.nums[s.right] else 'bad',
                   title=lambda s: f'Positions {s.left} and {s.right}', calc=lambda s: f'{s.nums[s.left]} {">" if s.nums[s.left] > 2 * s.nums[s.right] else "≤"} 2 × {s.nums[s.right]}', say=brute493)],
       facts=lambda s: [('pairs found', s.count, 'good')],
+      gap=lambda s: f'Position {len(s.nums) - 1} holds the last number, so there is no later number to compare.',
       outro=lambda s: f'{s._result} reverse pairs after checking all 10. The work grows with the square of the length.')
 
 def view(s):
@@ -1398,4 +1469,5 @@ scene(493, 'fast', view=view,
       steps=[step('count+=j', expand=lambda s: ['count'], plan=lambda s: 2 if s.j else 1, tone=lambda s: 'good' if s.j else 'info',
                   title=lambda s: f'Value {s.value}: {s.j} later partner' + ('' if s.j == 1 else 's'), calc=lambda s: f'count + {s.j} = {s.count}', say=count493),
              step('return count,merged', expand=lambda s: ['merge'], plan=3, tone='move', title=lambda s: f'Merge: {s.count} found in this half', say=merge493)],
+      gap=lambda s: 'The two halves were merged one value at a time, always taking the smaller front value.',
       outro=lambda s: f'{s._result} reverse pairs. The border never moves back, so each level of halving costs linear time.')

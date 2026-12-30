@@ -4,7 +4,7 @@
   "description": "Browser checks for the generated study site. The site itself has no dependencies.",
   "scripts": {
     "build": "python3 build.py",
-    "test": "python3 check.py all && node test_events.js && node test_visual_quality.js && node test_roadmap.js site/index.html"
+    "test": "python3 test_scene_coverage.py && python3 check.py all && node test_events.js && node test_visual_quality.js && node test_roadmap.js site/index.html"
   },
   "devDependencies": { "playwright-core": "1.66.1" }
 }

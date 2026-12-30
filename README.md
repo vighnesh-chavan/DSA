@@ -13,8 +13,11 @@ Open `index.html` in a browser. Every lesson is one self-contained HTML page wit
 ## Maintain
 Sources live in `src/`. Walkthrough scenes are in `src/scenes/`, one file per priority group; `src/SCENES.md` explains how to write them. The build runs the real solution to collect each step's state, and checks every example and test case.
 
+Use Python 3.12 or newer for building and checking the scenes.
+
 ```
 python3 src/build.py                 # writes src/site/
+python3 src/test_scene_coverage.py   # loop coverage regression tests
 python3 src/check.py all             # scene checks
 node src/test_events.js              # every step changes something visible
 node src/test_visual_quality.js      # every step in a browser, desktop and phone

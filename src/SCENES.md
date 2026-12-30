@@ -30,14 +30,14 @@ Check it before writing anything. It must exercise the algorithm: failed attempt
 - `s.name` is the live variable, `None` if not assigned yet. Inside nested functions, outer variables are visible too. Linked-list, tree and graph nodes have `.val .next .left .right .neighbors`.
 - `s._branch` whether the matched condition held · `s._prev` state at the previous frame · `s._init` the untouched input · `s._ret` value being returned · `s._sub` item from `expand` · `s._phase` is `'start'`, `'step'` or `'end'` · `s._result` final answer · `s._calls`, `s._call` recursion · `s._n` frame number.
 - `s._prev` is the previous *frame*, and loop variables keep old values after a loop: guard for stale values, `None`, and the end phase in `view`.
-- `where=` drops uninteresting moments, `expand=lambda s: range(n)` turns one built-in operation (a sort, a slice comparison) into several honest frames, `condense=(head, tail)` shortens long brute-force runs and tells the learner how many steps were skipped.
+- `where=` drops uninteresting moments, and `expand=lambda s: range(n)` turns one built-in operation (a sort, a slice comparison) into several honest frames. `condense=(head, tail)` shortens long runs. Pass a third argument, `condense=(head, tail, describe)`, to summarize the work in the omitted frames. `describe` receives the omitted frame dictionaries.
 - `plan`: 2-5 plain-English steps of the method; each frame highlights one.
 - `view` must return **the same panels in every frame** (same function, label, side), empty when unused. Use at most three. `side=True` puts small helpers (map, stack) beside the diagram.
 - `facts`: at most 5 short values that are not already obvious from the picture. The answer is added to the last frame for you.
 
 ## Never skip work silently
 
-A learner who sees a pointer jump from 1 to 8 thinks the page is broken. `check.py` compares every loop pass of the real run with the frames and fails when passes ran that nothing accounts for. Resolve each one, in this order of preference:
+A learner who sees a pointer jump from 1 to 8 thinks the page is broken. `check.py` compares passes through the solution's `for` and `while` statements with the frames. A frame covers a pass when it comes from within that pass, including from a helper called inside it. Resolve uncovered passes in this order of preference:
 
 1. **Draw it.** Loosen `where=`. Up to 45 frames is fine for brute force. Never change the example to get fewer frames: learners know these inputs. Attempts (pairs, starts, windows, candidates, subsets) should be drawn whenever possible, above all in brute force: watching the loops move is the lesson.
 2. **Say it.** `gap=lambda s: ...` on the scene writes a line above the step: *In between, not drawn: "R at 2 to 7 with L at 0. The level stays 1, so none beats width 8."* Build it from `s._gap`, a list of `(loop source, {variable: value})`, name what was tried, and make sure it is true.

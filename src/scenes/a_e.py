@@ -203,7 +203,7 @@ def view(s):
         at = pos[s._sub]; bag = [text[i] for i in pos[:s._sub + 1]]; mark = {at: 'info'}
     elif s._phase == 'step':
         at = s.index; out = s.chars; bag = s.collected
-        mark = {i: 'done' for i in pos if i < at}; mark[at] = 'good'
+        mark = {i: 'done' for i in pos if i < at}; mark[at] = 'good' if at in pos else 'active'
     elif s._phase == 'end': out = list(s._result); mark = {i: 'good' for i in pos}
     return [array('Characters', out, ptr=[('now', at, 'active')], mark=mark),
             stack('Saved vowels (top is taken first)', bag, side=False, mark={len(bag) - 1: 'info'} if bag else {})]
@@ -215,15 +215,20 @@ def save345(s):
 def put345(s):
     pos = where345(s.s); c = s.chars[s.index]; n = pos.index(s.index)
     if n == 0: return f'The first vowel position receives the last vowel, "{c}". Taking from the top reverses the order.'
-    if s.s[s.index] == c: return f'Position {s.index} takes "{c}", the same letter it had. This is the middle vowel.'
+    if 2 * n == len(pos) - 1: return f'Position {s.index} takes "{c}", the same letter it had. This is the middle vowel.'
     if n == len(pos) - 1: return f'The last vowel position gets "{c}", the very first vowel saved.'
     return f'Position {s.index} held "{s.s[s.index]}" and now takes "{c}" from the top.'
+def stay345(s):
+    c, i, held = s.char, s.index, len(s.collected)
+    if not held: return f'"{c}" at position {i} is a consonant, and every saved vowel has already been placed.'
+    return f'Position {i} holds "{c}", not a vowel. It keeps its place while the {held} saved ' + ('vowel waits.' if held == 1 else 'vowels wait.')
 scene(345, 'brute', view=view,
-      plan=['Collect all vowels in order', 'Refill vowel positions from the last one back'],
+      plan=['Collect all vowels in order', 'Walk left to right, placing the last saved vowel first'],
       intro='Only vowels move; every other letter stays put. So pull the vowels out, then put them back in the opposite order.',
       steps=[step('collected =', before=True, expand=lambda s: range(len(where345(s.s))), plan=0, tone='info',
                   title=lambda s: f'Save vowel "{s.s[where345(s.s)[s._sub]]}"', say=save345),
-             step('chars[index] = collected.pop', plan=1, tone='move', title=lambda s: f'Place "{s.chars[s.index]}" at position {s.index}', say=put345)],
+             step('chars[index] = collected.pop', plan=1, tone='move', title=lambda s: f'Place "{s.chars[s.index]}" at position {s.index}', say=put345),
+             step('if char in vowels', plan=1, tone='info', where=lambda s: not s._branch, title=lambda s: f'"{s.char}" stays', say=stay345)],
       facts=lambda s: [('vowels held', len(s.collected) if s.collected is not None and s._sub is None else (s._sub + 1 if s._sub is not None else 0), 'info')],
       outro=lambda s: f'"{s._result}". It works, but it needs a separate store for the vowels and two passes over the text.')
 
@@ -289,7 +294,9 @@ def view(s):
     if s._phase == 'step':
         if s.index is not None:
             a = s.start if s.start is not None else 0
-            win = (a, s.index - 1, 'info')
+            scanning = s._branch is False
+            win = (a, s.index if scanning else s.index - 1, 'info')
+            if scanning: ptr = [('scan', s.index, 'active')]
         if s.left is not None and s._branch is None and s.index is not None and s.right is not None and s._sub == 'swap':
             ptr = [('L', s.left, 'info'), ('R', s.right, 'active')]; mark = {s.left: 'good', s.right: 'good'}
         mark.update({j: 'done' for j in range(s.start or 0)})
@@ -305,10 +312,15 @@ def inner557(s):
     if s.right - s.left > 1 and s.left == s.start: return f'Swap the outer letters of this word: "{a}" moves to the front and "{b}" to the back.'
     if s.left > s.start: return f'The inner pair trades too. This word now reads "{"".join(s.chars[s.start:s.index])}".'
     return f'Two letters need a single swap, giving "{"".join(s.chars[s.start:s.index])}".'
+def scan557(s):
+    i, a = s.index, s.start; c = s.chars[i]
+    if i == a: return f'"{c}" at position {i} is not a space, so a word begins here. Keep reading to find where it ends.'
+    return f'Position {i} holds "{c}", not a space: the word from position {a} is at least {i - a + 1} letters long.'
 scene(557, 'fast', view=view, start='for index',
       plan=['Scan for the end of a word', 'Swap its letters from both ends inward', 'Begin the next word after the space'],
       intro='Put the text in one array of characters. Each word is a stretch of it, and any stretch can be reversed in place with two pointers.',
-      steps=[step('left, right = start, index - 1', plan=0, tone='info', title=lambda s: f'Word found: "{"".join(s.chars[s.left:s.right + 1])}"', say=found557),
+      steps=[step('if index == len(chars)', plan=0, tone='info', where=lambda s: not s._branch, title=lambda s: f'Read "{s.chars[s.index]}" at position {s.index}', say=scan557),
+             step('left, right = start, index - 1', plan=0, tone='info', title=lambda s: f'Word found: "{"".join(s.chars[s.left:s.right + 1])}"', say=found557),
              step('chars[left], chars[right] =', plan=1, tone='move', expand=lambda s: ['swap'],
                   title=lambda s: f'Swap positions {s.left} and {s.right}', say=inner557)],
       facts=lambda s: [('word starts at', s.start if s._phase == 'step' else None, 'info')],
@@ -339,6 +351,8 @@ scene(696, 'brute', view=view, start='for left',
       steps=[step('if right - middle == length', plan=2, tone=lambda s: 'good' if s.right - s.middle == s.length else 'bad',
                   title=lambda s: f'From position {s.left}: ' + ('found one' if s.right - s.middle == s.length else 'none'),
                   calc=lambda s: f'need {s.length}, found {s.right - s.middle}', say=say696b)],
+      routine={'while middle < len(s)': 'reads letters to measure one run; the step states the measured length',
+               'while right < len(s)': 'reads letters of the other digit; the step states how many were found and why it stopped'},
       facts=lambda s: [('total', (s.total + int(s.right - s.middle == s.length)) if s._phase == 'step' else (s._result or 0), 'good')],
       outro=lambda s: f'{s._result} substrings. Neighbouring starts measured the same runs again and again.')
 
@@ -461,44 +475,51 @@ scene(459, 'fast', view=view,
       outro=lambda s: 'Yes. A single substring search replaces building a new candidate for every block length.')
 
 # ---------------------------------------------------------------- 13 Roman to Integer
-example(13, {'s': 'CXCIV'}, 194)
 VAL13 = {'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000}
 TABLE13 = lambda: mapping('Symbol values', {k: VAL13[k] for k in 'IVXLCDM'})
 def view(s):
     text = s.s; mark, ptr = {}, []
     if s._phase == 'step':
         if s.index is None:
-            i = text.find(s.expanded); mark = {j: 'alt' for j in range(i, i + len(s.expanded))}
+            if s.pair in s._prev.s:
+                i = text.find(s.expanded); mark = {j: 'alt' for j in range(i, i + len(s.expanded))}
         else:
-            i = s.index; a = i
-            while a > 0 and text[a - 1] == text[i]: a -= 1
-            mark = {**{j: 'done' for j in range(a)}, **{j: 'active' for j in range(a, i + 1)}}
+            i = s.index; mark = {**{j: 'done' for j in range(i)}, i: 'active'}
     elif s._phase == 'end': mark = {j: 'done' for j in range(len(text))}
     cur = s.char if s._phase == 'step' and s.index is not None else None
-    return [array('Numeral', list(text), mark=mark), mapping('Symbol values', {k: VAL13[k] for k in 'IVXLCDM'}, mark={cur: 'active'} if cur else {})]
+    rules = ['IV', 'IX', 'XL', 'XC', 'CD', 'CM']
+    rmark = {}
+    if s._phase == 'step' and s.index is None:
+        k = rules.index(s.pair); rmark = {**{j: 'done' for j in range(k)}, k: 'active'}
+    elif s._phase != 'start': rmark = {j: 'done' for j in range(len(rules))}
+    return [array('Numeral', list(text), mark=mark), chips('Rewrite rules, applied in this order', rules, mark=rmark),
+            mapping('Symbol values', {k: VAL13[k] for k in 'IVXLCDM'}, mark={cur: 'active'} if cur else {})]
 def expand13(s):
     small, big = s.pair[0], s.pair[1]
     return f'"{s.pair}" means {VAL13[big]} − {VAL13[small]} = {VAL13[big] - VAL13[small]}. Spell it with plain additions instead: "{s.expanded}".'
 def run13(s):
-    i = s.index; a = i
-    while a > 0 and s.s[a - 1] == s.s[i]: a -= 1
-    k = i - a + 1; c = s.char
-    if a == 0: return f'Now every symbol only adds. The first "{c}" is worth {VAL13[c]}.'
-    if i == len(s.s) - 1: return f'The last {k} symbols are each "{c}", adding {k * VAL13[c]} and finishing the sum.'
-    if k == 1: return f'A single "{c}" adds {VAL13[c]} to the running total.'
-    return f'{k} copies of "{c}" in a row add {k} × {VAL13[c]} = {k * VAL13[c]}.'
+    i = s.index; c = s.char; v = VAL13[c]; k = count13(s); n = k
+    while i + n - k + 1 < len(s.s) and s.s[i + n - k + 1] == c: n += 1
+    if i == 0: return f'Now every symbol only adds. The first "{c}" is worth {v}.'
+    if i == len(s.s) - 1: return f'This is the last symbol. Adding its {v} finishes the sum.'
+    if n == 1: return f'A single "{c}" adds {v} to the running total.'
+    return f'Copy {k} of {n} in a row of "{c}": together they have added {k * v} so far.'
 def count13(s):
     i = s.index; k = 1
     while i - k >= 0 and s.s[i - k] == s.s[i]: k += 1
     return k
+found13 = lambda s: s.pair in s._prev.s
+def rule13(s):
+    if found13(s): return expand13(s)
+    small, big = s.pair[0], s.pair[1]
+    return f'The text has no "{small}" directly before "{big}", so the rule for "{s.pair}" changes nothing.'
 scene(13, 'brute', view=view,
       plan=['Rewrite each subtracting pair', 'Now every symbol just adds', 'Sum all the symbol values'],
       intro='Adding symbol values would be easy, except for pairs like "IV" that subtract. One way round: first rewrite those pairs so that nothing subtracts.',
-      steps=[step('s = s.replace', plan=0, tone='move', where=lambda s: s.expanded in s.s and s.pair not in s.s,
-                  title=lambda s: f'Rewrite "{s.pair}"', calc=lambda s: f'"{s.pair}" → "{s.expanded}"', say=expand13),
-             step('total += values[char]', plan=2, tone='info', where=lambda s: s.index == len(s.s) - 1 or s.s[s.index + 1] != s.char,
-                  title=lambda s: f'Add the "{s.char}"' + ('s' if count13(s) > 1 else ''),
-                  calc=lambda s: f'{s.total - count13(s) * VAL13[s.char]} + {count13(s) * VAL13[s.char]} = {s.total}', say=run13)],
+      steps=[step('s = s.replace', plan=0, tone=lambda s: 'move' if found13(s) else 'info',
+                  title=lambda s: f'Rewrite "{s.pair}"' if found13(s) else f'No "{s.pair}" here', calc=lambda s: f'"{s.pair}" → "{s.expanded}"' if found13(s) else None, say=rule13),
+             step('total += values[char]', plan=2, tone='info', title=lambda s: f'Add the "{s.char}" at position {s.index}',
+                  calc=lambda s: f'{s.total - VAL13[s.char]} + {VAL13[s.char]} = {s.total}', say=run13)],
       facts=lambda s: [('length now', len(s.s), 'info'), ('total', s.total, 'good')],
       outro=lambda s: f'{s._result}. The rewriting made the text longer, only to avoid one comparison per symbol.')
 
@@ -553,7 +574,7 @@ def pos409(s):
     return 0
 def count409(s):
     c, n = s.char, s.counts[s.char]
-    if s.index == 0: return 'A palindrome can be arranged in any order, so what matters is only how many of each letter there are.'
+    if s.index == 0: return 'The letters may be used in any order, so all that matters is how many of each there are.'
     if n == 1: return f'First "{c}" seen.'
     return f'"{c}" has now appeared {n} times.'
 def pairs409(s):
@@ -623,14 +644,17 @@ def tried454(s):
 found454 = lambda s: s._result if s._phase == 'end' else (s.total or 0) + (1 if s._phase == 'step' and s.a + s.b + s.c + s.d == 0 else 0)
 total454 = lambda s: s.a + s.b + s.c + s.d
 def say454b(s):
+    a, b, c, d = map(fmt, (s.a, s.b, s.c, s.d)); v = fmt(total454(s))
     if total454(s) == 0: return f'These four cancel out exactly, so this is match number {found454(s)}.'
     if tried454(s) == 1: return 'Every choice of one number per row is a candidate: 2 × 2 × 2 × 2 = 16 of them. This first one misses.'
-    return f'A is {fmt(s.a)} and B is {fmt(s.b)} now. The sum is {fmt(total454(s))}, not 0; similar misses in between are skipped here.'
+    if s.d != s.nums4[0]: return f'A, B and C stay {a}, {b}, {c}. With D now {d} the sum is {v}, not 0.'
+    if s.c != s.nums3[0]: return f'D is used up, so C moves to {c} and D starts again: {a}, {b}, {c}, {d} give {v}.'
+    if s.b != s.nums2[0]: return f'Every C and D was tried with A = {a}, so B moves to {b}. The sum is {v}.'
+    return f'All 8 choices using the first A are done. A moves to {a} and the other rows restart, giving {v}.'
 scene(454, 'brute', view=view, start='for a',
       plan=['Pick one number from each row', 'Add the four', 'Count it if the sum is 0'],
       intro='The direct way tries every combination of four numbers, one from each row, and counts those that add to 0.',
       steps=[step('if a + b + c + d == 0', plan=lambda s: 2 if total454(s) == 0 else 1, tone=lambda s: 'good' if total454(s) == 0 else 'bad',
-                  where=lambda s: total454(s) == 0 or (s.c == s.nums3[0] and s.d == s.nums4[0]),
                   title=lambda s: f'Combination {tried454(s)}: ' + ('a match' if total454(s) == 0 else 'no match'),
                   calc=lambda s: f'{fmt(s.a)} + ({fmt(s.b)}) + ({fmt(s.c)}) + {fmt(s.d)} = {fmt(total454(s))}', say=say454b)],
       facts=lambda s: [('combinations tried', tried454(s), 'info'), ('matches', found454(s), 'good')],
@@ -675,14 +699,28 @@ def match2486(s, limit):
     return hit
 def view(s):
     mark, tm = {}, {}
-    if s._phase == 'step':
+    ptr = []
+    if s._phase == 'step' and s._sub == 'scan':
+        hit = [i for i in match2486(s, s.length) if i <= s.index]
+        mark = {i: 'done' for i in range(s.index + 1)}; mark.update({i: 'info' for i in hit})
+        if s.index not in hit: mark[s.index] = 'bad'
+        tm = {j: 'info' if j < s.matched else None for j in range(len(s.t))}
+        ptr = [('now', s.index, 'active')]
+    elif s._phase == 'step':
         hit = match2486(s, s.length); ok = len(hit) == s.length
         mark = {i: 'good' if ok else 'info' for i in hit}
         tm = {j: ('good' if ok else 'info') if j < len(hit) else 'bad' if j < s.length else 'dim' for j in range(len(s.t))}
     elif s._phase == 'end':
         k = len(s.t) - s._result
         mark = {i: 'good' for i in match2486(s, k)}; tm = {j: 'good' if j < k else 'alt' for j in range(len(s.t))}
-    return [array('s (given)', list(s.s), mark=mark), array('t (must appear in order)', list(s.t), mark=tm)]
+    return [array('s (given)', list(s.s), ptr=ptr, mark=mark), array('t (must appear in order)', list(s.t), mark=tm)]
+def scan2486(s):
+    c, m, i = s.char, s.matched, s.index
+    if i in match2486(s, s.length): return f'"{c}" at position {i} is the letter of t wanted next, so {m} of {s.length} are now matched.'
+    return f'Looking for "{s.t[m]}". The "{c}" at position {i} is not it, so read on.'
+def rest2486(s):
+    hit = match2486(s, s.length)
+    return 's was read again from the start, matching ' + ', '.join(f'"{s.s[i]}" at position {i}' for i in hit) + '.'
 def say2486b(s):
     k, m = s.length, s.matched
     if m == k: return f'"{s.t[:k]}" is found in order, with other letters in between. So s already covers it, and only "{s.t[k:]}" has to be appended.'
@@ -691,7 +729,12 @@ def say2486b(s):
 scene(2486, 'brute', view=view, start='for length',
       plan=['Guess how much of t is already in s', 'Scan s to check that prefix', 'Append what the prefix leaves over'],
       intro='Characters can only be added at the end of s. So s must supply a beginning of t, and the rest is appended. Try the longest beginning first.',
-      steps=[step('if matched == length', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
+      gap=rest2486,
+      steps=[step('matched += 1', plan=1, tone='good', where=lambda s: s.length == len(s.t), expand=lambda s: ['scan'],
+                  title=lambda s: f'First guess: "{s.char}" matches', say=scan2486),
+             step('if matched < length and char == t[matched]', plan=1, tone='info', where=lambda s: s.length == len(s.t) and not s._branch,
+                  expand=lambda s: ['scan'], title=lambda s: f'First guess: pass "{s.char}"', say=scan2486),
+             step('if matched == length', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'Prefix of length {s.length}: ' + ('found' if s._branch else 'not found'),
                   calc=lambda s: f'matched {s.matched} of {s.length}', say=say2486b)],
       facts=lambda s: [('prefix tried', s.length if s._phase == 'step' else None, 'info')],
@@ -827,12 +870,14 @@ def ok1208(s):
     n = s.right - s.left + 1
     if s.left == 0 and n == 1: return f'Changing "{s.s[0]}" to "{s.t[0]}" costs {s.cost}, inside the budget of {s.maxCost}.'
     if s.best > (s._prev.best or 0): return f'Positions {s.left} to {s.right} cost {s.cost}, within {s.maxCost}. Length {n} is a new best.'
-    return f'The text ends while still affordable, but length {n} does not beat {s.best}.'
+    if s.right == len(s.s) - 1: return f'The text ends while still affordable, but length {n} does not beat {s.best}.'
+    if n == 1: return f'Position {s.left} alone costs {s.cost}, which fits. Length 1 does not beat {s.best}, so keep extending.'
+    return f'Positions {s.left} to {s.right} cost {s.cost}, which fits. Length {n} only ' + ('ties' if n == s.best else 'trails') + f' the best of {s.best}.'
 scene(1208, 'brute', view=view, start='for left',
       plan=['Fix a start position', 'Extend while the total cost fits', 'Keep the longest length reached'],
       intro=lambda s: f'Changing a letter costs the distance between the two letters. Find the longest stretch whose costs add to at most {s.maxCost}.',
       steps=[step('if cost > maxCost', plan=1, tone='bad', where=lambda s: s._branch, title=lambda s: f'Over budget from position {s.left}', calc=calc1208, say=over1208),
-             step('best = max', plan=2, tone='good', where=lambda s: s.best > (s._prev.best or 0) or s.right == len(s.s) - 1,
+             step('best = max', plan=2, tone=lambda s: 'good' if s.best > (s._prev.best or 0) else 'info',
                   title=lambda s: f'Positions {s.left} to {s.right} fit' if s.right > s.left else f'Position {s.left} fits', calc=calc1208, say=ok1208)],
       facts=lambda s: [('budget', s.maxCost, 'alt'), ('cost', s.cost if s._phase == 'step' else None, 'active'), ('best length', s.best, 'good')],
       outro=lambda s: f'The longest affordable length is {s._result}. Every new start added up the same costs again.')
@@ -868,7 +913,9 @@ def answer978(s):
         if '=' not in d and all(x != y for x, y in zip(d, d[1:])): return i, i + k - 1
 def view(s):
     win, ptr, dm = None, [], {}
-    if s._phase == 'step' and s.right is not None:
+    if s._phase == 'step' and s.right is not None and s.left == len(s.arr) - 1:
+        win = (s.left, s.left, 'info'); ptr = [('start', s.left, 'info')]
+    elif s._phase == 'step' and s.right is not None:
         bad = bool(s._branch)
         win = (s.left, s.right - 1 if bad else s.right, 'info')
         ptr = [('start', s.left, 'info'), ('next', s.right, 'bad' if bad else 'active')]
@@ -889,12 +936,16 @@ def grow978(s):
     n = s.right - s.left + 1; part = ', '.join(map(str, s.arr[s.left:s.right + 1]))
     if s.best == 2 and s.left == 0: return 'Any two different neighbours already count: one step has nothing to alternate with.'
     if s.best > (s._prev.best or 0): return f'{part} goes up and down in turn, {n} values: the longest so far.'
-    return f'From position {s.left} the pattern survives to the end, but length {n} does not beat {s.best}.'
+    end = ' The array ends here.' if s.right == len(s.arr) - 1 else ''
+    if n == 2: return f'New start: {part} is one step ' + ('up' if s.arr[s.right] > s.arr[s.left] else 'down') + f', length 2, still short of {s.best}.' + end if s.best > 2 else f'New start: {part} is one step, length 2. It only ties the best.' + end
+    return f'{part} still flips at every step, but {n} values do not beat {s.best}.' + end
 scene(978, 'brute', view=view, start='for left',
       plan=['Fix a start', 'Extend while the steps keep flipping', 'Keep the longest length'],
       intro='Turbulent means the steps between neighbours alternate: up, down, up, down. Test this from every starting position.',
       steps=[step('if sign == 0 or sign == previous', plan=1, tone='bad', where=lambda s: s._branch, title=lambda s: f'Start {s.left} stops at position {s.right}', say=break978),
-             step('best = max', plan=2, tone='good', where=lambda s: s.best > (s._prev.best or 0) or (s.right == len(s.arr) - 1 and s.left < len(s.arr) - 2),
+             step('previous = 0', plan=0, tone='info', where=lambda s: s.left == len(s.arr) - 1, title=lambda s: f'Start {s.left}: nothing follows',
+                  say=lambda s: f'The last start holds only the {s.arr[s.left]}. There is no step to test, so it adds nothing.'),
+             step('best = max', plan=2, tone=lambda s: 'good' if s.best > (s._prev.best or 0) else 'info',
                   title=lambda s: f'{s.right - s.left + 1} values from position {s.left}', say=grow978)],
       facts=lambda s: [('best length', s.best, 'good')],
       outro=lambda s: f'The longest is {s._result}. Starts inside one good stretch walked over the same steps again.')
@@ -1030,7 +1081,7 @@ def say12b(s):
     return f'{d} is one short of five, so the last row gives "{piece}". All four places are done.'
 scene(12, 'brute', view=view,
       plan=['Split the number into its decimal places', 'Look each digit up in that place\'s row', 'Join the four pieces'],
-      intro='Each decimal place is written on its own, and there are only ten possible digits per place. So list every spelling in advance.',
+      intro='Each decimal place is written on its own, and each place has at most ten possible digits. So list every spelling in advance.',
       steps=[step('answer.append', plan=1, tone='good', title=lambda s: f'{PLACES12[len(s.answer) - 1].title()} digit {s.digit}', calc=lambda s: f'{s.digit} → "{s.answer[-1] or "nothing"}"', say=say12b)],
       outro=lambda s: f'"{s._result}". Four lookups, but all 34 table entries had to be typed out and checked by hand.')
 
@@ -1038,9 +1089,9 @@ SYM12 = ['M', 'CM', 'D', 'CD', 'C', 'XC', 'L', 'XL', 'X', 'IX', 'V', 'IV', 'I']
 VALS12 = [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1]
 def view(s):
     k = SYM12.index(s.symbol) if s._phase == 'step' else None
-    mark = {} if k is None else {**{j: 'dim' for j in range(k)}, k: 'active'}
-    return [array('Symbol values, largest first', VALS12, heads=SYM12, ptr=[('use', k, 'active')], mark=mark),
-            chips('Numeral so far', s.answer or [], mark={len(s.answer) - 1: 'good'} if s._phase == 'step' else {})]
+    mark = {} if k is None else {**{j: 'dim' for j in range(k)}, k: 'bad' if s._branch is False else 'active'}
+    return [array('Symbol values, largest first', VALS12, heads=SYM12, ptr=[('check' if s._branch is False else 'use', k, 'active')], mark=mark),
+            chips('Numeral so far', s.answer or [], mark={len(s.answer) - 1: 'good'} if s._phase == 'step' and s._branch is not False else {})]
 def say12f(s):
     v, sym, left = s.value, s.symbol, s.num
     if not s._prev.answer: return f'Take the largest value that still fits. {v} goes into {left + v}, so write "{sym}" and subtract it.'
@@ -1048,10 +1099,23 @@ def say12f(s):
     if left == 0: return f'"{sym}" is also an entry of the list. It takes the last {v}, and nothing remains.'
     if len(sym) == 2: return f'{v} fits into {left + v}. The subtractive pair "{sym}" is a list entry of its own, so no special case is needed.'
     return f'Everything larger than {v} is now too big for {left + v}, so "{sym}" is next.'
+def over12(s):
+    v, c, n = s.value, s.symbol, s.num
+    if n == 0: return f'Nothing is left to write, so "{c}", worth {v}, is not needed.'
+    special = {'L': f'"L" is 50, but only {n} remains. The list simply moves on.',
+               'XL': f'The pair "XL" needs 40, also far out of reach of {n}.',
+               'X': f'Even a single ten, "X", is too much for {n}.',
+               'IX': f'"IX" means 9, still more than {n}.',
+               'V': f'"V" is 5, only just above the {n} left. It cannot be used.'}
+    if n < 10 and c in special: return special[c]
+    if c == 'CD': return f'"CD" needs {v}, yet only {n} remain. It is passed over.'
+    return f'"{c}" is worth {v}, more than the {n} still left, so it is skipped.'
 scene(12, 'fast', view=view, start='for value, symbol',
       plan=['Start with the largest value', 'While it fits, write it and subtract', 'Move to the next smaller value'],
       intro='A numeral is written from large to small. So repeatedly take the biggest value that still fits, treating pairs such as "CM" as values too.',
-      steps=[step('num -= value', plan=1, tone='good', title=lambda s: f'Write "{s.symbol}"', calc=lambda s: f'{s.num + s.value} − {s.value} = {s.num}', say=say12f)],
+      steps=[step('num -= value', plan=1, tone='good', title=lambda s: f'Write "{s.symbol}"', calc=lambda s: f'{s.num + s.value} − {s.value} = {s.num}', say=say12f),
+             step('while num >= value', plan=2, tone='info', where=lambda s: not s._branch and s.symbol not in s.answer,
+                  title=lambda s: f'{s.value} does not fit', say=over12)],
       facts=lambda s: [('still to write', s.num if s._phase != 'end' else None, 'info')],
       outro=lambda s: f'"{s._result}". One short list of 13 values did the job of four lookup rows.')
 
@@ -1073,7 +1137,7 @@ def view(s):
         elif s._sub == 'row':
             part = list(s.partial); mark = {(0, j): 'good'}
         else:
-            part = list(s.partial); mark = {(1, k): 'good' for k in range(n)}
+            part = list(s.partial); mark = {(0, s.index): 'active', (1, s.index): 'good'}
     elif s._phase == 'end': mark = {(1, k): 'good' for k in range(n) if k >= n - len(s._result)}
     return inputs43(s, i, j) + [grid('Written by place value', [part, total], rows_head=['this row', 'total'], cols_head=HEADS43, mark=mark)]
 def digit43(s):
@@ -1083,8 +1147,14 @@ def digit43(s):
     return f'{body}. Write {s.product % 10} in this column and carry {s.product // 10} to the left.'
 value43 = lambda digits: int(''.join(map(str, digits)))
 def add43(s):
-    if s.right == len(s.num2) - 1: return f'The first row, {value43(s.partial)}, goes into the total unchanged, because the total was 0.'
-    return f'This row is worth {value43(s.partial)}: its digits sit one column further left. Adding it column by column gives {value43(s.answer)}.'
+    k = s.index; old = s._prev.answer[k]; row = s.partial[k]; carried = s.total - old - row
+    name = HEADS43[k]
+    if not (row or carried) and k: return f'The row has nothing for the {name}, so the total keeps its {old} there.'
+    if not (old or carried) and k: return f'The total is still empty in the {name}, so the {row} from the row drops straight in.'
+    body = f'In the {name}, the total has {old} and the row has {row}' + (f', plus {carried} carried' if carried else '')
+    if s.total >= 10: return f'{body}: {s.total}. Keep {s.total % 10} and carry 1 left.'
+    if k == 0: return f'{body}: {s.total}. The total is now {value43(s.answer)}.'
+    return f'{body}, which makes {s.total}.'
 scene(43, 'brute', view=view, start='for right',
       plan=['Take one digit of num2', 'Multiply it across num1, with carries', 'Add that row into the total'],
       intro='Do it as on paper: each digit of the second number produces one row, shifted by its place, and the rows are added up.',
@@ -1092,8 +1162,8 @@ scene(43, 'brute', view=view, start='for right',
              step('partial[right] = carry', plan=1, tone='move', expand=lambda s: ['row'], title=lambda s: f'Row for digit {s.num2[s.right]} is complete',
                   calc=lambda s: f'row = {value43(s.partial)}',
                   say=lambda s: f'The last carry, {s.carry}, goes into the next column on the left.' if s.carry else 'There is no carry left over, so the next column gets 0 and this row is finished.'),
-             step('carry = total // 10', plan=2, tone='good', where=lambda s: s.index == 0, expand=lambda s: ['add'], title='Add the row to the total',
-                  calc=lambda s: f'total = {value43(s.answer)}', say=add43)],
+             step('carry = total // 10', plan=2, tone='good', expand=lambda s: ['add'], title=lambda s: f'Add the {HEADS43[s.index]} column',
+                  calc=lambda s: f'{s._prev.answer[s.index]} + {s.partial[s.index]} + {s.total - s._prev.answer[s.index] - s.partial[s.index]} carried = {s.total}', say=add43)],
       outro=lambda s: f'{s._result}. It builds a whole row per digit and adds it separately.')
 
 def view(s):
@@ -1152,6 +1222,7 @@ def scene38(kind, built, at_group, at_term, intro, outro):
           steps=[step(at_group, plan=2, tone='good', expand=lambda s: ['group'], title=lambda s: f'{s.right - s.left} of "{s.term[s.left]}"',
                       calc=lambda s: f'write "{s.right - s.left}{s.term[s.left]}"', say=group38),
                  step(at_term, plan=1, tone='move', expand=lambda s: ['term'], title=lambda s: f'Term {s.step + 1} is "{s.term}"', say=next38)],
+          routine={'while right<len(term) and term[right]': 'scans repeated copies of one digit; the frame highlights the whole run and shows its count'},
           facts=lambda s: [('building term', number38(s) if s._phase == 'step' else None, 'info')])
 scene38('brute', lambda s: s.next_term, 'next_term += str', 'term = next_term',
         'Every term is a spoken description of the one before it: how many of each digit, in order. So build the terms one after another.',
@@ -1174,17 +1245,25 @@ def view(s):
 def hit2444(s):
     l, r = s.left, s.right
     if s.total == 1: return f'From {l} to {r} the smallest value is {s.minK} and the largest is {s.maxK}: exactly the two bounds. Count it.'
-    if r > l and s._prev.left == l and s._prev.right == r - 1: return f'Adding the {s.nums[r]} keeps both bounds in place, so this longer stretch counts too.'
+    before = s.nums[l:r]
+    if r > l and min(before) == s.minK and max(before) == s.maxK: return f'Adding the {s.nums[r]} keeps both bounds in place, so this longer stretch counts too.'
     return f'Starting at {l}, both bounds are present once position {r} is reached.'
 def stop2444(s):
     v = s.nums[s.right]; l = s.left
     if s.right == l: return f'Position {l} holds {v}, outside {s.minK} to {s.maxK}. No stretch can start here.'
     side = f'above {s.maxK}' if v > s.maxK else f'below {s.minK}'
     return f'{v} is {side}. Every longer stretch from {l} would contain it, so this start is finished.'
+def wait2444(s):
+    l, r = s.left, s.right
+    need = [f'a {b}' for b, got in ((s.minK, s.minimum), (s.maxK, s.maximum)) if b != got]
+    span = f'Position {l} alone' if l == r else f'Positions {l} to {r}'
+    return f'{span}: smallest {s.minimum}, largest {s.maximum}. It still lacks ' + ' and '.join(need) + ', so it is not counted.'
 scene(2444, 'brute', view=view, start='for left',
       plan=['Fix a start', 'Extend, tracking smallest and largest', 'Count when both equal the bounds'],
       intro=lambda s: f'A stretch counts when its smallest value is {s.minK} and its largest is {s.maxK}. Check every start and every end.',
       steps=[step('total += 1', plan=2, tone='good', title=lambda s: f'Positions {s.left} to {s.right} count', say=hit2444),
+             step('if minimum == minK and maximum == maxK', plan=1, tone='info', where=lambda s: not s._branch,
+                  title=lambda s: f'Start {s.left}, end {s.right}: not yet', say=wait2444),
              step('if minimum < minK or maximum > maxK', plan=1, tone='bad', where=lambda s: s._branch, title=lambda s: f'{s.nums[s.right]} ends start {s.left}', say=stop2444)],
       facts=lambda s: [('smallest', s.minimum if s._phase == 'step' else None, 'info'), ('largest', s.maximum if s._phase == 'step' else None, 'alt'), ('counted', s.total, 'good')],
       outro=lambda s: f'{s._result} stretches. Each start re-examined the values its neighbours had already seen.')

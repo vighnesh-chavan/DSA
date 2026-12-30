@@ -42,7 +42,11 @@ def seen(s):
     return sum(c.done and c.args == s._call.args and c.id != s._call.id for c in s._calls)
 
 
-def nth(k): return {1: 'first', 2: 'second', 3: 'third', 4: 'fourth', 5: 'fifth', 6: 'sixth', 7: 'seventh', 8: 'eighth'}.get(k, f'{k}th')
+def nth(k):
+    words = ('first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth')
+    if 1 <= k <= len(words): return words[k - 1]
+    suffix = 'th' if 11 <= k % 100 <= 13 else {1: 'st', 2: 'nd', 3: 'rd'}.get(k % 10, 'th')
+    return f'{k}{suffix}'
 
 
 # ---------------------------------------------------------------- 70 Climbing Stairs
@@ -62,7 +66,7 @@ def view(s):
     return [tree_of('Each box: a step number → ways to reach it', s, text=lambda c: str(c.n), skip_root=False)]
 scene(70, 'brute', view=view, start='if n<=1',
       plan=['Base case: a short staircase has one way', 'Add the answers for the two smaller steps'],
-      intro=lambda s: f'Ways to reach step {s.n}: the last move is a single step or a double step. Ask the same question for the two steps before it, then add.',
+      intro=lambda s: f'Ways to reach step {s.n}: the last move is a single step or a double step. Ask the same question for the two steps before it, then add. It tries the single step first, so it dives to step 1 before adding anything.',
       steps=[step('if n<=1', plan=0, tone='good', where=lambda s: s._branch, title=lambda s: f'Step {s.n}: base case, 1 way',
                   say=stairs_base),
              step('return climbStairs(n-1)+climbStairs(n-2)', plan=1, tone='good', title=lambda s: f'Step {s.n} has {fmt(s._ret)} ways',
@@ -109,7 +113,7 @@ def view(s):
     return [tree_of('Each box: cell (row,column) → paths to the finish', s, text=lambda c: f'{c.row + 1},{c.col + 1}')]
 scene(62, 'brute', view=view, start='if row==m-1',
       plan=['Reached the last row or column? One path', 'Otherwise add the paths from the two moves'],
-      intro=lambda s: f'Count the paths from the top-left corner to the bottom-right corner of a {s.m} by {s.n} grid. Each move goes down or right.',
+      intro=lambda s: f'Count the paths from the top-left corner to the bottom-right corner of a {s.m} by {s.n} grid. Each move goes down or right. It tries down first, so it dives to the bottom row before adding anything.',
       steps=[step('if row==m-1', plan=0, tone='good', where=lambda s: s._branch, title=lambda s: f'Row {s.row + 1}, column {s.col + 1}: 1 path',
                   say=edge_say),
              step('return visit(row+1,col)+visit(row,col+1)', plan=1, tone='good', title=lambda s: f'Row {s.row + 1}, column {s.col + 1}: {fmt(s._ret)} paths',
@@ -153,7 +157,6 @@ scene(62, 'fast', view=view, start='for row in range(1,m)',
 
 
 # ---------------------------------------------------------------- 72 Edit Distance
-example(72, {'word1': 'sea', 'word2': 'eat'}, 2)
 def view(s):
     left = lambda w, k: w[k:] or '∅'
     return [tree_of('Each box: letters still to match (first | second word) → edits', s, text=lambda c: f'{left(s.word1, c.i)} | {left(s.word2, c.j)}', limit=22)]
@@ -180,7 +183,12 @@ def three_say(s):
         return f'Try all three: delete "{a}", insert "{b}", or replace one with the other. Here {won[0]} is cheapest.'
     best = ' or '.join(won)
     return best[0].upper() + best[1:] + f' is cheapest: 1 now, then {low} more.'
-scene(72, 'brute', view=view, start='if i==len(word1)', condense=(20, 6),
+def omitted72(frames):
+    matches, mismatches, ends = (sum(f['plan'] == plan for f in frames) for plan in range(3))
+    return f'Kept {matches} matched pairs, compared all three edits at {mismatches} mismatches, and finished {ends} branches after a word ran out.'
+
+
+scene(72, 'brute', view=view, start='if i==len(word1)', condense=(34, 10, omitted72),
       plan=['Letters match: move past both, no cost', 'Otherwise try all three edits, keep the cheapest', 'One word used up: insert or delete the rest'],
       intro=lambda s: f'Turn "{s.word1}" into "{s.word2}" with the fewest inserts, deletes and replacements. The direct way: at each mismatch, try all three.',
       steps=[step('if i==len(word1)', plan=2, tone='info', where=lambda s: s._branch, title=lambda s: f'First word used up: {plural(s._ret, "insert")}' if s._ret else 'Both words used up: 0',
@@ -198,15 +206,19 @@ scene(72, 'brute', view=view, start='if i==len(word1)', condense=(20, 6),
 
 def grid_view(s):
     m, n = len(s.word1), len(s.word2)
-    done = {(0, c) for c in range(n + 1)} | {(r, 0) for r in range(m + 1)}
+    done = set()
     for x in chain_states(s):
-        # the opening still holds the counters of the two set-up loops, so only real steps count
-        if x._phase == 'step': done.add((x.row, x.col))
+        if x._phase == 'step':
+            if x._sub == 'rows': done |= {(r, 0) for r in range(m + 1)}
+            elif x._sub == 'cols': done |= {(0, c) for c in range(n + 1)}
+            else: done.add((x.row, x.col))
     rows = [[s.dp[r][c] if (r, c) in done else None for c in range(n + 1)] for r in range(m + 1)]
     if s._phase == 'end': done |= {(r, c) for r in range(m + 1) for c in range(n + 1)}
-    cur = (s.row, s.col) if s._phase == 'step' and s.row is not None and s.col is not None else None
+    cur = None
+    if s._phase == 'step':
+        cur = (m, 0) if s._sub == 'rows' else (0, n) if s._sub == 'cols' else (s.row, s.col)
     arrows = []
-    if cur:
+    if cur and s._sub is None:
         r, c = cur
         arrows = [((r - 1, c - 1), cur, 'info')]
         if s.word1[r - 1] != s.word2[c - 1]: arrows += [((r - 1, c), cur, 'alt'), ((r, c - 1), cur, 'alt')]
@@ -225,11 +237,23 @@ def pay_say(s):
     names = [f'deleting "{a}"', f'inserting "{b}"', 'replacing']
     won = [x for x, v in zip(names, costs) if v == low]
     if len(won) == 1: return f'Only {won[0]} reaches the smallest neighbour, {low}, so this cell is {d[r][c]}.'
+    if len(won) == 3: return f'Delete, insert and replace all come from cost {low}. Each adds one edit, so this cell is {d[r][c]}.'
     return f'{won[0][0].upper() + won[0][1:]} and {won[1]} tie at {low}, so either way this cell is {d[r][c]}.'
-scene(72, 'fast', view=grid_view, start='for row in range(1,m+1)',
+def border_gap(s):
+    if s._sub == 'rows': return 'The first column is filled one cell at a time from top to bottom. This frame shows the completed column.'
+    if s._sub == 'cols': return 'The top row is filled one cell at a time from left to right. This frame shows the completed row.'
+    return ''
+scene(72, 'fast', view=grid_view,
+      gap=border_gap,
       plan=['An empty start costs one edit per letter', 'Matching last letters: copy the diagonal', 'Mismatch: 1 + the cheapest neighbour', 'The bottom-right cell is the answer'],
       intro='Answer each pair of beginnings once. A cell holds the edits needed to turn that start of the first word into that start of the second word.',
-      steps=[step('dp[row][col]=dp[row-1][col-1]', plan=1, tone='good',
+      steps=[step('for row in range(m+1)', where=lambda s: s.row == len(s.word1), plan=0, tone='info', expand=lambda s: ['rows'],
+                  title=lambda s: f'First column: "{s.word1}" shrinks into nothing',
+                  say=lambda s: f'To empty a beginning of "{s.word1}", delete every letter in it. So the cells read 0 down to {len(s.word1)}, one delete more each row.'),
+             step('for col in range(n+1)', where=lambda s: s.col == len(s.word2), plan=0, tone='info', expand=lambda s: ['cols'],
+                  title=lambda s: f'Top row: nothing grows into "{s.word2}"',
+                  say=lambda s: f'To build a beginning of "{s.word2}" from nothing, insert every letter of it. So the cells read 0 across to {len(s.word2)}.'),
+             step('dp[row][col]=dp[row-1][col-1]', plan=1, tone='good',
                   title=lambda s: f'"{s.word1[s.row - 1]}" and "{s.word2[s.col - 1]}" match: no edit',
                   calc=lambda s: f'diagonal cell = {fmt(s.dp[s.row][s.col])}',
                   say=keep_say),
@@ -237,7 +261,7 @@ scene(72, 'fast', view=grid_view, start='for row in range(1,m+1)',
                   title=lambda s: f'"{s.word1[s.row - 1]}" ≠ "{s.word2[s.col - 1]}": pay 1 plus the cheapest',
                   calc=lambda s: f'1 + min({fmt(s.dp[s.row - 1][s.col])}, {fmt(s.dp[s.row][s.col - 1])}, {fmt(s.dp[s.row - 1][s.col - 1])}) = {fmt(s.dp[s.row][s.col])}',
                   say=pay_say)],
-      facts=lambda s: [('compare', f'{s.word1[s.row - 1]} vs {s.word2[s.col - 1]}' if s.row else None, 'info')] if s._phase == 'step' else [],
+      facts=lambda s: [('compare', f'{s.word1[s.row - 1]} vs {s.word2[s.col - 1]}' if s.row else None, 'info')] if s._phase == 'step' and s._sub is None else [],
       outro=lambda s: f'{plural(s._result, "edit")}. Every cell was filled once from cells that were already final, so the bottom-right cell is the answer.')
 
 
@@ -262,7 +286,7 @@ def view(s):
     return [tree_of('Each box: digits still to decode → number of ways', s, text=lambda c: s.s[c.index:] or 'none left')]
 scene(91, 'brute', view=view, start='if index==len(s)',
       plan=['Reached the end, or a zero blocks the way', 'Add the one-digit and two-digit choices'],
-      intro='Letters are numbered 1 to 26. At each position, take one digit or two digits as the next letter, and count the ways both choices can finish.',
+      intro='Letters are numbered 1 to 26. At each position, take one digit or two digits as the next letter, and count the ways both choices can finish. One digit is tried first, so it dives toward the end before counting.',
       steps=[step('if index==len(s)', plan=0, tone='good', where=lambda s: s._branch, title='No digits left: 1 way',
                   say=end_say),
              step('if s[index]=="0"', plan=0, tone='bad', where=lambda s: s._branch, title=lambda s: f'"{s.s[s.index:]}" starts with 0: 0 ways',
@@ -318,6 +342,18 @@ words_at = lambda s, i: ', '.join(f'"{w}"' for w in s.wordDict if s.s.startswith
 def view(s):
     return [chips('Dictionary', s.wordDict),
             tree_of('Each box: text still to split → possible?', s, text=lambda c: s.s[c.start:] or 'none left', show=lambda v: 'yes' if v else 'no')]
+def route(s):
+    """The dictionary words chosen on the way down to the current call."""
+    calls = {c.id: c for c in s._calls}; c = s._call; words = []
+    while c.id and calls[c.parent].id:
+        up = calls[c.parent]
+        words.append(s.s[up.start:c.start]); c = up
+    return ' then '.join(f'"{w}"' for w in reversed(words))
+def brute_say(s):
+    after = f'After {route(s)}: ' if route(s) else ''
+    if s._ret: return after + 'one of the words that fit leaves a rest that can be split.'
+    if not words_at(s, s.start): return after + f'no word starts "{s.s[s.start:]}", so this route stops here.'
+    return (after + 'every word that fits next ends in a dead end.') if after else 'Every first word leads to a dead end, so the whole text fails.'
 scene(139, 'brute', view=view, start='if start==len(s)',
       plan=['Reached the end: the text is split', 'Try each word that fits here'],
       intro='Split the text into dictionary words from left to right. From each position, try every word that starts there, then ask whether the rest can be split.',
@@ -326,8 +362,7 @@ scene(139, 'brute', view=view, start='if start==len(s)',
              step('return any', plan=1, tone=lambda s: 'good' if s._ret else 'bad',
                   title=lambda s: f'"{s.s[s.start:]}": ' + ('can be split' if s._ret else 'dead end'),
                   calc=lambda s: 'words that fit here: ' + (words_at(s, s.start) or 'none'),
-                  say=lambda s: 'One of the words that fit leaves a rest that can be split.' if s._ret else
-                      (f'No word starts "{s.s[s.start:]}", so the text cannot be finished from here.' if not words_at(s, s.start) else 'Every word that fits here ends in a dead end, so this position fails too.'))],
+                  say=brute_say)],
       facts=lambda s: [('calls made', len(s._calls) - 1, 'info')],
       outro=lambda s: 'No split exists. The letters "og" at the end were reached and rejected twice, once through each way of getting there.')
 
@@ -341,10 +376,12 @@ def fast_reach(s):
     return ['yes' if dp[k] else ('no' if k <= here else None) for k in range(n + 1)]
 def view(s):
     i = s.start if s._phase == 'step' else None
-    used = s._phase == 'step' and s.word is not None and s.s.startswith(s.word, s.start) and bool(s.dp[s.start])
-    return [chips('Dictionary', s.wordDict, mark={s.wordDict.index(s.word): 'good'} if used else {}),
+    trying = s._phase == 'step' and s.word is not None and bool(s.dp[s.start])
+    used = trying and s.s.startswith(s.word, s.start)
+    tone = 'good' if used else 'bad'
+    return [chips('Dictionary', s.wordDict, mark={s.wordDict.index(s.word): tone} if trying else {}),
             array('Letters of the text', list(s.s), ptr=[('start', i, 'active')] if i is not None and i < len(s.s) else [],
-                  window=(i, i + len(s.word) - 1, 'good') if used else None),
+                  window=(i, min(i + len(s.word), len(s.s)) - 1, tone) if trying else None),
             array('Can the text before this position be split?', fast_reach(s), heads=list(range(len(s.s) + 1)), ptr=[('start', i, 'active')] if i is not None else [],
                   mark={i + len(s.word): 'good'} if used else {})]
 def fits_say(s):
@@ -352,15 +389,21 @@ def fits_say(s):
     if s._prev.dp and s._prev.dp[end]: return f'Position {end} was already yes. "{s.word}" is a second way to get there, so nothing changes.'
     if not s.start: return f'"{s.word}" begins the text, so by itself it is a valid split of the first {end} letters.'
     return f'"{s.s[:s.start]}" already splits and "{s.word}" follows it, so "{s.s[:end]}" splits too.'
+def miss_say(s):
+    k = s.start; here = s.s[k:k + len(s.word)]
+    text = (f'Only "{here}" is left from position {k}, too short for "{s.word}".' if len(here) < len(s.word)
+            else f'From position {k} the letters read "{here}", not "{s.word}".')
+    if s.word == s.wordDict[-1] and not words_at(s, k): text += f' That was the last word, so nothing starts at {k}.'
+    return text
 scene(139, 'fast', view=view, start='for start in range',
-      plan=['Skip positions nothing can reach', 'Try each word that fits', 'Mark the position where that word ends'],
+      plan=['Skip positions nothing can reach', 'Try each dictionary word here', 'Mark the position where that word ends'],
       intro='Keep one yes-or-no answer per position: can the text before it be split? A new word may only start at a position marked yes.',
       steps=[step('if not dp[start]', plan=0, tone='bad', where=lambda s: s._branch,
                   title=lambda s: f'Position {s.start}: nothing ends here, skip',
                   say=lambda s: f'"{s.s[:s.start]}" cannot be split into words, so no word may start right after it.'),
-             step('if not dp[start]', plan=1, tone='bad', where=lambda s: not s._branch and not words_at(s, s.start),
-                  title=lambda s: f'Position {s.start} is yes, but no word fits',
-                  say=lambda s: f'The text can be split up to here, yet no word in the dictionary starts "{s.s[s.start:]}".'),
+             step('if s.startswith(word,start)', plan=1, tone='bad', where=lambda s: not s._branch,
+                  title=lambda s: f'Position {s.start}: "{s.word}" does not fit',
+                  say=miss_say),
              step('dp[start+len(word)]=True', plan=2, tone='good',
                   title=lambda s: f'"{s.word}" fits: position {s.start + len(s.word)} is reachable',
                   calc=lambda s: f'letters {s.start} to {s.start + len(s.word) - 1} spell "{s.word}"',
@@ -383,7 +426,7 @@ def view(s):
     return [tree_of('Each box: houses still open → best money from them', s, text=lambda c: ' '.join(map(str, s.nums[c.index:])) or '∅', opening=lambda s: ' '.join(map(str, s._args['nums'])))]
 scene(198, 'brute', view=view, start='return visit(0)',
       plan=['Past the last house: nothing to gain', 'Try skip and take, keep the larger'],
-      intro='Robbing a house rules out the next one. The direct way: at every house try both choices, skip it or take it, and compare the results.',
+      intro='Robbing a house rules out the next one. The direct way: at every house try both choices, skip it or take it, and compare the results. Skipping is tried first, so it runs past the last house before adding.',
       steps=[step('if index>=len(nums)', plan=0, tone='info', where=lambda s: first_base(s, lambda c: c.index >= len(s.nums)), title='Past the last house: 0',
                   say='No houses are left, so nothing more can be collected. Every branch that runs off the street ends this way.'),
              step('return max', plan=1, tone='good', title=lambda s: f'Houses {" ".join(map(str, s.nums[s.index:]))}: best is {s._ret}',
@@ -444,6 +487,7 @@ def smaller_say(s):
     if s._prev.right == s.right and s._prev.left is not None and s.nums[s._prev.left] >= b: return f'{a} is too big for {b} as well.'
     return f'A run must rise, and {a} is not below {b}.'
 scene(300, 'brute', view=view, start='for right',
+      gap=lambda s: f'{s.nums[0]} was taken first. Nothing comes before it, so its best run is 1: just itself.',
       plan=['Choose where a run ends', 'Look at every earlier number', 'Smaller? It can be extended by one'],
       intro='A run may skip numbers but must keep rising. For each number, find the longest run that ends with it by checking every earlier number.',
       steps=[step('dp[right]=max', plan=2, tone='good', title=lambda s: f'{s.nums[s.left]} → {s.nums[s.right]}: run of {s.dp[s.right]}',
@@ -488,7 +532,7 @@ def view(s):
     return [chips('Coin values (unlimited)', s.coins), coin_tree(s)]
 scene(322, 'brute', view=view, start='answer=visit',
       plan=['Amount 0 needs no coins', 'Try every coin that fits, keep the fewest'],
-      intro=lambda s: f'Pay {s.amount} with as few coins as possible. Always grabbing the largest coin gives 4 + 1 + 1, so instead try every coin as the next one.',
+      intro=lambda s: f'Pay {s.amount} with as few coins as possible. Always grabbing the largest coin gives 4 + 1 + 1, so instead try every coin as the next one. Coin 1 is tried first, so it dives to amount 0.',
       steps=[step('if remaining==0', plan=0, tone='good', where=lambda s: first_base(s, lambda c: c.remaining == 0), title='Nothing left to pay: 0 coins',
                   say='This route of coins adds up exactly. The coins used to get here are counted on the way back up.'),
              step('return 1+min', plan=1, tone='good', title=lambda s: f'Amount {s.remaining}: {plural(s._ret, "coin")}',
@@ -502,10 +546,11 @@ def view(s):
     dp = s.dp or []
     top = a if s._phase == 'end' else (t if t is not None else 0)
     vals = [coins_fmt(dp[k]) if dp and k <= top else None for k in range(a + 1)]
-    return [chips('Coin values', s.coins, mark={s.coins.index(s.coin): 'active'} if t is not None else {}),
+    fits = t is not None and s.coin <= t
+    return [chips('Coin values', s.coins, mark={s.coins.index(s.coin): 'active' if fits else 'bad'} if t is not None else {}),
             array('Fewest coins for each amount (∞: none found yet)', vals, heads=list(range(a + 1)), ptr=[('now', t, 'active')],
-                  arcs=[(t - s.coin, t, 'info', f'+{s.coin}')] if t is not None else [],
-                  mark={a: 'good'} if s._phase == 'end' else ({t - s.coin: 'info'} if t is not None else {}))]
+                  arcs=[(t - s.coin, t, 'info', f'+{s.coin}')] if fits else [],
+                  mark={a: 'good'} if s._phase == 'end' else ({t - s.coin: 'info'} if fits else {}))]
 def before_best(s):
     dp = s._prev.dp
     return dp[s.total] if dp else float('inf')
@@ -515,10 +560,17 @@ def try_say(s):
     if got < had: return f'Ending with a {c} takes {plural(got, "coin")} instead of {had}, so {t} improves.'
     if got == had: return f'Ending with a {c} also takes {plural(got, "coin")}. A tie, so the stored value stays.'
     return f'Ending with a {c} would need {got}, more than the {had} already found, so nothing changes.'
+def big_say(s):
+    t, c = s.total, s.coin; first = next(x for x in s.coins if x > t)
+    if c == first: return f'A {c} coin is more than the whole amount {t}, so it cannot be the last coin.'
+    return f'{c} is larger still than {t}, so this coin is passed over too.'
 scene(322, 'fast', view=view, start='for total',
       plan=['Amount 0 needs no coins', 'For each amount, try each coin as the last one', 'Keep the fewest'],
       intro='Solve small amounts first. If the last coin has value c, the rest is the amount minus c, and its best answer is already stored.',
-      steps=[step('dp[total]=min', plan=2, tone=lambda s: 'good' if 1 + s.dp[s.total - s.coin] < before_best(s) else 'info',
+      steps=[step('if coin<=total', plan=1, tone='bad', where=lambda s: not s._branch,
+                  title=lambda s: f'Amount {s.total}: coin {s.coin} is too big',
+                  say=big_say),
+             step('dp[total]=min', plan=2, tone=lambda s: 'good' if 1 + s.dp[s.total - s.coin] < before_best(s) else 'info',
                   title=lambda s: f'Amount {s.total}, last coin {s.coin}',
                   calc=lambda s: f'1 + best for {s.total - s.coin} = {1 + s.dp[s.total - s.coin]}  →  keep {s.dp[s.total]}',
                   say=try_say)],
@@ -557,31 +609,41 @@ scene(416, 'brute', view=view, start='for mask',
 def sub_new(s): return s._phase == 'step' and s.subtotal is not None and s.dp[s.subtotal] and s._prev is not None and s._prev.dp is not None and not s._prev.dp[s.subtotal]
 def view(s):
     t = sum(s.nums) // 2; new = sub_new(s)
+    k = s.subtotal if s._phase == 'step' and s._sub == 'sum' else None
+    tone = None if k is None else 'good' if new else 'info' if s.dp[k] else 'bad'
     i = None
     if s._phase == 'step' and s.number is not None: i = s.nums.index(s.number)
     dp = s.dp or []
     return [array('Numbers, used one at a time', s.nums, index=False, ptr=[('adding', i, 'active')], mark={k: 'done' for k in range(i or 0)}),
             array('Can this sum be made?', ['yes' if x else 'no' for x in dp] if dp else [None] * (t + 1), heads=list(range(t + 1)),
-                  arcs=[(s.subtotal - s.number, s.subtotal, 'good', f'+{s.number}')] if new else [],
-                  mark={**{k: 'info' for k, x in enumerate(dp) if x}, **({s.subtotal: 'good'} if new else {}), **({t: 'good'} if s._phase == 'end' and s._result else {})})]
+                  arcs=[(k - s.number, k, tone, f'+{s.number}')] if k is not None else [],
+                  mark={**{k: 'info' for k, x in enumerate(dp) if x}, **({k: tone} if k is not None else {}), **({t: 'good'} if s._phase == 'end' and s._result else {})})]
 def offer_say(s):
     if s.number == s.nums[0]: return f'Every sum marked yes can grow by {s.number}. Go from high sums to low, so {s.number} is not counted twice.'
     have = ', '.join(str(k) for k, x in enumerate(s.dp) if x)
     return f'Possible so far: {have}. Add {s.number} to each, keeping results up to {s.target}.'
+def check_title(s):
+    if sub_new(s): return f'Sum {s.subtotal} is now possible'
+    return f'Sum {s.subtotal}: already possible' if s.dp[s.subtotal] else f'Sum {s.subtotal}: still out of reach'
+def check_say(s):
+    k, n = s.subtotal, s.number
+    if sub_new(s): return reach_say(s)
+    if s.dp[k]: return f'{k} was marked yes before the {n} arrived, so it stays yes.'
+    return f'Making {k} with the {n} needs {k - n} from earlier numbers, and {k - n} is not possible.'
 def reach_say(s):
     a = s.subtotal - s.number
     if not a: return f'The {s.number} on its own makes {s.number}.'
     if s.subtotal == s.target: return f'An earlier set made {a}. Adding {s.number} gives {s.target}, half of the total.'
     return f'The set that made {a} plus this {s.number} makes {s.subtotal}.'
 scene(416, 'fast', view=view, start='for number',
-      plan=['Only sum 0 is possible at first', 'Take the next number', 'Add it to every sum already possible'],
+      plan=['Only sum 0 is possible at first', 'Take the next number', 'Check each sum, high to low: can it be made now?'],
       intro=lambda s: f'Different sets often give the same sum, so remember only which sums are possible. The question becomes: can {sum(s.nums) // 2} be made?',
-      steps=[step('for number in nums', plan=1, tone='info', title=lambda s: f'Now offer the number {s.number}',
+      steps=[step('for number in nums', plan=1, tone='info', expand=lambda s: ['offer'], title=lambda s: f'Now offer the number {s.number}',
                   say=offer_say, where=lambda s: s._branch),
-             step('dp[subtotal]=dp[subtotal] or', plan=2, tone='good', where=sub_new,
-                  title=lambda s: f'Sum {s.subtotal} is now possible',
-                  calc=lambda s: f'{s.subtotal - s.number} + {s.number} = {s.subtotal}',
-                  say=reach_say)],
+             step('dp[subtotal]=dp[subtotal] or', plan=2, expand=lambda s: ['sum'],
+                  tone=lambda s: 'good' if sub_new(s) else 'info' if s.dp[s.subtotal] else 'bad', title=check_title,
+                  calc=lambda s: f'{s.subtotal} − {s.number} = {s.subtotal - s.number}: ' + ('yes' if s._prev.dp[s.subtotal - s.number] else 'no'),
+                  say=check_say)],
       facts=lambda s: [('target sum', sum(s.nums) // 2, 'alt')],
       outro=lambda s: f'{sum(s.nums) // 2} can be made, so the answer is True. Each number updated one row of {sum(s.nums) // 2 + 1} yes/no cells instead of doubling the sets.')
 
@@ -614,7 +676,7 @@ def both_say(s):
     return f'Neither +{x} nor −{x} can reach {fmt(s.target)} from {t}.'
 scene(494, 'brute', view=view, start='return visit(0,0)',
       plan=['All signs chosen: does the total match?', 'Add the ways for plus and for minus'],
-      intro=lambda s: f'Put + or − in front of every number so the result is {s.target}. Count the sign choices by trying both signs at every number.',
+      intro=lambda s: f'Put + or − in front of every number so the result is {s.target}. Count the sign choices by trying both signs at every number. Plus is tried first, so the first pattern finished is all plus.',
       steps=[step('if index==len(nums)', plan=0, tone=lambda s: 'good' if s._ret else 'bad', where=lambda s: s._branch,
                   title=lambda s: f'Total {fmt(s.total)}: ' + ('counts as 1' if s._ret else 'counts as 0'),
                   say=total_say),
@@ -672,7 +734,7 @@ def drop_say(s):
     return f'"{l}" and "{r}" cannot pair up. Without "{l}" the best is {a}; without "{r}" it is {b}.'
 scene(516, 'brute', view=view, start='return visit(0',
       plan=['Empty or one letter: length 0 or 1', 'Ends match: use both, solve the inside', 'Ends differ: drop one end or the other'],
-      intro='A palindrome may skip letters. Look at the two ends of a stretch: either both can be used, or at least one of them must be left out.',
+      intro='A palindrome may skip letters. Look at the two ends of a stretch: either both can be used, or at least one of them must be left out. It shrinks to single letters before adding anything.',
       steps=[step('if left>right', plan=0, tone='info', where=lambda s: s._branch, title='Nothing left inside: 0', say='The two chosen letters were neighbours, so there is nothing between them.'),
              step('if left==right', plan=0, tone='info', where=lambda s: s._branch, title=lambda s: f'One letter "{s.s[s.left]}": length 1', say=one_say),
              step('if s[left]==s[right]', plan=1, tone='good', where=lambda s: s._branch, title=lambda s: f'Both ends are "{s.s[s.left]}": length {s._ret}',
@@ -739,11 +801,17 @@ def jump_view(s, pos, arcs, window=None, mark=None):
     return array('Longest jump allowed from each position', s.nums, ptr=pos, arcs=arcs, window=window, mark=mark)
 def view(s):
     i = s.index if s._phase == 'step' else None
-    jump = s.jump if i is not None and s.jump and s.jump <= s.nums[i] else None
+    jump = s.jump if i is not None and s._ret is None and s.jump and s.jump <= s.nums[i] else None
     dead = {c.index for c in s._calls if c.id and c.done and c.ret is False}
     if i is not None and s._ret is False: dead.add(i)
-    return [jump_view(s, [('at', i, 'active')], [], mark={k: 'bad' for k in dead}),
+    to = min(i + jump, len(s.nums) - 1) if jump else None
+    return [jump_view(s, [('at', i, 'active')] + ([('to', to, 'info')] if jump else []), [], mark={**{k: 'bad' for k in dead}, **({to: 'info'} if jump and to not in dead else {})}),
             tree_of('Each box: a position → can the end be reached from it?', s, text=lambda c: f'at {c.index}', show=lambda v: 'yes' if v else 'no', opening=lambda s: 'at 0')]
+def jump_say(s):
+    i, j = s.index, s.jump; to = i + j
+    if any(c.done and c.index == to and c.ret is False for c in s._calls if c.id):
+        return f'Jump {j} from position {i} lands on {to}, which already failed once, but nothing remembers that.'
+    return f'Jump {j} from position {i} lands on {to}. Ask again from there.'
 def stuck_say(s):
     i = s.index; v = s.nums[i]
     if seen(s): return f'Position {i} again, a {nth(seen(s) + 1)} visit. It failed before, but that was not remembered.'
@@ -752,8 +820,10 @@ def stuck_say(s):
     return f'Every jump of length 1 to {v} from here led to a dead end.'
 scene(55, 'brute', view=view, start='return visit(0)',
       plan=['At or past the last position: success', 'Try every jump length from here', 'All of them fail: dead end'],
-      intro='Start at position 0. A number says how far one jump may go. The direct way: try every jump length, and from each landing spot try again.',
+      intro='A number says how far one jump may go. Try every jump length from position 0, then again from each landing spot.',
       steps=[step('if index>=len(nums)-1', plan=0, tone='good', where=lambda s: s._branch, title='The last position is reached', say='The end is reachable along this route.'),
+             step('if visit(index+jump)', plan=1, tone='info', before=True,
+                  title=lambda s: f'From position {s.index}: jump {s.jump}', say=jump_say),
              step('return False', plan=2, tone='bad', title=lambda s: f'Position {s.index} is a dead end',
                   say=stuck_say)],
       facts=lambda s: [('calls made', len(s._calls) - 1, 'info')],
@@ -780,7 +850,6 @@ scene(55, 'fast', view=view, start='for index',
 
 
 # ---------------------------------------------------------------- 122 Best Time to Buy and Sell Stock II
-example(122, {'prices': [1, 5, 3, 6, 4]}, 7)
 money = lambda v: '−∞' if v == float('-inf') else fmt(v)
 def view(s):
     live = s._phase == 'step'
@@ -791,25 +860,32 @@ def over_say(s):
     k = seen(s) + 1
     if s.holding:
         if k == 1: return 'The days ran out with the share unsold. Such a path is ruled out with minus infinity.'
-        return f'A {nth(k)} path runs out of days still holding, so it is thrown out too.'
+        return f'This is the {nth(k)} path to run out of days still holding, so it is thrown out too.'
     if k == 1: return 'The days are over and nothing is held, so there is nothing more to earn.'
-    return f'A {nth(k)} path finishes without a share, adding nothing further.'
+    return f'This is the {nth(k)} path to finish without a share. It adds nothing further.'
 def hold_say(s):
     keep, sold = kids(s); p = s.prices[s.day]; total = p + sold
     if seen(s): return f'Day {s.day} while holding was solved already. It is worked out again, still {money(s._ret)}.'
     if keep == float('-inf'): return f'On the last day, keeping would strand the share, so sell at {p}.'
     if total > keep: return f'Selling at {p} now is worth {total}, more than the {money(keep)} from holding on.'
-    return f'Holding on is worth {money(keep)}; selling at {p} now gets only {total}.'
+    if total == keep: return f'Selling at {p} and holding both lead to {total}. Either choice is optimal here.'
+    return f'Holding on is worth {money(keep)}, while selling at {p} now gets only {total}.'
 def free_say(s):
     wait, held = kids(s); p = s.prices[s.day]; buy = held - p
     if seen(s): return f'Day {s.day} while free was solved already. The same branches are walked to get {money(s._ret)} again.'
     if held == float('-inf'): return f'A share bought at {p} on the last day could never be sold, so just wait.'
     if buy > wait: return f'Buying at {p} leads to {money(buy)}, better than the {money(wait)} from waiting.'
-    return f'Waiting earns {money(wait)}; buying at {p} would end at only {money(buy)}.'
+    if buy == wait: return f'Waiting and buying at {p} both lead to {money(wait)}. Either choice is optimal here.'
+    return f'Waiting earns {money(wait)}, while buying at {p} would end at only {money(buy)}.'
+def omitted122(frames):
+    ends, holding, free = (sum(f['plan'] == plan for f in frames) for plan in range(3))
+    return f'{free} buy-or-wait choices, {holding} sell-or-hold choices, and {ends} paths ended.'
+
+
 scene(122, 'brute', view=view, start='return visit(0',
       plan=['No days left: a share still held is worthless', 'Holding: keep it or sell today', 'Free: wait or buy today'],
-      intro='Each day there is a choice: buy or wait when free, sell or keep when holding one share. The direct way follows every possible sequence of choices.',
-      condense=(16, 8),
+      intro='Each day there is a choice: buy or wait when free, sell or keep when holding one share. The direct way follows every possible sequence of choices. Waiting is tried first, so the first path finished never buys.',
+      condense=(32, 12, omitted122),
       steps=[step('if day==len(prices)', plan=0, tone=lambda s: 'bad' if s.holding else 'info', where=lambda s: s._branch,
                   title=lambda s: 'Ended still holding: rejected' if s.holding else 'Ended free: 0 more',
                   say=over_say),
@@ -832,7 +908,7 @@ scene(122, 'fast', view=view, start='for day',
       steps=[step('profit+=max', plan=lambda s: 1 if s.prices[s.day] > s.prices[s.day - 1] else 2, tone=lambda s: 'good' if s.prices[s.day] > s.prices[s.day - 1] else 'bad',
                   title=lambda s: f'Day {s.day}: ' + (f'rise of {s.prices[s.day] - s.prices[s.day - 1]}' if s.prices[s.day] > s.prices[s.day - 1] else 'price fell'),
                   calc=lambda s: f'{s.prices[s.day]} − {s.prices[s.day - 1]} = {fmt(s.prices[s.day] - s.prices[s.day - 1])}  →  total {s.profit}',
-                  say=lambda s: f'Buy at {s.prices[s.day - 1]} yesterday and sell at {s.prices[s.day]} today.' if s.prices[s.day] > s.prices[s.day - 1] else 'Holding through this drop would lose money, so be out of the market for it.')],
+                  say=lambda s: f'Buy at {s.prices[s.day - 1]} yesterday and sell at {s.prices[s.day]} today.' if s.prices[s.day] > s.prices[s.day - 1] else f'Holding as the price moves from {s.prices[s.day - 1]} to {s.prices[s.day]} adds nothing, so skip this pair.')],
       facts=lambda s: [('profit', s.profit, 'good')],
       outro=lambda s: f'Profit {s._result}: exactly the sum of all the rises, found in one pass.')
 
@@ -958,12 +1034,13 @@ def walk_say(s):
 scene(208, 'fast', view=view, start='for action,word',
       plan=['Walk one letter at a time from the root', 'Insert: create missing letters, mark the end', 'Lookup: a missing letter means no', 'Whole word needs an end mark; a prefix does not'],
       intro='Store words letter by letter in a tree. Words with the same beginning share the same path, so a lookup only follows its own letters.',
+      gap=lambda s: 'The lookup checks for a child named ' + ' and '.join(f'"{v["char"]}"' for _, v in s._gap) + ' at the end of the highlighted path.',
       steps=[step('node=node.setdefault', plan=1, tone='move', **tag('char'),
                   title=lambda s: f'Add "{s.word}": letter "{s.char}"',
                   say=made_say),
              step('node["#"]=True', plan=1, tone='good', **tag('mark'), title=lambda s: f'Mark the end of "{s.word}"',
                   say='The end mark records that a whole word stops here, not just that letters pass through.'),
-             step('node=node[char]', plan=0, tone='info', **tag('char'), title=lambda s: f'Find "{s.word}": follow "{s.char}"',
+             step('node=node[char]', plan=0, tone='info', **tag('char'), title=lambda s: f'{OPNAME[s.action].capitalize()} "{s.word}": follow "{s.char}"',
                   say=walk_say),
              step('results.append(found', plan=lambda s: 3 if s.found else 2, tone=lambda s: 'good' if s.results[-1] else 'bad', **tag('done'),
                   title=lambda s: f'{OPNAME[s.action].capitalize()} "{s.word}": {shown(s.results[-1])}',
@@ -998,6 +1075,7 @@ def colder_say(s):
     if r == len(t) - 1: return f'No days are left, so day {l} keeps its 0.'
     return f'{t[r]} does not beat {t[l]}, so day {l} has to look further.'
 scene(739, 'brute', view=view, start='for left',
+      gap=lambda s: f'the last day ({s.temperatures[-1]}) was taken too. No day comes after it, so it keeps 0.',
       plan=['Take each day in turn', 'Scan forward until a warmer day', 'Record the distance'],
       intro='For each day, how long until a warmer one? The direct way: from every day, look ahead one day at a time.',
       steps=[step('answer[left]=right-left', plan=2, tone='good', title=lambda s: f'Day {s.right} is warmer than day {s.left}',
@@ -1061,6 +1139,7 @@ def apart_say(s):
     if list(lo) not in s._args['intervals']: return f'Even the widened {span_text(lo)} ends before {span_text(hi)} starts, a gap of {hi[0] - lo[1]}.'
     return f'{span_text(hi)} starts {hi[0] - lo[1]} after {span_text(lo)} ends, so these two cannot merge.'
 scene(56, 'brute', view=view, start='while changed',
+      gap=lambda s: f'{span_text(s.work[-1])} is last in the list, so it has no partner left to test.',
       plan=['Compare every pair', 'Overlap: replace both with their union', 'Start over until nothing changes'],
       intro='Two intervals overlap when the later start is not after the earlier end. The direct way: look for any overlapping pair, merge it, and start again.',
       steps=[step('work.pop(right)', plan=1, tone='good', expand=lambda s: ['merge'], title=lambda s: f'Merge into {span_text(s.work[s.left])}',

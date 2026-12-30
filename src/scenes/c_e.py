@@ -5,6 +5,9 @@ def listed(values):
     items = [fmt(v) for v in values]
     if not items: return 'nothing'
     return items[0] if len(items) == 1 else ', '.join(items[:-1]) + ' and ' + items[-1]
+def gapped(s, prefix):
+    """Variables of the undrawn passes of the loops whose header starts with prefix."""
+    return [v for loop, v in s._gap if loop.startswith(prefix)]
 plural = lambda n, word: f'{n} {word}' + ('' if n == 1 else 's')
 
 def tree_nodes(root):
@@ -112,7 +115,9 @@ def take783(s):
     n = len(s.values)
     if n == 1: return 'First collect every value, in any order. The tree shape is ignored: a stack simply hands out the nodes one by one.'
     if n == 7: return 'That is all of them. They are in no useful order yet: 19 and 20, for example, are far apart in the list.'
-    return f'{s.values[-2]} and {s.values[-1]} now sit side by side, but that says nothing about how close their values are to the others.'
+    kids = [c.val for c in (s.node.left, s.node.right) if c is not None]
+    if kids: return f'The stack hands out {s.node.val}, so it joins the list, and {listed(kids)} {"go" if len(kids) > 1 else "goes"} on the stack.'
+    return f'{s.node.val} joins the list. It has no children, so the stack only shrinks.'
 def gap783(s):
     k = s._sub + 1; a, b = s.values[k - 1], s.values[k]; g = b - a
     if k == 1: return 'After sorting, the closest value to any number sits right beside it, so only neighbouring pairs need checking.'
@@ -122,7 +127,7 @@ def gap783(s):
 scene(783, 'brute', view=view783b, start='while stack',
       plan=['Collect every value', 'Sort the values', 'Compare each pair of sorted neighbours'],
       intro='The two closest values can sit anywhere in the tree. The blunt way is to pour all values into a list and sort it.',
-      steps=[step('if node.right', where=lambda s: len(s.values) in (1, 4, 7), plan=0, tone='move', title=lambda s: f'Collect {s.node.val}' if len(s.values) == 1 else f'{len(s.values)} values collected', say=take783),
+      steps=[step('if node.right', plan=0, tone='move', title=lambda s: f'Collect {s.node.val}', calc=lambda s: f'{len(s.values)} of 7', say=take783),
              step('values.sort()', plan=1, tone='info', title='Sort the list',
                   say='Sorting costs extra work, and it throws away something useful: a search tree already knows the order of its values.'),
              step('return min(', before=True, expand=lambda s: range(len(s.values) - 1), plan=2,
@@ -174,6 +179,14 @@ def lv513(s):
 def view513b(s):
     lv = lv513(s); done = len(s.levels or []); end = s._phase == 'end'
     mark = {}
+    if s._phase == 'step' and reading513(s):
+        for n in s.queue or []: mark[n] = 'info'
+        for d in range(done):
+            for n in lv[d]: mark[n] = 'done'
+        for n in lv[done][:len(s.values) - 1]: mark[n] = 'done'
+        mark[s.node] = 'active'
+        return [tree('Tree (blue = waiting in the queue)', s._init.root, mark=mark),
+                chips('Saved levels', [f'level {d}: ' + ', '.join(map(fmt, v)) for d, v in enumerate(s.levels or [])], empty='none yet')]
     if s._phase != 'start':
         for d in range(done):
             for n in lv[d]: mark[n] = 'done'
@@ -182,9 +195,16 @@ def view513b(s):
     elif done:
         for n in lv[done - 1]: mark[n] = 'active'
         for n in s.queue or []: mark[n] = 'info'
-    return [tree('Tree (blue = next level, waiting)', s._init.root, mark=mark),
+    return [tree('Tree (blue = waiting in the queue)', s._init.root, mark=mark),
             chips('Saved levels', [f'level {d}: ' + ', '.join(map(fmt, v)) for d, v in enumerate(s.levels or [])],
                   mark={done - 1: 'good' if end else 'active'} if done else {}, empty='none yet')]
+def reading513(s):
+    return s.node is not None and s.node in lv513(s).get(len(s.levels), [])
+def read513(s):
+    d, got, v = len(s.levels), len(s.values), s.node.val
+    size = len(lv513(s)[d]); kids = [c.val for c in (s.node.left, s.node.right) if c is not None]
+    tail = f'{listed(kids)} {"join" if len(kids) > 1 else "joins"} the queue' if kids else 'nothing new joins the queue'
+    return f'{v} is read as value {got} of {size} on level {d}, and {tail}.'
 def level513(s):
     d = len(s.levels) - 1; v = s.levels[-1]
     if d == 0: return 'A queue visits the tree level by level, left to right. Each finished level is saved as a list, starting with the root alone.'
@@ -194,7 +214,8 @@ def level513(s):
 scene(513, 'brute', view=view513b, start='while queue',
       plan=['Read the tree one level at a time', 'Save every level as a list', 'Take the first value of the last level'],
       intro='"Bottom left" means the first node of the deepest level. It need not be reached by always going left.',
-      steps=[step('levels.append', plan=1, tone=lambda s: 'good' if not s.queue else 'move', title=lambda s: f'Level {len(s.levels) - 1}: {listed(s.levels[-1])}', say=level513)],
+      steps=[step('if node.right', plan=0, tone='move', title=lambda s: f'Read node {s.node.val}', say=read513),
+             step('levels.append', plan=1, tone=lambda s: 'good' if not s.queue else 'move', title=lambda s: f'Level {len(s.levels) - 1}: {listed(s.levels[-1])}', say=level513)],
       facts=lambda s: [('waiting', len(s.queue), 'info')] if s._phase == 'step' else [],
       outro=lambda s: f'The answer is {s._result}. Every level was stored, although only one value from the last one was ever needed.')
 
@@ -338,7 +359,8 @@ def fill959(s):
     if s.regions == 1: return f'From one free square, spread up, down, left and right until the walls stop it. These {size} squares are one region.'
     if size > 4: return f'This fill reaches {size} squares: the whole inside of the diamond, shared between all four cells.'
     return f'A free square was still unfilled, so it starts region {s.regions}: a corner of {size} squares, cut off by one wall.'
-scene(959, 'brute', view=view959b, start='for row in range(n)',
+scene(959, 'brute', view=view959b, start='for row in range(n)', gap=lambda s: 'The scan also passes squares that are walls or already filled. None of them starts a new region.' if gapped(s, 'for col in range(3*n)') or gapped(s, 'for row in range(3*n)') else '',
+      routine={'for i in range(3):raster': 'the three squares of one wall are drawn together', 'while stack': 'the step shows the finished flood fill', 'for nr,nc': 'checking the four neighbours inside that flood fill'},
       plan=['Turn each slash into a wall of 3 small squares', 'Start at a square not yet filled', 'Flood the region and count it'],
       intro='Count the areas the slashes cut the square into. One trick turns this into an ordinary grid of free squares and walls.',
       steps=[step('for i in range(3):raster', where=lambda s: s.i == 2, plan=0, tone='move', title=lambda s: f'Build the wall for "{s.grid[s.row][s.col]}"', say=paint959),
@@ -400,7 +422,7 @@ def border959(s):
     if s.row == 0 and s.col == 0: return 'No slash runs along a cell border, so touching triangles of neighbouring cells are always the same region. Join right and down.'
     if s.row == 0: return 'This cell has no right neighbour, so only the cell below is left to join. Two groups become one.'
     return 'The last row has nothing below it, so join only to the cell on the right. Two groups become one.'
-scene(959, 'fast', view=view959f, start='for row',
+scene(959, 'fast', view=view959f, start='for row', routine={'while parent[node]!=node': 'climbing to the root inside find; the step shows the merged groups'},
       plan=['Split every cell into 4 triangles', 'Join the triangles its slash leaves together', 'Join across borders to neighbours', 'Count the groups left'],
       intro='No enlarged picture is needed. A cell is at most four triangles, and union-find can merge the ones that touch. Each group left at the end is a region.',
       steps=[step('if row+1<n', before=True, expand=lambda s: ['inside'], plan=1, tone='move', title=lambda s: f'Inside row {s.row + 1}, column {s.col + 1}', calc=lambda s: f'{s.count} groups', say=inside959),
@@ -423,8 +445,10 @@ def table1129(s, col=None, final=False):
     if final: mark.update({(2, i): 'good' for i in range(5)})
     return grid('Shortest length per node, by last arrow colour', rows, rows_head=['red', 'blue', 'answer'], cols_head=range(5), mark=mark, axis=False)
 def view1129b(s):
-    live = s._phase == 'step'
+    live = s._phase == 'step' and not s._branch
     end = s._phase == 'end'
+    if s._phase == 'step' and s._branch:
+        return [graph1129(s, mark={n: 'done' for n in range(4)}), table1129(s, {i: 1 for i in range(5)})]
     return [graph1129(s, mark={s.a: 'info', s.b: 'active'} if live else {4: 'bad'} if end else {0: 'info'}, edge_mark={(s.a, s.b): 'active'} if live else {}),
             table1129(s, {s.b: 'active'} if live else {}, end)]
 def better1129(s): return s._branch
@@ -432,7 +456,7 @@ def relax1129(s):
     a, b, c = s.a, s.b, s.color
     other = COL1129[1 - c]
     prev = s.distance[a][1 - c]
-    if s.distance[b][c] == s.candidate and s.candidate != float('inf'):
+    if s._branch is None:
         if a == 0: return f'This {COL1129[c]} arrow leaves the start, so {b} is reached in 1 step, ending on {COL1129[c]}.'
         return f'A {COL1129[c]} arrow may only follow a {other} one. {a} is reached ending on {other} in {prev}, so {b} is reached in {s.candidate}.'
     if prev == float('inf'): return f'No path ending on {other} is known at {a} yet, so this {COL1129[c]} arrow cannot be used in this round.'
@@ -441,7 +465,7 @@ scene(1129, 'brute', view=view1129b, start='for _ in range',
       plan=['Keep two lengths per node: one per last colour', 'Try every arrow after the opposite colour', 'Repeat until a whole round changes nothing'],
       intro='Colours must alternate, so how you arrived decides where you may go next. Keep two lengths per node and keep relaxing every arrow.',
       steps=[step('if candidate<distance', plan=1, tone='bad',
-                  where=lambda s: not s._branch and s._ == 0,
+                  where=lambda s: not s._branch,
                   title=lambda s: f'Round {s._ + 1}: {COL1129[s.color]} arrow {s.a} → {s.b}',
                   say=relax1129),
              step('distance[b][color]=candidate', plan=1, tone='good',
@@ -463,33 +487,39 @@ def view1129f(s):
     em = {}
     if live:
         mark[s.node] = 'active'
-        em = {(s.node, b): 'active' for b in s.graph[s.color][s.node]}
+        if s._sub in ('route', 'seen'):
+            tone = 'good' if s._sub == 'route' else 'bad'
+            em[s.node, s.neighbor] = tone
+            mark[s.neighbor] = tone
     if end: mark = {4: 'bad'}
     return [graph1129(s, mark=mark, edge_mark=em),
             queue('Queue: node, next colour', waiting, side=True),
             table1129(s, {s.node: 'active'} if live else {}, end)]
-def pop1129(s):
+def blocked1129(s):
     n, c = s.node, s.color
-    out = s.graph[c][n]
     blocked = s.graph[1 - c][n]
-    if not out:
-        if n == 0: return f'The search begins at 0 wanting either colour. No {COL1129[c]} arrow leaves 0, so this opening leads nowhere.'
-        if blocked: return f'{n} only has a {COL1129[1 - c]} arrow onward, and the last arrow was {COL1129[1 - c]} too. That path stops here.'
-        return f'No {COL1129[c]} arrow leaves {n}, so this state leads nowhere.'
-    step_to = s.distance[n][1 - c] + 1
-    if n == 0: return f'Opening with {COL1129[c]}: {listed(out)} are each reached in 1 step. Breadth-first order means the first arrival is the shortest.'
-    if n == 2: return f'{n} was reached by red, so only blue may follow.'
-    return f'{n} takes a {COL1129[c]} arrow to {listed(out)}, the first arrival there on {COL1129[c]}: length {step_to}.'
-scene(1129, 'fast', view=view1129f, start='while queue',
+    if n == 0: return f'The search begins at 0 wanting either colour. No {COL1129[c]} arrow leaves 0, so this opening leads nowhere.'
+    if blocked: return f'Node {n} only has {COL1129[1 - c]} arrows onward, and the last arrow was {COL1129[1 - c]} too. That path stops here.'
+    return f'No {COL1129[c]} arrow leaves {n}, so this state leads nowhere.'
+def route1129(s):
+    n, nb, c = s.node, s.neighbor, s.color
+    color = COL1129[c]
+    if s._sub == 'seen': return f'The {color} arrow to {nb} reaches a state with distance {s.distance[nb][c]} already recorded, so this route adds nothing.'
+    return f'The {color} arrow from {n} first reaches {nb} ending in {color}, at length {s.distance[nb][c]}. Queue that state to explore next.'
+scene(1129, 'fast', view=view1129f, start='while queue', routine={'for color,edges in enumerate': 'builds the neighbour lists; the diagram already shows every arrow', 'for a,b in edges:graph': 'the same list building'},
       plan=['Start at node 0 with either colour open', 'Take the oldest state from the queue', 'Follow only arrows of the other colour', 'First arrival per node and colour is final'],
       intro='Treat "node plus last colour" as one place. All arrows cost 1, so a breadth-first search over these places reaches each by a shortest path first.',
-      steps=[step('while queue', where=lambda s: s.node is not None, plan=2, tone=lambda s: 'move' if s.graph[s.color][s.node] else 'bad',
-                  title=lambda s: f'At {s.node}, next arrow must be {COL1129[s.color]}', say=pop1129)],
+      steps=[step('color=1-last', where=lambda s: not s.graph[s.color][s.node], plan=2, tone='bad',
+                  title=lambda s: f'At {s.node}, no {COL1129[s.color]} arrow', say=blocked1129),
+             step('queue.append((neighbor,color))', expand=lambda s: ['route'], plan=3, tone='good',
+                  title=lambda s: f'Follow {COL1129[s.color]} arrow {s.node} → {s.neighbor}', say=route1129),
+             step('if distance[neighbor][color]==-1', where=lambda s: not s._branch, expand=lambda s: ['seen'], plan=3, tone='info',
+                  title=lambda s: f'State at {s.neighbor} already reached', say=route1129)],
       outro='Node 4 is never entered: the only arrow into it is red, and node 2 is only ever reached by red. Each node was handled at most twice, once per colour.')
 
 # ---------------------------------------------------------------- 1334 Find the City With the Smallest Number of Neighbors
-def graph1334(s, mark=None, edge_mark=None, sub=None, side=False):
-    return graph('Roads and their lengths', range(4), s._args['edges'], pos={0: (0, .5), 1: (.4, .5), 2: (.72, 0), 3: (1, 1)}, height=170, mark=mark, edge_mark=edge_mark, sub=sub, side=side)
+def graph1334(s, mark=None, edge_mark=None, sub=None, side=False, height=170):
+    return graph('Roads and their lengths', range(4), s._args['edges'], pos={0: (0, .5), 1: (.4, .5), 2: (.72, 0), 3: (1, 1)}, height=height, mark=mark, edge_mark=edge_mark, sub=sub, side=side)
 def far1334(v): return '∞' if v == float('inf') else v
 def counts1334(s): return [sum(v <= s.distanceThreshold for v in row) - 1 for row in s.distance]
 def view1334b(s):
@@ -500,13 +530,17 @@ def view1334b(s):
         if s.a is not None and s.b is not None and s._prev.distance and d[s.a][s.b] < s._prev.distance[s.a][s.b]:
             mark = {(s.a, s.b): 'good', (s.b, s.a): 'good', (s.a, s.via): 'info', (s.via, s.b): 'info'}
             gmark = {s.a: 'good', s.b: 'good', s.via: 'alt'}
-        else: gmark = {s.via: 'alt'}
+        else:
+            gmark = {s.via: 'alt'}
+            if s._branch is None and s.a is not None and s.b is not None and s.a < s.b and s.via not in (s.a, s.b):
+                mark = {(s.a, s.b): 'bad', (s.a, s.via): 'info', (s.via, s.b): 'info'}
+                gmark.update({s.a: 'active', s.b: 'active'})
     if k is not None:
         mark = {(k, j): 'good' if d[k][j] <= s.distanceThreshold else 'dim' for j in range(4) if j != k}
         gmark = {j: 'good' if d[k][j] <= s.distanceThreshold else 'dim' for j in range(4)}; gmark[k] = 'active'
     if end:
         gmark = {s._result: 'good'}; mark = {(s._result, j): 'good' for j in range(4) if j != s._result and d[s._result][j] <= s.distanceThreshold}
-    return [graph1334(s, mark=gmark, side=True),
+    return [graph1334(s, mark=gmark, side=True, height=130),
             grid('Shortest known distance', [[far1334(v) for v in row] for row in d], rows_head=range(4), cols_head=range(4), mark=mark, axis=False)]
 def better1334(s): return s.distance[s.a][s.b] < s._prev.distance[s.a][s.b]
 def relax1334(s):
@@ -514,6 +548,12 @@ def relax1334(s):
     old = s._prev.distance[a][b]
     if old == float('inf'): return f'There was no known route from {a} to {b}. Going through {v} joins them: {s.distance[a][v]} and then {s.distance[v][b]}.'
     return f'The route from {a} to {b} through {v} costs {s.distance[a][b]}, shorter than the {old} known before.'
+def keep1334(s):
+    a, b, v = s.a, s.b, s.via
+    x, y, d = s.distance[a][v], s.distance[v][b], s.distance[a][b]
+    if x == y == float('inf'): return f'City {v} reaches neither {a} nor {b} yet, so there is no detour to measure.'
+    if float('inf') in (x, y): return f'City {v} cannot yet link {a} and {b}: it has no known route to {a if x == float("inf") else b}.'
+    return f'Going through {v} from {a} to {b} costs {x + y}, no shorter than the {d} already known.'
 def via1334(s):
     v = s.via
     if v == 0: return 'City 0 sits at the end of a single road, so passing through it cannot shorten any trip.'
@@ -527,34 +567,42 @@ def tally1334(s):
     text = f'City {k} reaches {listed(near)} within {t}' + (f'; {listed(far)} is too far.' if far else '.')
     if k == 3: text += ' It ties with city 0, and a tie goes to the larger number.'
     return text
-scene(1334, 'brute', view=view1334b, start='for via',
+scene(1334, 'brute', view=view1334b, start='for via', gap=lambda s: 'Mirror pairs match; self and stop-over pairs cannot change.' if gapped(s, 'for a in range') or gapped(s, 'for b in range') else '',
+      routine={'for city in range(n):distance': 'writes 0 on the diagonal; shown in the table', 'for a,b,weight in edges': 'writes the direct roads; shown in the table'},
       plan=['Start with the direct roads', 'Allow one more city as a stop-over', 'Count the cities within the limit', 'Fewest wins; a tie goes to the larger number'],
       intro=lambda s: f'Which city reaches the fewest others within distance {s.distanceThreshold}? First find the shortest distance between every pair.',
       steps=[step('for via', where=lambda s: s._branch, plan=1, tone='info', title=lambda s: f'Allow stops at city {s.via}', say=via1334),
+             step('distance[a][b]=min', where=lambda s: s.a < s.b and s.via not in (s.a, s.b) and not better1334(s), plan=1, tone='info', title=lambda s: f'{s.a} to {s.b} via {s.via}: no gain',
+                  say=keep1334),
              step('distance[a][b]=min', where=lambda s: s.a < s.b and better1334(s), plan=1, tone='good', title=lambda s: f'{s.a} to {s.b} improves to {s.distance[s.a][s.b]}',
                   calc=lambda s: f'{s.distance[s.a][s.via]} + {s.distance[s.via][s.b]} = {s.distance[s.a][s.b]}', say=relax1334),
              step('return min(', before=True, expand=lambda s: range(4), plan=2, tone='info', title=lambda s: f'City {s._sub} has {counts1334(s)[s._sub]} within reach', say=tally1334)],
       facts=lambda s: [('limit', s.distanceThreshold, 'alt')],
-      outro=lambda s: f'City {s._result}. All pairs were computed, including long routes far beyond the limit that could never be counted.')
+      outro=lambda s: f'City {s._result}. All pairs were computed, including routes longer than the limit, which could never be counted.')
 
 def view1334f(s):
     live = s._phase == 'step'
     end = s._phase == 'end'
-    mark, sub = {}, {}
+    mark, sub, roads = {}, {}, {}
     d = s.distance
     t = s.distanceThreshold
     if live and d:
         sub = {j: d[j] for j in range(4) if d[j] != float('inf')}
         mark = {j: 'info' for j in sub}
-        if s.node is not None and s.heap != [(0, s.source)]: mark[s.node] = 'active'
+        if s.node is not None and s._sub not in ('start', 'count'):
+            mark[s.node] = 'bad' if s._sub == 'stale' else 'active'
         mark[s.source] = 'alt'
+        if s._sub in ('better', 'skip'):
+            tone = 'good' if s._sub == 'better' else 'bad'
+            roads[s.node, s.neighbor] = tone
+            mark[s.neighbor] = tone
     if end: mark = {s._result: 'good'}
     best = [None] * 4
     if live or end:
         done = 4 if end else s.source + (1 if s._sub == 'count' else 0)
         full = all_counts1334(s)
         best = [full[i] if i < done else None for i in range(4)]
-    return [graph1334(s, mark=mark, sub=sub),
+    return [graph1334(s, mark=mark, edge_mark=roads, sub=sub),
             array('Cities within the limit, per starting city', best, mark={s._result: 'good'} if end else {s.source: 'active'} if live else {})]
 def all_counts1334(s):
     edges, t = s._args['edges'], s._args['distanceThreshold']
@@ -564,30 +612,37 @@ def all_counts1334(s):
         for i in range(4):
             for j in range(4): d[i][j] = min(d[i][j], d[i][k] + d[k][j])
     return [sum(v <= t for v in row) - 1 for row in d]
-def fresh1334(s): return s.heap == [(0, s.source)]
-def settle1334(s):
-    n, c, t = s.node, s.cost, s.distanceThreshold
-    new = [f'city {nb} at {s.distance[nb]}' for nb, w in s.graph[n] if s.distance[nb] != s._prev.distance[nb]]
-    far = [f'city {nb} would be at {c + w}' for nb, w in s.graph[n] if c + w > t and s.distance[nb] == float('inf')]
-    if s.source == 0 and n == 1: text = f'{c} is the smallest distance still waiting, so no later route can beat it. '
-    else: text = ''
-    if new: text += f'Through city {n}: record {listed(new)}.'
-    if far: text += (' But ' if new else f'Through city {n}, ') + listed(far) + f', past the limit of {t}.'
-    if not new and not far: text += f'City {n} is settled at {c}, and no neighbour gets a shorter route through it.'
-    return text
+def road1334(s):
+    n, nb, c = s.node, s.neighbor, s.candidate
+    if c > s.distanceThreshold:
+        return f'The route through {n} to {nb} costs {c}, beyond the limit of {s.distanceThreshold}. Extending it would only add distance.'
+    if s._sub == 'skip':
+        old = s.distance[nb]
+        return f'The route through {n} gives {c} to city {nb}, and the recorded route already costs {old}.'
+    old = s._prev.distance[nb]
+    if old == float('inf'):
+        return f'City {nb} is now within the limit. Queue its distance of {c} among the other routes still to explore.'
+    return f'City {nb} was at distance {old}, and this route improves it to {c}. Queue the better distance.'
 def total1334(s):
     k, c, b = s.source, s.count, s.best_count
     if s._branch:
         if k == 0: return f'City 0 reaches {c} others. It is the first, so it leads for now.'
-        return f'City {k} reaches {c}, matching the best. The tie goes to the larger number, so city {k} takes the lead.'
+        if c == b: return f'City {k} reaches {c}, matching the best. The tie goes to the larger number, so city {k} takes the lead.'
+        return f'City {k} reaches {c}, fewer than the previous best of {b}, so it takes the lead.'
     return f'City {k} reaches {c}, more than the best of {b}.'
-scene(1334, 'fast', view=view1334f, start='for source',
+def edge1334(s):
+    return f'Road {s.node}–{s.neighbor}: distance {s.candidate}'
+def route_cost1334(s):
+    return f'{s.cost} + {s.weight} = {s.candidate}'
+scene(1334, 'fast', view=view1334f, start='for source', routine={'for a,b,weight in edges': 'builds the neighbour lists from the roads already drawn'},
       plan=['Search outward from one city', 'Take the closest city not yet settled', 'Never record a distance past the limit', 'Count and keep the best city'],
       intro=lambda s: f'Only distances up to {s.distanceThreshold} matter. Run one shortest-path search per city and stop each route as soon as it passes the limit.',
-      steps=[step('while heap', where=lambda s: s.heap == [(0, s.source)], plan=0, tone='info', title=lambda s: f'Search from city {s.source}',
-                  say=lambda s: ['The number under a city is its shortest distance from the start, which is marked purple.', 'Start again from city 1, the best connected one.', 'Start again from city 2, with its two roads of length 1.', 'The last search starts from city 3.'][s.source]),
-             step('while heap', where=lambda s: s.node is not None and s.heap != [(0, s.source)] and s.cost == s.distance[s.node], plan=2, tone='move',
-                  title=lambda s: f'Settle city {s.node} at distance {s.cost}', say=settle1334),
+      steps=[step('heap=[(0,source)]', expand=lambda s: ['start'], plan=0, tone='info', title=lambda s: f'Search from city {s.source}',
+                  say=lambda s: ['The number under a city is the best distance found from the purple start. Only the start has a known distance so far.', 'Start again from city 1, the best connected one.', 'Start again from city 2, with its two roads of length 1.', 'The last search starts from city 3.'][s.source]),
+             step('heapq.heappush', expand=lambda s: ['better'], plan=2, tone='good', title=edge1334, calc=route_cost1334, say=road1334),
+             step('if candidate<=distanceThreshold', where=lambda s: not s._branch, expand=lambda s: ['skip'], plan=2, tone='bad', title=edge1334, calc=route_cost1334, say=road1334),
+             step('if cost!=distance[node]', where=lambda s: s.cost != s.distance[s.node], expand=lambda s: ['stale'], plan=1, tone='bad', title=lambda s: f'Old entry for city {s.node} ignored',
+                  calc=lambda s: f'{s.cost} > {s.distance[s.node]}', say=lambda s: f'City {s.node} already has a route of {s.distance[s.node]}, so the queued {s.cost} is out of date.'),
              step('if count<=best_count', expand=lambda s: ['count'], plan=3, tone=lambda s: 'good' if s._branch else 'bad', title=lambda s: f'City {s.source} counts {s.count}',
                   calc=lambda s: f'{s.count} ≤ {s.best_count}' if s._branch else f'{s.count} > {s.best_count}', say=total1334)],
       facts=lambda s: [('limit', s.distanceThreshold, 'alt'), ('best city', s.source if s._sub == 'count' and s._branch else s.answer if s.best_count is not None and s.best_count < 4 else None, 'good')] if s._phase == 'step' else [],
@@ -625,7 +680,7 @@ def ans1462(s):
     a, b = s.source, s.target
     if s.results[-1]: return f'{b} was visited during the walk from {a}, so {a} is a prerequisite of {b}.'
     return f'The walk from {a} finished without meeting {b}. Arrows point one way, so this is a clear no.'
-scene(1462, 'brute', view=view1462b, start='for source',
+scene(1462, 'brute', view=view1462b, start='for source', routine={'for a,b in prerequisites:graph': 'builds the neighbour lists from the arrows already drawn'},
       plan=['Take one question', 'Walk the arrows from the first course', 'Was the second course reached?'],
       intro='A course counts as a prerequisite even through a chain of others. The direct way: for every question, search the graph afresh.',
       steps=[step('seen.add(node)', plan=1, tone='move', title=lambda s: f'From {s.source}: visit {s.node}', say=walk1462),
@@ -660,16 +715,17 @@ def via1462(s):
     if not out: return f'{listed(into)} come before {v}, but nothing comes after {v}. Passing through it leads nowhere new.'
     return f'{listed(into)} come before {v}, and {v} comes before {listed(out)}. So each of the first group also comes before each of the second.'
 def new1462(s): return bool(s._prev.reach) and s.reach[s.a][s.b] and not s._prev.reach[s.a][s.b]
-scene(1462, 'fast', view=view1462f, start='for via',
+scene(1462, 'fast', view=view1462f, start='for via', gap=lambda s: 'Pairs that gain no new tick.' if gapped(s, 'for a in') or gapped(s, 'for b in') else '',
+      routine={'for a,b in prerequisites:reach': 'writes the direct arrows into the table, which the first frame shows'},
       plan=['Write down the direct links', 'Let chains pass through one more course', 'Answer each question by lookup'],
       facts=facts1462,
       intro='Find every "comes before" pair once. Start with the direct arrows.',
-      steps=[step('for via', where=lambda s: s._branch and s.via != 3, plan=1, tone='info', title=lambda s: f'Chains through course {s.via}', say=via1462),
+      steps=[step('for via', where=lambda s: s._branch, plan=1, tone='info', title=lambda s: f'Chains through course {s.via}', say=via1462),
              step('reach[a][b]=reach[a][b] or', where=new1462, plan=1, tone='good', title=lambda s: f'{s.a} comes before {s.b}', calc=lambda s: f'{s.a} → {s.via} → {s.b}',
-                  say=lambda s: f'The table already says {s.a} comes before {s.via}, and {s.via} comes before {s.b}. Tick the pair {s.a}, {s.b}.' if s.b != 4 else {0: 'The tick for 0 before 2 was added a moment ago. Building on it, a three-arrow chain from 0 to 4 costs a single check.', 1: '1 has a direct arrow to 2, and 2 has one to 4. One tick records the two-step chain.', 3: '3 before 2 was also learned earlier, so 3 inherits everything that follows 2.'}[s.a]),
+                  say=lambda s: f'The table already says {s.a} comes before {s.via}, and {s.via} comes before {s.b}. Tick the pair {s.a}, {s.b}.' if s.b != 4 else {0: '0 before 2 was just ticked, so a three-arrow chain to 4 needs one check.', 1: '1 has a direct arrow to 2, and 2 has one to 4. One tick records the two-step chain.', 3: '3 before 2 was also learned earlier, so 3 inherits everything that follows 2.'}[s.a]),
              step('return [reach', before=True, expand=lambda s: range(len(s.queries)), plan=2, tone=lambda s: 'good' if s.reach[s.queries[s._sub][0]][s.queries[s._sub][1]] else 'bad',
                   title=lambda s: f'Look up {s.queries[s._sub][0]} before {s.queries[s._sub][1]}',
-                  say=lambda s: [f'One cell answers it: row 0, column 4 is ticked. No walking is needed.', 'Row 4 has no tick at all: nothing comes after course 4.', 'Row 3, column 2 was ticked when chains through course 1 were allowed.', 'Row 0, column 3 is empty. No arrow ever points into 3.'][s._sub])],
+                  say=lambda s: ['Row 0, column 4 is ticked. No walking.', 'Row 4 has no tick at all: nothing comes after course 4.', 'Row 3, column 2 was ticked when chains through course 1 were allowed.', 'Row 0, column 3 is empty. No arrow ever points into 3.'][s._sub])],
       outro='The table costs more to build once, but every later question is a single lookup.')
 
 # ---------------------------------------------------------------- 1557 Minimum Number of Vertices to Reach All Nodes
@@ -683,13 +739,21 @@ def view1557b(s):
     ans = list(s.answer or [])
     mark = {n: 'good' for n in ans}
     if live:
-        k = E.index([s.a, s.b]) if s.has_incoming else len(E)
+        done = not s.has_incoming and s._branch is True
+        k = len(E) if done else E.index([s.a, s.b])
         cm = {i: 'dim' for i in range(k)}
-        if s.has_incoming: cm[k] = 'bad'; em = {(s.a, s.b): 'active'}; mark[s.node] = 'bad'
-        else: mark[s.node] = 'good'
+        if done: mark[s.node] = 'good'
+        else:
+            cm[k] = 'bad' if s.has_incoming else 'active'; em = {(s.a, s.b): 'active'}
+            mark[s.node] = 'bad' if s.has_incoming else 'active'
     return [graph1557(s, mark=mark, edge_mark=em),
             chips('Edge list, scanned from the left', [f'{a} → {b}' for a, b in E], mark=cm),
             chips('Start set', ans if not end else s._result, side=True, empty='nothing yet')]
+def miss1557(s):
+    E = s._args['edges']; k = E.index([s.a, s.b]); n = s.node
+    if n == 0 and k == 0: return f'Only the arrowhead matters. {s.a} → {s.b} points at {s.b}, not {n}, so keep scanning.'
+    if k == len(E) - 1: return f'The last edge points at {s.b}. No edge is left that could point at {n}.'
+    return [f'Points at {s.b}. Keep looking for {n}.', f'This one lands on {s.b}, not {n}.', f'Head is {s.b}: no help for {n}.', f'Still nothing into {n}; this enters {s.b}.'][(k + n) % 4]
 def hit1557(s):
     k = s._args['edges'].index([s.a, s.b]) + 1
     if s.node == 1: return f'The very first edge points into 1. So 1 can be reached from {s.a}, and starting at 1 would be a waste.'
@@ -697,7 +761,9 @@ def hit1557(s):
 scene(1557, 'brute', view=view1557b, start='for node',
       plan=['Pick a node', 'Scan the edges for one that points into it', 'None found: it must be a starting node'],
       intro='Find the fewest starting nodes from which every node can be reached. First idea: test each node by searching the edge list for an arrow into it.',
-      steps=[step('has_incoming=True', plan=1, tone='bad', title=lambda s: f'{s.node} has an arrow coming in', say=hit1557),
+      steps=[step('if b==node', where=lambda s: not s._branch, plan=1, tone='info', title=lambda s: f'Node {s.node}: check {s.a} → {s.b}',
+                  say=miss1557),
+             step('has_incoming=True', plan=1, tone='bad', title=lambda s: f'{s.node} has an arrow coming in', say=hit1557),
              step('if not has_incoming', where=lambda s: s._branch, plan=2, tone='good', title=lambda s: f'Nothing points into {s.node}',
                   say=lambda s: f'All {len(s._args["edges"])} edges were checked. No one can reach {s.node}, so the only way to cover it is to start there.')],
       outro=lambda s: f'Start from {listed(s._result)}. The edge list was rescanned for every node, although one look at each edge holds all the information.')
@@ -747,21 +813,29 @@ def view1722b(s):
         sm[s.index] = 'active'
         if s.found is True: tm[s.node] = 'good'; sm[s.index] = 'good'
         elif s._branch: sm[s.index] = 'bad'
+        elif s._branch is None and s.node is not None and s.seen: tm[s.node] = 'active'
     return [array('source (arcs = allowed swaps)', src, mark=sm, arcs=[(a, b, 'info') for a, b in swaps]),
             array('target (green = just claimed, faded green = used)', tgt, mark=tm)]
 def try1722(s):
     g = group1722(s, s.index); v = s.number
     if s.index == 0: return f'Swaps can be repeated, so a value may travel anywhere its chain of swaps reaches. From position 0 that is positions {listed(g)}.'
-    return f'The value {v} sits at position {s.index}. It can only end up at positions {listed(g)}, shown in blue.'
+    return f'The value {v} sits at position {s.index}. It can only end up at positions {listed(g)}. Unclaimed ones among them are tinted.'
+def look1722(s):
+    n, v = s.node, s.number
+    if s.target[n] != v: return f'For the {v} from position {s.index}: target position {n} holds {s.target[n]}, so keep looking.'
+    if n in s.matched: return f'Target position {n} holds {v}, but an earlier value has already claimed it.'
+    return f'Target position {n} holds {v} and nobody has claimed it.'
 def got1722(s):
     return f'target wants a {s.number} at position {s.node}, which is reachable and unclaimed. Claim it so no other value can use it.'
 def miss1722(s):
     g = group1722(s, s.index)
     return f'No unclaimed {s.number} among target positions {listed(g)}. Wherever this {s.number} goes, that position will differ.'
-scene(1722, 'brute', view=view1722b, start='for index',
+scene(1722, 'brute', view=view1722b, start='for index', gap=lambda s: 'A position already looked at is taken off the stack again and skipped.' if gapped(s, 'while stack') else '',
+      routine={'for a,b in allowedSwaps': 'builds the neighbour lists from the swap arcs already drawn'},
       plan=['Find where this value can travel', 'Claim a matching spot in target', 'No spot: count one mismatch'],
       intro='Only source may be rearranged, using the listed swaps as often as you like. Make as few positions differ from target as possible.',
       steps=[step('found=False', plan=0, tone='info', title=lambda s: f'Where can the {s.number} go?', say=try1722),
+             step('seen.add(node)', plan=0, tone='move', title=lambda s: f'The {s.number} tries position {s.node}', say=look1722),
              step('matched.add(node)', plan=1, tone='good', title=lambda s: f'The {s.number} matches position {s.node}', say=got1722),
              step('if not found', where=lambda s: s._branch, plan=2, tone='bad', title=lambda s: f'No home for the {s.number}', calc=lambda s: f'mismatches = {s.distance}', say=miss1722)],
       facts=lambda s: [('mismatches', s.distance, 'bad')] if s._phase == 'step' else [],
@@ -809,7 +883,7 @@ def take1722(s):
     if s._branch: return f'Position {i} wants {v}, and its group still has one. Use it up.' if i else f'Position 0 wants {v}. Its group holds a {v}, and order inside a group is free, so it can be brought here.'
     if v == 4: return 'Position 2 wants 4. A 4 does exist, but in the other group, and no swap can carry it across.'
     return f'Position {i} wants {v}, but the only {v} of source is in the other group. One more mismatch.'
-scene(1722, 'fast', view=view1722f, start='for a,b',
+scene(1722, 'fast', view=view1722f, start='for a,b', routine={'for index,number in enumerate(source': 'counting each source value into its group; the pool step shows the finished bags', 'while node!=parent[node]': 'climbing to the group root inside find'},
       plan=['Join positions linked by swaps', 'Collect the values held by each group', 'Let each target position take a value'],
       intro='Inside a connected group of positions, swaps can produce any arrangement. So forget the order and keep just the bag of values per group.',
       steps=[step('parent[b]=a', plan=0, tone='move', title='Join two positions into a group', say=join1722),
@@ -832,24 +906,28 @@ def view2115b(s):
         status = 'made' if r in have else ('' if s._phase == 'start' else 'missing ' + ', '.join(miss) if miss else '')
         rows.append([r, ', '.join(needs), status])
         if r in have: mark[i] = 'good'
-        if live and r == s.recipe: mark[i] = 'good' if r in have else 'bad'
+        if live and r == s.recipe: mark[i] = ('good' if s._branch is None else 'active') if r in have else 'bad'
     pantry = list(s._args['supplies']) + [r for r in s._args['recipes'] if r in have]
     return [table('Recipes, checked top to bottom', ['recipe', 'needs', 'status'], rows, mark=mark),
             chips('Available', pantry, mark={i: 'good' for i in range(3, len(pantry))})]
 def no2115(s):
-    r, have = s.recipe, s.available
+    r, have, k = s.recipe, s.available, len(s.answer)
     needs = s._args['ingredients'][s._args['recipes'].index(r)]
     miss = [x for x in needs if x not in have]
-    if r == 'meal' and not s.answer: return 'Meal needs a burger, which is not available yet. It might be made later, so this list will have to be read again.'
+    if r in s.answer:
+        if r == 'meal': return 'Final sweep: meal is already made, so there is nothing to do for it.'
+        if r == 'burger': return 'Burger was made earlier, so this sweep skips it.' if s.changed else 'Burger is made already, and this sweep has found nothing new so far.'
+        return 'Bun is already made. It is skipped, not made twice.' if k == 1 else 'Bun has been available for a while, so it is skipped.' if s.changed else 'Bun was made back in the first sweep, so it is skipped again.'
+    if r == 'meal' and k < 2: return 'Meal needs a burger, which is not available yet. It might be made later, so this list will have to be read again.' if not k else 'Second sweep. Meal still has no burger, because burger is checked after it.'
     if r == 'burger': return 'Burger needs a bun. Bun comes further down the list, so it has not been made at this moment.'
-    if r == 'meal': return 'Second pass. Meal still has no burger, because burger is checked after it.'
-    if len(s.answer) == 1: return 'Cake needs eggs. No supply and no recipe provides eggs.'
-    if len(s.answer) == 2: return 'Cake is checked again, with the same result: still no eggs.'
-    return f'Every other recipe is made and cake still lacks {listed(miss)}. One more full pass adds nothing, so the search stops.'
+    if k == 1: return 'Cake needs eggs. No supply and no recipe provides eggs.'
+    if k == 2: return 'Cake is checked again, with the same result: still no eggs.'
+    if s.changed: return 'Cake once more: eggs are still missing. Meal was made in this sweep, so one more sweep follows.'
+    return f'Cake still lacks {listed(miss)}. This whole sweep made nothing, so the search stops.'
 scene(2115, 'brute', view=view2115b, start='while changed',
       plan=['Read through all recipes', 'All ingredients available? Make it', 'Repeat until a pass makes nothing'],
       intro='A finished recipe can be an ingredient of another one. So keep reading the list and make whatever has become possible.',
-      steps=[step('if recipe not in answer', where=lambda s: not s._branch and s.recipe not in s.answer and s._prev.recipe != s.recipe, plan=0, tone='bad', title=lambda s: f'Cannot make {s.recipe} yet', say=no2115),
+      steps=[step('if recipe not in answer', where=lambda s: not s._branch, plan=0, tone=lambda s: 'info' if s.recipe in s.answer else 'bad', title=lambda s: f'{s.recipe.capitalize()} is already made' if s.recipe in s.answer else f'Cannot make {s.recipe} yet', say=no2115),
              step('available.add', plan=1, tone='good', title=lambda s: f'Make {s.recipe}',
                   say=lambda s: {'bun': 'Yeast and flour are both supplies, so a bun can be made. It now counts as available.', 'burger': 'In the second pass bun exists, and meat was a supply: burger becomes possible.', 'meal': 'Only in the third pass is the burger there for the meal.'}[s.recipe])],
       outro='Bun, meal and burger can be made. The order of the list forced several passes, rechecking recipes that had not moved.')
@@ -876,7 +954,8 @@ def dec2115(s):
     if r == 'cake': return 'Flour also feeds cake. Its other ingredient is eggs, which never arrives, so its count stays at 1.'
     if n == 0: return f'{x.capitalize()} was the last thing {r} was waiting for.'
     return f'{x.capitalize()} feeds {r}, which still waits for {n} more ingredient.'
-scene(2115, 'fast', view=view2115f, start='while queue',
+scene(2115, 'fast', view=view2115f, start='while queue', gap=lambda s: 'Last, meal leaves the queue. No recipe uses it, so no count changes.' if gapped(s, 'while queue') else '',
+      routine={'for recipe,needs in zip(recipes,in': 'counting ingredients; the opening picture shows every count', 'for item in needs:graph': 'drawing one arrow per ingredient'},
       plan=['Count what each recipe is missing', 'Pass each available item to its users', 'A count of zero makes a new item'],
       intro='Turn the arrows around: from each ingredient to the recipes that need it. A recipe then only has to count down as things arrive.',
       steps=[step('remaining[recipe]-=1', plan=1, tone='move', title=lambda s: f'{s.item.capitalize()} counts for {s.recipe}', calc=lambda s: f'{s.recipe}: {s.remaining[s.recipe]} missing', say=dec2115),
@@ -907,15 +986,17 @@ def paint2316(s):
         for n in c:
             if n in (s.seen or set()) or s._phase == 'end': mark[n] = TINT2316[k]
     return mark
+def pairing2316(s): return s._phase == 'step' and s.right is not None
 def view2316b(s):
     mark = paint2316(s)
-    if s._phase == 'step' and s._sub is None and s.node is not None and not s._branch: mark[s.node] = 'active'
+    if s._phase == 'step' and not pairing2316(s) and s.node is not None and not s._branch: mark[s.node] = 'active'
     pairs = [f'{s.sizes[i]} × {s.sizes[j]} = {s.sizes[i] * s.sizes[j]}' for i, j in [(0, 1), (0, 2), (1, 2)]] if s._phase == 'end' else []
-    if s._sub is not None:
+    if pairing2316(s):
         allp = [(0, 1), (0, 2), (1, 2)]
-        for i, j in allp[:s._sub + 1]:
+        k0 = allp.index((s.left, s.right))
+        for i, j in allp[:k0 + 1]:
             pairs.append(f'{s.sizes[i]} × {s.sizes[j]} = {s.sizes[i] * s.sizes[j]}')
-        i, j = allp[s._sub]; mark = {n: 'dim' for n in range(7)}
+        i, j = allp[k0]; mark = {n: 'dim' for n in range(7)}
         for k in (i, j):
             for n in comps2316(s._args['edges'])[k]: mark[n] = TINT2316[k]
     sizes = list(s.sizes or [])
@@ -927,17 +1008,23 @@ def size2316(s):
     if n == 1: return 'Node 3 has no edge at all: a group of one.'
     return f'A node not yet seen starts a new group. It holds {n} nodes, cut off from the first group.'
 def pair2316(s):
-    a, b = [(0, 1), (0, 2), (1, 2)][s._sub]
-    if s._sub == 0: return f'Pick one node from the group of {s.sizes[a]} and one from the group of {s.sizes[b]}. Every such choice is a pair with no path.'
-    if s._sub == 1: return f'The group of {s.sizes[a]} against the lone node gives {s.sizes[a] * s.sizes[b]} more pairs.'
+    a, b = s.left, s.right
+    if (a, b) == (0, 1): return f'Pick one node from the group of {s.sizes[a]} and one from the group of {s.sizes[b]}. Every such choice is a pair with no path.'
+    if (a, b) == (0, 2): return f'The group of {s.sizes[a]} against the lone node gives {s.sizes[a] * s.sizes[b]} more pairs.'
     return f'Last combination of groups: {s.sizes[a]} against {s.sizes[b]}.'
-scene(2316, 'brute', view=view2316b, start='for start',
+def skip2316(s):
+    seen = [v['start'] for v in gapped(s, 'for start in')]
+    if seen and s._vars.get('right') is not None: seen.append(s.start)
+    if seen: return ('Node ' if len(seen) == 1 else 'Nodes ') + listed(seen) + (' was' if len(seen) == 1 else ' were') + ' already reached, so no new search starts there.'
+    return 'The last group has no later group left to pair with.' if gapped(s, 'for left') else ''
+scene(2316, 'brute', view=view2316b, start='for start', gap=skip2316,
+      routine={'for a,b in edges:graph': 'builds the neighbour lists from the edges already drawn', 'for neighbor in graph[node]': 'checking neighbours; each node reached gets its own step'},
       plan=['Search out each connected group', 'Note its size', 'Multiply the sizes of every two groups'],
       intro='Two nodes are unreachable exactly when they lie in different groups. So first find the groups, then count pairs between them.',
       steps=[step('node=stack.pop()', plan=0, tone='move', title=lambda s: f'Reach node {s.node}',
                   say=lambda s: f'Begin a search at {s.node}.' if s.size == 1 else f'{s.node} is connected to this group, which now has {s.size} nodes.'),
              step('sizes.append', plan=1, tone='info', title=lambda s: f'A group of size {s.sizes[-1]}', say=size2316),
-             step('return answer', before=True, expand=lambda s: range(3), plan=2, tone='good', title=lambda s: f'Pairs between two groups: +{s.sizes[[0, 0, 1][s._sub]] * s.sizes[[1, 2, 2][s._sub]]}', say=pair2316)],
+             step('answer+=sizes', plan=2, tone='good', title=lambda s: f'Pairs between two groups: +{s.sizes[s.left] * s.sizes[s.right]}', say=pair2316)],
       outro='14 unreachable pairs. With many small groups, pairing every group with every other group grows quadratically.')
 def view2316f(s):
     mark = paint2316(s)
@@ -948,20 +1035,21 @@ def add2316(s):
     if before == 0: return f'This first group of {n} has no earlier nodes to pair with, so nothing is added yet.'
     if n == 2: return f'Each of these {n} nodes is cut off from all {before} earlier ones: {n} × {before} new pairs.'
     return f'Node 3 is cut off from all {before} earlier nodes at once. No need to look at the groups separately.'
-scene(2316, 'fast', view=view2316f, start='for start',
+scene(2316, 'fast', view=view2316f, start='for start', gap=skip2316,
+      routine={'for a,b in edges:graph': 'builds the neighbour lists from the edges already drawn', 'for neighbor in graph[node]': 'checking neighbours; each node reached gets its own step'},
       plan=['Search out one group', 'Pair it with all nodes seen before', 'Add its size to the seen total'],
       intro='Pairs can be counted as the groups are found. A new group is cut off from every node in the earlier groups, whatever their shapes.',
       steps=[step('node=stack.pop()', plan=0, tone='move', title=lambda s: f'Reach node {s.node}',
-                  say=lambda s: (['Start at node 0 and follow edges.', 'Node 0 is done; 1 was never reached, so it opens a second group.', 'Node 3 is the only one not yet seen.'][[0, 1, 3].index(s.node)]) if s.size == 1 else f'An edge leads to {s.node}: size {s.size} so far.'),
+                  say=lambda s: (['Start at node 0 and follow edges.', 'The first group is finished. Node 1 was never reached, so it opens a second group.', 'Node 3 is the only one not yet seen.'][[0, 1, 3].index(s.node)]) if s.size == 1 else f'An edge leads to {s.node}: size {s.size} so far.'),
              step('processed+=size', plan=1, tone='good', title=lambda s: f'Group of {s.size}: add {s.size * (s.processed - s.size)} pairs', calc=lambda s: f'{s.processed - s.size} × {s.size} = {(s.processed - s.size) * s.size}', say=add2316)],
       facts=lambda s: [('nodes in finished groups', s.processed, 'info'), ('pairs', s.answer, 'good')] if s._phase == 'step' else [],
       outro='Same 14 pairs, counted in one pass. Only a running total of earlier nodes was needed, not a list of sizes.')
 
 # ---------------------------------------------------------------- 847 Shortest Path Visiting All Nodes
 POS847 = {0: (.5, .5), 1: (.1, .5), 2: (.85, 0), 3: (.85, 1)}
-def graph847(s, mark=None, edge_mark=None):
+def graph847(s, mark=None, edge_mark=None, height=150):
     E = [(0, b) for b in s._args['graph'][0]]
-    return graph('A star: every trip between outer nodes passes node 0', range(4), E, pos=POS847, height=150, mark=mark, edge_mark=edge_mark)
+    return graph('A star: every trip between outer nodes passes node 0', range(4), E, pos=POS847, height=height, mark=mark, edge_mark=edge_mark)
 def layers847(g, starts):
     """Breadth-first layers of (node, visited) states, with one walk to each state."""
     walk = {(n, 1 << n): [n] for n in starts}; layers = [list(walk)]
@@ -988,32 +1076,46 @@ def view847b(s):
     res = {}
     if s._phase == 'step':
         walk = layers847(g, [s.start])[0]
-        st2 = (s.node, s.mask)
-        path = walk[st2]; mark, em = walkmarks847(path)
+        path = [s.start] if s._sub == 'begin' else walk[s.node, s.mask]
+        mark, em = walkmarks847(path)
+        if s._sub in ('new', 'seen'):
+            tone = 'good' if s._sub == 'new' else 'bad'
+            mark[s.neighbor] = em[s.node, s.neighbor] = tone
     if end:
         path = winner847(g, [1]); mark, em = walkmarks847(path); mark = {n: 'good' for n in range(4)}
-    done = 4 if end else 0 if s._phase == 'start' else s.start + (1 if s.mask == 15 else 0)
+    done = 4 if end else 0 if s._phase == 'start' else s.start + (1 if s._sub == 'count' else 0)
     rows = [[i, len(winner847(g, [i])) - 1 if i < done else ''] for i in range(4)]
     return [graph847(s, mark, em), chips('The walk being looked at', arrow847(path), empty='not started'),
-            table('Best from each start', ['start', 'steps'], rows, mark={s.start: 'active'} if s._phase == 'step' else {}, side=True)]
-def pop847b(s):
-    d = s.distance; path = layers847(s._args['graph'], [s.start])[0][s.node, s.mask]
-    if d == 0: return 'Fix the start at node 0. A position alone is not enough to describe progress: keep the node you are on together with the set already seen.'
-    if d == 1: return 'One step out. Only one new node can be seen per step, and here it is node 1.'
-    if d == 2: return 'Going back to 0 adds nothing to the seen set, yet it is needed to reach the other leaves. Revisits are allowed.'
-    if d == 3: return 'A second leaf is seen. To reach the last one, the walk must pass through 0 again.'
-    return 'Back at the centre with only one leaf left to see.'
+            chips('Fewest steps from each start', [f'{i}: {n}' if n != '' else f'{i}: ?' for i, n in rows], mark={s.start: 'active'} if s._phase == 'step' else {}, side=True)]
+def gap847b(s):
+    states = len(gapped(s, 'while queue'))
+    attempts = len(gapped(s, 'for neighbor'))
+    if states and attempts:
+        return f'Start {s.start}: expand {plural(states, "earlier state")} and try {plural(attempts, "edge")} before the complete walk comes out.'
+    return ''
 def done847b(s):
     k = s.distance
-    if s.start == 0: return 'All four seen. Starting at the centre wastes a step, but breadth-first order proves nothing shorter exists from here.'
-    if s.start == 1: return 'Starting at a leaf saves one step. That is better than the centre, but it was only found by running a second, separate search.'
-    return f'Leaf {s.start} gives {k} too, by symmetry. The search cannot know that, so it does all the work again.'
-scene(847, 'brute', view=view847b, start='for start',
+    if s.start == 0: return 'All four seen. No shorter walk exists from the centre.'
+    if s.start == 1: return 'A leaf saves a step, found only by a second search.'
+    return f'Leaf {s.start} gives {k} too, after all the work again.'
+def edge847(s):
+    return f'From {s.node} to {s.neighbor}: {"queue" if s._sub == "new" else "already seen"}'
+def attempt847(s):
+    n, mask = s.state
+    seen = listed(seen847(mask))
+    if s._sub == 'seen':
+        return f'The state at {n} with {seen} visited has already been queued. An equal or shorter walk got this far.'
+    if mask == s.mask:
+        return f'Node {n} was visited on this walk, but the state at {n} with {seen} visited is new. Queue it at length {s.distance + 1}.'
+    return f'This edge adds node {n}. Queue the state at {n} with {seen} visited, at length {s.distance + 1}.'
+scene(847, 'brute', view=view847b, start='for start', gap=gap847b,
       plan=['Pick one start node', 'Search walks by length, tracking what is seen', 'Keep the shortest over all starts'],
       intro='The walk may start anywhere and may repeat nodes and edges. Simplest idea: try each start on its own and keep the best.',
-      steps=[step('node,mask,distance=queue.popleft', where=lambda s: s.start == 0 and s.mask != 15 and s.distance != (s._prev.distance if s._prev else None), plan=1, tone='move',
-                  title=lambda s: f'Start 0: a walk of {plural(s.distance, "step")}', say=pop847b),
-             step('answer=min', plan=2, tone='good', title=lambda s: f'Start {s.start} needs {s.distance} steps', say=done847b)],
+      steps=[step('queue=deque([(start', expand=lambda s: ['begin'], plan=0, tone='info', title=lambda s: f'Search from node {s.start}',
+                  say=lambda s: 'The first walk is at node 0 with only 0 visited. Track both where the walk stands and which nodes it has visited.' if s.start == 0 else f'Begin a fresh search at leaf {s.start}. The visited sets from earlier starts are discarded.'),
+             step('seen.add(state);queue.append', where=lambda s: s.start == 0, expand=lambda s: ['new'], plan=1, tone='good', title=edge847, say=attempt847),
+             step('if state not in seen', where=lambda s: s.start == 0 and not s._branch, expand=lambda s: ['seen'], plan=1, tone='bad', title=edge847, say=attempt847),
+             step('answer=min', expand=lambda s: ['count'], plan=2, tone='good', title=lambda s: f'Start {s.start} needs {s.distance} steps', say=done847b)],
       facts=lambda s: [('best so far', None if s.answer == float('inf') else s.answer, 'good')] if s._phase == 'step' else [],
       outro='The minimum over the four searches is 4. Each search rebuilt much the same states as the others.')
 
@@ -1021,27 +1123,26 @@ def view847f(s):
     g = s._args['graph']; end = s._phase == 'end'
     walk, layers = layers847(g, range(4))
     mark, em, path, states, smark = {}, {}, [], [], {}
+    if s._phase == 'start': states = [state847(x) for x in layers[0]]
     if s._phase == 'step':
         path = walk[s.node, s.mask]; mark, em = walkmarks847(path)
         layer = layers[s.distance]
         states = [state847(x) for x in layer]
         smark = {layer.index((s.node, s.mask)): 'good' if s.mask == 15 else 'active'}
+        if s._sub in ('new', 'seen'):
+            tone = 'good' if s._sub == 'new' else 'bad'
+            mark[s.neighbor] = em[s.node, s.neighbor] = tone
     if end:
         path = winner847(g, range(4)); em = walkmarks847(path)[1]; mark = {n: 'good' for n in range(4)}
     return [graph847(s, mark, em), chips('One walk, step by step', arrow847(path), empty='not started'),
             chips('All states at this walk length (node: seen)', states, mark=smark, empty='none yet')]
-def pop847f(s):
-    d = s.distance
-    if d == 0: return 'Put all four starts in the queue together. A state is the node you stand on plus the set seen, so one search covers every start at once.'
-    if d == 1: return 'All one-step walks, from every start, come next. None can have seen more than two nodes.'
-    if d == 2: return 'Two steps: a walk can now have seen three nodes, going leaf, centre, leaf.'
-    if d == 3: return 'Three steps: leaf, centre, leaf, centre. Still three nodes seen, but now ready to reach the last leaf.'
-    return 'The first state that has seen every node. All shorter walks were handled before it, so 4 is the minimum and the search stops.'
 scene(847, 'fast', view=view847f, start='while queue',
       plan=['Start from every node at once', 'Expand walks one length at a time', 'First state that has seen all wins'],
       intro='Separate searches repeat each other. Since the start is free, put every start into one breadth-first search.',
-      steps=[step('node,mask,distance=queue.popleft', where=lambda s: s.mask == 15 or s.distance != (s._prev.distance if s._prev else None), plan=lambda s: 2 if s.mask == 15 else 0 if s.distance == 0 else 1,
-                  tone=lambda s: 'good' if s.mask == 15 else 'move', title=lambda s: 'Every node seen' if s.mask == 15 else f'Walks of length {s.distance}', say=pop847f)],
+      steps=[step('queue.append', expand=lambda s: ['new'], plan=1, tone='good', title=edge847, say=attempt847),
+             step('if state not in seen', where=lambda s: not s._branch, expand=lambda s: ['seen'], plan=1, tone='bad', title=edge847, say=attempt847),
+             step('if mask==full:return', where=lambda s: s.mask == s.full, plan=2, tone='good', title='Every node seen',
+                  say=lambda s: f'This is the first state that has seen every node. All shorter walks came out first, so {s.distance} is the minimum.')],
       outro='One search, stopped at its first complete walk. The set of seen nodes is what lets a node be revisited without going round in circles.')
 
 # ---------------------------------------------------------------- 924 Minimize Malware Spread
@@ -1059,9 +1160,10 @@ def view924b(s):
     cnt = {0: 7, 1: 7, 3: 6, 5: 4}
     done = []
     if live:
-        done = ini[:ini.index(s.removed) + (0 if len(s.infected) == len(ini) - 1 else 1)]
+        done = ini[:ini.index(s.removed) + (1 if s._branch is not None or (s._sub is None and s._prev.node is not None and s._prev._sub == 'pop') else 0)]
         inf = s.infected or set()
         mark = {n: 'bad' for n in inf}; mark[s.removed] = 'good' if s.removed not in inf else 'bad'
+        if s._sub == 'pop': mark[s.node] = 'active'
     if end: done = ini; mark[s._result] = 'good'
     for n in ini:
         rows.append([n, cnt[n] if n in done else ''])
@@ -1074,16 +1176,25 @@ def seed924(s):
     if r == 1: return f'Now restore 0 and remove 1 instead: the spread starts from {listed(left)}.'
     if r == 3: return f'Remove 3. It has no links, so nothing else can bring the infection to it.'
     return 'Remove 5. Watch whether anyone else can carry the infection into nodes 4, 5 and 6.'
+def spread924(s):
+    n, r = s.node, s.removed; near = [b if a == n else a for a, b in E924 if n in (a, b)]
+    if not near: return f'Node {n} has no links, so it infects nobody.'
+    clean = [x for x in near if x not in s.infected]
+    if r in clean: return f'Node {n} infects node {r} again. Taking {r} off the list did not keep it clean.'
+    if clean: return f'Node {n} passes the infection to {listed(clean)}.'
+    if len(near) == 1: return f'Node {n} only touches node {near[0]}, which has it already.'
+    return f'Both neighbours of node {n}, {listed(near)}, are infected: no change.'
 def total924(s):
     r, k = s.removed, len(s.infected)
     if r == 0: return f'{k} nodes end up infected. Removing 0 did not help: 1 sits in the same group and reinfects it.'
     if r == 1: return f'Same story: 0 reinfects 1, so again {k}. It does not beat the best so far.'
     if r == 3: return f'Only {k} now. Node 3 stays clean, because no one is linked to it.'
     return f'Only {k}. Node 5 was the sole source in its group, so all three of its nodes stay clean.'
-scene(924, 'brute', view=view924b, start='for removed',
+scene(924, 'brute', view=view924b, start='for removed', routine={'for neighbor,edge in enumerate': 'scanning one row of the matrix for links; the step names every linked node'},
       plan=['Remove one infected node from the list', 'Let the infection spread', 'Keep the removal with fewest infected'],
       intro='One node may be taken off the initially infected list, shown in red. Which removal leaves the fewest infected at the end? Try each.',
       steps=[step('infected=set(initial)', plan=0, tone='info', title=lambda s: f'Try removing {s.removed}', say=seed924),
+             step('node=stack.pop()', expand=lambda s: ['pop'], plan=1, tone='move', title=lambda s: f'Spread from node {s.node}', say=spread924),
              step('best=len(infected)', plan=2, tone='good', title=lambda s: f'{len(s.infected)} infected: new best', say=total924),
              step('if len(infected)<best', where=lambda s: not s._branch, plan=2, tone='bad', title=lambda s: f'{len(s.infected)} infected: no better', say=total924)],
       outro=lambda s: f'Removing {s._result} is best. The whole spread was simulated once for every infected node.')
@@ -1104,6 +1215,11 @@ def view924f(s):
     rows = [[listed(members[k]), n, inf[k] if inf else ''] for k, n in enumerate(sizes)]
     rm = {comp[s.node]: 'active'} if judging else {}
     return [graph924(s, mark), table('Connected groups', ['nodes', 'size', 'infected inside'], rows, mark=rm)]
+def skip924(s):
+    seen = [v['start'] for v in gapped(s, 'for start in')]
+    if not seen: return ''
+    if s._sub == 'count': seen.append(s.start)
+    return ('Node ' if len(seen) == 1 else 'Nodes ') + listed(seen) + (' already belongs' if len(seen) == 1 else ' already belong') + ' to a group, so no search starts there.'
 def group924(s):
     k = len(s.sizes)
     if k == 1: return 'Infection fills a whole connected group or none of it. So find the groups first. Nodes 0, 1 and 2 form one.'
@@ -1114,7 +1230,8 @@ def judge924(s):
     if s.infected[g] > 1: return (f'The group of node {n} holds {s.infected[g]} infected nodes. Remove {n} and the other one still infects the whole group.' if n == 0 else f'Node 1 is the other infected node of that group. Without it, node 0 still spreads to everyone there.')
     if n == 3: return 'Node 3 is the only source in its group, so removing it saves the whole group: 1 node.'
     return 'Node 5 is the only source in a group of 3. Saving 3 beats saving 1.'
-scene(924, 'fast', view=view924f, start='for start',
+scene(924, 'fast', view=view924f, start='for start', gap=lambda s: skip924(s),
+      routine={'while stack': 'the step shows the finished group', 'for neighbor,edge in enumerate': 'scanning one row of the matrix inside that flood fill', 'for node in initial:infected': 'one count per infected node; the next step shows the totals'},
       plan=['Find the connected groups', 'Count infected nodes in each', 'Save the largest group with one source'],
       intro='Do not simulate each removal. Removing a node only helps if it is the single infected node of its group, and then it saves that whole group.',
       steps=[step('sizes.append', plan=0, tone='info', title=lambda s: f'Group of size {s.sizes[-1]}', say=group924),
@@ -1131,6 +1248,10 @@ example(1192, {'n': 6, 'connections': E1192}, [[1, 3]])
 POS1192 = {0: (0, .5), 1: (.34, .9), 2: (.2, 0), 3: (.66, .9), 4: (.8, 0), 5: (1, .5)}
 def graph1192(s, mark=None, edge_mark=None, sub=None):
     return graph('Network', range(6), E1192, pos=POS1192, height=170, mark=mark, edge_mark=edge_mark, sub=sub)
+def gap1192(s):
+    if gapped(s, 'for a,b in'): return 'First, all 7 links are stored as neighbour lists.'
+    if gapped(s, 'while stack'): return f'This search from {s.a}, {len(s.seen)} nodes taken one at a time. It reached {listed(sorted(s.seen))}.'
+    return ''
 def view1192b(s):
     live = s._phase == 'step'; end = s._phase == 'end'
     mark, em = {}, {}
@@ -1141,8 +1262,22 @@ def view1192b(s):
         mark[s.a] = 'active'
         mark[s.b] = 'good' if s.b in s.seen else 'bad'
         em[s.a, s.b] = 'bad'
+        if s._sub == 'pop':
+            if s.b not in s.seen: del mark[s.b]
+            mark[s.a] = 'pink'
+            mark[s.node] = 'active'
     rows = chips('Critical so far', [f'{a} – {b}' for a, b in found], mark={i: 'good' for i in range(len(found))}, empty='none yet')
     return [graph1192(s, mark, em), rows]
+def found(near, seen):
+    """Say what a node's neighbours add to a search."""
+    near = sorted(set(near)); new = [x for x in near if x not in seen]; old = [x for x in near if x in seen]
+    if not new: return f'{listed(old)} {"were" if len(old) > 1 else "was"} already seen, so nothing is added.'
+    head = f'{listed(new)} {"are" if len(new) > 1 else "is"} new and {"join" if len(new) > 1 else "joins"}'
+    return head + (f'; {listed(old)} already seen.' if old else ' the search.')
+def pop1192(s):
+    n = s.node
+    near = [y for a, b in E1192 for x, y in ((a, b), (b, a)) if x == n and {x, y} != {s.a, s.b}]
+    return f'Search at {n}: ' + found(near, s.seen)
 def cut1192(s):
     a, b = s.a, s.b
     if b not in s.seen: return f'Without this link, the search from {a} is stuck on {listed(sorted(s.seen))} and never gets to {b}. It was the only way across.'
@@ -1151,10 +1286,12 @@ def cut1192(s):
     if k == 1: return f'With {a} – {b} cut, the way round goes through 0. A spare route exists.'
     if k == 2: return f'{a} can still get to {b} through 1: the triangle gives every one of its links a backup.'
     return f'The other triangle: {b} is still reached around it, so {a} – {b} has a backup.'
-scene(1192, 'brute', view=view1192b, start='for a,b',
+scene(1192, 'brute', view=view1192b, start='for a,b', gap=gap1192,
+      routine={'for neighbor in graph[node]': 'following the links of one node; the search step names them'},
       plan=['Cut one link', 'Search from one end', 'Other end lost? The link is critical'],
       intro='A link is critical if cutting it disconnects the network. The direct test: cut each link in turn and see whether its two ends can still meet.',
-      steps=[step('if b not in seen', plan=2, tone=lambda s: 'good' if s.b not in s.seen else 'move', title=lambda s: f'Cut {s.a} – {s.b}: ' + ('critical' if s.b not in s.seen else 'still connected'), say=cut1192)],
+      steps=[step('node=stack.pop()', where=lambda s: (s.a, s.b) in ((0, 1), (1, 3)), expand=lambda s: ['pop'], plan=1, tone='move', title=lambda s: f'Cut {s.a} – {s.b}: search at {s.node}', say=pop1192),
+             step('if b not in seen', plan=2, tone=lambda s: 'good' if s.b not in s.seen else 'move', title=lambda s: f'Cut {s.a} – {s.b}: ' + ('critical' if s.b not in s.seen else 'still connected'), say=cut1192)],
       outro='Only the bridge 1 – 3 is critical. A full search ran for every single link.')
 
 def view1192f(s):
@@ -1186,7 +1323,8 @@ def up1192(s):
     if lx > dn: return f'Nothing below {x} gets back to {n} or earlier: its lowest is {lx}, but node {n} has number {dn}. Cut {n} – {x} and {x} is stranded.'
     if lx == dn: return f'Back from {x}: it can reach number {lx}, which is node {n} itself, by another route. Link {n} – {x} has a backup.'
     return f'Back from {x}: it can reach number {lx}, earlier than {n}. So {n} inherits that, and link {n} – {x} has a backup.'
-scene(1192, 'fast', view=view1192f, start='visit(0,-1)',
+scene(1192, 'fast', view=view1192f, start='visit(0,-1)', gap=lambda s: 'Also checked, with nothing to change: the link back to the parent, or a node that lowers no number.' if gapped(s, 'for neighbor in') else '',
+      routine={'for a,b in connections:graph': 'builds the neighbour lists from the links already drawn'},
       plan=['Number nodes as the search finds them', 'Track the earliest number reachable', 'A child that cannot get back: critical'],
       intro='One depth-first search can test every link. A link into a subtree is critical only if nothing in that subtree has another way back.',
       steps=[step('discovery[node]=low[node]=time', plan=0, tone='move', title=lambda s: f'Find node {s.node}', say=enter1192),
@@ -1218,11 +1356,15 @@ def why1368(s):
     free = s.grid[s.row][s.col] == STEP1368[s.r - s.row, s.c - s.col]
     head = f'Step {way} from row {s.row + 1}, column {s.col + 1}. '
     return head + ('Its arrow already points that way, so it costs nothing extra.' if free else 'Its arrow points elsewhere, so this costs 1 change.')
+def sweep1368(s):
+    p = s._prev
+    return p is not None and p.row is not None and p._sub is None and (s.row, s.col) < (p.row, p.col)
 def better1368(s):
     old = s._prev.distance[s.r][s.c] if s._prev and s._prev.distance else float('inf')
-    if old != float('inf'): return f'A cheaper way in: {s.distance[s.r][s.c]} replaces {old}. ' + why1368(s)
-    return why1368(s)
-scene(1368, 'brute', view=view1368b, start='while changed',
+    new = 'A new sweep begins. ' if sweep1368(s) else ''
+    if old != float('inf'): return new + f'A cheaper way in: {s.distance[s.r][s.c]} replaces {old}. ' + why1368(s)
+    return new + why1368(s)
+scene(1368, 'brute', view=view1368b, start='while changed', gap=lambda s: 'Directions that leave the grid or are no cheaper than the cost already known.' if s._gap else '',
       plan=['Start cell costs 0, the rest unknown', 'Try to improve every neighbour of every cell', 'Repeat until a whole sweep changes nothing'],
       intro='Following an arrow is free, going any other way costs 1 to rewrite it. Sweep the grid and keep lowering costs until nothing changes.',
       steps=[step('distance[r][c]=candidate', plan=1, tone='good', title=lambda s: f'Row {s.r + 1}, column {s.c + 1} costs {s.candidate}', calc=lambda s: f'{s.distance[s.row][s.col]} + {s.candidate - s.distance[s.row][s.col]} = {s.candidate}', say=better1368),
@@ -1245,7 +1387,7 @@ def free1368(s):
 def paid1368(s):
     if (s.row, s.col) == (0, 0): return 'Stepping down from the start goes against its arrow: cost 1. Paid cells wait at the back until the free ones are done.'
     return why1368(s) + ' It waits at the back.'
-scene(1368, 'fast', view=view1368f, start='while queue',
+scene(1368, 'fast', view=view1368f, start='while queue', gap=lambda s: 'Moves off the grid or no cheaper, and queued cells whose moves improve nothing.' if s._gap else '',
       plan=['Take the cheapest cell from the front', 'Free move: add it to the front', 'Paid move: add it to the back', 'Stop when the goal comes out'],
       intro='Every move costs only 0 or 1. A double-ended queue keeps cells in cost order by itself: free moves jump to the front, paid ones line up behind.',
       steps=[step('else:queue.appendleft', plan=1, tone='good', title=lambda s: f'Row {s.r + 1}, column {s.c + 1} is free: {s.candidate}', say=free1368),
@@ -1256,7 +1398,7 @@ scene(1368, 'fast', view=view1368f, start='while queue',
       outro=lambda s: f'{s._result} change is enough. Each cell was expanded once at its best cost, with no repeated sweeps.')
 
 # ---------------------------------------------------------------- 1579 Remove Max Number of Edges to Keep Graph Fully Traversable
-POS1579 = {1: (0, 0), 2: (1, 0), 3: (1, 1), 4: (0, 1)}
+POS1579 = {1: (.4, 0), 2: (0, .5), 3: (1, .5), 4: (.6, 1)}
 WHO1579 = {3: 'both', 1: 'Alice', 2: 'Bob'}
 def names1579(s): return [f'{WHO1579[k]} {a}–{b}' for k, a, b in s._args['edges']]
 def reach1579(edges):
@@ -1268,9 +1410,18 @@ def reach1579(edges):
     return seen
 def usable1579(s, mask, who):
     return [(a, b) for i, (k, a, b) in enumerate(s._args['edges']) if mask >> i & 1 and k in (who, 3)]
-def pair1579(s, mine, marks, groups, label='{} can use'):
+def pair1579(s, mine, marks, groups, label='{} can use', height=126):
     """Alice's graph beside Bob's, nodes coloured by what each one can reach."""
-    return [graph(label.format(WHO1579[who]), range(1, 5), mine(who), pos=POS1579, height=152, mark=groups(who), edge_mark=marks(who), side=who == 2) for who in (1, 2)]
+    return [graph(label.format(WHO1579[who]), range(1, 5), mine(who), pos=POS1579, height=height, mark=groups(who), edge_mark=marks(who), side=who == 2) for who in (1, 2)]
+def gap1579(s):
+    masks = [v['mask'] for v in gapped(s, 'for mask')]
+    if not masks: return ''
+    tested = [m for m in masks if m.bit_count() < s._prev.best]
+    pruned = len(masks) - len(tested)
+    notes = []
+    if tested: notes.append(f'{plural(len(tested), "other set")} tested, all disconnected for at least one person.')
+    if pruned: notes.append(f'{plural(pruned, "set")} skipped because keeping that many edges cannot improve the best.')
+    return ' '.join(notes)
 def view1579b(s):
     live = s._phase == 'step'; end = s._phase == 'end'
     mask = s.mask if live else 0b111111
@@ -1278,31 +1429,37 @@ def view1579b(s):
     cm = {}
     if end: cm = {i: 'good' if mask >> i & 1 else 'dim' for i in range(6)}
     if live:
-        cm = {i: ('good' if s.valid else 'info') if mask >> i & 1 else 'dim' for i in range(6)}
+        cm = {i: ('good' if s._sub == 'best' else 'info') if mask >> i & 1 else 'dim' for i in range(6)}
     def groups(who):
-        if not live: return {}
-        r = reach1579(usable1579(s, mask, who))
+        if not live or who > s.person: return {}
+        r = s.seen if who == s.person else range(1, 5)
         return {n: 'good' if len(r) == 4 else 'info' if n in r else 'bad' for n in range(1, 5)}
     mine = lambda who: usable1579(s, mask, who)
     return pair1579(s, mine, lambda who: {}, groups) + [chips('Edges (highlighted = kept in this attempt)', names1579(s), mark=cm)]
 def count1579(s): return bin(s.mask).count('1')
-def fail1579(s):
-    for who in (1, 2):
-        r = reach1579(usable1579(s, s.mask, who))
-        if len(r) < 4:
-            lost = [n for n in range(1, 5) if n not in r]
-            tail = {1: 'A single edge connects almost nothing.', 7: 'Three edges are the fewest that could link 4 nodes, but these do not.', 11: 'Alice is fine with these, but a set has to work for both.', 56: 'Only sets smaller than the best are tried now, and this one fails.'}.get(s.mask, 'So this set is rejected.')
-            return f'{WHO1579[who]}, starting at node 1, cannot reach {listed(lost)}. {tail}'
+def check1579(s):
+    who = WHO1579[s.person]
+    edges = usable1579(s, s.mask, s.person)
+    roads = listed([f'{a}–{b}' for a, b in edges])
+    if len(s.seen) < 4:
+        lost = listed([n for n in range(1, 5) if n not in s.seen])
+        lead = f'Using {roads},' if edges else 'With no usable edges,'
+        stop = ' Reject this set before checking Bob.' if s.person == 1 else ' Reject this set even though Alice connects.'
+        return f'{lead} {who} cannot reach {lost} from node 1.{stop}'
+    if s.person == 1: return f'Alice reaches every node using {roads}. Bob still needs his own reachability check.'
+    return f'Bob reaches every node using {roads}. Both pass, so this set is valid.'
 def ok1579(s):
     k = count1579(s)
-    return f'The first set that works for both keeps {k} edges, so {6 - k} can go. From now on only sets with fewer than {k} edges are worth testing.'
-scene(1579, 'brute', view=view1579b, start='for mask',
+    return f'First set that works: keep {k}, remove {6 - k}. Now only smaller sets matter.'
+scene(1579, 'brute', view=view1579b, start='for mask', gap=gap1579,
+      routine={'for index,(kind,a,b)': 'collecting the edges of the set, shown in each graph', 'while stack': 'one reachability check from node 1, drawn as the finished flood', 'for neighbor in graph[node]': 'following the retained edges within that flood'},
       plan=['Choose a set of edges to keep', 'Can Alice reach every node?', 'Can Bob reach every node?', 'Keep the smallest set that works'],
-      intro='Alice uses her own edges plus the shared ones, and so does Bob. Remove as many as possible while each can still reach all nodes. Try every subset.',
-      steps=[step('if valid:best=kept', where=lambda s: not s._branch and s.mask in (1, 7, 11, 56), plan=lambda s: 1 if len(reach1579(usable1579(s, s.mask, 1))) < 4 else 2, tone='bad', title=lambda s: f'{plural(count1579(s), "edge")} kept: fails', say=fail1579),
-             step('if valid:best=kept', where=lambda s: s._branch, plan=3, tone='good', title=lambda s: f'{count1579(s)} edges are enough', calc=lambda s: f'6 − {count1579(s)} = {6 - count1579(s)} removed', say=ok1579)],
-      facts=lambda s: [('subsets tried', s.mask + 1, 'info'), ('fewest edges so far', s.best if s.best < 7 else None, 'good')] if s._phase == 'step' else [],
-      outro=lambda s: f'At most {s._result} edges can be removed. It took 64 subsets for 6 edges, and every extra edge doubles the work.')
+      intro='Alice and Bob each use their own edges plus the shared ones. Consider each subset and test it if it keeps fewer edges than the best valid set so far.',
+      steps=[step('if len(seen)!=n', where=lambda s: s.mask < 16 or s.mask >= 40, plan=lambda s: s.person,
+                  tone=lambda s: 'good' if len(s.seen) == 4 else 'bad', title=lambda s: f'Set {s.mask + 1}: check {WHO1579[s.person]}', say=check1579),
+             step('if valid:best=kept', where=lambda s: s._branch, expand=lambda s: ['best'], plan=3, tone='good', title=lambda s: f'{count1579(s)} edges are enough', say=ok1579)],
+      facts=lambda s: [('set number', s.mask + 1, 'info'), ('fewest edges so far', s.best if s.best < 7 else None, 'good')] if s._phase == 'step' else [],
+      outro=lambda s: f'At most {s._result} edges can be removed. There are 64 subsets of 6 edges, and every extra edge doubles that number.')
 
 def root1579(p, x):
     while p[x] != x: x = p[x]
@@ -1345,9 +1502,10 @@ def now1579(s):
     return i
 def skip1579(s):
     who = WHO1579[s.kind]
-    if (s.a, s.b) == (1, 3): return f'{who} can already get from 1 to 3 through node 2, on shared edges. This edge adds no connection, so it can be removed.'
+    if (s.a, s.b) == (1, 3): return f'{who} already gets from 1 to 3 via shared edges. Remove this one.'
     return f'1 and 2 are already joined by the shared edge. A second link between them is pure waste.'
-scene(1579, 'fast', view=view1579f, start='for kind',
+scene(1579, 'fast', view=view1579f, start='for kind', gap=lambda s: 'Edges of the other kind are skipped.' if gapped(s, 'for kind') else '',
+      routine={'while node!=parent[node]': 'climbing to the group root inside find'},
       plan=['Shared edges first: they serve both', "Then each person's own edges", 'Keep an edge only if it joins two groups', 'Both must end as one group'],
       intro='Keep an edge only if it connects something not yet connected. A shared edge does that job for two people at once, so shared edges go first.',
       steps=[step('alice_components-=1;bob_components-=1', plan=0, tone='good', title=lambda s: f'Keep shared edge {s.a}–{s.b}',
@@ -1355,7 +1513,7 @@ scene(1579, 'fast', view=view1579f, start='for kind',
              step('used+=1;alice_components-=1', plan=2, tone='good', title=lambda s: f'Keep Alice edge {s.a}–{s.b}', say='Node 4 is still alone for Alice, and this edge brings it in. Her graph is now one group.'),
              step('used+=1;bob_components-=1', plan=2, tone='good', title=lambda s: f'Keep Bob edge {s.a}–{s.b}', say='Bob still cannot reach node 4. His edge 3–4 fixes that, and now both graphs are complete.'),
              step('if kind==1 and union', where=lambda s: s.kind == 1 and not s._branch, expand=lambda s: ['skip'], plan=2, tone='bad', title=lambda s: f'Alice edge {s.a}–{s.b} is redundant', say=skip1579)],
-      facts=lambda s: [('edges kept', s.used, 'good'), ("Alice's groups", s.alice_components, 'info'), ("Bob's groups", s.bob_components, 'alt')] if s._phase == 'step' else [],
+      facts=lambda s: [('kept', s.used, 'good'), ("Alice groups", s.alice_components, 'info'), ("Bob groups", s.bob_components, 'alt')] if s._phase == 'step' else [],
       outro=lambda s: f'Only 4 of the 6 edges were needed, so {s._result} can be removed. Each edge was looked at once per pass instead of trying 64 subsets.')
 
 # ---------------------------------------------------------------- 1697 Checking Existence of Edge Length Limited Paths
@@ -1377,25 +1535,37 @@ def view1697b(s):
     if live:
         now = Q1697.index([s.source, s.target, s.limit])
         em = {(a, b): 'info' if w < s.limit else 'dim' for a, b, w in E1697}
-        searched = s._branch is None and len(s.stack or []) == 1 and len(res) == now
+        searched = s._sub is None and s._branch is None and len(s.stack or []) == 1 and len(res) == now
         mark = {s.source: 'active', s.target: 'alt'}
         if not searched:
             mark = {n: 'info' for n in s.seen}; mark[s.source] = 'active'; mark[s.target] = 'good' if s.target in s.seen else 'bad'
+            if s._sub == 'pop':
+                if s.target not in s.seen: mark[s.target] = 'alt'
+                mark[s.source] = 'pink'
+                mark[s.node] = 'active'
+                for a, b, w in E1697:
+                    if w < s.limit and s.node in (a, b): em[a, b] = 'active'
     return [graph1697(s, mark, em), rows1697(s, ans, now)]
 def open1697(s):
     a, b, l = s.source, s.target, s.limit
     heavy = [f'{x}–{y}' for x, y, w in E1697 if w >= l]
     if not heavy: return f'Can {a} reach {b} using only edges shorter than {l}? Every edge qualifies.'
     return f'Can {a} reach {b} with every step shorter than {l}? Edges {listed(heavy)} are too long and fade out.' if len(heavy) > 1 else f'Limit {l}: only edge {heavy[0]} is too long for this question.'
+def pop1697(s):
+    n, l = s.node, s.limit
+    near = [y for a, b, w in E1697 for x, y in ((a, b), (b, a)) if x == n and w < l]
+    if not near: return f'No edge at node {n} is under {l}.'
+    return f'Under {l}, from node {n}: ' + found(near, s.seen)
 def end1697(s):
     seen = sorted(s.seen)
     if s.answer[-1]: return f'The search from {s.source} reaches {listed(seen)}, which includes {s.target}.'
     if s.limit == 8: return 'Edge 2–3 has length exactly 8. The rule says strictly shorter, so it cannot be used and 3 stays out of reach.'
     return f'From {s.source} the search only reaches {listed(seen)}. Node {s.target} is not among them.'
-scene(1697, 'brute', view=view1697b, start='for source',
+scene(1697, 'brute', view=view1697b, start='for source', routine={'for a,b,weight in edgeList': 'builds the neighbour lists from the edges already drawn', 'for neighbor,weight in graph[node]': 'checking the edges of one node; the search step names the usable ones'},
       plan=['Take one question', 'Ignore edges that are too long', 'Search from the start node'],
       intro='Each question has its own length limit. The direct way: for each one, walk the graph using only the short enough edges.',
       steps=[step('stack=[source]', plan=1, tone='info', title=lambda s: f'Question: {s.source} to {s.target}, under {s.limit}', say=open1697),
+             step('node=stack.pop()', expand=lambda s: ['pop'], plan=2, tone='move', title=lambda s: f'Search at node {s.node}', say=pop1697),
              step('answer.append', plan=2, tone=lambda s: 'good' if s.answer[-1] else 'bad', title=lambda s: f'{s.source} to {s.target}: ' + ('yes' if s.answer[-1] else 'no'), say=end1697)],
       outro='Every question started from nothing, although a larger limit allows everything a smaller one did, and more.')
 
@@ -1440,7 +1610,8 @@ def ask1697(s):
     return '0 and 4 are now in the same group, so a path with every edge under 9 exists.'
 scene(1697, 'fast', view=view1697f, start='for index',
       plan=['Sort questions and edges by length', 'Add every edge below the limit', 'Same group? Then a path exists'],
-      intro='Answer questions from the smallest limit to the largest. Then edges only ever get added, and union-find keeps track of who is connected.',
+      intro='Answer questions from the smallest limit to the largest. Add newly allowed edges, and follow parent links to compare the group leaders of each pair.',
+      routine={'while node!=parent[node]': 'following parent links to compare leaders, then showing the connected groups by colour'},
       steps=[step('parent[v]=u', expand=lambda s: ['join'], plan=1, tone='move', title=lambda s: f'Add edge {s.edges[s.cursor][0]}–{s.edges[s.cursor][1]}', calc=lambda s: f'{s.edges[s.cursor][2]} < {s.limit}', say=join1697),
              step('if u!=v', where=lambda s: not s._branch, plan=1, tone='info', title='This edge changes nothing', calc=lambda s: f'{s.edges[s.cursor][2]} < {s.limit}',
                   say='Edge 0–2 is allowed, but 0 and 2 are already in one group through node 1. The groups stay as they are.'),
@@ -1479,7 +1650,8 @@ def fin2050(s):
     if c == 5: return f'Course 5 waits only for course 4, which ends at {s.finish[3]}. Add its own {t}.'
     if c == 1: return f'Second pass. Courses run in parallel, so course 1 waits for the slower of 3 and 4, then adds its own {t}.'
     return f'Course 2 starts when both 1 and 5 are done. The later one, {max(s.finish[0], s.finish[4])}, decides.'
-scene(2050, 'brute', view=view2050b, start='while completed',
+scene(2050, 'brute', view=view2050b, start='while completed', gap=lambda s: f'Courses {listed([v["course"] + 1 for v in gapped(s, "for course in")])} already have an end month, so this sweep passes them by.' if gapped(s, 'for course in') else '',
+      routine={'for a,b in relations:prerequisites': 'lists what each course waits for; the arrows already show it'},
       plan=['Scan all courses', 'All prerequisites finished? Compute its end', 'Repeat until every course has an end'],
       intro='Any number of courses may run at once. A course ends at: the latest end among its prerequisites, plus its own length.',
       steps=[step('if finish[course] is None', where=lambda s: not s._branch and s.finish[s.course] is None, plan=1, tone='bad', title=lambda s: f'Course {s.course + 1} cannot be timed yet', say=wait2050),
@@ -1499,6 +1671,7 @@ def view2050f(s):
     if live:
         a, b = s.course + 1, s.neighbor + 1
         mark[a] = 'active'; mark[b] = 'good' if ready(s.neighbor) else 'info'; em = {(a, b): 'active'}
+    if s._sub == 'terminal': mark[s.course + 1] = 'active'
     if end or s._sub == 'max': mark = {i + 1: 'good' if v == max(fin) else 'done' for i, v in enumerate(fin)}
     return [graph2050(s, mark, em, sub), months2050(s)]
 def push2050(s):
@@ -1508,11 +1681,14 @@ def push2050(s):
     if (a, b) == (4, 5): return 'Course 5 has one prerequisite, so its end is settled at once: 1 + 3.'
     if a == 1: return 'Course 1 is final, so pass its end on. Course 2 gets at least 7 + 2, but course 5 has not reported yet.'
     return 'Course 5 would only require 4 + 2 = 6. The longer chain through 1 already demands more.'
-scene(2050, 'fast', view=view2050f, start='while queue',
+scene(2050, 'fast', view=view2050f, start='while queue', routine={'for a,b in relations:graph': 'builds the neighbour lists and input counts from the arrows already drawn'},
       plan=['Start courses that need nothing', 'Pass each end time to later courses', 'Keep the latest; wait for all inputs', 'The largest end time is the answer'],
       intro='Handle a course only after all its prerequisites. Each one hands its end time forward, so every course learns its latest prerequisite.',
       steps=[step('indegree[neighbor]-=1', plan=lambda s: 1 if s.indegree[s.neighbor] else 2, tone='move', title=lambda s: f'Course {s.course + 1} reports to course {s.neighbor + 1}',
                   calc=lambda s: f'{s.finish[s.course]} + {s.time[s.neighbor]} = {s.finish[s.course] + s.time[s.neighbor]}', say=push2050),
+             step('course=queue.popleft()', where=lambda s: not s.graph[s.course], expand=lambda s: ['terminal'], plan=2, tone='info',
+                  title=lambda s: f'Course {s.course + 1} ends at month {s.finish[s.course]}',
+                  say=lambda s: f'All inputs to course {s.course + 1} have arrived, so its end is final. There are no later courses to notify along its arrows.'),
              step('return max(finish)', before=True, expand=lambda s: ['max'], plan=3, tone='good', title='Take the latest end',
                   say='Course 2 ends last. Its chain 3, 1, 2 is the slowest path, and no amount of parallel study can shorten it.')],
       outro=lambda s: f'{s._result} months in total. Each arrow was followed exactly once.')
@@ -1541,6 +1717,7 @@ def view2092b(s):
     return view2092(s, ex)
 def idle2092(s):
     a, b = s.a, s.b
+    if a in s.known and b in s.known: return f'{a} and {b} both know already, so this meeting at time {s.time} changes nothing.' + ('' if s.changed or (a, b) == (2, 3) else ' A whole sweep brought no news, so this time slot is over.')
     if s.time == 3: return f'Time 3 is the earliest. Neither {a} nor {b} knows anything yet, and hearing it later cannot travel back in time.'
     return f'Now time 5. Neither {a} nor {b} knows, so nothing happens here yet. Another meeting at the same moment may change that.'
 def tell2092(s):
@@ -1551,7 +1728,7 @@ def tell2092(s):
 scene(2092, 'brute', view=view2092b, start='for time',
       plan=['Take meetings in time order', 'Spread across meetings at that time', 'Sweep again until nothing changes'],
       intro='Person 0 tells person 1 at time 0. A secret spreads only forward in time, but meetings held at the same moment can chain together.',
-      steps=[step('if (a in known)!=(b in known)', where=lambda s: not s._branch and s.a not in s.known and s.b not in s.known, plan=0, tone='bad', title=lambda s: f'Time {s.time}: {s.a} and {s.b} know nothing', say=idle2092),
+      steps=[step('if (a in known)!=(b in known)', where=lambda s: not s._branch, plan=lambda s: 2 if s.a in s.known else 1, tone=lambda s: 'info' if s.a in s.known else 'bad', title=lambda s: f'Time {s.time}: {s.a} and {s.b} ' + ('both know' if s.a in s.known else 'know nothing'), say=idle2092),
              step('known.update', plan=1, tone='good', title=lambda s: f'Time {s.time}: ' + (f'{s.a} tells {s.b}' if (s.a, s.b) != (3, 4) else '3 tells 4'), say=tell2092)],
       outro='Person 5 only met someone before the secret arrived. Repeating sweeps over one time slot can be slow when the chain is listed backwards.')
 
@@ -1571,7 +1748,8 @@ def hop2092(s):
     if b == 2: return '1 tells 2. Person 2 joins the queue and will pass it on within the same instant.'
     if b == 3: return '2 tells 3 straight away. The order in which the meetings were listed no longer matters.'
     return '3 passes it to 4, the last person who can ever hear it.'
-scene(2092, 'fast', view=view2092f, start='for time',
+scene(2092, 'fast', view=view2092f, start='for time', gap=lambda s: 'Someone who already knows is met again and skipped: the search adds only new listeners.' if gapped(s, 'for neighbor in') or gapped(s, 'while queue') else '',
+      routine={'for a,b,_ in group': 'draws the meetings of one moment as a small graph'},
       plan=['Group the meetings by time', 'Start from people who already know', 'Breadth-first search inside that group'],
       intro='Each moment is its own little network. Searching outward from the people who already know reaches everyone in one go, with no repeated sweeps.',
       steps=[step('queue=deque(', plan=1, tone='info', title=lambda s: f'Time {s.time}', say=seed2092),

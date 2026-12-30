@@ -8,9 +8,10 @@ example(1475, {'prices': [8, 4, 6, 2, 2, 3]}, [4, 2, 4, 0, 2, 3])
 def view(s):
     p = s._init.prices; end = s._phase == 'end'
     l, r = (s.left, s.right) if s._phase == 'step' else (None, None)
+    if s._phase == 'step' and l is not None and l == len(p) - 1: r = None
     hit = r is not None and p[r] <= p[l]
-    shown = [s.answer[i] if end or (l is not None and (i < l or (i == l and (hit or r == len(p) - 1)))) else '' for i in range(len(p))]
-    mark = {} if l is None else {**{i: 'done' for i in range(l)}, l: 'active', r: 'good' if hit else 'bad'}
+    shown = [s.answer[i] if end or (l is not None and (i < l or (i == l and (hit or r is None or r == len(p) - 1)))) else '' for i in range(len(p))]
+    mark = {} if l is None else {**{i: 'done' for i in range(l)}, l: 'active', **({r: 'good' if hit else 'bad'} if r is not None else {})}
     return [array('Prices', p, ptr=[('item', l, 'active'), ('check', r, 'good' if hit else 'bad')], mark=mark),
             array('Final price paid', shown, mark={l: 'good'} if l is not None and shown[l] != '' else {})]
 def miss1475(s):
@@ -32,7 +33,9 @@ scene(1475, 'brute', view=view, start='for left',
                   calc=lambda s: f'{s._init.prices[s.right]} > {s._init.prices[s.left]}', say=miss1475),
              step('answer[left]-=prices[right]', plan=2, tone='good',
                   title=lambda s: f'Item {s.left} pays {s.answer[s.left]}',
-                  calc=lambda s: f'{s._init.prices[s.left]} − {s._init.prices[s.right]} = {s.answer[s.left]}', say=hit1475)],
+                  calc=lambda s: f'{s._init.prices[s.left]} − {s._init.prices[s.right]} = {s.answer[s.left]}', say=hit1475),
+             step('for left in range(len(prices))', where=lambda s: s.left == len(s.answer) - 1, plan=2, tone='good', title=lambda s: f'Item {len(s.answer) - 1} pays {s.answer[-1]}',
+                  say=lambda s: f'No price follows the last {s.answer[-1]}, so there is nothing to check and it is paid in full.')],
       outro='The last item has nothing after it, so it keeps its price. The same later prices were walked over again for different items: a stack avoids that.')
 
 def view(s):
@@ -101,8 +104,9 @@ scene(820, 'brute', view=view, start='total=0',
                   title=lambda s: f'"{s._init.words[s._sub]}" ' + ('hides inside another' if host820(s._init.words, s._init.words[s._sub]) else 'needs its own space'),
                   calc=lambda s: 'adds 0' if host820(s._init.words, s._init.words[s._sub]) else f'{len(s._init.words[s._sub])} letters + 1 = {len(s._init.words[s._sub]) + 1}',
                   say=word820)],
+      routine={'for word in words': 'the per-word steps show all four checks; the code walks an unordered set, so they are drawn in input order'},
       facts=lambda s: [('length', sum(len(w) + 1 for k, w in enumerate(s._init.words) if (s._phase == 'end' or (s._sub is not None and k <= s._sub)) and not host820(s._init.words, w)), 'good')],
-      outro=lambda s: f'The shortest encoding has length {s._result}. Every word was compared with every other word, though only endings ever mattered.')
+      outro=lambda s: f'The shortest encoding has length {s._result}. Each word was checked against the other words, though only endings ever mattered.')
 
 def path820(s):
     chain_, c, by = [], s._call, {c.id: c for c in s._calls}
@@ -158,6 +162,9 @@ scene(820, 'fast', view=view, start='root={}',
              step('if not node', plan=2, tone='good', where=lambda s: bool(s._branch),
                   title=lambda s: f'Leaf "{path820(s)[::-1]}" costs {s.depth + 1}',
                   calc=lambda s: f'total: {total820(s) - s.depth - 1} + {s.depth} + 1 = {total820(s)}', say=leaf820)],
+      routine={'for word in words': 'the insert steps show each word going into the tree',
+               'for char in reversed(word)': 'letter-by-letter insertion of one word, described whole by its insert step',
+               'for child in node.values()': 'walking down the tree to the next leaf; every leaf has its own step'},
       facts=lambda s: [('total', total820(s) if s._call is not None and s._call.name == 'visit' and s._phase == 'step' else None, 'good')],
       outro=lambda s: f'The answer is {s._result}. Only leaves are counted, so every word hidden at the end of another costs nothing, with no word-to-word comparisons.')
 
@@ -176,26 +183,24 @@ def view(s):
     w = (l, r, tone) if l is not None else None
     return [array('Hours worked each day', h, window=w, ptr=[('start', None if end else l, 'info'), ('end', None if end else r, 'active')]),
             array('Day score: +1 if over 8 hours, else −1', ['+1' if x > 0 else '−1' for x in score1124(h)], window=w)]
+def improved1124(s): return s.best > (s._prev.best or 0)
 def brute1124(s):
     part = score1124(s._init.hours)[s.left:s.right + 1]
     a, b, n = part.count(1), part.count(-1), len(part)
-    if s.balance > 0 and s.best == n and (s.best > (s._prev.best or 0)):
-        if s.left == 0 and n == 1: return 'Day 0 alone has one tiring day and no other, so it is well-performing: length 1.'
-        if s.left == 0: return f'Tiring days outnumber the others, {a} to {b}. That makes days 0 to {s.right} well-performing, length {n}.'
-        return f'From day {s.left} to day {s.right} there are {a} tiring days against {b}, so the best grows to {n}.'
-    if s.left == 0: return f'Start 0 was stretched to the last day. The longest winning stretch from here has length {s.best}; the final total is {fmt(s.balance)}.'
-    days = len(s.hours) - s.left
-    if days <= s.best: return f'Only {days} days remain from day {s.left} on, so neither this start nor any later one can beat {s.best}.'
-    if s.left == 1: return f'Day 1 opens with a day of 8 hours or less. No stretch from it is longer than the best, {s.best}.'
-    return f'From day {s.left} the running total never turns positive in a longer stretch, so the best stays {s.best}.'
-def improved1124(s): return s.best > (s._prev.best or 0)
+    days = f'Day {s.left} alone' if n == 1 else f'Days {s.left} to {s.right}'
+    if s.left == 0 and n == 1: return 'Day 0 alone has one tiring day and no other, so it is well-performing: length 1.'
+    count = f'{a} tiring against {b} other' + ('' if b == 1 else 's')
+    if improved1124(s): return f'{days}: {count}. The total is above zero and this is longer than anything before: {n}.'
+    if s.balance > 0: return f'{days}: {count}, so it is good. Length {n} does not beat {s.best}.'
+    if s.left == 0 and n == 2: return f'{days}: {count}. The total is not above zero, so this stretch does not count.'
+    verdict = 'a draw is not enough' if a == b else f'{b - a} short of even'
+    return f'{days}: {count}, {verdict}.'
 scene(1124, 'brute', view=view, start='for left',
       plan=['Fix the first day', 'Extend the last day and keep a running total', 'Total above zero means well-performing'],
       intro='Score a tiring day (over 8 hours) as +1 and any other day as −1. A stretch is good when its total is above zero. Try every stretch.',
-      steps=[step('if balance>0:best=max', plan=lambda s: 2 if improved1124(s) else 1, tone=lambda s: 'good' if improved1124(s) else 'info',
-                  where=lambda s: improved1124(s) or (s.right == len(s.hours) - 1 and s.left <= 4),
-                  title=lambda s: f'Longer good stretch: {s.best}' if improved1124(s) else f'Start {s.left} finished',
-                  calc=lambda s: f'days {s.left} to {s.right}: total {fmt(s.balance)}', say=brute1124)],
+      steps=[step('if balance>0:best=max', plan=lambda s: 2 if s.balance > 0 else 1, tone=lambda s: 'good' if improved1124(s) else 'info' if s.balance > 0 else 'bad',
+                  title=lambda s: f'Longer good stretch: {s.best}' if improved1124(s) else (f'Day {s.left}: ' if s.left == s.right else f'Days {s.left}–{s.right}: ') + ('good, not longer' if s.balance > 0 else 'not good'),
+                  calc=lambda s: (f'day {s.left}' if s.left == s.right else f'days {s.left} to {s.right}') + f': total {fmt(s.balance)}', say=brute1124)],
       facts=lambda s: [('best length', s.best, 'good')],
       outro=lambda s: f'The longest well-performing stretch has {s._result} days. Each start re-added the same day scores again.')
 
@@ -216,7 +221,7 @@ def view(s):
                   mark={**({ref: 'alt'} if ref is not None else {}), **({i: 'active'} if i is not None else {})}),
             mapping('First day each total appeared (total → day)', {} if s._phase == 'start' else s.first, mark={s.balance - 1: 'alt'} if ref is not None else {}, side=False)]
 def pos1124(s):
-    if s.index == 0: return 'The total is above zero, so everything from day 0 to today is well-performing. Nothing can be longer than starting at day 0.'
+    if s.index == 0: return 'The total is above zero, so everything from day 0 to today is well-performing. No stretch ending today can be longer than this one.'
     return f'The total is positive, so the whole stretch from day 0 counts.'
 def rest1124(s):
     i, b, first = s.index, s.balance, s.first
@@ -261,7 +266,13 @@ def test264(s):
     if c == 2: return 'Divide out 2, 3 and 5 as often as they fit. If only 1 is left, the number is ugly.'
     if len(set(divs)) > 1: return f'{c} mixes factors ({" × ".join(map(str, divs))}), and nothing else remains. It counts.'
     return f'{c} is built from {divs[0]} alone, so it counts as ugly.'
-scene(264, 'brute', view=view, start='while count<n',
+def divide264(s):
+    x, parts = s.candidate, []
+    for p in (2, 3, 5):
+        while x % p == 0: parts.append(f'{x} ÷ {p} = {x // p}'); x //= p
+    if parts: return ('The divisions ' if len(parts) > 1 else 'The division ') + ', '.join(parts) + '.'
+    return f'2, 3 and 5 were each tried on {s.candidate}, and none divides it.'
+scene(264, 'brute', view=view, start='while count<n', gap=divide264,
       plan=['Take the next integer', 'Divide out every 2, 3 and 5', 'If 1 is left, count it'],
       intro=lambda s: f'An ugly number has no prime factors other than 2, 3 and 5. Test 1, 2, 3 and so on until {s._init.n} of them are found.',
       steps=[step('if remaining==1:count+=1', plan=2, tone=lambda s: 'good' if s.remaining == 1 else 'bad',
@@ -294,7 +305,9 @@ def pick264(s):
     if len(s.values) == 2: return 'Every later ugly number is 2, 3 or 5 times an earlier one. The smallest of those three products comes next, so ×2 moves on.'
     if len(win) > 1: return f'{v} is offered by both ×{win[0]} and ×{win[1]}. Move both pointers, otherwise {v} would be listed twice.'
     others = sorted(x for x in c if x != v)
-    return f'×{win[0]} offers {v}, smaller than {others[0]} and {others[1]}. Only that pointer moves on to the next ugly number.'
+    rest = f'both other offers ({others[0]})' if others[0] == others[1] else f'{others[0]} and {others[1]}'
+    tail = 'Only that pointer moves on to the next ugly number.' if len(s.values) < 7 else f'Just the ×{win[0]} pointer advances.'
+    return f'×{win[0]} offers {v}, smaller than {rest}. {tail}'
 scene(264, 'fast', view=view, start='while len(values)<n',
       plan=['Offer the next ×2, ×3 and ×5 products', 'Append the smallest', 'Advance every pointer that offered it'],
       intro='Do not test integers. Build ugly numbers from earlier ones: keep one pointer per prime, marking the earliest number not yet multiplied by it.',
@@ -473,18 +486,19 @@ def seen1673(s):
 def cmp1673(s):
     c, b = s.candidate, s.best
     if seen1673(s) == 1: return 'More competitive means smaller at the first place where two sequences differ. The first choice is the best by default.'
+    all_ = ' '.join(map(str, c))
     if c == b:
         old = s._prev.best; j = next(i for i in range(len(c)) if c[i] != old[i])
-        if c[0] < old[0]: return f'It opens with {c[0]} instead of {old[0]}. A smaller first element beats everything that follows.'
-        return f'Same start as before, then {c[j]} beats {old[j]} in place {j + 1}. Later elements do not matter.'
+        if j == 0: return f'It opens with {c[0]} instead of {old[0]}. A smaller first element beats everything that follows.'
+        return f'Same start as before, then {c[j]} beats {old[j]} in place {j + 1}, so {all_} takes over.'
     j = next(i for i in range(len(c)) if c[i] != b[i])
-    return f'Place {j + 1} decides: {c[j]} is larger than {b[j]}, so this choice loses at once.'
+    if j == 0: return f'{all_} opens with {c[0]}, above the {b[0]} of the best. Place 1 already loses.'
+    return f'After the shared {" ".join(map(str, c[:j]))}, place {j + 1} has {c[j]} against {b[j]}: larger, so {all_} loses.'
 def improved1673(s): return s.best == s.candidate
 scene(1673, 'brute', view=view, start='best=None',
       plan=['Choose a set of positions, keeping order', 'Compare with the best, left to right', 'Keep the smaller one'],
       intro=lambda s: f'Pick {s._init.k} numbers without reordering them, as small as possible from the left. The direct way tries every such choice.',
       steps=[step('if best is None or candidate<best', plan=lambda s: 2 if improved1673(s) else 1, tone=lambda s: 'good' if improved1673(s) else 'bad',
-                  where=lambda s: improved1673(s) or seen1673(s) <= 2,
                   title=lambda s: f'Choice {seen1673(s)}: ' + ('new best' if improved1673(s) else 'not better'),
                   calc=lambda s: ' '.join(map(str, s.candidate)) + ('' if improved1673(s) else '  loses to  ' + ' '.join(map(str, s.best))), say=cmp1673)],
       facts=lambda s: [('choices tried', seen1673(s) if s.candidate is not None and s._phase == 'step' else None)],
@@ -524,7 +538,6 @@ scene(1673, 'fast', view=view, start='for number in nums',
       outro=lambda s: f'The first {s._init.k} kept numbers are the answer. Each number entered the stack once and left at most once.')
 
 # ---------------------------------------------------------------- 2289 Steps to Make Array Non-decreasing
-example(2289, {'nums': [5, 3, 4, 4, 7, 3, 6, 11]}, 3)
 def history2289(nums):
     rows = [list(range(len(nums)))]
     while True:
@@ -540,9 +553,10 @@ def view(s):
     mark = {}
     if pick == 'mark':
         a = hist[r]; b = hist[r + 1] if r + 1 < len(hist) else a
-        for k, x in enumerate(a):
-            if x not in b: mark[r, x] = 'bad'; mark[r, a[k - 1]] = 'info'
-    if s._phase == 'end': mark = {(r, i): 'good' for i in hist[r]}
+        removed = [(a[k - 1], x) for k, x in enumerate(a) if x not in b]
+        mark.update({(r, left): 'info' for left, _ in removed})
+        mark.update({(r, value): 'bad' for _, value in removed})
+    if s._phase == 'end' or pick == 'final': mark = {(r, i): 'good' for i in hist[r]}
     return [grid('Array after each round (blank = already removed)', rows, mark=mark, rows_head=['start'] + [f'round {k}' for k in range(1, len(hist))])]
 def gone2289(s):
     nums, r = s._init.nums, s.rounds; h = history2289(nums)
@@ -563,6 +577,8 @@ scene(2289, 'brute', view=view, start='rounds=0',
       intro='Each round removes every number that is smaller than the one directly to its left. Count the rounds by simply performing them.',
       steps=[step('following=[', plan=0, tone='bad', where=lambda s: len(s.following) < len(s.work), expand=lambda s: ['mark'],
                   title=lambda s: f'Round {s.rounds + 1}: mark the losers', calc=lambda s: ', '.join(f'{a} > {b}' for a, b in gone2289(s)), say=mark2289),
+             step('if len(following)==len(work)', where=lambda s: len(s.following) == len(s.work), expand=lambda s: ['final'], plan=2, tone='good',
+                  title='A pass removes nothing', say=lambda s: f'In {", ".join(map(str, s.work))}, no number is smaller than its left neighbour. Stop: {s.rounds} rounds removed something.'),
              step('rounds+=1', plan=lambda s: 2 if s.rounds == len(history2289(s._init.nums)) - 1 else 1, tone='move', title=lambda s: f'Round {s.rounds} done', say=after2289)],
       facts=lambda s: [('rounds', s.rounds, 'good')],
       outro=lambda s: f'The answer is {s._result}. Every round rescanned the whole array, up to once per element in the worst case.')
@@ -628,6 +644,11 @@ def mountain2866(h, p):
 def best_peak2866(h): return max(range(len(h)), key=lambda p: sum(mountain2866(h, p)))
 def view(s):
     h = s._init.maxHeights; p = s.peak if s._phase == 'step' else None
+    if s._sub == 'walk':
+        i = s.index; m = mountain2866(h, p)
+        built = set(range(i, p + 1)) if i < p else set(range(0, i + 1))
+        return [bars('Height limits at first, then the towers each peak allows', [m[k] if k in built else h[k] for k in range(len(h))],
+                     mark={**{k: 'dim' for k in range(len(h)) if k not in built}, i: 'active'}, ptr=[('peak', p, 'info'), ('now', i, 'active')])]
     if s._phase == 'end': p = best_peak2866(h)
     towers = mountain2866(h, p) if p is not None else list(h)
     return [bars('Height limits at first, then the towers each peak allows', towers, mark={} if p is not None else {k: 'dim' for k in range(len(h))}, ptr=[('peak', p, 'good' if s._phase == 'end' else 'active')])]
@@ -639,10 +660,17 @@ def peak2866(s):
     cut = [i for i in range(len(h)) if m[i] < h[i]]
     if h[p] == 1: return f'A peak of height 1 forces every tower down to 1. The peak itself limits everything.'
     return f'Positions {", ".join(map(str, cut))} must be lowered to keep the slopes. The total does not beat {s.best}.'
+def walk2866(s):
+    h = s._init.maxHeights; i, p = s.index, s.peak; m = mountain2866(h, p)
+    near = m[i + 1] if i < p else m[i - 1]
+    if m[i] < h[i]: return f'Position {i} allows {h[i]}, but its neighbour toward the peak is only {near}. To keep the slope it is cut to {m[i]}.'
+    return f'Position {i} can use its full limit {h[i]}: that is no taller than the {near} beside it on the peak side.'
 scene(2866, 'brute', view=view, start='best=0',
       plan=['Choose the peak', 'Walk outwards, never rising', 'Keep the largest total'],
       intro='Heights must rise to one peak and then fall, within the limits. Try each position as the peak and build as tall as allowed.',
-      steps=[step('best=max(best,total)', plan=lambda s: 2 if s.total > (s._prev.best or 0) else 1, tone=lambda s: 'good' if s.total > (s._prev.best or 0) else 'info',
+      steps=[step('total+=limit', plan=1, tone='move', expand=lambda s: ['walk'], title=lambda s: f'Peak {s.peak}: position {s.index} gets {s.limit}',
+                  calc=lambda s: f'total so far: {s.total}', say=walk2866),
+             step('best=max(best,total)', plan=lambda s: 2 if s.total > (s._prev.best or 0) else 1, tone=lambda s: 'good' if s.total > (s._prev.best or 0) else 'info',
                   title=lambda s: f'Peak at position {s.peak}: total {s.total}', calc=lambda s: ' + '.join(map(str, mountain2866(s._init.maxHeights, s.peak))) + f' = {s.total}', say=peak2866)],
       facts=lambda s: [('height limits', ', '.join(map(str, s._init.maxHeights)), 'alt'), ('best total', s.best, 'good')],
       outro=lambda s: f'The answer is {s._result}. Each peak walked the whole array again.')
@@ -651,14 +679,14 @@ def second2866(s): return s._call is not None and s._call.id == 2
 def view(s):
     h = s._init.maxHeights; n = len(h)
     inside = s._call is not None and s._call.name == 'sums' and s._phase == 'step'
-    combine = s._sub is not None
+    combine = isinstance(s._sub, int); popping = s._sub == 'pop'
     lr = sums2866(h); rr = sums2866(h[::-1])[::-1]
     i = None; left_done = 0; right_from = n; both = []
     towers = [0] * n
     if inside:
-        j = len(s.answer) - 1
-        if second2866(s): i = n - 1 - j; left_done = n; right_from = i
-        else: i = j; left_done = j + 1
+        j = len(s.answer) - (0 if popping else 1)
+        if second2866(s): i = n - 1 - j; left_done = n; right_from = i + 1 if popping else i
+        else: i = j; left_done = j if popping else j + 1
         side = mountain2866(h, i)
         towers = [side[k] if (k >= i if second2866(s) else k <= i) else 0 for k in range(n)]
     elif combine:
@@ -679,8 +707,13 @@ def sums2866(v):
     return [sum(mountain2866(v[:i + 1], i)) for i in range(len(v))]
 def side2866(s):
     h = s._init.maxHeights; j = len(s.answer) - 1; x = s.height
-    prev = s._prev.stack if s._prev is not None and s._prev.stack is not None and s._prev._call.id == s._call.id else []
-    popped = [tuple(p) for p in prev if p[0] > x]
+    values = h[::-1] if second2866(s) else h
+    runs = []
+    for v in values[:j]:
+        width = 1
+        while runs and runs[-1][0] > v: width += runs.pop()[1]
+        runs.append((v, width))
+    popped = [p for p in runs if p[0] > x]
     where = 'Now the same from the right. ' if second2866(s) and j == 0 else ''
     if j == 0: return where + 'A single tower takes its full limit and forms a run of width 1.'
     if popped:
@@ -688,6 +721,10 @@ def side2866(s):
         if len(popped) == 1: return f'{x} is lower than the run {cut}, so it shrinks to {x}. Take its old total off and merge into one run of width {s.count}.'
         return f'{x} is lower than the runs {cut}. All of them shrink to {x} and merge into one run of width {s.count}.'
     return f'{x} is not lower than the run beside it, so nothing shrinks. Add {x} × 1 to the running total.'
+def beats2866(s):
+    h = s._init.maxHeights
+    totals = [a + b - c for a, b, c in zip(sums2866(h), sums2866(h[::-1])[::-1], h)]
+    return s._sub == 0 or totals[s._sub] > max(totals[:s._sub])
 def join2866(s):
     h = s._init.maxHeights; i = s._sub; l, r = sums2866(h)[i], sums2866(h[::-1])[::-1][i]
     total = l + r - h[i]
@@ -695,13 +732,18 @@ def join2866(s):
     if i == 0: return f'Join both sides at a peak. The peak tower appears in both totals, so subtract its {h[i]} once.'
     if total > max(prior): return f'Peak at {i} gives {total}, better than any earlier peak.'
     return f'Peak at {i} gives {total}; the best stays {max(prior)}.'
+def drop2866(s):
+    w = 'towers' if s.width > 1 else 'tower'
+    return f'{s.old} is taller than the new {s.height}, so take {s.old} × {s.width} = {s.old * s.width} off the total. Its {s.width} {w} will rejoin at height {s.height}.'
 scene(2866, 'fast', view=view, start='left=sums',
       plan=['Total for the rising side, left to right', 'The same from the right', 'Join both at each peak'],
       intro='Extending the peak one step right only lowers the earlier towers taller than it. Keep equal heights as runs on a stack and update the total.',
-      steps=[step('answer.append(total)', plan=lambda s: 1 if second2866(s) else 0, tone='info',
+      steps=[step('count+=width', plan=lambda s: 1 if second2866(s) else 0, tone='bad', expand=lambda s: ['pop'],
+                  title=lambda s: f'Pop the run {s.old} × {s.width}', calc=lambda s: f'total left: {s.total}', say=drop2866),
+             step('answer.append(total)', plan=lambda s: 1 if second2866(s) else 0, tone='info',
                   title=lambda s: f'{"Right" if second2866(s) else "Left"} total at position {len(s._init.maxHeights) - len(s.answer) if second2866(s) else len(s.answer) - 1}: {s.total}',
                   calc=lambda s: ' + '.join(f'{a}×{b}' for a, b in s.stack) + f' = {s.total}', say=side2866),
-             step('return max(', before=True, plan=2, expand=lambda s: range(len(s._init.maxHeights)), tone='good', title=lambda s: f'Peak at position {s._sub}',
+             step('return max(', before=True, plan=2, expand=lambda s: range(len(s._init.maxHeights)), tone=lambda s: 'good' if beats2866(s) else 'info', title=lambda s: f'Peak at position {s._sub}',
                   calc=lambda s: f'{sums2866(s._init.maxHeights)[s._sub]} + {sums2866(s._init.maxHeights[::-1])[::-1][s._sub]} − {s._init.maxHeights[s._sub]} = {sums2866(s._init.maxHeights)[s._sub] + sums2866(s._init.maxHeights[::-1])[::-1][s._sub] - s._init.maxHeights[s._sub]}', say=join2866)],
       outro=lambda s: f'The answer is {s._result}. Two stack passes and one join replace rebuilding the mountain for every peak.')
 
@@ -710,25 +752,39 @@ def bk732(s): return s._init.operations
 def done732(s): return len(s.answer or []) if s._phase != 'start' else 0
 def busiest732(bs):
     return max(sorted(p for p, _ in bs), key=lambda p: sum(a <= p < b for a, b in bs))
-def cal732(bs, new=None, label='Bookings so far (a booking ends just before its end time)'):
-    point = busiest732(bs) if bs else None
+def cal732(bs, new=None, label='Bookings so far (a booking ends just before its end time)', at=None):
+    point = at if at is not None else busiest732(bs) if bs else None
     items = [(a, b, 'active' if k == new else 'good' if a <= point < b else 'info', f'{a}–{b}') for k, (a, b) in enumerate(bs)]
     n = sum(a <= point < b for a, b in bs) if bs else 0
     return intervals(label, [('', items)], marker=(point, f'{n} at {point}') if bs else None)
 def view(s):
     n = done732(s); bs = bk732(s)[:n]
-    return [cal732(bs, new=n - 1 if s._phase == 'step' else None),
+    if s._sub and s._sub[0] == 'check':
+        n = len(s.booked); bs = bk732(s)[:n]
+        cal = cal732(bs, new=s._sub[1], at=s.point)
+    else: cal = cal732(bs, new=n - 1 if s._phase == 'step' else None)
+    return [cal,
             ops('Bookings in order, with the answer after each', [f'{a}–{b}' for a, b in bk732(s)], current=n - 1 if s._phase == 'step' else (len(bk732(s)) if s._phase == 'end' else None), results=list(s.answer or []) + [None] * (len(bk732(s)) - len(s.answer or [])) if s._phase != 'start' else None)]
+def index732(s):
+    sub = s._prev._sub
+    return ('check', sub[1] + 1 if sub and sub[0] == 'check' and len(s._prev.booked) == len(s.booked) else 0)
+def point732(s):
+    k = s._sub[1]; n = len(s.booked); names = ' and '.join(f'{a}–{b}' for a, b in s.booked if a <= s.point < b)
+    again = f' Time {s.point} is visited once more: {s.booked[k][0]}–{s.booked[k][1]} starts there too.' if s.point in [a for a, _ in s.booked[:k]] else ''
+    if n == 1: return f'Overlap can only rise where a booking starts, so only start times are checked. At {s.point} just {names} is running.'
+    return f'With {n} bookings, time {s.point} (start of {s.booked[k][0]}–{s.booked[k][1]}) lies inside {names}.' + again
 def check732(s):
     n = len(s.answer); a, b = bk732(s)[n - 1]; best = s.answer[-1]; old = s.answer[-2] if n > 1 else 0
-    if n == 1: return 'Overlap can only rise at a start time, so count the active bookings at every start. One booking gives 1.'
+    if n == 1: return 'The only start time has been checked, so the answer after one booking is 1.'
     if n == 2: return f'{a}–{b} touches no other booking, so the most that run at once is still 1.'
     if best > old: return f'{a}–{b} lands on top of the earlier bookings. At time {busiest732(bk732(s)[:n])}, {best} run at once.'
     return f'{a}–{b} adds overlap somewhere, but no moment exceeds {best}.'
 scene(732, 'brute', view=view, start='booked=[]',
       plan=['Add the booking', 'Count active bookings at every start time', 'Report the largest count'],
       intro='After each new booking, report the largest number of bookings running at the same moment. Direct method: count again at every start time.',
-      steps=[step('answer.append(best)', plan=2, tone=lambda s: 'good' if len(s.answer) == 1 or s.answer[-1] > s.answer[-2] else 'info',
+      steps=[step('best=max(best,active)', plan=1, tone='info', expand=lambda s: [index732(s)],
+                  title=lambda s: f'Time {s.point}: {s.active} active', calc=lambda s: f'most so far this round: {s.best}', say=point732),
+             step('answer.append(best)', plan=2, tone=lambda s: 'good' if len(s.answer) == 1 or s.answer[-1] > s.answer[-2] else 'info',
                   title=lambda s: f'After {bk732(s)[len(s.answer) - 1][0]}–{bk732(s)[len(s.answer) - 1][1]}: {s.answer[-1]}',
                   calc=lambda s: f'start times checked: {len(s.answer)}, each against all {len(s.answer)}', say=check732)],
       outro=lambda s: f'Answers: {", ".join(map(str, s._result))}. Each call compared every start with every booking, repeating nearly all earlier counting.')
@@ -738,19 +794,21 @@ def sweep732(s):
     for p in sorted(changes):
         a += changes[p]; rows.append((p, changes[p], a))
     return rows
+last732 = lambda s: s._sub == 'sweep' and s.point == max(s.changes)
 def view(s):
     swept = s._sub == 'sweep'
-    n = 0 if s._phase == 'start' else (len(s.answer) + (0 if swept or s._phase == 'end' else 1))
+    n = 0 if s._phase == 'start' else (len(s.answer) + (0 if s._phase == 'end' else 1))
     bs = bk732(s)[:n]
     rows = sweep732(s) if s._phase != 'start' else []
     top = max((r[2] for r in rows), default=0)
     mark = {}
-    if swept or s._phase == 'end': mark = {k: 'good' for k, r in enumerate(rows) if r[2] == top}
+    if swept and not last732(s): mark = {k: 'active' for k, r in enumerate(rows) if r[0] == s.point}
+    elif swept or s._phase == 'end': mark = {k: 'good' for k, r in enumerate(rows) if r[2] == top}
     elif rows: mark = {k: 'active' for k, r in enumerate(rows) if r[0] in (s.start, s.end)}
     done = swept or s._phase == 'end'
     cells = {(row, k): t for k, t in mark.items() for row in (0, 1)}
     return [cal732(bs, new=n - 1 if s._phase == 'step' else None),
-            grid('Boundary changes, in time order', [[f'+{c}' if c > 0 else c for _, c, _ in rows], [a if done else None for _, _, a in rows]] if rows else [],
+            grid('Boundary changes, in time order', [[f'+{c}' if c > 0 else c for _, c, _ in rows], [a if done and (not swept or p <= s.point) else None for p, _, a in rows]] if rows else [],
                  mark=cells, rows_head=['change', 'running'], cols_head=[p for p, _, _ in rows])]
 def mark732(s):
     a, b = s.start, s.end; k = len(s.answer)
@@ -758,18 +816,18 @@ def mark732(s):
     if s._prev.changes and a in s._prev.changes: return f'Time {a} already had a change, so the counts add together there. Then −1 at {b}.'
     return f'Record +1 at {a} and −1 at {b}. The earlier boundaries stay as they are.'
 def total732(s):
-    rows = sweep732(s); best = s.answer[-1]; p = next(r[0] for r in rows if r[2] == best)
-    if len(s.answer) == 1: return 'Walk the boundaries in time order, adding each change to a running count. Its highest value is the answer.'
-    if len(s.answer) == 2: return 'The count falls back to 0 between the two bookings, so it never passes 1.'
-    if best > s.answer[-2]: return f'The running count now climbs to {best} at time {p}: a new maximum.'
-    return f'The highest running count is still {best}, first reached at time {p}.'
+    k = len(s.answer) + 1; c = s.changes[s.point]; now = s.active
+    body = f'Sweep {k}, time {s.point}: {"+" if c >= 0 else "−"}{abs(c)} takes the count from {now - c} to {now}.'
+    if last732(s): return body + f' That was the last boundary, so the answer is {s.best}.'
+    if k == 1 and s.point == min(s.changes): return 'Walk the boundaries in time order, adding each change to a running count. Its highest value is the answer.'
+    return body
 scene(732, 'fast', view=view, start='answer=[]',
       plan=['Mark +1 at the start and −1 at the end', 'Walk the boundaries in time order', 'The highest running count is the answer'],
       intro='The number of active bookings only changes where one starts or ends. Store those changes and add them up from left to right.',
       steps=[step('changes[end]-=1', plan=0, tone='move', expand=lambda s: ['mark'], title=lambda s: f'Book {s.start}–{s.end}', calc=lambda s: f'+1 at {s.start}, −1 at {s.end}', say=mark732),
-             step('answer.append(best)', plan=2, expand=lambda s: ['sweep'], tone=lambda s: 'good' if len(s.answer) == 1 or s.answer[-1] > s.answer[-2] else 'info',
-                  title=lambda s: f'Sweep: answer {s.answer[-1]}', calc=lambda s: ' → '.join(str(r[2]) for r in sweep732(s)), say=total732)],
-      facts=lambda s: [('answers so far', ', '.join(map(str, s.answer)) if s.answer and s._phase != 'end' else None, 'good')],
+             step('best=max(best,active)', plan=lambda s: 2 if last732(s) else 1, expand=lambda s: ['sweep'], tone=lambda s: 'good' if last732(s) else 'info',
+                  title=lambda s: f'Sweep done: answer {s.best}' if last732(s) else f'At {s.point}: {s.active} running', calc=lambda s: f'highest so far: {s.best}', say=total732)],
+      facts=lambda s: [('answers so far', ', '.join(map(str, list(s.answer or []) + ([s.best] if last732(s) else []))) or None, 'good')] if s._phase == 'step' else [],
       outro=lambda s: f'Answers: {", ".join(map(str, s._result))}. One walk over the boundaries per booking replaces comparing every pair.')
 
 # ---------------------------------------------------------------- 330 Patching Array
@@ -788,7 +846,7 @@ def view(s):
     patching = step_ and s.missing is not None
     used = None if patching or not step_ else nums.index(s.number)
     return [array('Numbers given', nums, mark={used: 'active'} if used is not None else {}),
-            sums330(s, have, new330(s) if step_ else [])]
+            sums330(s, have, new330(s) if step_ else [], gap=s.missing if patching else None)]
 def add330(s):
     x, got = s.number, new330(s)
     if len(got) == 1 and s.number == s._init.nums[0]: return f'With only {x}, the only total is {x}. Each new number can be added on top of every total already possible.'
@@ -797,10 +855,26 @@ def patch330(s):
     m, got = s.missing, new330(s)
     if s.patches == 1: return f'{m} is the smallest total that cannot be made. Only a number of {m} or less can help make it, and {m} itself reaches furthest.'
     return f'The next hole is {m}. Adding {m} fills it and every other total up to {s._init.n}.'
+def parts330(s, m):
+    from itertools import combinations
+    pool = list(s._init.nums); made = {0}
+    for x in pool: made |= {v + x for v in made}
+    for x in range(1, m):
+        if x not in made: pool.append(x); made |= {v + x for v in made}
+    for size in range(1, len(pool) + 1):
+        for group in combinations(pool, size):
+            if sum(group) == m: return list(group)
+def have330(s):
+    g = parts330(s, s.missing)
+    if len(g) == 1: return f'{s.missing} is itself one of the numbers in hand.'
+    how = ' + '.join(map(str, g))
+    if s.missing == 3: return f'3 is already possible as {how}, so no patch is needed.'
+    return f'{how} = {s.missing}, so this total is already there.'
 scene(330, 'brute', view=view, start='for number in nums',
       plan=['Record every total the numbers can make', 'Find the smallest total still missing', 'Add that number and update the totals'],
       intro=lambda s: f'Every total from 1 to {s._init.n} must be a sum of some of the numbers. Direct method: keep the full set of totals that can be made.',
       steps=[step('reachable.update(value+number', plan=0, tone='info', title=lambda s: f'Use the given {s.number}', calc=lambda s: 'new totals: ' + ', '.join(map(str, new330(s))), say=add330),
+             step('if missing not in reachable', where=lambda s: not s._branch, plan=1, tone='good', title=lambda s: f'Total {s.missing} is covered', say=have330),
              step('reachable.update(value+missing', plan=2, tone='move', title=lambda s: f'Patch with {s.missing}', calc=lambda s: f'{len(new330(s))} new totals', say=patch330)],
       facts=lambda s: [('patches', s.patches, 'alt')],
       outro=lambda s: f'{s._result} patches. The set of totals can grow as large as the target itself, although only its first hole ever mattered.')
@@ -1037,7 +1111,7 @@ def view(s):
 def put745(s):
     w, i = s.word, s.index
     hits = [f'{a}…{b}' for a, b in s._init.queries if w.startswith(a) and w.endswith(b)]
-    if i == 0: return f'Pair every start of "{w}" with every ending, including empty ones, and store position {i} for each. Here that covers {" and ".join(hits)}.'
+    if i == 0: return f'Pair every start of "{w}" with every ending, even empty ones, storing position {i}. This covers {" and ".join(hits)}.'
     if w in s._init.words[:i]: return f'"{w}" appeared before. Writing the same pairs again replaces the old position with {i}, so the latest wins by itself.'
     if hits: return f'"{w}" fits {" and ".join(hits)}, so that entry now holds {i}.'
     return f'"{w}" stores its own pairs. None of them matches a question asked here.'
@@ -1045,7 +1119,10 @@ def ask745(s):
     a, b = s.prefix, s.suffix; r = s.answer[-1]
     if r < 0: return f'No word ever stored the pair {a}…{b}, so one failed lookup gives −1.'
     return f'Look up {a}…{b} directly: the stored position is {r}. No word is read again.'
-scene(745, 'fast', view=view, start='for index,word',
+def pairs745(s):
+    n = len(s.word) + 1
+    return f'All {n * n} start and ending pairs of "{s.word}".'
+scene(745, 'fast', view=view, start='for index,word', gap=pairs745,
       plan=['Store every start and ending pair of each word', 'Later words overwrite earlier ones', 'Answer each question with one lookup'],
       intro='Questions repeat, words do not change. So do the matching once in advance: map every (start, ending) pair to the latest word that has it.',
       steps=[step('lookup[(word[:p]', where=lambda s: s.p == len(s.word) and s['s'] == len(s.word), plan=lambda s: 1 if s.word in s._init.words[:s.index] else 0, tone='move',
@@ -1112,9 +1189,14 @@ def after715(s):
     near = [p for p in iv if p[0] <= l][-1]
     if s.answer[-1]: return f'Only one stored range can contain {l}–{r}: the last one starting at or before {l}. {near[0]}–{near[1]} reaches {near[1]}, so yes.'
     return f'The last range starting at or before {l} is {near[0]}–{near[1]}. It stops at {near[1]}, short of {r}, and later ranges start too late.'
+def gap715(s):
+    spans = ', '.join(f'{v["a"]}–{v["b"]}' for _, v in s._gap)
+    if s.action == 'removeRange': return f'Compare the removal with stored {spans}. The diagram shows the pieces retained after the cut.'
+    return f'Compare against stored {spans}. It ends before the added range begins, so keep it separate.'
 scene(715, 'fast', view=view, start='for action',
       plan=['Keep sorted ranges that never overlap', 'Add: merge every range that touches', 'Remove: keep the parts outside', 'Query: check one range found by search'],
       intro='Only the ends of covered stretches matter. Keep them as sorted ranges, merging on add and trimming on remove.',
+      gap=gap715,
       steps=[step('left,right=min(left,a)', plan=1, tone='move', expand=lambda s: ['mid'], title=lambda s: f'Absorb {s.a}–{s.b}', calc=lambda s: f'new range {s.left}–{s.right}', say=absorb715),
              step('answer.append', plan=lambda s: {'addRange': 1, 'removeRange': 2, 'queryRange': 3}[s._init.operations[len(s.answer) - 1][0]] if len(s.answer) > 1 else 0,
                   tone=lambda s: 'bad' if s.answer[-1] is False else 'good',
@@ -1126,11 +1208,14 @@ scene(715, 'fast', view=view, start='for action',
 def view(s):
     h = s._init.heights; n = len(h); step_ = s._phase == 'step'
     l, r = (s.left, s.right) if step_ else (None, None)
+    if l == n - 1: r = None
     mark = {}
     if l is not None:
         mark = {k: 'dim' for k in range(l)}
-        mark.update({k: 'info' for k in range(l + 1, r)})
-        mark.update({l: 'active', r: 'good' if sees1944(h, l, r) else 'bad'})
+        if r is not None:
+            mark.update({k: 'info' for k in range(l + 1, r)})
+            mark[r] = 'good' if sees1944(h, l, r) else 'bad'
+        mark[l] = 'active'
     shown = [s.answer[k] if s._phase == 'end' or (l is not None and k <= l) else '' for k in range(n)]
     return [bars('Heights (each person looks to the right)', h, ptr=[('looker', l, 'active'), ('check', r, 'info')], mark=mark),
             array('People each one can see', shown, mark={l: 'active'} if l is not None else {})]
@@ -1146,7 +1231,9 @@ scene(1944, 'brute', view=view, start='for left,height',
       intro='A person sees another when everyone between them is shorter than both. Direct method: from each person, walk right and remember the tallest passed.',
       steps=[step('if highest>height', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if sees1944(s._init.heights, s.left, s.right) else 'bad',
                   title=lambda s: f'{s.height} ' + ('sees ' if sees1944(s._init.heights, s.left, s.right) else 'cannot see ') + str(s._init.heights[s.right]),
-                  calc=lambda s: f'{s.height} has now seen {s.answer[s.left]}', say=brute1944)],
+                  calc=lambda s: f'{s.height} has now seen {s.answer[s.left]}', say=brute1944),
+             step('highest=0', where=lambda s: s.left == len(s.answer) - 1, plan=0, tone='info', title=lambda s: f'{s._init.heights[-1]} sees nobody',
+                  say=lambda s: f'The last person, {s._init.heights[-1]}, has no one to the right, so the count stays 0.')],
       outro='The counts are complete. Each looker walked past the same short people again, although they can never matter to anyone further left.')
 
 def view(s):
@@ -1230,7 +1317,9 @@ def push2281(s):
     if r == 0: return 'Its groups cannot be listed yet: that needs the first weaker wizard to its right. So let position 0 wait.'
     if len(s.stack) == 1: return f'Everything waiting has been settled. Position {r} now waits alone for something weaker.'
     return f'{h[r]} is stronger than the {h[s.stack[-2]]} below it, so nothing is settled yet. It waits for something weaker.'
-scene(2281, 'fast', view=view, start='for right',
+def totals2281(s):
+    return f'The running totals {", ".join(map(str, s.prefix))} were filled from the strengths, then their running totals {", ".join(map(str, s.double))}.'
+scene(2281, 'fast', view=view, start='for right', gap=totals2281,
       plan=['Let each wizard wait for a weaker one', 'Then count the groups where it is weakest', 'Add their sums at once, times its strength'],
       intro='Turn it around: for each wizard, add up all groups in which it is the weakest. Totals of running totals give that sum without listing the groups.',
       steps=[step('total=(total+strength[index]*ranges)', plan=2, tone='good', expand=lambda s: ['pop'],
@@ -1317,7 +1406,7 @@ def view(s):
     a = s._init.nums; n = len(a); step_ = s._phase == 'step'
     i = s.index if step_ else None; p = s.previous if step_ else None
     dp = list(s.dp or a)
-    shown = [dp[k] if s._phase == 'end' or (i is not None and k <= i) else '' for k in range(n)]
+    shown = [dp[k] if s._phase == 'end' or (i is not None and (k < i or k == i and s._sub != 'expire')) else '' for k in range(n)]
     mark = {} if i is None else {i: 'active', p: 'info'}
     return [array('Numbers', a, ptr=[('here', i, 'active'), ('from', p, 'info')], mark=mark),
             array('Best sum of a choice ending at each position', shown, mark={dp.index(max(dp)): 'good'} if s._phase == 'end' else mark, arcs=[(p, i, 'info')] if p is not None else [])]
@@ -1329,6 +1418,7 @@ def brute1425(s):
     if cand == x: return f'Position {p} is worth {dp[p]}, so adding it changes nothing: {fmt(x)} stays.'
     return f'Position {p} is within {s._init.k} steps. Adding its best, {dp[p]}, gives {cand}.'
 scene(1425, 'brute', view=view, start='for index,number',
+      gap=lambda s: f'Position 0 has no earlier position, so its best sum stays {fmt(s._init.nums[0])}.',
       plan=['Take a position as the last one chosen', 'Try every earlier position within reach', 'Keep the best sum'],
       intro=lambda s: f'Choose numbers in order, with at most {s._init.k} steps between neighbours. For each last choice, try every possible previous one.',
       steps=[step('dp[index]=max', plan=lambda s: 2 if s.dp[s.index] == s.number + s.dp[s.previous] else 1, tone='info',
@@ -1346,23 +1436,28 @@ def view(s):
             array('Best sum of a choice ending at each position', shown, mark={dp.index(max(dp)): 'good'} if s._phase == 'end' else mark),
             queue('Positions worth coming from (best at the front)', q if s._phase != 'start' else [], show=lambda k: f'{k}: {dp[k]}')]
 def best1425(s):
-    i, k = s.index, s._init.k; q = list(s.queue); old = list(s._prev.queue or [])
-    gone = [x for x in old if x < i - k]
-    if i == 0: return 'Nothing comes before the first number, so its best sum is the number itself.'
-    if gone: return f'Position {gone[0]} is now more than {k} steps back, so it leaves the front. The new front, position {q[0]}, is the best allowed.'
-    return f'The front of the queue holds the best sum still in reach, {s.dp[q[0]]} at position {q[0]}. No other candidate needs checking.'
+    if s.index == 0: return 'Nothing comes before the first number, so its best sum is the number itself.'
+    if not s.queue: return 'No positive earlier sum is in reach, so start a new subsequence here.'
+    front = s.queue[0]
+    return f'Position {front} is at the front with the best sum still in reach, {s.dp[front]}. Add the current number to it.'
 def add1425(s):
     i = s.index; q = list(s.queue); d = s.dp[i]
     if not s._branch: return f'A sum of {d} helps nobody: starting fresh is just as good. Do not queue position {i}.'
-    beaten = [x for x in s._prev.queue if x not in q]
-    if beaten: return f'{d} is at least {s.dp[beaten[0]]} and position {i} stays in reach longer, so the older ones can never win again. Remove them.'
     if len(q) == 1: return f'Position {i} is the only candidate for the numbers ahead.'
     return f'{d} is smaller than the sum in front, but it lasts longer. Keep it behind as a backup.'
 scene(1425, 'fast', view=view, start='for index,number',
       plan=['Drop candidates that are out of reach', 'Extend the best remaining one', 'Queue this sum, removing weaker ones'],
       intro='Only the largest recent best sum matters. A queue ordered by value keeps it at the front, so no looking back is needed.',
-      steps=[step('dp[index]=number', plan=lambda s: 0 if any(x < s.index - s._init.k for x in (s._prev.queue or [])) else 1, tone='info', title=lambda s: f'Best sum ending at {s.index}: {s.dp[s.index]}',
+      steps=[step('while queue and queue[0]<index-k', plan=0, tone='bad', expand=lambda s: ['expire'],
+                  where=lambda s: list(s.queue) != list(s._prev.queue or []),
+                  title=lambda s: f'Position {s._prev.queue[0]} is out of reach',
+                  say=lambda s: f'It is more than {s._init.k} positions behind {s.index}, so remove it from the front.'),
+             step('dp[index]=number', plan=1, tone='info', title=lambda s: f'Best sum ending at {s.index}: {s.dp[s.index]}',
                   calc=lambda s: f'{fmt(s.number)} + {max(0, s.dp[s.queue[0]] if s.queue else 0)} = {fmt(s.dp[s.index])}', say=best1425),
+             step('while queue and dp[queue[-1]]<=dp[index]', plan=2, tone='bad',
+                  where=lambda s: list(s.queue) != list(s._prev.queue or []),
+                  title=lambda s: f'Drop the weaker candidate at {s._prev.queue[-1]}',
+                  say=lambda s: f'The new sum {s.dp[s.index]} is at least {s.dp[s._prev.queue[-1]]} and stays in reach longer, so remove the older candidate from the back.'),
              step('if dp[index]>0', plan=2, tone=lambda s: 'good' if s._branch else 'bad', title=lambda s: f'Queue position {s.index}' if s._branch else f'Skip position {s.index}', say=add1425)],
       outro=lambda s: f'The answer is {s._result}. Each position entered and left the queue at most once.')
 
@@ -1373,7 +1468,8 @@ def view(s):
     l, r = (s.left, s.right) if step_ else (None, None)
     mark = {}; out = [''] * n
     if s._phase == 'end': out = list(s._result)
-    if l is not None:
+    if l == n - 1: r = None; mark = {l: 'active'}; out = list(s.answer)
+    elif l is not None:
         got = found2454(a, l, r)
         mark = {l: 'active', r: 'bad'}
         for j, k in enumerate(got[:2]): mark[k] = 'good' if j else 'info'
@@ -1393,7 +1489,9 @@ scene(2454, 'brute', view=view, start='for left,value',
       intro='For each number we want the second later number that is strictly greater. Direct method: scan right and count to two.',
       steps=[step('if nums[right]>value', plan=lambda s: 2 if len(found2454(s.nums, s.left, s.right)) == 2 else 1,
                   tone=lambda s: 'good' if s.right in found2454(s.nums, s.left, s.right) else 'bad',
-                  title=lambda s: f'Is {s.nums[s.right]} greater than {s.value}?', say=brute2454)],
+                  title=lambda s: f'Is {s.nums[s.right]} greater than {s.value}?', say=brute2454),
+             step('count=0', where=lambda s: s.left == len(s.answer) - 1, plan=0, tone='info', title=lambda s: f'{s.nums[-1]} is last',
+                  say=lambda s: f'Nothing follows the last {s.nums[-1]}, so there is nothing to scan and its answer stays −1.')],
       outro='All answers are found, but numbers without two larger ones force a scan to the very end.')
 
 def view(s):
@@ -1418,7 +1516,10 @@ def wait2454(s):
     if s.index == 0: return f'{s.value} has seen nothing greater yet, so it waits on the first stack.'
     if len(s.first) > 1: return f'{s.value} is not greater than the {s.nums[s.first[-2]]} on top, so it simply waits above it.'
     return f'No one else is waiting for a first greater number. {s.value} starts waiting.'
-scene(2454, 'fast', view=view, start='for index,value',
+def lift2454(s):
+    moved = [s.nums[k] for k in s.transfer]
+    return f'{" and then ".join(map(str, moved))} came off the first stack one at a time, since {s.value} beats each.'
+scene(2454, 'fast', view=view, start='for index,value', gap=lift2454,
       plan=['Answer those waiting for a second one', 'Move those meeting their first one', 'The new number starts waiting'],
       intro='A number is waiting for its first greater value, or for its second. Keep one stack for each, smallest on top.',
       steps=[step('answer[second.pop()]=value', plan=0, tone='good', title=lambda s: f'{s.value} answers position {s._prev.second[-1]}', say=solve2454),

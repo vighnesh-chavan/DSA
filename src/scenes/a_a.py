@@ -133,6 +133,7 @@ scene(42, 'brute', view=view, start='for index',
       steps=[step('total_water += water', plan=2, tone=lambda s: 'good' if s.water else 'info', calc=lambda s: f'min({s.left_max}, {s.right_max}) − {s.height[s.index]} = {s.water}',
                   title=lambda s: f'Position {s.index} holds {s.water}' if s.water else f'Position {s.index} stays dry',
                   say=why42b)],
+      gap=lambda s: f'To find these two, positions 0 to {s.index} and {s.index} to {len(s.height) - 1} were each scanned one wall at a time.',
       facts=water_facts, outro=lambda s: f'{s._result} units in total. Both side searches were repeated from scratch at every position, which is what the two-pointer version avoids.')
 def view(s):
     h, n = s.height, len(s.height); l, r = s.left, s.right; lv = levels(h)
@@ -190,21 +191,23 @@ seen_calc424 = lambda s: f'{size424(s)} − {s.max_frequency} (highest count see
 def need_of424(text): return len(text) - max(text.count(c) for c in set(text))
 def first_break424(s): return s.right > s.left and need_of424(s.s[s.left:s.right]) <= s.k
 def pass424(s):
-    part, size, n = s.s[s.left:s.right + 1], s.right - s.left + 1, need(s)
-    if s.left > 0: return f'Start {s.left} reaches the end still within the limit, but {size} is shorter than {s.max_length}.'
+    part, size, n, m = s.s[s.left:s.right + 1], s.right - s.left + 1, need(s), s.max_length
+    if not up424(s): return f'"{part}" is within the limit at length {size}, ' + (f'which only ties the best of {m}.' if size == m else f'shorter than the best of {m}.')
     if size == 1: return f'One letter needs no changes. A window works when it needs at most {s.k} replacement.'
     if not n: return f'"{part}" is already one letter, so length {size} is reachable for free.'
     return f'{n} replacement turns "{part}" into all one letter, so length {size} is reachable.'
 def fail424(s):
     part, n = s.s[s.left:s.right + 1], need(s)
-    if s.left == 0: return f'Needing {n} changes is over the limit of {s.k}. A longer window never needs fewer, so this start is done. This way still tests the rest.'
-    return f'Start {s.left} first breaks at "{part}", which needs {n}. It did not get past the best of {s.max_length}.'
+    if not first_break424(s): return f'"{part}" needs {n}. A longer window never needs fewer, so start {s.left} stays over the limit.'
+    if s.left == 0: return f'Needing {n} changes is over the limit of {s.k}. A longer window never needs fewer, though this way still tries every end.'
+    return f'Start {s.left} first breaks at "{part}", which needs {n}. The best so far is {s.max_length}.'
+up424 = lambda s: s.max_length > (s._prev.max_length or 0)
 scene(424, 'brute', view=view, start='for left',
       plan=['Fix where the window starts', 'Extend it one letter at a time', 'Keep it if few enough letters need replacing'],
       intro=lambda s: f'A window can become all one letter by replacing everything except its most common letter. Test every window against the limit of {s.k}.',
-      steps=[step('if right - left + 1 - max_frequency <= k', plan=2, tone='bad', calc=fit_calc, where=lambda s: not s._branch and first_break424(s),
+      steps=[step('if right - left + 1 - max_frequency <= k', plan=2, tone='bad', calc=fit_calc, where=lambda s: not s._branch,
                   title=lambda s: f'"{s.s[s.left:s.right + 1]}" needs too many', say=fail424),
-             step('max_length = max', plan=2, tone='good', calc=fit_calc, where=lambda s: s.left == 0 or s.right == len(s.s) - 1,
+             step('max_length = max', plan=2, tone=lambda s: 'good' if up424(s) else 'info', calc=fit_calc,
                   title=lambda s: f'"{s.s[s.left:s.right + 1]}" from position {s.left} works', say=pass424)],
       facts=win_facts, outro=lambda s: f'The longest window that fits is {s._result}. Counting restarted for every start position.')
 def grow_say424(s):
@@ -314,16 +317,18 @@ def view(s):
     live = s.index is not None and s._phase != 'end' and not comparing
     return [array('sentence', list(s.s), ptr=[('now', s.index, 'active')] if live else []),
             chips('letters kept, in order', s.cleaned or [], mark=m, empty='none yet')]
-def word125(s):
-    i = s.index
-    while i and s.s[i - 1].isalnum(): i -= 1
-    return s.s[i:s.index + 1]
+def skipped125(s):
+    i, c = s.index, s.char
+    if c == ' ' and c not in s.s[:i]: return 'A space is not a letter or digit, so it never enters the clean list.'
+    if c != ' ' and all(x.isalnum() or x == ' ' for x in s.s[:i]): return 'Punctuation is dropped too. Only letters and digits decide the answer.'
+    name = ch(c)
+    return f'{name[0].upper() + name[1:]} at position {i} is not a letter or digit, so the clean list stays as it is.'
 def keep125(s):
-    w, n = word125(s), len(s.cleaned)
-    if n == len(w): return f'Copy only letters and digits, in lowercase. "{w}" goes in as "{w.lower()}", so case never matters.'
-    if n == sum(x.isalnum() for x in s.s): return f'"{w}" goes in too, its capital lowered. All {n} letters are in, with spaces and marks gone.'
-    if len(w) == 1: return f'"{w}" joins. The quote marks around it are left out.'
-    return f'"{w}" follows directly: the clean list does not remember where the gaps were.'
+    i, c, n = s.index, s.char, len(s.cleaned)
+    if n == 1: return f'Letters and digits are copied in lowercase, so case never matters. "{c}" goes in as "{c.lower()}".'
+    if n == sum(x.isalnum() for x in s.s): return f'"{c}" is the last one. All {n} letters are in, with spaces and marks gone.'
+    if not s.s[i - 1].isalnum(): return f'"{c}" follows directly after "{s.cleaned[-2]}": the clean list does not remember what sat between them.'
+    return f'"{c}" at position {i} is a letter, so it is added as "{c.lower()}".'
 def pair125(s):
     i, n = s._sub, len(s.cleaned); j = n - 1 - i
     a, b = s.cleaned[i], s.cleaned[j]
@@ -334,10 +339,9 @@ def pair125(s):
 scene(125, 'brute', view=view, start='cleaned = []',
       plan=['Skip anything that is not a letter or digit', 'Keep each letter in lowercase, in order', 'Compare mirror-image pairs'],
       intro='A palindrome reads the same forwards and backwards. The direct way: build a clean list of letters, then compare it with its reverse.',
-      steps=[step('if char.isalnum()', where=lambda s: not s.char.isalnum() and s.char not in s.s[:s.index], plan=0, tone='move', title=lambda s: f'Skip {ch(s.char)}',
-                  say=lambda s: 'A space is not a letter or digit, so it never enters the clean list. Later spaces are dropped the same way.' if s.char == ' ' else
-                      'Punctuation is dropped too, here and every later time. Only letters and digits decide the answer.'),
-             step('cleaned.append(char.lower())', plan=1, tone='good', where=lambda s: s.index == len(s.s) - 1 or not s.s[s.index + 1].isalnum(), title=lambda s: f'Keep "{word125(s).lower()}"',
+      steps=[step('if char.isalnum()', where=lambda s: not s.char.isalnum(), plan=0, tone='move', title=lambda s: f'Skip {ch(s.char)}',
+                  say=skipped125),
+             step('cleaned.append(char.lower())', plan=1, tone='good', title=lambda s: f'Keep "{s.char.lower()}"',
                   calc=lambda s: f'kept so far: {"".join(s.cleaned)}',
                   say=keep125),
              step('return cleaned == cleaned[::-1]', before=True, plan=2, expand=lambda s: range(len(s.cleaned) // 2),
@@ -390,12 +394,15 @@ beats_best = lambda s: s.profit > (s._prev.max_profit or 0)
 gain121 = lambda v: f'profit {v}' if v >= 0 else f'loses {-v}'
 def done121(s): return s.sell == len(s.prices) - 1
 def brute121(s):
-    paid = s.prices[s.buy]; before = s._prev.max_profit or 0
+    paid, price = s.prices[s.buy], s.prices[s.sell]; before = s._prev.max_profit or 0
     gains = [p - paid for p in s.prices[s.buy + 1:]]
-    if not done121(s):
+    if beats_best(s):
         return f'The first trade that makes money: {s.profit} is the new best.' if not before else f'{s.profit} beats {before}, so it becomes the new best.'
-    if max(gains) <= 0: return f'No later price rises above {paid}, so buying on this day can never make money.'
-    return f'Buying at {paid}, the later days give {", ".join(map(fmt, gains))}. The best stays {s.max_profit}.'
+    if done121(s):
+        if max(gains) <= 0: return f'No later price rises above {paid}, so buying on this day can never make money.'
+        return f'Buying at {paid}, the later days give {", ".join(map(fmt, gains))}. The best stays {s.max_profit}.'
+    if s.profit < 0: return f'Paying {paid} and selling at {price} would lose money, so the record of {s.max_profit} is untouched.'
+    return f'A gain of {s.profit} from buying at {paid} does not beat {s.max_profit}.'
 def fast121(s):
     before = s._prev.max_profit or 0
     if s.index == 0: return 'On the first day there is nothing earlier to buy from, so nothing can be earned yet.'
@@ -407,10 +414,11 @@ def fast121(s):
 scene(121, 'brute', view=view, start='for buy',
       plan=['Pick a day to buy', 'Measure selling on every later day', 'Keep the best profit'],
       intro='You may buy on one day and sell on a later day. The direct way: try every buy day with every later sell day, and keep the best profit.',
-      steps=[step('max_profit = max(max_profit, profit)', where=lambda s: beats_best(s) or done121(s), plan=lambda s: 2 if beats_best(s) else 1, tone=lambda s: 'good' if beats_best(s) else 'info',
+      steps=[step('max_profit = max(max_profit, profit)', plan=lambda s: 2 if beats_best(s) else 1, tone=lambda s: 'good' if beats_best(s) else 'info',
                   title=lambda s: f'Every sale after buying at {s.prices[s.buy]} is checked' if done121(s) and not beats_best(s) else f'Buy at {s.prices[s.buy]}, sell at {s.prices[s.sell]}: {gain121(s.profit)}',
                   calc=lambda s: f'{fmt(s.prices[s.sell])} − {fmt(s.prices[s.buy])} = {fmt(s.profit)}',
                   say=brute121)],
+      gap=lambda s: 'Buying on the last day leaves no later day to sell on, so there is no trade to measure.',
       facts=lambda s: [('best so far', s.max_profit, 'good')],
       outro=lambda s: f'The best profit is {s._result}. Every buy day was still tried against every later day, even days too expensive to ever pay off.')
 
@@ -496,6 +504,7 @@ scene(49, 'fast', view=view, start='groups = {}',
                   tone=lambda s: 'info' if s.key in (s._prev.groups or {}) else 'good',
                   title=lambda s: f'"{s.word}" joins the "{sig(s.key)}" group' if s.key in (s._prev.groups or {}) else f'New group for "{sig(s.key)}"',
                   say=add49)],
+      gap=lambda s: f'The letters of "{s.word}" were counted one at a time. The key shows the finished counts.',
       facts=lambda s: [('groups so far', len(s.groups or {}), 'info')],
       outro=lambda s: f'{len(s._result)} groups from one pass. Each word cost one count of its letters and one dictionary step, not a comparison with every other word.')
 
@@ -531,6 +540,7 @@ scene(238, 'brute', view=view, start='answer = []',
                   say=mul238),
              step('answer.append(product)', plan=2, tone='good', title=lambda s: f'Position {s.index} gets {fmt(s.product)}',
                   say=lambda s: f'{", ".join(fmt(x) for k, x in enumerate(s.nums) if k != s.index)} multiply to {fmt(s.product)}. The {fmt(s.nums[s.index])} sitting here played no part.')],
+      gap=lambda s: f'Position {s.index} itself is the one left out, so its {fmt(s.nums[s.index])} is not multiplied in.',
       facts=lambda s: [('product so far', s.product, 'info')] if s._phase != 'end' else [],
       outro=lambda s: f'The answer is {fmt(s._result)}. Each position multiplied all the other values again, so the work grows with n × n.')
 
@@ -611,12 +621,14 @@ def end128(s):
 scene(128, 'brute', view=view, start='for index',
       plan=['Start a run at each number', 'Search the list for the next value up', 'Keep the longest run'],
       intro='A run is a set of values like 1, 2, 3 in any order in the list. The direct way: from every number, keep searching the whole list for the next value.',
-      steps=[step('length += 1', plan=1, tone='info', where=lambda s: s.current + 1 in s.nums, title=lambda s: f'Found {s.current}: run from {s.number} grows', calc=lambda s: f'length {s.length}',
+      steps=[step('length += 1', plan=1, tone='info', title=lambda s: f'Found {s.current}: run from {s.number} grows', calc=lambda s: f'length {s.length}',
                   say=found128),
              step('max_length = max', plan=2, tone=lambda s: 'good' if s.length > (s._prev.max_length or 0) else 'bad',
+                  expand=lambda s: ['complete'],
                   title=lambda s: f'Run from {s.number} ends at length {s.length}', calc=lambda s: f'{s.current + 1} is not in the list',
                   say=end128)],
-      facts=lambda s: [('looking for', s.current + 1 if s._phase == 'step' else None, 'info'), ('best so far', s.max_length or 0, 'good')],
+      facts=lambda s: [('missing' if s._sub == 'complete' else 'looking for', s.current + 1 if s._phase == 'step' else None,
+                        'bad' if s._sub == 'complete' else 'info'), ('best so far', s.max_length or 0, 'good')],
       outro=lambda s: f'The longest run has {s._result} values. Every step searched the whole list, and runs were re-walked from their middles.')
 def view(s):
     nums = list(s._init.nums); live = s._phase == 'step' and s.number is not None
@@ -720,19 +732,23 @@ last15 = lambda s: s.right == len(s.nums) - 1
 def row15(s):
     a, b = s.nums[s.first], s.nums[s.left]; n = len(s.nums)
     sums = ', '.join(fmt(a + b + x) for x in s.nums[s.left + 1:])
-    head = f'With {fmt(a)} and {fmt(b)} fixed, the ' + ('third values give sums ' if s.left < n - 2 else 'only third value gives ') + sums
-    if s.left < n - 2: return head + '. Move the second value on.'
-    return head + '. Move the first value on.' if s.first < n - 3 else head + '. That was the final choice.'
+    head = f'With {fmt(a)} and {fmt(b)} fixed, the ' + ('third values gave sums ' if s.left < n - 2 else 'only third value gives ') + sums + '.'
+    if s.left < n - 2: return head
+    return head + (' Move the first value on.' if s.first < n - 3 else ' That was the final choice.')
+def miss15(s):
+    v = s.nums[s.first] + s.nums[s.left] + s.nums[s.right]
+    if last15(s): return row15(s)
+    if (s.first, s.left, s.right) == (0, 1, 2): return f'{fmt(v)} is not zero. The list is unsorted, so this says nothing about which value to try next.'
+    return f'Positions {s.first}, {s.left} and {s.right} total {fmt(v)}, ' + ('above' if v > 0 else 'below') + ' zero.'
 scene(15, 'brute', view=view, start='for first',
       plan=['Choose any three positions', 'Check whether they add to zero', 'Store sorted values so repeats merge'],
       intro='Find every different set of three values that adds to zero. The direct way: test every choice of three positions, and let a set throw away repeats.',
-      steps=[step('if nums[first] + nums[left] + nums[right] == 0', plan=1, tone='bad', where=lambda s: not s._branch and (last15(s) or (s.first, s.left) == (0, 1)), title=lambda s: f'Pair {fmt(s.nums[s.first])}, {fmt(s.nums[s.left])} finished' if last15(s) else f'Sum {fmt(s.nums[s.first] + s.nums[s.left] + s.nums[s.right])}: not zero',
+      steps=[step('if nums[first] + nums[left] + nums[right] == 0', plan=1, tone='bad', where=lambda s: not s._branch, title=lambda s: f'Pair {fmt(s.nums[s.first])}, {fmt(s.nums[s.left])} finished' if last15(s) else f'Sum {fmt(s.nums[s.first] + s.nums[s.left] + s.nums[s.right])}: not zero',
                   calc=lambda s: f'{sum15(s)} = {fmt(s.nums[s.first] + s.nums[s.left] + s.nums[s.right])}',
-                  say=lambda s: row15(s) if last15(s) else
-                      f'{fmt(s.nums[s.first] + s.nums[s.left] + s.nums[s.right])} is not zero. The list is unsorted, so this says nothing about which value to try next.' if s.right == 3 else
-                      f'{fmt(s.nums[s.first] + s.nums[s.left] + s.nums[s.right])} misses too. The sums jump up and down, so no later value can be skipped.'),
+                  say=miss15),
              step('triplets.add', plan=2, tone=lambda s: 'good' if fresh15(s) else 'bad', title=lambda s: 'A new triplet' if fresh15(s) else 'Zero, but already stored',
                   calc=lambda s: f'{sum15(s)} = 0', say=lambda s: ('Store its values in sorted order, so the same three values always look identical.' if len(s.triplets) == 1 else f'No stored set has these three values, so there are now {len(s.triplets)}.') if fresh15(s) else 'Different positions, same values. The set keeps only one copy.')],
+      gap=lambda s: 'Choices with no room left for the later values were passed over: there is no third position to add.',
       facts=lambda s: [('found', len(s.triplets or []), 'good')],
       outro=lambda s: f'{len(s._result)} distinct triplets. Testing every group of three grows with n × n × n.')
 def view(s):
@@ -786,12 +802,15 @@ def view(s):
             chips('Letters in this window', list(s.s[w[0]:w[1] + 1]) if live else [])]
 up3 = lambda s: s.max_length > (s._prev.max_length or 0)
 def fits3(s):
-    c, size, l = s.s[s.right], s.right - s.left + 1, s.left
+    c, size, l, m = s.s[s.right], s.right - s.left + 1, s.left, s.max_length
     if up3(s):
         if size == 1: return f'One letter can never repeat, so "{c}" is valid. Add the next letter.'
         if s.right == len(s.s) - 1: return f'"{c}" is new too and the text ends here, so {size} is the longest yet.'
         return f'"{c}" is not in the piece yet, so the best rises to {size}.'
-    return f'This start hits the end with {size} letters, short of {s.max_length}. Later starts have even fewer, so none can win, though this way still tries them.'
+    how = 'ties' if size == m else 'is short of'
+    if s.right == len(s.s) - 1: return f'The text ends, so start {l} stops at length {size}, which {how} the best of {m}.'
+    if size == 1: return f'A new start at position {l}: "{c}" alone is clean. The set of letters starts empty again.'
+    return f'"{s.s[l:s.right + 1]}" is still clean, but its length {size} {how} the best of {m}.'
 def stop3(s):
     c = s.s[s.right]
     if s.left == 0: return f'Any longer piece from this start would hold both copies of "{c}", so start again one position later.'
@@ -801,7 +820,7 @@ scene(3, 'brute', view=view, start='for left',
       intro='Find the longest unbroken piece with no repeated letter. The direct way: from every start, keep adding letters until one repeats.',
       steps=[step('if s[right] in seen', plan=2, tone='bad', where=lambda s: s._branch, title=lambda s: f'"{s.s[s.right]}" repeats: stop this start',
                   say=stop3),
-             step('max_length = max', plan=1, tone=lambda s: 'good' if up3(s) else 'info', where=lambda s: up3(s) or (s.right == len(s.s) - 1 and s.left <= len(s.s) - s.max_length + 1),
+             step('max_length = max', plan=1, tone=lambda s: 'good' if up3(s) else 'info',
                   title=lambda s: f'"{s.s[s.left:s.right + 1]}" has no repeat', calc=lambda s: f'length {s.right - s.left + 1}', say=fits3)],
       facts=lambda s: [('best so far', s.max_length or 0, 'good')],
       outro=lambda s: f'The longest length is {s._result}. Each new start threw away everything learned and re-read the same letters.')
@@ -857,7 +876,7 @@ def reach209(s):
 scene(209, 'brute', view=view, start='for left',
       plan=['Fix where the window starts', 'Add values until the sum reaches the target', 'Keep the shortest length'],
       intro=lambda s: f'Find the shortest unbroken stretch with a sum of at least {s.target}. All values are positive. Try every start and extend until the sum is enough.',
-      steps=[step('current_sum += nums[right]', plan=1, tone='info', where=lambda s: s.current_sum < s.target and (s.left == 0 or s.right == len(s.nums) - 1), title=lambda s: f'Sum {s.current_sum}: not enough yet',
+      steps=[step('current_sum += nums[right]', plan=1, tone='info', where=lambda s: s.current_sum < s.target, title=lambda s: f'Sum {s.current_sum}: not enough yet',
                   calc=lambda s: f'{s.current_sum} < {s.target}', say=short209),
              step('min_length = min', plan=2, tone='good', title=lambda s: f'Sum {s.current_sum} reaches it: length {s.right - s.left + 1}',
                   calc=lambda s: f'{" + ".join(map(str, s.nums[s.left:s.right + 1]))} = {s.current_sum} ≥ {s.target}', say=reach209)],
@@ -893,7 +912,6 @@ scene(209, 'fast', view=view, start='for right',
       outro=lambda s: f'The shortest length is {s._result}. Each value entered the window once and left it at most once.')
 
 # ---------------------------------------------------------------- 53 Maximum Subarray
-example(53, {'nums': [-2, 3, -1, 4, -7, 2]}, 6)
 def best53(nums):
     return max(((i, j) for i in range(len(nums)) for j in range(i, len(nums))), key=lambda q: sum(nums[q[0]:q[1] + 1]))
 def add53(vals): return ' + '.join(f'({fmt(x)})' if x < 0 else fmt(x) for x in vals)
@@ -912,14 +930,22 @@ def sum53(s):
         if len(totals) == 1: return f'Only {fmt(c)} itself is left to start from, below the best of {fmt(m)}. Every start has now been tried.'
         return f'Running totals from position {s.left}: {", ".join(map(fmt, totals))}. Nothing here is above the best of {fmt(m)}.'
     if s.right == 0: return 'The first value alone is the starting best. Now keep adding values to it.'
-    if c < 0: return f'{fmt(c)} is below zero, so it only drags down whatever comes next. This way carries it along anyway.'
+    if s.right == s.left: return f'A new start at position {s.left}: the sum begins again with {fmt(c)} alone.'
+    if c < 0: return f'{fmt(c)} is below zero and would drag down whatever follows position {s.right}. This way carries it anyway.'
+    if c == m: return f'{fmt(c)} only ties the best, so nothing changes.'
     return f'{fmt(c)} is below the best of {fmt(m)}, though a later value could still lift it.'
+def gap53(s):
+    ends = [v['right'] for _, v in s._gap if 'right' in v]
+    totals = [sum(s.nums[s.left:j + 1]) for j in ends]
+    return f'From start {s.left}, ends {ends[0]}–{ends[-1]} give {", ".join(map(fmt, totals))}. Neither beats {fmt(s._prev.max_sum)}.'
 scene(53, 'brute', view=view, start='for left',
       plan=['Fix where the stretch starts', 'Extend it, adding one value', 'Keep the largest sum seen'],
       intro='Find the unbroken stretch with the largest sum. The direct way: add up every stretch from every start. The best starts as the first value alone.',
-      steps=[step('max_sum = max(max_sum', plan=lambda s: 2 if up53(s) else 1, tone=lambda s: 'good' if up53(s) else 'info', where=lambda s: up53(s) or s.left == 0 or last53(s),
+      steps=[step('max_sum = max(max_sum', plan=lambda s: 2 if up53(s) else 1, tone=lambda s: 'good' if up53(s) else 'info',
+                  where=lambda s: (s.left, s.right) not in ((2, 4), (2, 5)),
                   title=lambda s: f'Start {s.left} finished' if done53(s) else f'Sum {fmt(s.current_sum)}: ' + ('new best' if up53(s) else f'best stays {fmt(s.max_sum)}'),
                   calc=lambda s: f'{add53(s.nums[s.left:s.right + 1])} = {fmt(s.current_sum)}' if s.right > s.left else f'just {fmt(s.current_sum)}', say=sum53)],
+      gap=gap53,
       facts=lambda s: [('best sum', s.max_sum, 'good')],
       outro=lambda s: f'The largest sum is {s._result}. Every start and end pair was summed, so the work grows with n × n.')
 def start53(nums, i):
@@ -976,11 +1002,12 @@ scene(48, 'brute', view=view, start='n = len',
 def view(s):
     n = len(s.matrix); live = s._phase == 'step'
     mark, arrows = {}, []
-    if live and s.col is not None and s._kind48 != 'flip':
+    if live and s.col is not None and s._kind48 not in ('flip', 'diagonal'):
         a, b = (s.row, s.col), (s.col, s.row)
         mark = {a: 'active', b: 'alt'}; arrows = [(a, b, 'info'), (b, a, 'info')]
     if live: mark.update({(i, i): 'dim' for i in range(n) if (i, i) not in mark})
     if live and s._kind48 == 'flip': mark = {(s.row, c): 'active' for c in range(n)}
+    if live and s._kind48 == 'diagonal': mark[n - 1, n - 1] = 'info'
     if s._phase == 'end': mark = {(r, c): 'good' for r in range(n) for c in range(n)}
     return [grid('The matrix, changed in place', s.matrix, mark=mark, arrows=arrows)]
 def flipping48(s):
@@ -1002,7 +1029,11 @@ scene(48, 'fast', view=view, start='n = len',
                   calc=lambda s: f'row {s.row}, column {s.col} ↔ row {s.col}, column {s.row}',
                   say=swap48),
              step('matrix[row].reverse()', plan=1, tone='move', where=flipping48, title=lambda s: f'Reverse row {s.row}', calc=lambda s: f'{fmt(s._prev.matrix[s.row])} → {fmt(s.matrix[s.row])}',
-                  say=flip48)],
+                  say=flip48),
+             step('for col in range(row + 1', plan=0, tone='info', before=True,
+                  where=lambda s: s.row == len(s.matrix) - 1 and (s.__dict__.update(_kind48='diagonal') or True),
+                  title='Last row: no pair to mirror',
+                  say='No cell in this row lies above the diagonal. All mirror pairs are now done, so reverse the rows next.')],
       outro='Mirror, then mirror again: the matrix is rotated clockwise using no second grid.')
 
 # ---------------------------------------------------------------- 5 Longest Palindromic Substring
@@ -1016,22 +1047,19 @@ def view(s):
             chips('Longest palindrome so far', list(s.best or ''), empty='none yet')]
 def skim5(s):
     c, best = s.candidate, s.best
-    if s.left > 0:
-        longest = max((s.s[s.left:j] for j in range(s.left + 1, len(s.s) + 1) if s.s[s.left:j] == s.s[s.left:j][::-1]), key=len)
-        return f'From position {s.left} the longest palindrome is "{longest}", which does not beat "{best}".'
-    if c == c[::-1]: return f'"{c}" is a palindrome, but no longer than "{best}".'
+    if c == c[::-1]: return f'"{c}" reads the same reversed, but length {len(c)} does not beat "{best}".'
     i = next(i for i in range(len(c)) if c[i] != c[-1 - i])
-    if i == 0: return f'It starts with "{c[0]}" but ends with "{c[-1]}", so it cannot mirror.'
-    return f'The outer letters agree, but further in "{c[i]}" faces "{c[-1 - i]}", so it is not a palindrome.'
+    if i == 0: return f'"{c}" starts with "{c[0]}" but ends with "{c[-1]}", so it cannot mirror.'
+    return f'The outer letters of "{c}" agree, but further in "{c[i]}" faces "{c[-1 - i]}".'
 def record5(s):
     if len(s.best) == 1: return 'A single letter always reads the same both ways, so it is the first record.'
     return f'"{s.best}" reads the same both ways and is longer than the old record of {len(s._prev.best)}.'
 scene(5, 'brute', view=view, start='for left',
       plan=['Take every substring', 'Does it read the same reversed?', 'Keep it if it is longer'],
       intro='A palindrome reads the same in both directions. The direct way: cut out every substring, reverse it, and compare.',
-      steps=[step('if candidate == candidate', plan=1, tone='bad', where=lambda s: not s._branch and (s.left == 0 or s.right == len(s.s) - 1),
-                  title=lambda s: f'Start {s.left}: nothing longer' if s.left else f'"{s.candidate}" ' + ('is not a palindrome' if s.candidate != s.candidate[::-1] else 'is too short'),
-                  calc=lambda s: f'last checked, reversed: "{s.candidate[::-1]}"' if s.left else f'reversed: "{s.candidate[::-1]}"',
+      steps=[step('if candidate == candidate', plan=1, tone='bad', where=lambda s: not s._branch,
+                  title=lambda s: f'"{s.candidate}" ' + ('is not a palindrome' if s.candidate != s.candidate[::-1] else 'is no longer'),
+                  calc=lambda s: f'reversed: "{s.candidate[::-1]}"',
                   say=skim5),
              step('best = candidate', plan=2, tone='good', title=lambda s: f'"{s.best}" is the new longest', calc=lambda s: f'length {len(s.best)}',
                   say=record5)],
@@ -1054,23 +1082,25 @@ def view(s):
 def middle5(s):
     return f'the letter at position {s.center}' if not s.offset else f'the gap after position {s.center}'
 off5 = lambda s: s.left < 0 or s.right >= len(s.s)
-def shown5(s):
-    if s._branch: return s.left != s.right
-    return not off5(s) or (not s.offset and s.center in (0, len(s.s) - 1))
 def widen5(s):
+    if s._branch and s.left == s.right: return f'One letter mirrors itself. Now try adding both neighbours of "{s.s[s.left]}".'
     if s._branch: return f'So "{s.s[s.left:s.right + 1]}" is a palindrome. Try one step wider.'
+    inner = s.s[s.left + 1:s.right]
     if off5(s):
-        if s.center == 0: return f'Left of position 0 there is nothing to compare, so this middle stays at "{s.s[0]}".'
-        return f'The last letter has nothing to its right, so its middle stops at "{s.s[-1]}".'
-    a, b, inner = s.s[s.left], s.s[s.right], s.s[s.left + 1:s.right]
-    if s.center == 0: return f'"{a}" differs from "{b}". Anything wider would contain this mismatch, so this middle is done.'
+        if s.offset and s.center == len(s.s) - 1: return f'No letter follows position {s.center}, so this last gap has nothing to compare.'
+        if s.center == 0 and not s.offset: return f'Left of position 0 there is nothing to compare, so this middle stays at "{s.s[0]}".'
+        if s.center == len(s.s) - 1: return f'The last letter has nothing to its right, so its middle stops at "{s.s[-1]}".'
+        return f'The edge of the text is reached, so this middle tops out at "{inner}".'
+    a, b = s.s[s.left], s.s[s.right]
+    if s.center == 0 and inner: return f'"{a}" differs from "{b}". Anything wider would contain this mismatch, so this middle is done.'
     if inner: return f'"{a}" differs from "{b}", so this middle tops out at "{inner}".'
-    return f'"{a}" and "{b}" differ, so no palindrome grows from this gap.'
+    return f'"{a}" and "{b}" differ, so no palindrome grows from the gap after position {s.center}.'
 scene(5, 'fast', view=view, start='for center',
       plan=['Pick a middle: a letter or a gap', 'Widen while the two ends match', 'Keep the longest found'],
       intro='A palindrome mirrors around its middle. So stand on each middle, a single letter or the gap between two, and widen while the letters on both sides match.',
-      steps=[step('while left >= 0 and right', plan=1, tone=lambda s: 'info' if s._branch else 'bad', where=shown5,
-                  title=lambda s: f'"{s.s[s.left]}" and "{s.s[s.right]}" match' if s._branch else 'Stop widening',
+      steps=[step('while left >= 0 and right', plan=lambda s: 0 if s._branch and s.left == s.right else 1, tone=lambda s: 'info' if s._branch else 'bad',
+                  title=lambda s: f'Centre at "{s.s[s.left]}"' if s._branch and s.left == s.right else
+                      f'"{s.s[s.left]}" and "{s.s[s.right]}" match' if s._branch else 'Stop widening',
                   calc=lambda s: f'middle: {middle5(s)}',
                   say=widen5),
              step('best_start, best_length = left', plan=2, tone='good', title=lambda s: f'"{s.s[s.left:s.right + 1]}" is the new longest', calc=lambda s: f'length {s.best_length}',
@@ -1128,6 +1158,7 @@ scene(347, 'fast', view=view, start='for index',
              step('answer.append', plan=2, tone='good', title=lambda s: f'Take {s.number} from bucket {s.frequency}',
                   say=lambda s: f'Scanning from the right, this is the first bucket that is not empty, so {s.number} is the most frequent.' if len(s.answer) == 1 else
                       f'Next comes {s.number}. That makes {s.k} values, so stop without reading further.' if len(s.answer) == s.k else f'Next comes {s.number}.')],
+      gap=lambda s: 'No value was seen ' + ', '.join(str(v['frequency']) for _, v in s._gap) + ' times: those buckets are empty, so the scan passes them.',
       facts=lambda s: [('k', s.k, 'alt'), ('collected', fmt(s.answer) if s.answer else None, 'good')],
       outro=lambda s: f'The answer is {fmt(s._result)}. Counting, filling and reading the buckets each grow with n: no sort at all.')
 
@@ -1153,7 +1184,7 @@ def brute_say380(s):
     if s.operation == 'insert':
         if not ok: return f'The search found {v} already there, so nothing changes.'
         if n == 1: return f'The list is empty, so {v} is simply appended.'
-        return f'The search reads {"the only stored value" if n == 2 else f"all {n - 1} stored values"} without meeting {v}, then appends it.'
+        return f'The search reads {"the only stored value" if n == 2 else "both stored values" if n == 3 else f"all {n - 1} stored values"} without meeting {v}, then appends it.'
     if s.operation == 'remove':
         if not ok: return f'{v} is not in the list.'
         if s._prev.values[-1] == v: return f'Found {v} by searching. It was at the end, so cutting it out moved nothing this time.'
@@ -1218,7 +1249,6 @@ scene(380, 'fast', view=view, start='for operation',
       outro='Same answers, and every call took a fixed number of steps on average: no searching and no shifting.')
 
 # ---------------------------------------------------------------- 76 Minimum Window Substring
-example(76, {'s': 'AXBCCABX', 't': 'ABC'}, 'CAB')
 def best76(s):
     if s._phase == 'end': return list(s._result)
     if s.best is not None: return list(s.best)
@@ -1244,6 +1274,27 @@ def best76_say(s):
     old = s._prev.best
     if not old: return 'All letters are present for the first time from this start, so a longer end cannot be better.'
     return f'Complete after {len(s.candidate)} letters from this start, beating "{old}". A longer end could only be worse.'
+def short76(s):
+    c = s.s[s.right]
+    if s.right == len(s.s) - 1: return f'The text ran out, so start {s.left} never finds {miss76(s)} and gives no answer.'
+    kind = 'is needed and now counted' if c in s.required else 'is not one of the needed letters'
+    return f'"{c}" at position {s.right} {kind}. Start {s.left} still misses {miss76(s)}.'
+def draw76(s):
+    if s._branch: return False
+    if s.right in (s.left, len(s.s) - 1) or (s.left, s.right) in ((0, 1), (1, 9)):
+        return True
+    c = s.s[s.right]
+    return c in s.required and s.s[s.left:s.right].count(c) < s.required[c]
+def gap76(s):
+    ends = [v['right'] for _, v in s._gap if 'right' in v]
+    if not ends: return ''
+    letters = s.s[min(ends):max(ends) + 1]
+    at = f'position {ends[0]}' if len(ends) == 1 else f'positions {min(ends)}–{max(ends)}'
+    still_missing = ', '.join(
+        f'"{c}"' for c, n in s.required.items()
+        if s.s[s.left:max(ends) + 1].count(c) < n
+    )
+    return f'From start {s.left}, taking "{letters}" at {at} still leaves {still_missing} missing.'
 scene(76, 'brute', view=view, start='for left',
       plan=['Fix where the window starts', 'Extend until every needed letter is in', 'Keep it if it is the shortest'],
       intro=lambda s: f'Find the shortest piece of the text holding every letter of "{s.t}". The direct way: from each start, extend until all are present.',
@@ -1251,12 +1302,14 @@ scene(76, 'brute', view=view, start='for left',
                   say=best76_say),
              step('if not best or len', plan=2, tone='info', where=lambda s: not s._branch, title=lambda s: f'"{s.candidate}" works but is no shorter',
                   calc=lambda s: f'length {len(s.candidate)}, best {len(s.best)}',
-                  say=lambda s: f'It only ties "{s.best}", so the record stays. The next start counts again from nothing.' if len(s.candidate) == len(s.best) else
-                      f'It is longer than "{s.best}", so ignore it. The next start counts again from nothing.'),
-             step('if all(', plan=1, tone='bad', where=lambda s: not s._branch and s.right == len(s.s) - 1, title=lambda s: f'Start {s.left} never gets every letter',
+                  say=lambda s: f'Start {s.left} only ties "{s.best}", so the record stays.' if len(s.candidate) == len(s.best) else
+                      f'Start {s.left} needs {len(s.candidate)} letters, more than "{s.best}". The next start counts again from nothing.'),
+             step('if all(', plan=1, tone=lambda s: 'bad' if s.right == len(s.s) - 1 else 'info', where=draw76,
+                  title=lambda s: f'Start {s.left} never gets every letter' if s.right == len(s.s) - 1 else f'Start {s.left}: take "{s.s[s.right]}" at position {s.right}',
                   calc=lambda s: f'missing {miss76(s)}',
-                  say=lambda s: 'The text ran out before every letter appeared, so this start gives no answer.' if s.left == 5 else
-                      f'A later start has even fewer letters to use. This one never finds {miss76(s)}.')],
+                  say=short76)],
+      gap=gap76,
+      routine={'for char in t': 'counts the letters of t once before the search; the table shows the finished counts'},
       outro=lambda s: f'The shortest window is "{s._result}". Every new start counted the same letters again.')
 grew76 = lambda s: s._prev.right != s.right
 def grown76(s):
@@ -1283,5 +1336,6 @@ scene(76, 'fast', view=view, start='for right',
              step('left += 1', plan=2, tone='move', title=lambda s: f'Drop "{s.outgoing}" from the left',
                   calc=lambda s: f'{s.satisfied} of {len(s.required)} letters covered',
                   say=dropped76)],
+      routine={'for char in t': 'counts the letters of t once before the window moves; the table shows the finished counts'},
       facts=lambda s: [('covered', f'{s.satisfied} of {len(s.required)}' if s._phase == 'step' else None, 'info')],
       outro=lambda s: f'The shortest window is "{s._result}". Each letter entered once and left at most once.')

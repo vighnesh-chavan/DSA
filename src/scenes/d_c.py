@@ -318,7 +318,7 @@ scene(211, 'fast', view=view,
                   say=lambda s: {'pad': 'One missing child settled it.', 'ba': 'Having the path is not enough: only marked nodes count as words.',
                                  '.ow': 'The "b" branch failed and the "c" branch succeeded. Trying one child after another is the whole job of ".".',
                                  'b.d': 'A fixed letter goes straight down one path. Only the "." had to consider the children.'}[s.pattern])],
-      facts=None,
+      facts=None, routine={'for char in pattern:node=node.setdefault': 'inserting the letters of one word; the step shows the whole path added'},
       outro='A search now costs about one step per letter. Only "." can fan out into several branches, and even then words with shared beginnings are walked once.')
 
 # ---------------------------------------------------------------- 307 Range Sum Query - Mutable
@@ -427,6 +427,7 @@ def upd307(s):
     head = f'Block {b} covers position {s.left}, so its total must change by the same amount. '
     return head + (f'The next block covering it is block {nxt}.' if nxt <= len(s.nums) else 'No larger block exists, so the update is finished.')
 scene(307, 'fast', view=view,
+      gap=lambda s: 'Before any call, each value was added into every block covering it. The finished blocks follow one by one.' if any('value' in v for _, v in s._gap) else '',
       plan=['Precompute block totals', 'A sum joins a few whole blocks', 'An update fixes only blocks covering it'],
       intro='Keeping one running total per position would make updates slow. Keep totals of blocks instead, sized by powers of two: a Fenwick tree.',
       steps=[step('results=[]', expand=lambda s: [('build', b) for b in range(1, len(s.nums) + 1)], plan=0, tone='move',
@@ -480,7 +481,7 @@ def view(s):
     return [draw729(s, sorted(booked), marks, req), chips729(s)]
 def checks729(s):
     out = []
-    for b in (s.booked if not s.allowed else s.booked[:-1]):
+    for b in s.booked:
         out.append(tuple(b))
         if clash729(s, b): break
     return out
@@ -648,6 +649,7 @@ def title97f(s):
 step97 = dict(plan=1, tone=lambda s: 'good' if s.dp[s.row][s.col] else 'bad', title=title97f, say=say97f,
               calc=lambda s: f'target letter {s.row + s.col} is "{s.s3[s.row + s.col - 1]}"')
 scene(97, 'fast', view=view,
+      gap=lambda s: 'The loop also passes the empty-and-empty cell. It is already ✓ and has nothing before it.',
       plan=['Empty plus empty builds the empty start', 'A cell works if a smaller cell plus one letter does', 'Read the bottom-right cell'],
       intro='Only the number of letters taken from each word matters, not the order they were chosen in. So answer each pair of counts once, in a table.',
       steps=[step('dp[0][0]=True', plan=0, tone='good', title='Nothing from either word', say='Using no letters builds an empty start of the target. Every other cell grows from this one.'),
@@ -756,21 +758,23 @@ def view(s):
 best221 = lambda s: max(s.best or 0, s.side if s._branch else 0)
 def say221(s):
     m, r, c, k = s.matrix, s.row, s.col, s.side
+    room = min(s.rows - r, s.cols - c)
     if not s._branch:
         zero = next((i, j) for i, j in square221(r, c, k) if m[i][j] != '1')
         where = f'row {zero[0]}, column {zero[1]}'
         if k == 1: return f'The corner itself is a 0, at {where}, so no square can start here.'
         return f'The {k} by {k} square takes in the 0 at {where}. A larger one would contain it too, so stop growing from this corner.'
-    if k == 1: return f'The corner is a 1, and there is no room to grow from the edge of the matrix.'
+    if k < room: return f'The corner at row {r}, column {c} holds a 1, so try side 2 next.' if k == 1 else f'All {k * k} cells from row {r}, column {c} are 1s. Grow to side {k + 1}.'
+    if k == 1: return f'The corner at row {r}, column {c} is a 1, and the edge of the matrix leaves no room to grow.'
     return f'Every cell of this {k} by {k} square is a 1, and the matrix ends before it can grow further.'
 scene(221, 'brute', view=view,
       plan=['Pick a top-left corner', 'Grow the square one size at a time', 'Stop at the first 0 and keep the best side'],
       intro='Find the biggest square made only of 1s. The direct way: from every corner, keep growing a square and check all its cells each time.',
-      steps=[step('if all(', where=lambda s: (not s._branch or s.side == min(s.rows - s.row, s.cols - s.col)) and not (s._branch and s.side == 1 and (s.row, s.col) != (0, 4)), plan=lambda s: 1 if s._branch else 2, tone=lambda s: 'good' if s._branch else 'bad',
+      steps=[step('if all(', plan=lambda s: 1 if s._branch else 2, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'Corner {s.row},{s.col}: ' + (f'side {s.side} fits' if s._branch else f'side {s.side - 1} is the limit' if s.side > 1 else 'nothing here'),
                   calc=lambda s: f'largest side from here: {s.side if s._branch else s.side - 1}', say=say221)],
       facts=lambda s: [('best side', best221(s) if s._phase == 'step' else s.best, 'good')],
-      outro=lambda s: f'The largest square has side 3, so the area is {s._result}. Some single-cell corners were left out; overlapping squares re-read cells again and again.')
+      outro=lambda s: f'The largest square has side 3, so the area is {s._result}. Overlapping squares re-read the same cells again and again.')
 
 def view(s):
     m = s._args['matrix']; R, C = len(m), len(m[0])
@@ -867,7 +871,13 @@ def say377f(s):
     if x == 1: return f'Ways that end in 1: put a 1 after each of the {prev} ways to make {t - 1}.' if prev > 1 else f'Put a 1 after the single way to make {t - 1}.'
     if x == 2: return f'Ways that end in 2: put a 2 after each way to make {t - 2}. That adds {prev}.'
     return f'Ways that end in 3 come from total {t - 3}. That completes total {t}.'
-scene(377, 'fast', view=view,
+def gap377(s):
+    t = s._prev.total
+    big = [str(v['number']) for _, v in s._gap if 'number' in v and v['number'] > t]
+    return f'Too big to be the last number of total {t}: {" and ".join(big)}. Nothing is added.' if big else ''
+
+
+scene(377, 'fast', view=view, gap=gap377,
       plan=['Total 0 has one way: use nothing', 'Group the ways by their last number', 'Add the counts for the smaller totals'],
       intro='Every ordered sum ends in some last number. Remove it and an ordered sum of a smaller total remains, so count small totals first and reuse them.',
       steps=[step('dp[0]=1', plan=0, tone='good', title='One way to make 0', say='Choosing nothing is a single, valid way. It is the seed for every other count.'),
@@ -896,6 +906,7 @@ def say474(s):
     if len(s.chosen) > (s._prev.best or 0): return f'This group fits the budget and has {len(s.chosen)} word{"s" if len(s.chosen) > 1 else ""}, more than any before.'
     return f'{group} fit{"s" if len(s.chosen) == 1 else ""}, but {len(s.chosen)} word{"s do" if len(s.chosen) > 1 else " does"} not beat {s.best}.'
 scene(474, 'brute', view=view,
+      gap=lambda s: 'First came the empty group. It costs nothing and holds 0 words, so it sets no new best.',
       plan=['Form every possible group of words', 'Count its zeros and ones', 'Within budget: keep the largest size'],
       intro=lambda s: f'Pick as many words as possible while using at most {s.m} zeros and {s.n} ones in total. The direct way checks every group.',
       steps=[step('if zeros<=m and ones<=n', where=lambda s: s.mask > 0, plan=lambda s: 2 if s.zeros <= s.m and s.ones <= s.n else 1,
@@ -929,16 +940,19 @@ def take474(s):
 def cell474(s):
     a, b = s.row - s.zeros, s.col - s.ones
     rest = s.dp[a][b]
+    here = f'{count474(s.row, "zero")}, {count474(s.col, "one")}'
     left = f'{count474(a, "zero")} and {count474(b, "one")}'
-    if rest == 0: return f'No earlier word fits in the {left} left over, so this cell holds just "{s.word}".'
+    was = s._prev.dp[s.row][s.col]
+    if s.dp[s.row][s.col] == was: return f'At {here}, taking "{s.word}" gives 1 + {rest}. That does not beat the {was} already there.'
+    if rest == 0: return f'At {here}, no earlier word fits in the {left} left over, so the cell holds just "{s.word}".'
     return f'Pay for "{s.word}". The {left} left over already hold {count474(rest, "word")}, so take that and add one.'
 scene(474, 'fast', view=view,
       plan=['Take one word and count its cost', 'Visit budgets from large to small', 'Keep the better of skip and take'],
       intro='Keep, for every smaller budget, the most words that fit. Then add the words one by one: each either stays out or takes its cost and builds on a smaller budget.',
       steps=[step('ones=len(word)-zeros', plan=0, tone='move', title=lambda s: f'Consider "{s.word}"', calc=lambda s: cost474(s.word), say=take474),
-             step('dp[row][col]=max', where=lambda s: s.dp != s._prev.dp, expand=lambda s: ['cell'], plan=2, tone='good',
-                  title=lambda s: f'Budget {count474(s.row, "zero")}, {count474(s.col, "one")}: now {s.dp[s.row][s.col]}',
-                  calc=lambda s: f'1 + {s.dp[s.row - s.zeros][s.col - s.ones]} = {s.dp[s.row][s.col]}', say=cell474)],
+             step('dp[row][col]=max', expand=lambda s: ['cell'], plan=2, tone=lambda s: 'good' if s.dp != s._prev.dp else 'info',
+                  title=lambda s: f'Budget {count474(s.row, "zero")}, {count474(s.col, "one")}: ' + (f'now {s.dp[s.row][s.col]}' if s.dp != s._prev.dp else f'stays {s.dp[s.row][s.col]}'),
+                  calc=lambda s: f'max({s._prev.dp[s.row][s.col]}, 1 + {s.dp[s.row - s.zeros][s.col - s.ones]}) = {s.dp[s.row][s.col]}', say=cell474)],
       outro=lambda s: f'The full budget holds {s._result} words. Budgets were visited from large to small so the smaller cell read was still from before this word, never using a word twice.')
 
 # ---------------------------------------------------------------- 376 Wiggle Subsequence
@@ -981,7 +995,18 @@ def keep376(s):
     good = [x for x in ordered if wiggles376(x)]
     if wiggles376(c): return good and c == good[0]
     return c == ordered[0] and len(c) >= 3
-scene(376, 'brute', view=view,
+def gap376(s):
+    from itertools import combinations
+    every = [c for n in range(2, len(s.nums) + 1) for c in combinations(s.nums, n)]
+    at = lambda st: every.index(tuple(st.candidate)) if st is not None and st.candidate is not None else -1
+    skipped = every[at(s._prev) + 1:at(s) if s._phase != 'end' else len(every)]
+    if not skipped: return ''
+    ok = [len(c) for c in skipped if wiggles376(c)]
+    tail = f'{len(ok)} wiggle, none longer than {max(ok)}, already found.' if ok else 'none of them wiggles.'
+    return f'{len(skipped)} other choices were tested: ' + tail
+
+
+scene(376, 'brute', view=view, gap=gap376,
       plan=['Choose any values, keeping their order', 'Check that the steps alternate up and down', 'Keep the longest choice that passes'],
       intro='A wiggle goes up, down, up, down. Find the most values that can be kept, in order, so that they wiggle. The direct way tests every choice.',
       steps=[step('if all(differences)', where=lambda s: keep376(s) and s.candidate != s._prev.candidate, plan=1, tone=lambda s: 'good' if wiggles376(s.candidate) else 'bad',
@@ -1046,6 +1071,11 @@ def enter659(s):
         return f'Everything is placed, but {bad} ' + ('has fewer than three numbers. Undo the latest choice and try the next one.' if len(short) == 1 else ('both' if len(short) == 2 else 'all') + ' fall short of three numbers. Back up again.')
     x = nums[i]
     fits = [g for g in s.groups if g[-1] + 1 == x]
+    before = s._prev.index
+    if before is not None and i <= before:
+        y = nums[i - 1]; g = [g for g in s.groups if g[-1] == y][-1]
+        where = 'starts its own run' if len(g) == 1 else 'joins the run ' + ', '.join(map(str, g[:-1]))
+        return f'Back up: every split that followed the earlier place for {y} failed. Now {y} {where} instead, and {x} comes next.'
     if not s.groups: return f'There are no runs yet, so {x} must start one.'
     if len(fits) > 1: return f'{x} could extend more than one run. Try them in turn.'
     if fits: return f'{x} can continue the run ending in {x - 1}. Try that first; starting a new run is kept in reserve.'
@@ -1054,6 +1084,7 @@ def title659(s):
     if s.index == len(s.nums): return 'Check: ' + ('all runs are long enough' if all(len(g) >= 3 for g in s.groups) else 'a run is too short')
     return f'Place {s.nums[s.index]}'
 scene(659, 'brute', view=view659g,
+      gap=lambda s: 'Other runs were looked at too. They do not end one below the number, so they cannot take it.',
       plan=['Take numbers in order', 'Extend a run that ends one below, or start one', 'At the end every run needs 3 or more', 'Otherwise undo and try another choice'],
       intro='Split the sorted numbers into runs of consecutive values, each at least 3 long. The direct way tries every possible home for every number.',
       steps=[step('if index==len(nums)', plan=lambda s: 2 if s.index == len(s.nums) else 1, tone=lambda s: ('good' if all(len(g) >= 3 for g in s.groups) else 'bad') if s.index == len(s.nums) else 'info',
@@ -1180,7 +1211,20 @@ def say316(s):
     i = next(i for i, (a, b) in enumerate(zip(s.best, old)) if a != b)
     if i == 0: return f'"{s.best}" starts with "{s.best[0]}", which comes before the "{old[0]}" of "{old}". The first letter decides.'
     return f'"{s.best}" and "{old}" agree for {i} letter{"s" if i != 1 else ""}, then "{s.best[i]}" comes before "{old[i]}". Smaller first difference wins.'
-scene(316, 'brute', view=view,
+def gap316(s):
+    from itertools import combinations
+    every = [''.join(c) for c in combinations(s._args['s'], s.size)]
+    def at(st):
+        if st is None or st.candidate is None: return -1
+        return every.index(''.join(st.candidate))
+    skipped = every[at(s._prev) + 1:at(s) if s._phase != 'end' else len(every)]
+    if not skipped: return ''
+    repeat = sum(len(set(w)) < s.size for w in skipped)
+    rest = len(skipped) - repeat
+    return f'{len(skipped)} other choices: {repeat} repeat a letter' + (f', {rest} are valid but beat no best.' if rest else '.')
+
+
+scene(316, 'brute', view=view, gap=gap316,
       plan=['Choose as many letters as there are different ones', 'Reject choices with a repeated letter', 'Keep the alphabetically smallest'],
       intro='Delete letters until each one appears exactly once, keeping the order of what remains. Among all such words, find the alphabetically smallest.',
       steps=[step('if len(set(candidate))==size', where=lambda s: not s._branch and s._prev.candidate is None, plan=1, tone='bad', title=lambda s: f'"{word316(s)}" repeats a letter',
@@ -1252,6 +1296,7 @@ def say456(s):
     return f'The second value {b} does not rise above {c}.'
 def calc456(s): return f'first {s.nums[s.i]}, second {s.nums[s.j]}, third {s.nums[s.k]}'
 scene(456, 'brute', view=view,
+      gap=lambda s: 'When the second value is the last one in the list, no third value is left to try.',
       plan=['Choose three positions in order', 'Check: first < third < second'],
       intro='Look for three values in order where the first is smallest, the second largest and the third in between. The direct way tries every triple.',
       steps=[step('if nums[i]<nums[k]<nums[j]', plan=1, tone=lambda s: 'good' if s._branch else 'bad', title=lambda s: 'Pattern found' if s._branch else f'{s.nums[s.i]}, {s.nums[s.j]}, {s.nums[s.k]} is not it',
@@ -1388,7 +1433,13 @@ def say123(s):
     where = 'Everything is in the second part' if s.split == 0 else 'Everything is in the first part' if s.split == len(s.prices) else f'Cut before day {s.split}'
     if total > old: return f'{where}: one trade gains {a} and the other {b}. Together {total}, the best yet.'
     return f'{where}: {a} from one side and {b} from the other make {total}, no better than {old}.'
-scene(123, 'brute', view=view,
+def gap123(s):
+    n, k = len(s.prices), s.split
+    pairs = lambda m: m * (m - 1) // 2
+    return f'Every buy and sell pair was tried: {pairs(k)} before the cut, {pairs(n - k)} after it. Only the best of each side is kept.'
+
+
+scene(123, 'brute', view=view, gap=gap123,
       plan=['Cut the days into two parts', 'Find the best single trade in each', 'Keep the best sum over all cuts'],
       intro='At most two trades, one after the other. So some cut separates them: try every cut and take the best single trade on each side.',
       steps=[step('best=max(best,single', plan=2, tone=lambda s: 'good' if s.best > (s._prev.best or 0) else 'info', title=lambda s: f'Cut at {s.split}: total {sum(parts123(s))}',
@@ -1458,16 +1509,27 @@ def say329(s):
     nxt = up329(m, r, c)
     path = path329(m, r, c)
     values = ' → '.join(str(m[a][b]) for a, b in path)
+    seen = again329(s)
+    if seen:
+        nth = {1: 'second', 2: 'third', 3: 'fourth', 4: 'fifth'}.get(seen, 'yet another')
+        return f'Cell {r},{c} is being walked for the {nth} time' + (f', and again finds {values}.' if nxt else '. It still has no larger neighbour.') + ' Nothing was written down, so the work is repeated.'
     if not nxt: return f'No neighbour is larger than {m[r][c]}, so a path from here is only the cell itself.'
     if len(path) == 2: return f'From {m[r][c]} the best is one step up: {values}.'
     return f'The longest climb is {values}. Every branch from here was walked to the end to find it.'
 best329 = lambda s: max(len(path329(s.matrix, c.args['row'], c.args['col'])) for c in s._calls if c.name == 'visit' and c.parent == 0)
+def longest329(s):
+    if s._phase == 'end': return best329(s)
+    return max(len(path329(s.matrix, c.args['row'], c.args['col'])) for c in s._calls if c.name == 'visit' and (c.done or c.id == s._call.id))
+def again329(s):
+    return sum(1 for c in s._calls if c.name == 'visit' and c.id < s._call.id and c.args['row'] == s.row and c.args['col'] == s.col)
 scene(329, 'brute', view=view,
+      gap=lambda s: 'Sides that are off the grid or not larger are passed over without a visit.',
       plan=['Start a walk from every cell', 'Step only to larger neighbours', 'Keep the longest path found'],
       intro='Find the longest path that moves up, down, left or right, always to a larger number. The direct way explores every walk from every cell.',
-      steps=[step('return best', where=lambda s: s._call.parent == 0, plan=2, tone=lambda s: 'good' if len(path329(s.matrix, s.row, s.col)) >= best329(s) else 'info',
-                  title=lambda s: f'From row {s.row}, column {s.col}: length {s._ret}', calc=lambda s: f'{inside329(s, s._call)} visit' + ('s' if inside329(s, s._call) > 1 else '') + ' for this start', say=say329)],
-      facts=lambda s: [('visits so far', sum(c.name == 'visit' for c in s._calls), 'info'), ('longest', best329(s) if s._phase != 'start' else None, 'good')],
+      steps=[step('return best', plan=lambda s: 2 if s._call.parent == 0 else 1, tone=lambda s: 'bad' if again329(s) else 'good' if s._call.parent == 0 else 'info',
+                  title=lambda s: (f'From row {s.row}, column {s.col}: length {s._ret}' if s._call.parent == 0 else f'On the way: {s.row},{s.col} gives {s._ret}'),
+                  calc=lambda s: f'{inside329(s, s._call)} visit' + ('s' if inside329(s, s._call) > 1 else '') + (' for this start' if s._call.parent == 0 else ' from this cell'), say=say329)],
+      facts=lambda s: [('visits so far', sum(c.name == 'visit' for c in s._calls), 'info'), ('longest', longest329(s) if s._phase != 'start' else None, 'good')],
       outro=lambda s: f'The longest path has {s._result} cells. The same climbs were walked again from several starting cells.')
 
 def view(s):
@@ -1494,12 +1556,13 @@ def say329f(s):
     if len(vals) == 1: return f'The only larger neighbour is {m[nxt[0][0]][nxt[0][1]]}, whose answer is {vals[0]}. Add this cell.'
     return f'The larger neighbours have answers {" and ".join(map(str, vals))}. Take the biggest and add this cell.'
 scene(329, 'fast', view=view,
+      gap=lambda s: 'The sides not followed are off the grid or not larger.',
       plan=['Visit a cell: first solve larger neighbours', 'Its answer is 1 plus the best of them', 'Remember it and never walk it again'],
-      intro='The longest climb from a cell is the same whichever walk arrives there. Work it out once, write it down, and reuse it. Climbing only upward means no loops.',
+      intro='A cell has one longest climb, however you reach it. Solve it once and reuse it. Steps only go up, so no loops.',
       steps=[step('dp[row][col]=best', plan=1, tone='good', title=lambda s: f'The {s.matrix[s.row][s.col]} at {s.row},{s.col} scores {s.dp[s.row][s.col]}',
                   calc=lambda s: f'1 + {s.dp[s.row][s.col] - 1} = {s.dp[s.row][s.col]}', say=say329f),
              step('if dp[row][col]:return', where=lambda s: s._branch and s._call.parent != 0, plan=2, tone='info', title=lambda s: f'Reuse {s.row},{s.col}: {s.dp[s.row][s.col]}',
-                  say=lambda s: f'Another walk reaches the {s.matrix[s.row][s.col]} at row {s.row}, column {s.col}. Its answer is already written, so nothing below it is explored.')],
+                  say=lambda s: f'Another walk reaches the {s.matrix[s.row][s.col]} at row {s.row}, column {s.col}. Its answer is written, so stop here.')],
       facts=lambda s: [('cells solved', sum(1 for row in s.dp for x in row if x) if s.dp else 0, 'good')],
       outro=lambda s: f'The largest entry is {s._result}. Each cell was solved once and then only looked up.')
 
@@ -1581,10 +1644,10 @@ scene(315, 'fast', view=view,
                   calc=lambda s: 'count = ' + (' + '.join(str(s.bit[b]) for b in chain315(s.rank - 1)) or '0'), say=ask315),
              step('bit[position]+=1', expand=lambda s: [('active', [s.position])], plan=2, tone='move', title=lambda s: f'Add {s.nums[s.index]} to block {s.position}',
                   calc=lambda s: f'block {s.position} total = {s.bit[s.position]}', say=add315)],
+      routine={'while position:': 'reading the blocks for one count; the step names every block read and the sum'},
       outro='Each number read and updated only a few blocks, about as many as the binary digits of the count of distinct values.')
 
 # ---------------------------------------------------------------- 85 Maximal Rectangle
-example(85, {'matrix': [['1', '0', '1', '0', '0'], ['1', '0', '1', '1', '1'], ['1', '1', '1', '1', '1']]}, 6)
 
 area85 = lambda s: (s.bottom - s.top + 1) * (s.right - s.left + 1)
 def cells85(t, l, b, r): return [(i, j) for i in range(t, b + 1) for j in range(l, r + 1)]
@@ -1604,7 +1667,18 @@ def say85(s):
     if s._branch: return f'Every cell in this {h} by {w} rectangle is a 1, and {h * w} beats the previous {s.best}.'
     i, j = next(q for q in cells85(s.top, s.left, s.bottom, s.right) if s.matrix[q[0]][q[1]] != '1')
     return f'This {h} by {w} rectangle would beat {s.best}, but the 0 at row {i}, column {j} spoils it.'
-scene(85, 'brute', view=view,
+def gap85(s):
+    m = s._args['matrix']; R, C = len(m), len(m[0])
+    every = [(t, l, b, r) for t in range(R) for l in range(C) for b in range(t, R) for r in range(l, C)]
+    at = lambda st: every.index((st.top, st.left, st.bottom, st.right)) if st is not None and st.right is not None else -1
+    n = (at(s) if s._phase != 'end' else len(every)) - at(s._prev) - 1
+    if n <= 0: return ''
+    best = s._prev.best or 0
+    if s._prev._branch: best = max(best, area85(s._prev))
+    return f'{n} other rectangle{"s were" if n > 1 else " was"} checked: each holds a 0 or is no bigger than {best}.'
+
+
+scene(85, 'brute', view=view, gap=gap85,
       plan=['Pick a top-left and a bottom-right corner', 'Check every cell inside', 'Keep the largest all-ones area'],
       intro='Find the largest rectangle containing only 1s. The direct way tries every pair of corners and reads every cell between them.',
       steps=[step('if all(', where=keep85, plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
@@ -1615,15 +1689,21 @@ scene(85, 'brute', view=view,
 def view(s):
     m = s._args['matrix']
     heights = s.heights if s.heights is not None else [0] * len(m[0])
-    r = None
-    if s._phase == 'step': r = m.index(s.row) if m.count(s.row) == 1 else None
+    row = s.row if s._phase == 'step' else []
     box, ptr = None, []
     if s._sub == 'pop':
         h = s.previous
         box = (s.start, s.index - 1, h, 'good', '')
         ptr = [('stop', s.index, 'active')]
-    if s._phase == 'end': box = (2, 4, 2, 'good', '')
-    return [array('Current matrix row', s.row if s._phase == 'step' else [], small=True, index=False, side=True),
+    if s._sub == 'push': ptr = [('now', s.index, 'active')]
+    if s._phase == 'end':
+        best = s._prev
+        while best and not (best._sub == 'pop' and best.previous * (best.index - best.start) == s._result):
+            best = best._prev
+        if best:
+            row, heights = best.row, best.heights
+            box = (best.start, best.index - 1, best.previous, 'good', '')
+    return [array('Matrix row used for the bars', row, small=True, index=False, side=True),
             bars('Bar height: 1s stacked up to this row', heights, box=box, ptr=ptr),
             stack('Open bars: height from column', s.stack if s._phase == 'step' else [], show=lambda e: f'{e[1]} from {e[0]}', side=False)]
 def pop85(s):
@@ -1641,13 +1721,26 @@ def row85(s):
     r = s.matrix.index(s.row)
     if r == 0: return 'Treat each row as the floor of a histogram. For now a bar is 1 where the cell is 1, and 0 elsewhere.'
     if r == 1: return 'A 1 makes its column one taller. A 0 cuts the column back to nothing. Every rectangle resting on this row fits under these bars.'
-    return 'The last floor. Columns 0, 2, 3 and 4 kept growing, and column 1 now starts.'
+    if r == 2: return 'Columns 0, 2, 3 and 4 keep growing, and column 1 starts. The adjacent bars at columns 2 through 4 are all at least 2 high.'
+    return 'Only columns 0 and 3 keep growing. The zeroes split them apart, so no rectangle resting on this row spans both.'
+def push85(s):
+    i, h, start = s.index, s.height, s.start
+    if i == len(s.heights): return 'The extra 0 after the last column has closed every bar that could hold area, so this row is done.'
+    if start < i and h == 0: return f'Column {i} is empty. No bar with any height can cross it, so nothing open so far carries on past this column.'
+    if start < i: return f'Column {i} has height {h}. Every column of the bars just closed was at least that high, so this bar starts back at column {start}.'
+    if h == 0: return f'Column {i} is empty. A bar of height 0 is noted, and it can never hold area.'
+    return f'Column {i} has height {h}. Open a bar there: how far right it reaches is not known yet.'
+
+
 scene(85, 'fast', view=view85,
-      plan=['Build bar heights for the current row', 'A shorter bar ends the taller ones', 'Measure each as it is popped'],
+      routine={'for col,value in enumerate(row)': 'updating the bar heights of one row; the step shows all the new heights'},
+      plan=['Build bar heights for the current row', 'Open each column\'s bar, after closing taller ones', 'Measure each bar as it closes'],
       intro='Every rectangle of 1s rests on some row. For each row, stack up the 1s above it into bars, then find the largest rectangle under those bars.',
       steps=[step('stack=[]', plan=0, tone='move', title=lambda s: f'Row {s.matrix.index(s.row)}: heights {s.heights}', say=row85),
              step('best=max(best', expand=lambda s: ['pop'], plan=2, tone=lambda s: 'good' if s.previous * (s.index - s.start) > s._prev.best85 else 'info',
                   title=lambda s: f'Height {s.previous} × width {s.index - s.start} = {s.previous * (s.index - s.start)}',
-                  calc=lambda s: f'columns {s.start} to {s.index - 1}', say=pop85)],
+                  calc=lambda s: f'columns {s.start} to {s.index - 1}', say=pop85),
+             step('stack.append', expand=lambda s: ['push'], plan=1, tone='move',
+                  title=lambda s: f'Column {s.index}: open height {s.height} from {s.start}' if s.index < len(s.heights) else 'Past the last column', say=push85)],
       facts=lambda s: [('best area', s.best, 'good')],
-      outro=lambda s: f'The largest rectangle has area {s._result}. Each row costs one pass, since every bar is pushed and popped once.')
+      outro=lambda s: f'The largest rectangle has area {s._result}. Each row costs one pass, since every bar is pushed once and popped at most once.')

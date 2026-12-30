@@ -178,17 +178,6 @@ def ok435(chosen): return all(chosen[i - 1][1] <= chosen[i][0] for i in range(1,
 def pick435(intervals, mask): return sorted(a for i, a in enumerate(intervals) if mask & 1 << i)
 
 
-def first_reject435(s):
-    """A clashing set that would have beaten the best; only the first of its size at that best."""
-    if s._branch or len(s.selected) <= s.best: return False
-    best = 0
-    for m in range(s.mask):
-        c = pick435(s.intervals, m)
-        if ok435(c): best = max(best, len(c))
-        elif len(c) == len(s.selected) and best == s.best: return False
-    return True
-
-
 def clash435(chosen):
     return next(((a, b) for a, b in zip(chosen, chosen[1:]) if a[1] > b[0]), None)
 
@@ -207,29 +196,41 @@ def view435b(s):
     return [intervals('Intervals on a number line (faded: left out)', rows435(iv_, tones))]
 
 
+def listed435(s): return ', '.join(iv(x) for x in s.selected)
+
+
+def newbest435(s): return len(s.selected) > (s._prev.best or 0) and len(s.selected) == s.best
+
+
 def keep_say435(s):
     n = len(s.selected)
+    if n == 0: return 'The empty set has nothing to clash, so it is allowed. It keeps 0: the score to beat.'
+    if not newbest435(s) and n == 1: return f'{listed435(s)} alone is fine, but keeping 1 does not beat the {s.best} already found.'
+    if not newbest435(s): return f'No two of {listed435(s)} overlap, but keeping {n} does not beat the {s.best} already found.'
     if n == 1: return 'A set with one interval can never clash, so at least 1 can be kept.'
     a, b = s.selected[:2]
     if n == 2: return f'{iv(a)} ends by the time {iv(b)} starts. Touching ends are allowed, so 2 can be kept.'
-    return f'Each one ends before the next begins, so {n} can be kept: {", ".join(iv(x) for x in s.selected)}.'
+    return f'Each one ends before the next begins, so {n} can be kept: {listed435(s)}.'
+
+
+def keep_title435(s):
+    if not s.selected: return 'The empty set: 0 kept'
+    return f'{times_db(s.best, "interval")} can be kept' if newbest435(s) else f'{listed435(s)}: fits, not a new best'
 
 
 def rej_say435(s):
     a, b = clash435(s.selected)
     n = len(s.selected)
-    if n == len(s.intervals): return f'Keeping all {n} is impossible. That leaves 3 as the most, from a set already found.'
-    if n == 2: return f'Keeping 2 would beat 1, but {iv(a)} ends at {a[1]}, after {iv(b)} starts at {b[0]}.'
-    if s.best == 2: return f'{iv(a)} and {iv(b)} are both in this set of {n}. Any set holding that pair fails, yet each one is still built and checked.'
-    return f'{n} would beat the best of {s.best}, but the same early pair, {iv(a)} with {iv(b)}, sinks this set too.'
+    why = f'The set {listed435(s)} fails: {iv(a)} ends at {a[1]}, after {iv(b)} starts at {b[0]}.'
+    if n > s.best: return why + f' So {n} cannot replace the best of {s.best}.'
+    return why + f' It could not beat {s.best} anyway.'
 
 
 scene(435, 'brute', view=view435b,
       plan=['Try every subset of the intervals', 'Reject a subset if any two overlap', 'Remove everything outside the largest one'],
       intro='Removing the fewest means keeping the most. The direct way: try every possible set of intervals and keep the largest set with no overlap.',
-      steps=[step('best=max', plan=1, tone='good', where=lambda s: s.best > (s._prev.best or 0), title=lambda s: f'{times_db(s.best, "interval")} can be kept',
-                  say=keep_say435),
-             step('if all(', plan=1, tone='bad', where=first_reject435, title=lambda s: f'This set of {len(s.selected)} overlaps', say=rej_say435)],
+      steps=[step('best=max', plan=lambda s: 1, tone=lambda s: 'good' if newbest435(s) else 'info', title=keep_title435, say=keep_say435),
+             step('if all(', plan=1, tone='bad', where=lambda s: not s._branch, title=lambda s: f'{listed435(s)}: overlap', say=rej_say435)],
       facts=lambda s: [('best kept', s.best or 0, 'good'), ('sets tried', (s.mask or 0) + 1 if s._phase != 'start' else 0, 'info')],
       outro=lambda s: f'{len(s.intervals) - s._result} intervals can stay, so {s._result} must go. All {2 ** len(s.intervals)} sets were built to learn that, and the count doubles with each new interval.')
 
@@ -486,6 +487,7 @@ def fill_say63(s):
 
 
 scene(63, 'fast', view=view63f, start='for row in range(rows)',
+      gap=lambda s: 'Row 1, column 1 is the start. Its value was set before the loops, so they pass over it.',
       plan=['One way to stand on the start', 'A blocked cell stays at 0', 'Each open cell adds above and left'],
       intro='Turn the question round: how many paths lead into each cell? Fill row by row, so the cell above and the cell to the left are always ready.',
       steps=[step('if obstacleGrid[row][col] or', plan=1, tone='bad', where=lambda s: s.obstacleGrid[s.row][s.col], title=lambda s: f'Row {s.row + 1}, column {s.col + 1} is blocked',
@@ -576,6 +578,7 @@ def fill_say64(s):
 
 
 scene(64, 'fast', view=view64f, start='for row in range(rows)',
+      gap=lambda s: 'Row 1, column 1 is the start. Its value was set before the loops, so they pass over it.',
       plan=['The start costs its own value', 'Each cell: its cost + cheaper of above, left', 'The last cell holds the answer'],
       intro='Instead of exploring whole paths, record the cheapest total that reaches each cell. A best path to a cell must extend a best path to a neighbour.',
       steps=[step('dp[row][col]=grid', plan=1, tone='good', title=lambda s: f'Row {s.row + 1}, column {s.col + 1}: cheapest is {s.dp[s.row][s.col]}',
@@ -604,16 +607,6 @@ def best213(nums, upto):
     return max((total213(nums, m) for m in range(upto) if not clashes213(nums, m)), default=0)
 
 
-def pick213(s):
-    """The sets worth a frame: every new best, the first neighbour clash, and wrap-only clashes that look tempting."""
-    n, m = len(s.nums), s.mask
-    bad = clashes213(s.nums, m); before = best213(s.nums, m); total = total213(s.nums, m)
-    if not bad: return total > before or m == 20
-    if total <= before: return False
-    if bad == [(n - 1, 0)]: return True
-    return (n - 1, 0) in bad and len(chosen213(s.nums, m)) == 3 or not any(clashes213(s.nums, k) and total213(s.nums, k) > best213(s.nums, k) for k in range(m))
-
-
 def circle213(s, chosen, bad):
     n = len(s.nums)
     edges = [(i, (i + 1) % n) for i in range(n)]
@@ -636,6 +629,8 @@ def names213(s): return ' + '.join(str(s.nums[i]) for i in chosen213(s.nums, s.m
 
 def title213(s):
     total = total213(s.nums, s.mask)
+    if not s.mask: return 'No house robbed: 0'
+    if len(chosen213(s.nums, s.mask)) == 1 and total <= best213(s.nums, s.mask): return f'Only house {chosen213(s.nums, s.mask)[0]}, {total}: not better'
     if clashes213(s.nums, s.mask): return f'{names213(s)} = {total}: not allowed'
     if total > best213(s.nums, s.mask): return f'{names213(s)}: ' + (f'{total} is a new best' if '+' in names213(s) else 'a first best')
     return f'{names213(s)} = {total}: allowed, not better'
@@ -643,24 +638,25 @@ def title213(s):
 
 def say213(s):
     n, m = len(s.nums), s.mask
-    bad = clashes213(s.nums, m); total = total213(s.nums, m); picks = chosen213(s.nums, m)
+    bad = clashes213(s.nums, m); total = total213(s.nums, m); picks = chosen213(s.nums, m); top = best213(s.nums, m)
+    who = ' and '.join(map(str, picks)) if len(picks) < 3 else ', '.join(map(str, picks))
+    if not picks: return 'Robbing nothing is always allowed and takes 0. Every other set has to beat that.'
     if not bad:
-        if total <= best213(s.nums, m): return f'Houses {" and ".join(map(str, picks))} are a legal plan, but {total} does not reach {best213(s.nums, m)}.'
+        if total <= top: return (f'House {who} alone is' if len(picks) == 1 else f'Houses {who} are') + f' allowed, but {total} does not beat {top}.'
         if len(picks) == 1: return 'One house alone never triggers the alarm, so it is a legal plan.'
-        a, b = picks[0], picks[-1]
-        return f'Houses {" and ".join(map(str, picks))} are not neighbours, not even across the join of the circle.'
+        return f'Houses {who} are not neighbours, not even across the join of the circle.'
     if bad == [(n - 1, 0)]:
         if len(picks) == 2: return f'On a straight street this would be fine. Here houses {n - 1} and 0 are neighbours, so the alarm rings.'
-        return f'The richest looking choice, {total}, fails only because of the join: house {n - 1} touches house 0.'
-    if len(picks) == 2: return f'Houses {picks[0]} and {picks[1]} share a wall, so robbing both rings the alarm.'
-    pairs = ' and '.join(f'houses {a} and {b}' for a, b in bad)
-    return f'{total} would be a new best, but {pairs} are neighbours' + (', one pair across the join.' if (n - 1, 0) in bad else '.')
+        return f'Houses {who} only clash across the join: house {n - 1} touches house 0.'
+    if len(picks) == 2: return f'Houses {who} are next-door neighbours, so this pair is not allowed' + (f', even though {total} would beat {top}.' if total > top else '.')
+    pairs = ' and '.join(f'{a}–{b}' for a, b in bad)
+    return f'In houses {who}, the neighbouring pair{"s" if len(bad) > 1 else ""} {pairs} would ring the alarm' + (f', so {total} does not count.' if total > top else '.')
 
 
 scene(213, 'brute', view=view213b,
       plan=['Try every set of houses', 'Throw out sets with two neighbours', 'Keep the largest total'],
       intro='Take as much money as possible without robbing two neighbours. The houses form a circle, so the first and last are neighbours too. Direct way: test every set.',
-      steps=[step('if any(', before=True, where=pick213, plan=lambda s: 1 if clashes213(s.nums, s.mask) else 2,
+      steps=[step('if any(', before=True, plan=lambda s: 1 if clashes213(s.nums, s.mask) else 2,
                   tone=lambda s: 'bad' if clashes213(s.nums, s.mask) else 'good' if total213(s.nums, s.mask) > best213(s.nums, s.mask) else 'info',
                   title=title213, say=say213)],
       facts=lambda s: [('best legal', s._result if s._phase == 'end' else max(best213(s.nums, s.mask), 0 if clashes213(s.nums, s.mask) else total213(s.nums, s.mask)) if s._phase == 'step' else 0, 'good'),
@@ -774,7 +770,13 @@ def say279(s):
     return f'Best is to take {wins[-1]}, then solve the remaining {r - wins[-1]}, for {best} in all.'
 
 
-scene(279, 'brute', view=view279b, start='if remaining==0',
+def gap279(s):
+    if s._prev._call is None or len(s._prev._calls) < 2: return f'The square 1 was taken again and again, from {s._args["n"]} down to 1, before any amount could be answered.'
+    more = len(s._calls) - len(s._prev._calls)
+    return f'{more} more call{"s" if more > 1 else ""} asked for amounts already answered above, and worked them out again.' if more else ''
+
+
+scene(279, 'brute', view=view279b, start='if remaining==0', gap=gap279,
       plan=['Nothing left: zero squares', 'Try every square that fits', 'Keep the smallest count, plus one'],
       intro=lambda s: f'Make {s._args["n"]} from as few square numbers as possible. The direct way: try each square as the next piece, then solve what is left.',
       steps=[step('if remaining==0', plan=0, tone='good', where=lambda s: s._branch and first_solve279(s), title='0 left: 0 squares', say=say279),
@@ -880,7 +882,7 @@ scene(309, 'brute', view=view309b, start='if day>=len(prices)',
       steps=[step('return max(visit(day+1,True)', plan=0, tone='info', where=first309, title=lambda s: f'Holding on day {s._call.day}: {money(s._ret)}',
                   calc=lambda s: f'max(wait {money(kids_db(s)[0])}, sell {s._args["prices"][s._call.day]} + {money(kids_db(s)[1])}) = {money(s._ret)}', say=say309b),
              step('return max(visit(day+1,False)', plan=1, tone='info', where=first309, title=lambda s: f'Free on day {s._call.day}: {money(s._ret)}',
-                  calc=lambda s: f'max(wait {money(kids_db(s)[0])}, buy −{s._args["prices"][s._call.day]} + {money(kids_db(s)[1])}) = {money(s._ret)}', say=say309b)],
+                  calc=lambda s: f'max(wait {money(kids_db(s)[0])}, buy {"−" if s._args["prices"][s._call.day] else ""}{s._args["prices"][s._call.day]} + {money(kids_db(s)[1])}) = {money(s._ret)}', say=say309b)],
       facts=lambda s: [('calls made', len(s._calls) - 1, 'info')],
       outro=lambda s: f'The most profit is {s._result}. The same day and situation were reached by many routes and solved again each time.')
 
@@ -1004,14 +1006,11 @@ def combo518(s):
 
 
 def leaf518_say(s):
+    used = combo518(s)
     if s.remaining == 0:
         found = sum(c.done and c.index == len(s._args['coins']) and c.remaining == 0 for c in s._calls if c.id != s._call.id) + 1
-        return f'Every coin kind has been decided and nothing is left over. That is combination number {found}.'
-    return f'All coin kinds are decided but {s.remaining} is still unpaid, so this branch counts nothing.'
-
-
-def first_fail518(s):
-    return s.index == len(s.coins) and s.remaining and not any(c.done and c.index == len(s.coins) and c.remaining for c in s._calls if c.id != s._call.id)
+        return f'{used} pays the full amount with every coin kind decided. That is combination number {found}.'
+    return f'All coin kinds are decided. Using {used or "no coins"} still leaves {s.remaining} unpaid, so this branch counts 0.'
 
 
 def node_say518(s):
@@ -1022,15 +1021,28 @@ def node_say518(s):
         ways = f'{got} way' + ('' if got == 1 else 's')
         if r < c: return f'Only {r} is left, too little for a {c}. The later coins cannot pay it either: 0 ways.' if not got else f'Only {r} is left, too little for a {c}. Later coins give {ways}.'
         return f'With {r} left, a {c} can be used up to {r // c} time{"s" if r // c > 1 else ""}, or not at all. Together that gives {ways}.'
-    return f'{got} way' + ('' if got == 1 else 's') + f' to pay {r} from here.'
+    after = f'After {combo518(s)}' if combo518(s) else 'With no earlier coins'
+    if r == 0: return f'{after}, nothing is left: taking no {c} is the 1 way.'
+    if r < c: return f'{after}, {r} is left. A {c} is too big and no kind remains: 0 ways.'
+    return f'{after}, {r} is left. One {c} pays it exactly, and using none does not: 1 way.'
 
 
-scene(518, 'brute', view=view518b, start='if index==len(coins)',
+def gap518(s):
+    by = {c.id: c for c in s._calls}; c = s._call; coins = s._args['coins']; took = []
+    while c.id and c.parent in by and by[c.parent].id:
+        par = by[c.parent]
+        n = (par.remaining - c.remaining) // coins[par.index]
+        took.append(f'{coins[par.index]}s: {n}')
+        c = par
+    return 'Coins counted on the way here. ' + ', '.join(reversed(took)) + '.' if took else 'A count is chosen for each kind on the way down.'
+
+
+scene(518, 'brute', view=view518b, start='if index==len(coins)', gap=gap518,
       plan=['Pick how many of this coin to use', 'Move on to the next coin kind', 'All kinds decided: 1 way if paid exactly'],
       intro=lambda s: f'Count the different combinations that pay {s.amount}. To avoid counting one twice in another order, decide each coin kind once: how many to use.',
-      steps=[step('if index==len(coins)', plan=2, tone=lambda s: 'good' if s.remaining == 0 else 'bad', where=lambda s: s._branch and (s.remaining == 0 or first_fail518(s)),
+      steps=[step('if index==len(coins)', plan=2, tone=lambda s: 'good' if s.remaining == 0 else 'bad', where=lambda s: s._branch,
                   title=lambda s: f'Paid: {combo518(s)}' if s.remaining == 0 else f'{s.remaining} left over: not a way', say=leaf518_say),
-             step('return count', plan=0, tone='info', where=lambda s: s.index < 2,
+             step('return count', plan=0, tone='info',
                   title=lambda s: f'{s.remaining} from coin {s.coins[s.index]} onward: {s._ret} way' + ('' if s._ret == 1 else 's'),
                   calc=lambda s: ' + '.join(str(x) for x in kids_db(s)) + f' = {s._ret}' if len(kids_db(s)) > 1 else None, say=node_say518)],
       facts=lambda s: [('calls made', len(s._calls) - 1, 'info')],
@@ -1388,7 +1400,6 @@ scene(678, 'fast', view=view678f, start='for index',
 
 
 # ---------------------------------------------------------------- 763 Partition Labels
-example(763, {'s': 'abacdcdee'}, [3, 4, 2])
 
 
 def parts763(s, cuts):
@@ -1584,21 +1595,29 @@ def view402b(s):
                   mark={i: 'good' for i in range(len(num) - s._args['k'])} if live else {}, index=False)]
 
 
+def differs402(a, b): return next((i for i in range(len(a)) if a[i] != b[i]), None)
+
+
 def better_say402(s):
-    old = s._prev.best if s._prev.best and s._phase == 'step' else None
     c = s.candidate
+    spots = ', '.join(map(str, s.indices))
+    if not s._branch:
+        i = differs402(c, s.best)
+        if i is None: return f'Keeping positions {spots} spells {c} too: the same as the best, so nothing changes.'
+        return f'Positions {spots} give {c}. At digit {i + 1}, {c[i]} is above {s.best[i]}, so {s.best} stays.'
+    old = s._prev.best if s._phase == 'step' else None
     if not old: return f'The first choice keeps the first {len(c)} digits. It is the one to beat.'
-    i = next(i for i in range(len(c)) if c[i] != old[i])
-    if c[0] == '0': return 'A 0 can now lead. It beats every other start; leading zeros are stripped at the very end.'
+    i = differs402(c, old)
+    if c[0] == '0' and old[0] != '0': return 'A 0 can now lead. It beats every other start; leading zeros are stripped at the very end.'
     where = 'the first digit' if i == 0 else f'digit {i + 1}'
-    return f'Same length, so compare left to right. It wins at {where}: {c[i]} is below {old[i]}.'
+    return f'Same length, so compare left to right. {c} wins at {where}: {c[i]} is below {old[i]}.'
 
 
 scene(402, 'brute', view=view402b,
       plan=['Choose which digits to keep, in order', 'Keep the smallest result', 'Strip leading zeros'],
       intro=lambda s: f'Remove exactly {s._args["k"]} digits to make the smallest number. The direct way: build every possible choice of kept digits and compare them all.',
-      steps=[step('if best is None', plan=1, tone='good', where=lambda s: s._branch, title=lambda s: f'New smallest: {s.best}',
-                  calc=lambda s: f'{s.candidate} < {s._prev.best}' if s._prev.best else None, say=better_say402)],
+      steps=[step('if best is None', plan=1, tone=lambda s: 'good' if s._branch else 'bad', title=lambda s: f'New smallest: {s.best}' if s._branch else f'{s.candidate} is not smaller',
+                  calc=lambda s: (f'{s.candidate} < {s._prev.best}' if s._prev.best else None) if s._branch else f'{s.candidate} ≥ {s.best}', say=better_say402)],
       facts=lambda s: [('digits to remove', s._args['k'], 'alt')],
       outro=lambda s: f'"{s.best}" becomes "{s._result}" once the zero is stripped. All 35 choices were built to find it, and longer numbers have vastly more.')
 
@@ -1888,7 +1907,7 @@ def cell_say10(s):
     c = b[j]; first = i < m and c in (a[i], '.'); val = s.dp[i][j]
     if j + 1 < n and b[j + 1] == '*':
         skip = s.dp[i][j + 2]
-        if skip: return f'Use "{c}*" zero times: the cell two columns right is already ✓, so this one is too.'
+        if skip: return f'Use "{c}*" zero times: the next cell to the right, past the pair, is ✓, so this one is too.'
         if not first: return f'Zero copies fails, and "{c}*" cannot eat ' + (f'"{a[i]}".' if i < m else 'from an empty text.')
         if val: return f'"{c}*" eats one "{a[i]}" and stays available: the cell below is ✓.'
         return f'"{c}*" can eat "{a[i]}", yet neither that nor skipping reaches a ✓.'
@@ -1898,6 +1917,7 @@ def cell_say10(s):
 
 
 scene(10, 'fast', view=view10f, start='for i in range',
+      gap=lambda s: 'Endings that start with "*" are filled with ✗ too. Nothing ever reads them.' if all(s.p[v['j']] == '*' for loop, v in s._gap if 'j' in v) else '',
       plan=['Empty text and empty pattern match', 'Star pair: skip it, or eat one letter', 'Plain letter: match, then look diagonally'],
       intro='Each question is "do these two endings match?" Answer the shortest endings first. A letter and its star are taken together, so no column starts with a star.',
       steps=[step('dp[i][j]=dp[i][j+2]', plan=1, tone=lambda s: 'good' if s.dp[s.i][s.j] else 'bad', title=lambda s: f'"{rest(s.s, s.i)}" with "{s.p[s.j:]}": {tick(s.dp[s.i][s.j])}', say=cell_say10),
@@ -1935,7 +1955,7 @@ def first_base115(s, done):
     return not any(c.done and c.id != s._call.id and (c.j == len(s.t)) == done and (done or c.i == len(s.s)) for c in s._calls[1:])
 
 
-scene(115, 'brute', view=view115b, start='if j==len(t)', condense=(16, 8),
+scene(115, 'brute', view=view115b, start='if j==len(t)',
       plan=['Target complete: 1 way', 'Text used up first: 0 ways', 'Skip the letter, and use it if it fits'],
       intro=lambda s: f'In how many ways can letters of "{s.s}", kept in order, spell "{s.t}"? The direct way: for each letter, try skipping it, and using it if it fits.',
       steps=[step('if j==len(t)', plan=0, tone='good', where=lambda s: s._branch and first_base115(s, True), title='Target spelled: 1 way', say=base_say115),
@@ -1972,6 +1992,7 @@ def add_say115(s):
 
 
 scene(115, 'fast', view=view115f, start='for row in range(1',
+      gap=lambda s: 'First, every row of column ∅ was set to 1, one row at a time: the empty target has one way.',
       plan=['The empty target has one way', 'Copy the ways that skip this letter', 'Letters equal: add the diagonal'],
       intro='Count ways for every pair of beginnings. Each new letter of the text is either left out, or used as the last letter of the target part.',
       steps=[step('dp[row][col]=dp[row-1][col]', plan=1, tone='info', where=lambda s: s.s[s.row - 1] != s.t[s.col - 1],
@@ -2086,8 +2107,17 @@ def take_say212f(s):
     return f'"{spelled212(s)}" is still the start of some word, so keep going: the next letter must be {wants}.'
 
 
+MISS212 = {'a': 'The words do use "a", but never as a first letter, so no walk begins here.',
+           'n': 'No word contains "n" at all. One check rejects this cell for every word together.',
+           't': '"t" sits inside all three words, yet none begins with it.',
+           'h': 'Only "oath" uses "h", and it is the last letter, so nothing starts here.',
+           'i': 'The letter tree has no "i" anywhere, so the walk stops before it starts.',
+           'k': '"k" is in no word either. The tree offers only "o" and "e" as first letters.',
+           'r': 'The last cell, "r", has no branch in the tree.'}
+
+
 def miss_say212(s):
-    if len(path212(s)) == 1: return f'No word starts with "{s.char}", so this cell is rejected at once for all words together.'
+    if len(path212(s)) == 1: return MISS212[s.char]
     return f'"{spelled212(s)}" is not the start of any word, so stop here.'
 
 
@@ -2095,21 +2125,34 @@ def back_say212f(s):
     text = spelled212(s)
     if text == 'e': return 'No neighbour of this "e" is an "a", so nothing can grow from it. Unmark it.'
     if len(text) == 1: return f'Everything reachable from this "{text}" has been explored. Unmark it and start from the next cell.'
-    return f'The neighbours of "{text[-1]}" have nothing more to give. Free the cell so other routes may use it.'
+    return f'All neighbours of "{text[-1]}" are checked. Free the cell for other paths.'
 
 
 def first_miss212(s):
     return not any(c.done and c.id != s._call.id and c.parent == 0 for c in s._calls[1:]) or (s._call.parent == 0 and (s.row, s.col) == (0, 1))
 
 
-scene(212, 'fast', view=view212f, start='for row in range(rows):',
+def gap212(s):
+    b = s._args['board']; seen = []; off = 0
+    for loop, v in s._gap:
+        if 'r' not in v: continue
+        if 0 <= v['r'] < len(b) and 0 <= v['c'] < len(b[0]): seen.append(f'"{b[v["r"]][v["c"]]}"')
+        else: off += 1
+    parts = ([f'cell{"s" if len(seen) > 1 else ""} {", ".join(seen)}'] if seen else []) + ([f'{off} place{"s" if off > 1 else ""} off the board'] if off else [])
+    if parts: return f'No continuation through {" or ".join(parts)}.'
+    return 'Every cell of the board has now had its turn as a start.' if s._phase == 'end' else ''
+
+
+scene(212, 'fast', view=view212f, start='for row in range(rows):', gap=gap212,
+      routine={'for word in words': 'building the letter tree, shown whole in the diagram from the start',
+               'for char in word': 'inserting the letters of one word into the tree'},
       plan=['Put all words into one letter tree', 'Walk board and tree together', 'A letter not in the tree: stop', 'Word end reached: record it'],
-      intro='Words with the same beginning can share one search. Put them in a letter tree, then walk the board once, following only branches that exist.',
-      steps=[step('if char not in node', plan=2, tone='bad', where=lambda s: s._branch and s._call.parent == 0 and (s.row, s.col) == (0, 1), expand=lambda s: ['miss'],
+      intro='Put all words in one letter tree, then walk the board once.',
+      steps=[step('if char not in node', plan=2, tone='bad', where=lambda s: s._branch and s._call.parent == 0, expand=lambda s: ['miss'],
                   title=lambda s: f'Start "{s.char}": no word begins so', say=miss_say212),
-             step('used.add', plan=1, tone='info', where=lambda s: s._prev._sub != 'found', expand=lambda s: ['take'], title=lambda s: f'Follow "{s.char}"', say=take_say212f),
+             step('used.add', plan=1, tone='info', expand=lambda s: ['take'], title=lambda s: f'Follow "{s.char}"', say=take_say212f),
              step('if "#" in child', plan=3, tone='good', where=lambda s: s._branch, expand=lambda s: ['found'], title=lambda s: f'"{s.answer[-1]}" found',
-                  say=lambda s: (f'The letters walked spell a whole word. Its end mark is removed so it cannot be reported twice, and the walk goes on for longer words.' if len(s.answer) == 1 else
+                  say=lambda s: ('A whole word is spelled. Remove its end mark so it counts once, and walk on.' if len(s.answer) == 1 else
                                  f'"{s.answer[-1]}" extends "{s.answer[-2]}" by one letter. The shared part was walked only once.')),
              step('used.remove', plan=1, tone='move', expand=lambda s: ['back'], title=lambda s: f'Leave "{s.char}"', say=back_say212f)],
       facts=lambda s: [('found', ', '.join(s.answer or []) or 'none yet', 'good'), ('cell checks', sum(c.name == 'visit' for c in s._calls), 'info')],

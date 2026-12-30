@@ -12,10 +12,15 @@ def view(s):
                   mark={j: 'done' for j in range(s.left, s.index + 1)} if q and s.index is not None else {}),
             chips('Answers so far', s.answer or [], empty='none yet')]
 def add303(s):
-    part = s.nums[s.left:s.index + 1]
-    if len(part) == 1: return f'Query 1 asks for positions {s.left} to {s.right}. Start a total at zero and walk the range, beginning with {fmt(part[0])}.'
-    if s.index == s.right: return f'{fmt(part[-1])} is the last value in the range, so the total {fmt(s.current_sum)} is complete.'
-    return f'Add the next value, {fmt(part[-1])}. The total now covers {plural(len(part), "value")}.'
+    part = s.nums[s.left:s.index + 1]; q = done303(s) + 1; x = fmt(part[-1])
+    old = any(a <= s.index <= b for a, b in s.queries[:q - 1])
+    if len(part) == 1: return f'Query {q} asks for positions {s.left} to {s.right}. Start a fresh total at zero and walk the range, beginning with {x}.'
+    if s.index == s.right: return f'{x} is the last value in the range, so the total for query {q}, {fmt(s.current_sum)}, is complete.'
+    if old: return f'{x} at position {s.index} was already added for an earlier query. It is added all over again.'
+    return f'Add the next value, {x}. The total now covers {plural(len(part), "value")}.'
+def adding303(s):
+    k = done303(s)
+    return s.index is not None and k < len(s.queries) and list(s.queries[k]) == [s.left, s.right]
 def again303(s):
     k = s.right - s.left + 1
     seen = sum(1 for i in range(s.left, s.right + 1) if any(a <= i <= b for a, b in s.queries[:done303(s) - 1]))
@@ -25,13 +30,13 @@ adds303 = lambda s, k: sum(b - a + 1 for a, b in s.queries[:k])
 scene(303, 'brute', view=view, start='for left',
       plan=['Take the next query', 'Add every value inside its range', 'Record the total'],
       intro=lambda s: f'{len(s.queries)} questions ask for the sum of a slice of the same array. The direct way answers each one by adding up its slice.',
-      steps=[step('current_sum += nums', plan=1, tone='info', where=lambda s: done303(s) == 0,
+      steps=[step('current_sum += nums', plan=1, tone='info',
                   title=lambda s: f'Add {fmt(s.nums[s.index])}', calc=lambda s: f'total = {fmt(s.current_sum)}', say=add303),
              step('answer.append', plan=2, tone='good',
                   title=lambda s: f'Query {done303(s)}: positions {s.left} to {s.right} → {fmt(s.current_sum)}',
                   calc=lambda s: ' + '.join(f'({fmt(x)})' if x < 0 else fmt(x) for x in s.nums[s.left:s.right + 1]) + f' = {fmt(s.current_sum)}',
                   say=lambda s: 'Record it. Nothing learned here is kept for the next query.' if done303(s) == 1 else again303(s))],
-      facts=lambda s: [('additions so far', adds303(s, done303(s)) if done303(s) else (s.index - s.left + 1 if s.index is not None else 0), 'info')],
+      facts=lambda s: [('additions so far', adds303(s, done303(s)) + (s.index - s.left + 1 if s._phase != 'end' and adding303(s) else 0), 'info')],
       outro=lambda s: f'{adds303(s, len(s.queries))} additions for {len(s.queries)} queries, and overlapping ranges were summed over and over. Saving running totals once removes that.')
 
 def pre303(s):
@@ -317,7 +322,8 @@ scene(205, 'brute', view=view, start='for index',
                   calc=lambda s: f's: {s.s[s.other]} {"=" if s.s[s.other] == s.s[s.index] else "≠"} {s.s[s.index]} · t: {s.t[s.other]} {"=" if s.t[s.other] == s.t[s.index] else "≠"} {s.t[s.index]}',
                   say=cmp205)],
       facts=lambda s: [('pairs compared', s.index * (s.index - 1) // 2 + s.other + 1 if s.index is not None and s.other is not None else 0, 'info')],
-      outro='The answer is False. Each position was compared with all the earlier ones, so the work grows with the square of the length.')
+      gap=lambda s: 'Position 0 has no earlier position, so there is no pair to compare for it.',
+      outro='The answer is False. Each position is compared with every earlier one until a clash, so the work grows with the square of the length.')
 
 def maps(s):
     i = s.index if s._phase != 'end' else None
@@ -566,8 +572,20 @@ def best643(s):
 def view(s):
     if s._phase == 'end': l, r = best643(s); return [array('nums', s.nums, window=(l, r, 'good'))]
     l, r = (s.left, s.right) if s.right is not None else (None, None)
-    return [array('nums', s.nums, window=(l, r, 'info') if l is not None else None, ptr=[('left', l, 'info'), ('right', r, 'active')])]
-facts643 = lambda s: [] if s._phase == 'start' else [('window size', s.k, 'alt'), ('window sum', s.current_sum if s.max_sum is not None and s._phase != 'end' else None, 'info'), ('best sum', s.max_sum, 'good')]
+    i = s.index
+    now = i is not None and l is not None and l <= i <= r
+    marks = {j: 'done' for j in range(l, i + 1)} if now else {}
+    if now and s._sub == 'adding': marks[i] = 'active'
+    return [array('nums', s.nums, window=(l, r, 'info') if l is not None else None, ptr=[('left', l, 'info'), ('right', r, 'active')],
+                  mark=marks)]
+def add643(s):
+    x, i, w = fmt(s.nums[s.index]), s.index, fmt(s.current_sum)
+    if i == s.left:
+        if s.left == 0: return f'The first window covers positions 0 to {s.right}. Its total starts at zero, then takes in {x}.'
+        return f'Window {s.left} to {s.right} starts again from zero. First in: {x}, which the last window had already added.'
+    if s.left > 0: return f'{x} at position {i} is added once more. The window total is now {w}.'
+    return f'Add {x} from position {i}. The first window total is now {w}.'
+facts643 = lambda s: [] if s._phase == 'start' else [('window size', s.k, 'alt'), ('window sum', s.current_sum if s._phase != 'end' else None, 'info'), ('best sum', None if s.left == 0 and s._sub == 'adding' else s.max_sum, 'good')]
 newbest643 = lambda s: s._prev is None or s._prev.max_sum is None or s.max_sum > s._prev.max_sum
 def why643b(s):
     w, k = s.current_sum, s.k
@@ -580,7 +598,9 @@ def why643b(s):
 scene(643, 'brute', view=view, start='for left',
       plan=['Take every window of k values', 'Add up its k values', 'Keep the largest sum'],
       intro=lambda s: f'Every window has the same size, {s.k}, so the largest average is simply the largest sum. Add up each window.',
-      steps=[step('max_sum = max(max_sum, current_sum)', plan=lambda s: 2 if s.current_sum == s.max_sum else 1,
+      steps=[step('current_sum += nums[index]', plan=1, tone='info', expand=lambda s: ['adding'], title=lambda s: f'Window {s.left} to {s.right}: add position {s.index}',
+                  calc=lambda s: f'total = {fmt(s.current_sum)}', say=add643),
+             step('max_sum = max(max_sum, current_sum)', plan=lambda s: 2 if s.current_sum == s.max_sum else 1,
                   tone=lambda s: 'good' if s.current_sum == s.max_sum else 'bad',
                   title=lambda s: f'Window {s.left} to {s.right}: sum {s.current_sum}',
                   calc=lambda s: ' + '.join(f'({fmt(x)})' if x < 0 else fmt(x) for x in s.nums[s.left:s.right + 1]) + f' = {fmt(s.current_sum)}', say=why643b)],
@@ -588,7 +608,9 @@ scene(643, 'brute', view=view, start='for left',
       outro=lambda s: f'Largest sum {s.max_sum}, average {fmt(s._result)}. Neighbouring windows share {s.k - 1} values, and those were added over and over.')
 def fview(s):
     if s._phase == 'end': l, r = best643(s); return [array('nums', s.nums, window=(l, r, 'good'))]
-    if s.max_sum is None: return [array('nums', s.nums)]
+    if s.max_sum is None:
+        i = s.index
+        return [array('nums', s.nums, window=(0, i, 'info') if i is not None else None, ptr=[('adding', i, 'active')] if i is not None else [])]
     r = s.right if s.right is not None else s.k - 1
     l = s.left if s.right is not None else 0
     ptr = [('enters', s.right, 'good'), ('leaves', l - 1, 'bad')] if s.right is not None else []
@@ -601,7 +623,10 @@ def why643(s):
 scene(643, 'fast', view=fview, start='for index',
       plan=['Add up the first window', 'Slide: add the new value, drop the old', 'Keep the largest sum'],
       intro=lambda s: f'Two neighbouring windows of size {s.k} differ by just two values. So adjust the previous sum instead of adding the window again.',
-      steps=[step('max_sum = current_sum', plan=0, tone='info', title=lambda s: f'First window sums to {s.current_sum}',
+      steps=[step('current_sum += nums[index]', plan=0, tone='info', title=lambda s: f'First window: add {fmt(s.nums[s.index])}',
+                  calc=lambda s: f'total = {fmt(s.current_sum)}',
+                  say=lambda s: f'Build the first window of {s.k} once, starting with {fmt(s.nums[0])}.' if s.index == 0 else f'{fmt(s.nums[s.index])} joins. {plural(s.index + 1, "value")} of {s.k} are in, totalling {fmt(s.current_sum)}.'),
+             step('max_sum = current_sum', plan=0, tone='info', title=lambda s: f'First window sums to {s.current_sum}',
                   calc=lambda s: ' + '.join(f'({fmt(x)})' if x < 0 else fmt(x) for x in s.nums[:s.k]) + f' = {fmt(s.current_sum)}',
                   say='This is the only window added up in full. Every later one is made from the one before it.'),
              step('max_sum = max', plan=1, tone=lambda s: 'good' if newbest643(s) else 'bad',
@@ -690,7 +715,7 @@ scene(647, 'fast', view=two647, start='for center',
              step('left,right = center', plan=1, tone='bad', where=lambda s: not open647(s),
                   title=lambda s: f'No match between {s.center} and {s.center + 1}', say=none647)],
       facts=lambda s: [('total', s.total, 'good')],
-      outro=lambda s: f'{s._result} palindromes. Each comparison either counted one or ended a middle, so no text was ever rechecked.')
+      outro=lambda s: f'{s._result} palindromes. Each comparison either counted one or closed a middle, so no palindrome was re-read from scratch.')
 
 # ---------------------------------------------------------------- 523 Continuous Subarray Sum
 example(523, {'nums': [3, 5, 6, 2, 4, 3], 'k': 6}, True)
@@ -779,10 +804,15 @@ scene(451, 'brute', view=view, start='for char',
                   say='A general comparison sort puts the biggest count first. It never uses the fact that a count cannot exceed the length of the word.'),
              step('return "".join', before=True, plan=2, tone='good', expand=lambda s: range(len(s.ranked)),
                   title=lambda s: f'Write "{s.ranked[s._sub] * s.counts[s.ranked[s._sub]]}"', say=emit451)],
+      routine={'for char in s': 'building the count map; the step shows and describes the finished counts'},
       outro=lambda s: f'The answer is "{s._result}". The sort is the step that bucketing by count can remove.')
 def done451(s):
     if s._phase == 'end': return s._result
     return ''.join(s.answer or [])
+def gap451(s):
+    empty = [v['frequency'] for loop, v in s._gap if loop.startswith('for frequency')]
+    if not empty: return ''
+    return f'Buckets {max(empty)} down to {min(empty)} were checked first. All are empty, so nothing was written.'
 def two451(s):
     b = s.buckets
     top = max(s.counts.values()) if s.counts and s.buckets is not None else 0
@@ -811,6 +841,8 @@ scene(451, 'fast', view=two451, start='for index',
                   calc=lambda s: f'{len(s.s)} letters, {len(s.counts)} different', say='One pass, exactly as before. The difference is what happens to the counts next.'),
              step('buckets[frequency].append', plan=1, tone='move', title=lambda s: f'"{s.char}" goes to bucket {s.frequency}', say=drop451),
              step('answer.append', plan=2, tone='good', title=lambda s: f'Write "{s.char * s.frequency}"', say=read451)],
+      routine={'for index,char in enumerate(s)': 'building the count map; the step shows and describes the finished counts'},
+      gap=gap451,
       outro=lambda s: f'The answer is "{s._result}". Counting, bucketing and reading each take one pass.')
 
 # ---------------------------------------------------------------- 16 3Sum Closest
@@ -862,7 +894,6 @@ scene(16, 'fast', view=view, start='for first',
       outro=lambda s: f'The closest sum is {fmt(s._result)}. For each first value the two pointers crossed the rest once, instead of testing every pair.')
 
 # ---------------------------------------------------------------- 986 Interval List Intersections
-example(986, {'firstList': [[0, 3], [5, 9], [11, 15]], 'secondList': [[2, 5], [7, 13], [15, 18]]}, [[2, 3], [5, 5], [7, 9], [11, 13], [15, 15]])
 def rows986(s, a, b, found, tone='active'):
     first = [(x, y, tone if i == a else 'done' if a is not None and i < a else 'plain', f'{x}–{y}') for i, (x, y) in enumerate(s.firstList)]
     second = [(x, y, tone if i == b else 'done' if b is not None and i < b else 'plain', f'{x}–{y}') for i, (x, y) in enumerate(s.secondList)]
@@ -950,14 +981,21 @@ def why18b(s):
     if s.right == len(s.nums) - 1:
         if s.left == len(s.nums) - 2: return f'{off.capitalize()}. No positions are left to move to with {fmt(v[0])} and {fmt(v[1])} in front, so the second value changes.'
         if s.left == s.second + 1: return f'{off.capitalize()}, and that was the last choice for d. So c moves on from {fmt(v[2])}.'
-        return f'With c at {fmt(v[2])} only one d was left, and it lands {off}.'
+        return f'The last d for this c lands {off}. Next, c moves past position {s.left}.'
     return f'{fmt(t)} is {off}, so keep the first three and try the next d.'
+def gap18b(s):
+    n = len(s.nums)
+    firsts = [v['first'] for loop, v in s._gap if loop.startswith('for first')]
+    if firsts: return f'Also stepped through: a at position {min(firsts)} or later, and other late b and c. None leaves four positions, so no sum.'
+    if any(loop.startswith('for second') for loop, v in s._gap): return f'Also stepped through: c at position {n - 1}, then b at {n - 2} and {n - 1}. None leaves room for four values, so no sum.'
+    return f'Also stepped through: c at position {n - 1}. No position is left for d, so there is nothing to add.'
 scene(18, 'brute', view=view, start='for first',
       plan=['Choose four positions', 'Add the four values', 'Store matches without repeats'],
       intro=lambda s: f'Find every different set of four values that adds up to {s.target}. The direct way tries all choices of four positions.',
       steps=[step('if nums[first]+nums[second]', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'Sum {fmt(sum(four18(s)))}: ' + ('keep it' if s._branch else 'no'), calc=lambda s: f'{signed(four18(s))} = {fmt(sum(four18(s)))}', say=why18b)],
       facts=lambda s: [('target', s.target, 'alt')],
+      gap=gap18b,
       outro=lambda s: f'{len(s._result)} quadruples. Six values already need fifteen tries, and the count grows with n to the fourth power.')
 def look18(s):
     """'skip' for a repeated leading value, otherwise the four positions being summed."""
@@ -1013,8 +1051,18 @@ def view(s):
             chips('Types met on this walk', list(s.basket or []), mark={list(s.basket).index(s.fruits[s.right]): 'bad'} if over else {})]
 def size904(s): return s.right - s.left + (0 if len(s.basket) > 2 else 1)
 def record904(s):
-    """This start set a new longest walk."""
-    return s._prev is None or s.max_length > (s._prev.max_length or 0)
+    """This start's walk is longer than every walk from an earlier start."""
+    before = 0
+    for i in range(s.left):
+        j = i
+        while j < len(s.fruits) and len(set(s.fruits[i:j + 1])) <= 2: j += 1
+        before = max(before, j - i)
+    return size904(s) > before
+def take904(s):
+    a, r = s.left, s.right; t, n = s.fruits[r], r - a + 1
+    if r == a: return f'Empty both baskets and start at position {a}. The first tree there gives type {t}.'
+    if t not in s.fruits[a:r]: return f'Type {t} at position {r} takes the second basket. The walk from {a} now has {n} trees.'
+    return f'Type {t} at position {r} is already in a basket, so the walk from {a} grows to {n} trees.'
 def why904b(s):
     a, n = s.left, size904(s)
     if len(s.basket) > 2:
@@ -1030,7 +1078,9 @@ def why904b(s):
 scene(904, 'brute', view=view, start='for left',
       plan=['Pick the first tree', 'Take trees until a third type appears', 'Keep the longest walk'],
       intro='Two baskets means the walk may hold only two fruit types, and it cannot skip a tree. So: the longest stretch with at most two types. Try every first tree.',
-      steps=[step('break', before=True, plan=lambda s: 2 if record904(s) else 1, tone=lambda s: 'good' if record904(s) else 'bad', title=lambda s: f'From {s.left}: ' + plural(size904(s), 'tree'), say=why904b),
+      steps=[step('max_length=max', plan=1, tone='info', where=lambda s: s.right < len(s.fruits) - 1,
+                  title=lambda s: f'From {s.left}: take the tree at {s.right}', say=take904),
+             step('break', before=True, plan=lambda s: 2 if record904(s) else 1, tone=lambda s: 'good' if record904(s) else 'bad', title=lambda s: f'From {s.left}: ' + plural(size904(s), 'tree'), say=why904b),
              step('max_length=max', plan=2, tone='good', where=lambda s: s.right == len(s.fruits) - 1, title=lambda s: f'From {s.left}: ' + plural(size904(s), 'tree'), say=why904b)],
       facts=lambda s: [('longest so far', s.max_length, 'good')],
       outro=lambda s: f'The longest walk takes {s._result} trees. Each start refilled the baskets from nothing, re-reading trees already counted.')
@@ -1076,7 +1126,7 @@ def view(s):
     run, end = [], None
     if q:
         run, end = run918(s), s.right
-        if s.left > 0:  # one frame per later start: show the best run from it
+        if summary918(s):  # the last start is shown as one frame: draw its best run
             m = from918(s)[1]
             run = [(s.left + i) % len(s.nums) for i in range(m)]; end = run[-1]
     mark = {i: 'info' for i in run}
@@ -1085,33 +1135,39 @@ def view(s):
 def from918(s):
     n = len(s.nums); sums = [sum(s.nums[(s.left + i) % n] for i in range(m)) for m in range(1, n + 1)]
     return max(sums), sums.index(max(sums)) + 1
+def summary918(s): return s.left == len(s.nums) - 1 and s.length == len(s.nums) - 1
 def why918b(s):
     n = len(s.nums)
-    if s.left == 0:
-        x = s.nums[s.right]
-        if s.length == 0: return 'A run is a stretch of neighbours. Start with one value and lengthen it.'
-        if s.current_sum == s.best and x > 0: return f'Adding {x} lifts the run to {s.current_sum}, a new best.'
-        if x < 0: return f'{fmt(x)} pulls the sum down to {s.current_sum}. A later value might still repay it.'
-        return f'{x} brings it back to {s.current_sum}, not past the best of {s.best}.'
-    top, m = from918(s)
-    end = (s.left + m - 1) % n
-    old = s._prev.best
-    reach = f'The best run from here {"wraps round to" if s.left + m > n else "ends at"} position {end}'
-    if s.left == 1: return f'All {n} runs from position 1 are summed. The best gives {fmt(top)}, short of {old}. The same values get added yet again.'
-    if top > old and top == circ918(s)[0]: return f'From the {fmt(s.nums[s.left])}, the run wrapping round to position {end} sums to {top}, far past {old}. It skips only the −9.'
-    if top > old: return f'{reach}, for {top}, beating {old}.'
-    if s.left == 2: return f'{reach}, for {fmt(top)}. The best stays {old}.'
-    if s.left == 3: return f'Starting on the {fmt(s.nums[s.left])} is poor, yet every length is still tried. The top is only {fmt(top)}.'
-    if s.left == 5: return f'Dropping the 5 from the front of the winning run costs exactly 5: {fmt(top)}.'
-    return f'The last start reaches {fmt(top)}: it misses the 5 and the {fmt(s.nums[5])}, short of {old}.'
-def improved918(s): return s.current_sum == s.best if s.left == 0 else s.best > s._prev.best
+    if summary918(s):
+        top = from918(s)[0]
+        return f'The last start reaches {fmt(top)}: it misses the 5 and the {fmt(s.nums[5])}, short of {s.best}.'
+    x, w = s.nums[s.right], fmt(s.current_sum)
+    if s.length == 0:
+        if s.left == 0: return 'A run is a stretch of neighbours. Start with one value and lengthen it.'
+        return f'Start again at position {s.left} with {fmt(x)} alone. Sums from the earlier starts are not reused.'
+    text = f'{fmt(x)} at position {s.right} joins, ' + ('lifting' if x > 0 else 'lowering') + f' the sum to {w}.'
+    if s.right == 0 and s.left > 0: text = f'Past the end, the run wraps to position 0. {fmt(x)} makes the sum {w}.'
+    if improved918(s): return text + ' A new best.'
+    if s.length == n - 1: return text + f' All {n} runs from position {s.left} are done.'
+    return text
+def improved918(s): return s.best > s._prev.best or s.left == 0 and s.length == 0
+def calc918(s):
+    if summary918(s) or s.length == 0: return None
+    x = s.nums[s.right]
+    return f'{fmt(s.current_sum - x)} + {f"({fmt(x)})" if x < 0 else x} = {fmt(s.current_sum)}'
+def gap918(s):
+    n = len(s.nums); a = n - 1
+    if not s._gap: return ''
+    sums = [sum(s.nums[(a + i) % n] for i in range(m)) for m in range(1, n + 1)]
+    return f'Position {a}, runs of 1 to {n} values: {", ".join(map(fmt, sums))}. None beats {s.best}.'
 scene(918, 'brute', view=view, start='for left',
       plan=['Choose where the run starts', 'Lengthen it, wrapping around', 'Keep the largest sum'],
       intro='The array is a circle, so a run may pass the end and continue at the front, using each position once. The direct way sums every run from every start.',
       steps=[step('best=max(best', plan=lambda s: 2 if improved918(s) else 1, tone=lambda s: 'good' if improved918(s) else 'info',
-                  where=lambda s: s.left == 0 or s.length == len(s.nums) - 1,
-                  title=lambda s: f'Run of {s.length + 1} from 0: sum {fmt(s.current_sum)}' if s.left == 0 else f'All runs from position {s.left}',
-                  say=why918b)],
+                  where=lambda s: s.left < len(s.nums) - 1 or s.length == len(s.nums) - 1,
+                  title=lambda s: f'All runs from position {s.left}' if summary918(s) else f'Run of {s.length + 1} from {s.left}: sum {fmt(s.current_sum)}',
+                  calc=calc918, say=why918b)],
+      gap=gap918,
       facts=lambda s: [('best', s.best, 'good')],
       outro=lambda s: f'The best run sums to {s._result}. That was {len(s.nums) * len(s.nums)} running sums, one for every start and length.')
 def runs918(s):
@@ -1173,26 +1229,34 @@ def view(s):
     mark = {j: 'done' for j in range(done)}
     if i is not None and i < len(s.s): mark[i] = 'active'
     return [array('s', list(s.s), ptr=[('next', i if i is not None and i < len(s.s) else None, 'active')], mark=mark),
-            chips('Digits collected', s.digits or [], empty='none yet')]
+            chips('Digits collected', s.digits or [], empty='none yet', mark=chips8(s))]
 def space8(s): return 'A leading space carries no information, so step over it.'
 def sign8(s): return 'A sign may appear once, right here. A minus means the final number is negated.'
 def stop8(s): return f'"{s.s[s.index]}" is not a digit, so reading ends. {len(s.digits)} digits were saved in a list.'
+def keep8(s):
+    n = len(s.digits)
+    if n == 1: return 'Digits are only stored for now. No arithmetic happens in this pass.'
+    return f'"{s.digits[-1]}" at position {s.index - 1} is a digit, so it joins the list: {n} stored so far.'
 def build8(s):
     d, v = s.digit, s.value
-    if v == 2: return 'Now turn the saved digits into a number, left to right: ten times the value so far, plus the next digit.'
+    k = len(str(v)); old = v // 10
+    if k == 1: return 'Now turn the saved digits into a number, left to right: ten times the value so far, plus the next digit.'
     if v == 214748364: return 'Nine digits in, the value still fits a 32-bit integer.'
-    return f'One more digit would give 2147483649, past the limit. Cap it at 2147483648.'
+    if v == 2 ** 31: return f'One more digit would give 2147483649, past the limit. Cap it at 2147483648.'
+    return f'Shift {old} one place left and add {d}: digit number {k} from the list is in.'
+def chips8(s):
+    return {len(str(s.value)) - 1: 'active'} if s.value and s._phase != 'end' else {}
 scene(8, 'brute', view=view, start='while index',
       plan=['Skip spaces and read the sign', 'Collect the digits', 'Build the number and clamp it'],
       intro='Turn text into a 32-bit integer: skip spaces, read an optional sign, then digits until something else. The direct way saves the digits first.',
       steps=[step('index+=1', plan=0, tone='move', where=lambda s: s.index == 1, title='Skip the space', say=space8),
              step('sign=-1', plan=0, tone='info', title='Read the minus sign', say=sign8),
-             step('digits.append', plan=1, tone='move', where=lambda s: len(s.digits) == 1,
-                  title=lambda s: f'Save the digit "{s.digits[0]}"', say='Digits are only stored for now. No arithmetic happens in this pass.'),
+             step('index+=1', plan=1, tone='move', where=lambda s: bool(s.digits) and s.value is None,
+                  title=lambda s: f'Save the digit "{s.digits[-1]}"', say=keep8),
              step('value=0', plan=1, tone='info', title='Stop at the first non-digit', say=stop8),
-             step('value=min', plan=2, tone=lambda s: 'bad' if s.value == 2 ** 31 else 'info', where=lambda s: s.value in (2, 214748364, 2 ** 31),
-                  title=lambda s: 'Build from the first digit' if s.value == 2 else 'After nine digits' if s.value == 214748364 else 'The tenth digit overflows',
-                  calc=lambda s: f'value = {s.value}', say=build8)],
+             step('value=min', plan=2, tone=lambda s: 'bad' if s.value == 2 ** 31 else 'info',
+                  title=lambda s: 'Build from the first digit' if s.value == 2 else 'After nine digits' if s.value == 214748364 else 'The tenth digit overflows' if s.value == 2 ** 31 else f'Build in the digit {s.digit}',
+                  calc=lambda s: f'value = {s.value}' if s.value == 2 ** 31 else f'{s.value // 10} × 10 + {s.digit} = {s.value}', say=build8)],
       facts=lambda s: [('sign', ('−' if s.sign == -1 else '+') if s.sign else None, 'alt'), ('value', s.value, 'good')],
       outro=lambda s: f'The answer is {fmt(s._result)}, the smallest 32-bit integer. It needed a list of digits and a second pass over them.')
 def two8(s):

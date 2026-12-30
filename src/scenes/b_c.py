@@ -6,6 +6,10 @@ from scene import *
 ARCS = ('next', 'random')
 plural = lambda n, word: f'{n} {word}' + ('' if n == 1 else 's')
 def reach(node): return {n.id for n in chain(node)}
+def kept_arrow(s, seq):
+    """True when the node already pointed at its neighbour before this write."""
+    old = s._prev._nodes[seq[s.index].id].next
+    return old is not None and old.id == seq[s.index + 1].id
 
 # ---------------------------------------------------------------- 232 Implement Queue using Stacks
 example(232, {'operations': [['push', 1], ['push', 2], ['peek'], ['push', 3], ['pop'], ['pop'], ['pop'], ['empty']]},
@@ -25,13 +29,14 @@ def view(s):
 scene(232, 'brute', view=view, start='for operation',
       plan=['Push: pour every value into a spare stack', 'Put the new value at the bottom', 'Pour the old values back on top', 'Pop or peek: just use the top'],
       intro='A stack gives back the newest value first, but a queue must give back the oldest. One idea: rearrange on every push, so the oldest value always sits on top.',
-      steps=[step('stack.append(operation[1])', plan=1, tone='move',
+      steps=[step('temporary.append(stack.pop())', plan=0, tone='move', title=lambda s: f'push {s.operation[1]}: set {s.temporary[-1]} aside',
+                  say=lambda s: f'{s.temporary[-1]} moves to the spare stack to clear the way. ' + (f'{plural(len(s.stack), "value")} still below it must move too.' if s.stack else f'The stack is now empty, so {s.operation[1]} can go to the bottom.')),
+             step('stack.append(operation[1])', plan=1, tone='move',
                   title=lambda s: f'push {s.operation[1]}: it goes to the bottom',
                   say=lambda s: f'The stack was empty, so {s.operation[1]} is both the oldest and the top. Nothing had to move.' if not s.temporary else
                       f'{plural(len(s.temporary), "older value")} stepped aside into the spare stack, so {s.operation[1]} can sit underneath.'),
-             step('results.append(None)', before=True, plan=2, tone='move', where=lambda s: len(s.stack) > 1,
-                  title=lambda s: f'Pour back: {s.stack[-1]} is on top again',
-                  say=lambda s: f'Pouring twice restores the old order above {s.operation[1]}. The oldest value, {s.stack[-1]}, is ready. This push moved {plural(len(s.stack) - 1, "value")} out and back.'),
+             step('stack.append(temporary.pop())', plan=2, tone='move', title=lambda s: f'Pour {s.stack[-1]} back on top',
+                  say=lambda s: f'{s.stack[-1]} lands above {s.stack[-2]}. ' + ('The oldest value is on top again, ready to leave first.' if not s.temporary else f'{plural(len(s.temporary), "older value")} still to pour back.')),
              step('results.append(stack[-1])', before=True, plan=3, tone='good', title=lambda s: f'peek → {s.stack[-1]}',
                   say=lambda s: f'The oldest value {s.stack[-1]} is on top, so reading it takes one step. It stays in the stack.'),
              step('results.append(stack.pop())', before=True, plan=3, tone='good', title=lambda s: f'pop → {s.stack[-1]}',
@@ -91,8 +96,10 @@ scene(83, 'brute', view=view, start='while current',
                   title=lambda s: f'Another {fmt(s.current)}: ignore it', calc=lambda s: f'{fmt(s.current)} = {fmt(s.unique[-1])}',
                   say=lambda s: f'A {fmt(s.current)} is already saved, so this node will be left out.' if s.current.next is not None and s.current.next.val == s.current.val else
                       f'This is one more {fmt(s.current)}. It is not saved, so nothing will point to it.'),
-             step('unique[index].next=', plan=2, tone='move', where=lambda s: s.unique[s.index].next != s._init._nodes[s.unique[s.index].id].next,
-                  title=lambda s: f'Link {fmt(s.unique[s.index])} to {fmt(s.unique[s.index + 1])}', say='The arrow jumps over the unsaved copies, which drops them from the list.'),
+             step('unique[index].next=', plan=2, tone=lambda s: 'info' if kept_arrow(s, s.unique) else 'move',
+                  title=lambda s: f'{fmt(s.unique[s.index])} ' + ('already points to ' if kept_arrow(s, s.unique) else 'now links to ') + fmt(s.unique[s.index + 1]),
+                  say=lambda s: f'No unsaved copy sat between {fmt(s.unique[s.index])} and {fmt(s.unique[s.index + 1])}, so this write changes nothing.' if kept_arrow(s, s.unique) else
+                      f'The arrow jumps over the unsaved copies of {fmt(s.unique[s.index])}, which drops them from the list.'),
              step('unique[-1].next=None', plan=2, tone='move', where=lambda s: s._init._nodes[s.unique[-1].id].next is not None,
                   title=lambda s: f'End the list at {fmt(s.unique[-1])}', say=lambda s: f'The last saved node still pointed at a repeated {fmt(s.unique[-1])}. Clear that arrow.')],
       facts=lambda s: [('saved', [n.val for n in s.unique or []], 'good')],
@@ -310,22 +317,25 @@ def view(s):
     saved = s.nodes or []
     arr = [n.val for n in saved]
     l, r = s._args['left'], s._args['right']
-    mark = {i: 'active' for i in range(l - 1, r)} if saved else {}
+    mark = {i: 'active' for i in range(l - 1, min(r, len(saved)))}
     if s._phase == 'end': ptr = [('head', s._ret, 'good')]
     elif s.index is not None: ptr = [('rewired', saved[s.index], 'active')]
+    elif s._phase == 'step' and s.current is not None: ptr = [('current', s.current, 'active')]
     else: ptr = []
     return [linked('List', s, rows=[row], fields=ARCS, ptr=ptr),
             array('Saved nodes, in the order they should be linked', arr, index=True, mark=mark, heads=[i + 1 for i in range(len(arr))])]
 scene(92, 'brute', view=view, start='while current',
       plan=['Save every node in an array', 'Reverse the chosen slice of the array', 'Relink the nodes in array order'],
       intro=lambda s: f'Reverse only positions {s._args["left"]} to {s._args["right"]}. Reversing is easy in an array, so put the nodes in one first.',
-      steps=[step('nodes.append', plan=0, tone='info', where=lambda s: s.current.next is None, title=lambda s: f'Save all {len(s.nodes)} nodes',
-                  say=lambda s: f'The array holds the nodes themselves. Positions {s._args["left"]} to {s._args["right"]} are highlighted. No arrow has changed yet.'),
+      steps=[step('nodes.append', plan=0, tone='info', title=lambda s: f'Save node {fmt(s.current)}',
+                  say=lambda s: f'All {len(s.nodes)} nodes are saved and no arrow has changed. The highlighted positions, {s.left} to {s.right}, are the part to reverse.' if s.current.next is None else
+                      f'{fmt(s.current)} is at position {len(s.nodes)}, ' + ('inside the part to reverse.' if s.left <= len(s.nodes) <= s.right else 'outside the part to reverse, so it will keep its place.')),
              step('nodes[left-1:right]=', plan=1, tone='move', title='Reverse the slice in the array',
                   say='Only the array order changed. The list arrows still follow the old order.'),
-             step('nodes[index].next=', plan=2, tone='good', where=lambda s: s.nodes[s.index].next != s._prev._nodes[s.nodes[s.index].id].next,
-                  title=lambda s: f'Point {fmt(s.nodes[s.index])} to {fmt(s.nodes[s.index + 1])}',
-                  say=lambda s: f'{fmt(s.nodes[s.index])} enters the reversed section: it now leads to {fmt(s.nodes[s.index + 1])}.' if s.index == s.left - 2 else
+             step('nodes[index].next=', plan=2, tone=lambda s: 'info' if kept_arrow(s, s.nodes) else 'good',
+                  title=lambda s: f'{fmt(s.nodes[s.index])} already points to {fmt(s.nodes[s.index + 1])}' if kept_arrow(s, s.nodes) else f'Point {fmt(s.nodes[s.index])} to {fmt(s.nodes[s.index + 1])}',
+                  say=lambda s: f'Both nodes kept their places, so the arrow from {fmt(s.nodes[s.index])} to {fmt(s.nodes[s.index + 1])} is already right.' if kept_arrow(s, s.nodes) else
+                      f'This is the entry to the section: {fmt(s.nodes[s.index])} now leads to {fmt(s.nodes[s.index + 1])}, the new first node of the reversed part.' if s.index == s.left - 2 else
                       f'This is the exit of the section: {fmt(s.nodes[s.index])} now leads back to the untouched tail at {fmt(s.nodes[s.index + 1])}.' if s.index == s.right - 1 else
                       f'Inside the section the arrow is turned around, from {fmt(s.nodes[s.index])} to {fmt(s.nodes[s.index + 1])}.')],
       outro='The section is reversed, but the method stored a reference to every node, including the ones that never moved.')
@@ -365,21 +375,25 @@ def view(s):
     mark = {i: 'good' for i in range(k)} if rotated else {}
     ptr = [('head', saved[0], 'good')] if rotated else []
     cut = rotated and s._nodes[saved[-1].id].next is None
+    if not rotated and s._phase == 'step' and s.head is not None: ptr = [('now', s.head, 'active')]
+    if s._phase == 'step' and s.index is not None: ptr = [('rewired', saved[s.index], 'active')]
     return [linked('List', s, rows=[saved if cut else row], fields=ARCS, ptr=ptr),
             array('Saved nodes, in the order they should be linked', [n.val for n in saved], index=False, mark=mark)]
 scene(61, 'brute', view=view, start='while head',
       plan=['Save every node in an array', 'Drop whole turns from k', 'Move the last k nodes to the front', 'Relink in array order'],
       intro=lambda s: f'Rotate right {s._args["k"]} times: each turn moves the last node to the front. Rather than turning one step at a time, work out the final order.',
-      steps=[step('nodes.append', plan=0, tone='info', where=lambda s: s.head.next is None, title=lambda s: f'Save all {len(s.nodes)} nodes',
-                  say='With the nodes in an array, the length is known and any node can be reached directly.'),
+      steps=[step('nodes.append', plan=0, tone='info', title=lambda s: f'Save node {fmt(s.head)}',
+                  say=lambda s: f'All {len(s.nodes)} nodes are in the array, so the length is known and any node can be reached directly.' if s.head.next is None else
+                      f'{fmt(s.head)} is stored. {plural(len(s.nodes), "node")} saved so far, and the end is not reached yet.'),
              step('k%=len(nodes)', plan=1, tone='move', title=lambda s: f'{s._args["k"]} turns act like {s.k}',
                   calc=lambda s: f'{s._args["k"]} mod {len(s.nodes)} = {s.k}',
                   say=lambda s: f'After {len(s.nodes)} turns the list is back where it began, so only the remainder matters.'),
              step('nodes=nodes[-k:]', plan=2, tone='good', title=lambda s: f'The last {s.k} nodes go first',
                   say=lambda s: f'The array now reads in the rotated order, starting at {fmt(s.nodes[0])}. The arrows have not changed yet.'),
-             step('nodes[index].next=', plan=3, tone='move', where=lambda s: s.nodes[s.index].next != s._prev._nodes[s.nodes[s.index].id].next,
-                  title=lambda s: f'Join {fmt(s.nodes[s.index])} to {fmt(s.nodes[s.index + 1])}',
-                  say=lambda s: f'The old last node {fmt(s.nodes[s.index])} must now lead into the old first node {fmt(s.nodes[s.index + 1])}.'),
+             step('nodes[index].next=', plan=3, tone=lambda s: 'info' if kept_arrow(s, s.nodes) else 'move',
+                  title=lambda s: f'{fmt(s.nodes[s.index])} already points to {fmt(s.nodes[s.index + 1])}' if kept_arrow(s, s.nodes) else f'Join {fmt(s.nodes[s.index])} to {fmt(s.nodes[s.index + 1])}',
+                  say=lambda s: f'{fmt(s.nodes[s.index])} and {fmt(s.nodes[s.index + 1])} were neighbours before the rotation too, so nothing changes here.' if kept_arrow(s, s.nodes) else
+                      f'The old last node {fmt(s.nodes[s.index])} must now lead into the old first node {fmt(s.nodes[s.index + 1])}.'),
              step('nodes[-1].next=None', plan=3, tone='move', title=lambda s: f'{fmt(s.nodes[-1])} is the new end',
                   say=lambda s: f'Clearing the arrow of {fmt(s.nodes[-1])} finishes the rotation.')],
       facts=lambda s: [('turns to make', s.k, 'alt')] if s._phase != 'end' else [],
@@ -468,6 +482,10 @@ scene(82, 'fast', view=view, start='while current',
       steps=[step('duplicate=current.val', plan=0, tone='bad', title=lambda s: f'A run of {s.duplicate}s starts here',
                   calc=lambda s: f'{s.duplicate} = {s.duplicate}',
                   say=lambda s: f'The next node is also {s.duplicate}. Keep previous where it is and get rid of every {s.duplicate}.'),
+             step('current=current.next', plan=1, tone='bad', where=lambda s: s.previous.next != s.current,
+                  title=lambda s: f'Walk past one {s.duplicate}',
+                  say=lambda s: f'current has left the whole run of {s.duplicate}s behind. previous has not moved.' if s.current is None or s.current.val != s.duplicate else
+                      f'current now stands on another {s.duplicate}, so it is still inside the run. Walk on.'),
              step('previous.next=current', plan=1, tone='move', title=lambda s: f'Unlink all the {s.duplicate}s',
                   say=lambda s: (f'The dummy now leads to {fmt(s.current)}, so the list has a new head.' if s.previous == s.dummy else f'{fmt(s.previous)} now leads to {fmt(s.current)}, past the whole run.') + f' {fmt(s.current)} is not trusted yet: it may start a run too.'),
              step('previous=current', plan=2, tone='good', title=lambda s: f'{fmt(s.current)} has no twin: keep it',
@@ -498,9 +516,10 @@ scene(86, 'brute', view=view, start='while head',
                   say=lambda s: f'{fmt(s.head)} is not below {s.x}. ' + (f'It waits behind {plural(len(s.larger) - 1, "earlier large node")}.' if len(s.larger) > 1 else 'It is the first of the large group.')),
              step('nodes=smaller+larger', plan=1, tone='move', title='Small group first, then large',
                   calc=lambda s: fmt([n.val for n in s.nodes]), say='This is the final order. The arrows still follow the old one.'),
-             step('nodes[index].next=', plan=2, tone='good', where=lambda s: s.nodes[s.index].next != s._prev._nodes[s.nodes[s.index].id].next,
-                  title=lambda s: f'Point {fmt(s.nodes[s.index])} to ' + ('the next ' if s.nodes[s.index].val == s.nodes[s.index + 1].val else '') + fmt(s.nodes[s.index + 1]),
-                  say=lambda s: f'This is the join: the last small node leads to the first large one.' if s.index == len(s.smaller) - 1 else f'{fmt(s.nodes[s.index])} is relinked to its neighbour in the new order.'),
+             step('nodes[index].next=', plan=2, tone=lambda s: 'info' if kept_arrow(s, s.nodes) else 'good',
+                  title=lambda s: f'{fmt(s.nodes[s.index])} ' + ('already points to ' if kept_arrow(s, s.nodes) else 'now points to ') + ('the next ' if s.nodes[s.index].val == s.nodes[s.index + 1].val else '') + fmt(s.nodes[s.index + 1]),
+                  say=lambda s: f'{fmt(s.nodes[s.index])} and {fmt(s.nodes[s.index + 1])} were already neighbours in this order, so the write changes nothing.' if kept_arrow(s, s.nodes) else
+                      f'This is the join: the last small node leads to the first large one.' if s.index == len(s.smaller) - 1 else f'{fmt(s.nodes[s.index])} is relinked to its neighbour in the new order.'),
              step('nodes[-1].next=None', plan=2, tone='move', title=lambda s: f'End the list at {fmt(s.nodes[-1])}',
                   say=lambda s: f'{fmt(s.nodes[-1])} still pointed onward, which would create a loop. Clear it.')],
       outro='Two arrays of references did the job. The same two groups can be built as linked chains with no arrays at all.')
@@ -675,12 +694,20 @@ def view(s):
     cur = s._phase == 'step' and s.index is not None and s.index < len(chars)
     if cur and s._sub == 'bad': mark = {s.index: 'bad'}
     elif s._sub == 'open': mark = {i: 'bad' for i in [max(j for j, c in enumerate(chars) if c == '(')]}
+    elif s._sub == 'read': mark = {s.index: 'active'}
     elif s._sub == 'valid': mark = {i: 'good' for i, c in enumerate(chars) if c in '()'}
     return [array('Text that is left', chars, mark=mark)]
 scene(1249, 'brute', view=view, start='while True',
       plan=['Scan, counting open brackets', 'A ")" with no partner? Delete it and rescan', 'A "(" never closed? Delete the last one', 'Nothing wrong: done'],
       intro='Delete one faulty bracket at a time, then check the whole text again. Keep going until a scan finds nothing wrong.',
-      steps=[step('break', plan=1, tone='bad', expand=lambda s: ['bad'], where=lambda s: s.balance < 0, title=lambda s: f'Scan stops at position {s.index}',
+      steps=[step('if char=="("', plan=0, tone='info', expand=lambda s: ['read'], where=lambda s: s.char not in '()',
+                  title=lambda s: f'Read "{s.char}": a letter', calc=lambda s: f'open count stays {s.balance}',
+                  say=lambda s: f'"{s.char}" at position {s.index} is not a bracket, so it cannot be at fault.'),
+             step('balance+=1', plan=0, tone='info', expand=lambda s: ['read'], title='Read "(": one more waiting', calc=lambda s: f'open count rises to {s.balance}',
+                  say=lambda s: f'The "(" at position {s.index} now waits for a ")" further right.'),
+             step('balance-=1', plan=0, tone='good', expand=lambda s: ['read'], where=lambda s: s.balance >= 0, title='Read ")": it closes a "("', calc=lambda s: f'open count falls to {s.balance}',
+                  say=lambda s: f'The ")" at position {s.index} has a waiting partner, so this pair is fine.'),
+             step('break', plan=1, tone='bad', expand=lambda s: ['bad'], where=lambda s: s.balance < 0, title=lambda s: f'Scan stops at position {s.index}',
                   calc=lambda s: f'open count drops to {fmt(s.balance)}', say='This ")" comes when no "(" is waiting. No later character can fix that, so it has to go.'),
              step('chars.pop(bad)', plan=1, tone='move', title='Delete that ")"',
                   say=lambda s: f'The text is now "{"".join(s.chars)}". Positions have shifted, so the scan starts again from the left.'),
@@ -704,15 +731,17 @@ def view(s):
     return [array('Original text (red will be left out)', text, ptr=[('now', now, 'active')], mark=mark),
             stack('Positions of "(" still waiting', stack_, side=False)]
 scene(1249, 'fast', view=view, start='for index',
-      plan=['"(" waits on a stack with its position', '")" pairs with the newest waiting "("', 'No partner for ")"? Mark it', 'Mark any "(" still waiting'],
+      plan=['A letter is always kept', '"(" waits on a stack with its position', '")" pairs with the newest waiting "("', 'No partner for ")"? Mark it', 'Mark any "(" still waiting'],
       intro='One scan can find every faulty bracket. Remember where each unmatched one is, delete nothing while reading, and build the text once at the end.',
-      steps=[step('stack.append(index)', plan=0, tone='info', title=lambda s: f'"(" at position {s.index} waits',
+      steps=[step('if char=="("', plan=0, tone='info', where=lambda s: s.char not in '()', title=lambda s: f'"{s.char}" at position {s.index} is a letter',
+                  say=lambda s: f'Letters never make the text invalid, so "{s.char}" is kept and the stack does not change.'),
+             step('stack.append(index)', plan=1, tone='info', title=lambda s: f'"(" at position {s.index} waits',
                   say=lambda s: f'Its partner may come later. Its position, {s.index}, is stored so it can be deleted if none does.'),
-             step('stack.pop()', plan=1, tone='good', title=lambda s: f'")" at position {s.index} finds a partner',
+             step('stack.pop()', plan=2, tone='good', title=lambda s: f'")" at position {s.index} finds a partner',
                   calc=lambda s: f'position {s._prev.stack[-1]} pairs with {s.index}', say='The newest waiting "(" is the closest one. This pair is valid and will be kept.'),
-             step('removed.add(index)', plan=2, tone='bad', title=lambda s: f'")" at position {s.index} is alone',
+             step('removed.add(index)', plan=3, tone='bad', title=lambda s: f'")" at position {s.index} is alone',
                   say=lambda s: 'The stack is empty: no "(" before it is free. Mark this position for deletion.' + ('' if s.index == 0 else ' Earlier pairs are already taken.')),
-             step('removed.update(stack)', plan=3, tone='bad', expand=lambda s: ['all'], title='Leftover "(" are faulty too',
+             step('removed.update(stack)', plan=4, tone='bad', expand=lambda s: ['all'], title='Leftover "(" are faulty too',
                   calc=lambda s: f'waiting positions: {", ".join(map(str, s.stack)) or "none"}', say='The text has ended, so a waiting "(" can never be closed. Mark it for deletion.')],
       facts=lambda s: [('marked to delete', len(s.removed or []), 'alt')] if s._phase != 'end' else [],
       outro=lambda s: f'Leaving out the red positions gives "{s._result}". One scan and one rebuild.')
@@ -723,7 +752,7 @@ def view(s):
     mark = {}
     if s._phase == 'step' and s.index is not None:
         i = s.index; l, r = a[i], a[i + 1]
-        mark = {i: 'bad' if l <= -r else 'good', i + 1: 'bad' if -r <= l else 'good'}
+        mark = {i: 'bad' if l <= -r else 'good', i + 1: 'bad' if -r <= l else 'good'} if l > 0 and r < 0 else {i: 'active', i + 1: 'active'}
     if s._phase == 'end': mark = {i: 'good' for i in range(len(a))}
     return [array('Asteroids still flying (+ goes right, − goes left)', a, mark=mark, index=False)]
 def pair735(s): return s.survivors[s.index], s.survivors[s.index + 1]
@@ -733,7 +762,11 @@ def clash(s):
 scene(735, 'brute', view=view, start='while True',
       plan=['Find the first pair heading into each other', 'Remove the smaller, or both if equal', 'Start searching again from the left'],
       intro='Only a right-moving asteroid followed by a left-moving one can crash. Find the first such pair, resolve it, and search again until none is left.',
-      steps=[step('survivors.pop(index+1)', before=True, plan=1, tone='bad', title=lambda s: f'{fmt(pair735(s)[0])} destroys {fmt(pair735(s)[1])}', calc=clash,
+      steps=[step('left,right=survivors', plan=0, tone='info', where=lambda s: not (s.left > 0 and s.right < 0),
+                  title=lambda s: f'{fmt(s.left)} and {fmt(s.right)}: no crash',
+                  say=lambda s: (f'Both move right, so {s.left} never meets {s.right}.' if s.right > 0 else f'Both move left, so {fmt(s.left)} and {fmt(s.right)} never meet.') if (s.left > 0) == (s.right > 0) else
+                      f'{fmt(s.left)} heads left and {s.right} heads right, so they move apart.'),
+             step('survivors.pop(index+1)', before=True, plan=1, tone='bad', title=lambda s: f'{fmt(pair735(s)[0])} destroys {fmt(pair735(s)[1])}', calc=clash,
                   say=lambda s: f'The right-mover is bigger, so {fmt(pair735(s)[1])} explodes and {fmt(pair735(s)[0])} flies on.'),
              step('survivors.pop(index)', before=True, plan=1, tone='bad', title=lambda s: f'{fmt(pair735(s)[1])} destroys {fmt(pair735(s)[0])}', calc=clash,
                   say=lambda s: f'The left-mover is bigger, so {fmt(pair735(s)[0])} explodes. ' + (f'{fmt(pair735(s)[1])} now faces whatever is to its left.' if s.index else f'Nothing is left to the left of {fmt(pair735(s)[1])}.')),
@@ -872,7 +905,6 @@ scene(81, 'fast', view=view, start='while left<=right',
       outro=lambda s: f'The range is empty, so the answer is {s._result}. Trimming removes only two values at a time: a list full of repeats can still cost a full scan.')
 
 # ---------------------------------------------------------------- 40 Combination Sum II
-example(40, {'candidates': [2, 5, 2, 1, 2], 'target': 5}, [[1, 2, 2], [5]])
 def found40(s): return chips('Combinations found', [fmt(list(g)) for g in sorted(s.unique or [])] if s.unique is not None else [fmt(g) for g in s.answer or []], side=True, empty='none yet')
 def chosen40(s): return [i for i in range(len(s.candidates)) if s.mask & (1 << i)]
 def view(s):
@@ -880,19 +912,33 @@ def view(s):
     picked = chosen40(s) if s._phase == 'step' and s.mask is not None else []
     tone = 'good' if picked and sum(nums[i] for i in picked) == s.target else 'bad'
     return [array('Candidates, sorted (marked = in this subset)', nums, mark={i: tone for i in picked}), found40(s)]
-SHOW40 = {1, 3, 15, 31}
 sum40 = lambda s: (' + '.join(map(str, s.subset)) or '0') + f' = {sum(s.subset)}'
+def repeat40(s): return bool(s._prev.unique) and tuple(s.subset) in s._prev.unique
+def miss_say40(s):
+    total = sum(s.subset)
+    if s.mask == 0: return 'Even the empty subset is built and tested.'
+    if s.mask + 1 == 2 ** len(s.candidates): return f'The last subset takes everything. Its sum of {total} is already far over {s.target}.'
+    where = ', '.join(map(str, chosen40(s)))
+    gap_ = f'{s.target - total} short of' if total < s.target else f'{total - s.target} over'
+    return f'Taking position{"s" if len(s.subset) > 1 else ""} {where} gives {fmt(list(s.subset))}, {gap_} {s.target}.'
+def draw40(s):
+    return not s._branch and (s.mask < 26 or s.mask % 8 == 0 or s.mask + 1 == 2 ** len(s.candidates))
+def gap40(s):
+    masks = [v['mask'] for _, v in s._gap]
+    totals = [sum(n for i, n in enumerate(s.candidates) if mask & (1 << i)) for mask in masks]
+    span = f'subset {masks[0] + 1}' if len(masks) == 1 else f'subsets {masks[0] + 1}–{masks[-1] + 1}'
+    if len(totals) == 1: return f'The search tested {span}. Its sum of {totals[0]} misses {s.target}.'
+    return f'The search tested {span}. Their sums range from {min(totals)} to {max(totals)}, and none equals {s.target}.'
 scene(40, 'brute', view=view, start='for mask',
       plan=['Sort the numbers', 'Try every subset', 'Keep those with the right sum', 'A set removes repeated answers'],
       intro=lambda s: f'Find every different group of numbers adding to {s.target}, using each position at most once. The direct way: test all {2 ** len(s._args["candidates"])} subsets.',
-      steps=[step('if sum(subset)==target', plan=1, tone='bad', where=lambda s: not s._branch and s.mask in SHOW40, calc=sum40,
-                  title=lambda s: f'Subset {s.mask + 1}: wrong sum',
-                  say=lambda s: f'{"Too small" if sum(s.subset) < s.target else "Too big"}. ' + {1: 'Subsets are tried one after another, with no early stopping.', 3: 'Only a few of the misses are shown here.', 15: 'It already contains a smaller group that worked, but the method does not know that.', 31: 'The last subset takes everything, although it was hopeless long before.'}[s.mask]),
-             step('unique.add', plan=lambda s: 3 if s._prev.unique and tuple(s.subset) in s._prev.unique else 2, tone=lambda s: 'info' if s._prev.unique and tuple(s.subset) in s._prev.unique else 'good',
-                  calc=sum40,
-                  title=lambda s: f'Subset {s.mask + 1}: ' + ('a repeat' if s._prev.unique and tuple(s.subset) in s._prev.unique else f'found {list(s.subset)}'),
-                  say=lambda s: f'Different positions, same values {list(s.subset)}. The set keeps only one copy, but the work to build it is wasted.' if s._prev.unique and tuple(s.subset) in s._prev.unique else
+      steps=[step('if sum(subset)==target', plan=1, tone='bad', where=draw40, calc=sum40,
+                  title=lambda s: f'Subset {s.mask + 1}: ' + ('too small' if sum(s.subset) < s.target else 'too big'), say=miss_say40),
+             step('unique.add', plan=lambda s: 3 if repeat40(s) else 2, tone=lambda s: 'info' if repeat40(s) else 'good', calc=sum40,
+                  title=lambda s: f'Subset {s.mask + 1}: ' + ('a repeat' if repeat40(s) else f'found {list(s.subset)}'),
+                  say=lambda s: f'Positions {", ".join(map(str, chosen40(s)))} hold the same values as an earlier answer. The set drops the copy, so building it was wasted.' if repeat40(s) else
                       f'The sum is exactly {s.target}, so {list(s.subset)} is stored.')],
+      gap=gap40,
       facts=lambda s: [('subsets tried', f'{s.mask + 1} of {2 ** len(s.candidates)}', 'info')] if s.mask is not None and s._phase == 'step' else [],
       outro=lambda s: f'{len(s._result)} combinations. All {2 ** len(s._args["candidates"])} subsets were built, including hopeless ones and repeats of the same values.')
 
@@ -922,7 +968,7 @@ scene(40, 'fast', view=view,
       intro=lambda s: f'Grow a group one number at a time until it reaches {s._args["target"]}. Sorting puts equal values together, so repeats can be skipped, and lets a level stop at the first number too big.',
       steps=[step('if remaining==0', plan=lambda s: 3 if s._call.args['remaining'] == 0 else 0, tone='move', expand=lambda s: ['enter'], title=enter_title, say=enter_say),
              step('answer.append', plan=3, tone='good', title=lambda s: f'Save {fmt(list(s.path))}',
-                  say=lambda s: 'A copy of the group is stored. Then the last choice is undone and the search continues.' if len(s.answer) == 1 else f'This is group number {len(s.answer)}. A single number can be a whole answer.' if len(s.path) == 1 else 'A copy of the group is stored.'),
+                  say=lambda s: f'Save group {len(s.answer)}, {fmt(list(s.path))}. Back up to look for other choices.'),
              step('continue', plan=1, tone='bad', expand=lambda s: ['skip'], title=lambda s: f'Skip the {s.candidates[s.index]} at position {s.index}',
                   say=lambda s: f'At this level a {s.candidates[s.index]} was already tried after {fmt(list(s.path))}. Starting again with its twin would only repeat those groups.' if s.path else f'A group starting with {s.candidates[s.index]} was already fully explored, so this twin is skipped.'),
              step('break', plan=2, tone='bad', expand=lambda s: ['stop'], title=lambda s: f'{s.candidates[s.index]} is too big: stop here',
@@ -1052,7 +1098,12 @@ def view(s):
     if bad: mark.update({(r, cols[r]): 'bad' for r in bad})
     return [board('The board (red: the two queens that clash)', cols, n, mark),
             chips('Solutions, as queen columns row by row', [', '.join(str(r.index('Q') + 1) for r in b) for b in s.answer or []], side=True, empty='none yet')]
-scene(51, 'brute', view=view, start='for cols', condense=(16, 3),
+def pairs_note(s):
+    cols = list(s.cols); n = len(cols)
+    hit = [f'{a + 1}–{b + 1}' for b in range(n) for a in range(b) if abs(cols[a] - cols[b]) == b - a]
+    total = n * (n - 1) // 2
+    return f'All {total} pairs of rows were compared. ' + (f'Pairs sharing a diagonal: {", ".join(hit)}.' if hit else 'None share a diagonal.')
+scene(51, 'brute', view=view, start='for cols', gap=pairs_note,
       plan=['Give every row its own column', 'Check every pair for a shared diagonal', 'Keep the boards with no clash'],
       intro=lambda s: f'Place {s.n} queens so that none attack each other. One direct way: give each row a different column, in every possible order, then test the diagonals.',
       steps=[step('if valid', plan=1, tone='bad', where=lambda s: not s.valid,
@@ -1086,7 +1137,11 @@ def place_say(s):
     if not free: return f'Every square of row {r + 1} is now attacked. This line of choices cannot be completed.'
     return f'Row {r + 1} can still use {cols_words(free)}. Go on to that row.'
 def undo_title(s): return f'Undo row {len(s.path)}: nothing below works'
-scene(51, 'fast', view=view,
+def skipped51(s):
+    cols = [str(v['col'] + 1) for _, v in s._gap]
+    if len(cols) == 1: return f'Column {cols[0]} was also tried since the last step. It is attacked, so it was passed over.'
+    return f'Also tried since the last step: columns {", ".join(cols)}. Each was attacked, so it was passed over.'
+scene(51, 'fast', view=view, gap=skipped51,
       plan=['Fill one row at a time', 'Try only columns that are not attacked', 'No safe column? Undo the last queen', 'All rows filled: save the board'],
       intro=lambda s: f'Each row holds exactly one of the {s._args["n"]} queens. Place them row by row, and reject an attacked square at once, together with every board that would grow from it.',
       steps=[step('path.append', plan=1, tone=lambda s: 'move' if len(s.path) == s.n or open51(s) else 'bad',

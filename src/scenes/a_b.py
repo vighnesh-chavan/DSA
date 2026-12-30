@@ -1,5 +1,6 @@
 """A. Basics, Group B."""
 from scene import *
+import math
 
 
 def times(k):
@@ -8,6 +9,26 @@ def times(k):
 
 def plural(k, word):
     return f'{k} {word}' + ('' if k == 1 else 's')
+
+
+def spans(nums):
+    """[0, 1, 2, 5] -> '0 to 2 and 5'."""
+    runs = []
+    for x in nums:
+        if runs and x == runs[-1][1] + 1:
+            runs[-1][1] = x
+        else:
+            runs.append([x, x])
+    out = [str(a) if a == b else f'{a} and {b}' if b == a + 1 else f'{a} to {b}' for a, b in runs]
+    return ', '.join(out[:-1]) + ' and ' + out[-1] if len(out) > 1 else ''.join(out)
+
+
+def cells_text(cells):
+    """[(0, 2), (0, 3), (1, 1)] -> 'row 0, columns 2 and 3; row 1, column 1'."""
+    rows = {}
+    for r, c in cells:
+        rows.setdefault(r, []).append(c)
+    return '; '.join(f'row {r}, column{"s" if len(cs) > 1 else ""} {spans(cs)}' for r, cs in rows.items())
 
 
 # ---------------------------------------------------------------- 387 First Unique Character in a String
@@ -414,6 +435,7 @@ scene(14, 'brute', view=view, start='for index, char',
                   title=lambda s: f'"{s.word}" at column {s.index}: ' + ('differs' if s._branch else f'has "{s.char}"'), say=check14),
              step('prefix.append', plan=0, tone='good', title=lambda s: f'Column {s.index} is shared: keep "{s.char}"',
                   say=lambda s: f'Every word starts with "{s.char}". One letter is now certain.' if len(s.prefix) == 1 else f'The shared start grows to "{"".join(s.prefix)}". Each extra column had to be confirmed word by word.')],
+      gap=lambda s: f'"{s.strs[0]}" is also checked against itself first. A word always agrees with its own letter.',
       outro=lambda s: f'The longest shared start is "{s._result}". Every word was consulted for every column.')
 
 def view(s):
@@ -759,35 +781,33 @@ def view(s):
     twice = {v for v in vals if vals.count(v) > 1}
     mark = {(r, c): 'bad' if s.board[r][c] in twice else 'info' for r, c in cells}
     return [board36(s, mark), chips('digits in this group', vals, mark={i: 'bad' for i, v in enumerate(vals) if v in twice}, empty='none yet')]
-def shown36(s):
-    kind, num, _ = unit36(s)
-    return kind == 'box' or num in ((0, 1, 8) if kind == 'row' else (0, 2, 8))
 def group36(s):
     kind, num, _ = unit36(s)
     vals = ', '.join(s.values)
+    k = len(s.values)
     if s._branch:
         return f'This box holds 4 twice. The two copies sit in different rows and different columns, so only the box check could catch them.'
     if kind == 'row':
         if num == 0:
             return f'Collect the filled digits of the top row: {vals}. No digit repeats, so this row is fine.'
-        if num == 1:
-            return f'Row 1 has {vals}, all different. Rows 2 to 7 also pass when checked this way.'
-        return f'The bottom row, {vals}, passes. All nine rows are clean.'
+        if num == 8:
+            return f'The bottom row, {vals}, passes. All nine rows are clean.'
+        return f'Row {num} holds {vals}: {k} filled cells, {k} different digits.'
     if kind == 'column':
         if num == 0:
             return f'Now the columns, read top to bottom. The first gives {vals}: no repeat.'
-        if num == 2:
-            return f'Column 2 holds only {vals}. The 4 in it has no partner in this column.'
-        return f'The last column, {vals}, passes too. Rows and columns are all legal.'
+        if num == 8:
+            return f'The last column, {vals}, passes too. Rows and columns are all legal.'
+        return f'Column {num} reads {vals} from the top. None of them appears twice.'
     if num == 0:
         return f'Rules also cover each 3 by 3 box. The top left box has {vals}.'
     return f'Box {num} holds {vals}: still no repeat.'
 scene(36, 'brute', view=view, start='for row',
       plan=['Check every row for repeats', 'Check every column', 'Check every 3 by 3 box'],
-      intro='A board is valid when no row, column or box repeats a filled digit. Empty cells are ignored. The direct way: check all 27 groups one by one.',
-      steps=[step('if len(values) != len(set(values))', plan=lambda s: {'row': 0, 'column': 1, 'box': 2}[unit36(s)[0]], tone=lambda s: 'bad' if s._branch else 'good', where=shown36,
+      intro='A board is valid when no row, column or box repeats a filled digit. Empty cells are ignored. The direct way: check the 27 groups one by one, stopping at the first repeat.',
+      steps=[step('if len(values) != len(set(values))', plan=lambda s: {'row': 0, 'column': 1, 'box': 2}[unit36(s)[0]], tone=lambda s: 'bad' if s._branch else 'good',
                   title=lambda s: f'{unit36(s)[0].capitalize()} {unit36(s)[1]}: ' + ('4 appears twice' if s._branch else 'no repeat'), say=group36)],
-      outro='The board is invalid. Each cell was visited three separate times: for its row, its column and its box.')
+      outro='The board is invalid. All rows and then all columns were read in full, and boxes 0 to 2 as well, before box 3 showed the repeat.')
 
 def sets36(s, mark=None):
     if s.digit is None or s.box is None or s.rows is None:
@@ -819,16 +839,28 @@ SHOWN36 = {
     (4, 0): 'This 4 is new to row 4, column 0 and box 3. Box 3 now remembers 8 and 4, whichever rows they came from.',
     (5, 0): '7 joins box 3 and column 0. The 7 in row 0 is far away, in a different box.',
 }
+def record36(s):
+    if (s.row, s.col) in SHOWN36:
+        return SHOWN36[s.row, s.col]
+    r, c, b, d = s.row, s.col, s.box, s.digit
+    had = lambda group: ', '.join(sorted(group - {d})) or 'nothing'
+    return f'No {d} yet: row {r} had {had(s.rows[r])}; column {c} had {had(s.cols[c])}; box {b} had {had(s.boxes[b])}. Add {d} to all three.'
+def empty36(s):
+    """Empty cells passed since the previous drawn cell."""
+    last = (s._prev.row, s._prev.col) if s._prev and s._prev.col is not None else (-1, 8)
+    cells = [(r, c) for r in range(9) for c in range(9) if last < (r, c) < (s.row, s.col)]
+    return f'Empty, so skipped: {cells_text(cells)}.' if cells else ''
 def bad36(s):
     s.__dict__['_bad'] = True
     return True
 scene(36, 'fast', view=view, start='for row',
       plan=['Read each filled cell once', 'Look in its row, column and box sets', 'Already there: invalid. Otherwise record it'],
       intro='Instead of going over the board three times, read it once and keep a set of digits for every row, every column and every box.',
-      steps=[step('boxes[box].add(digit)', plan=2, tone='info', where=lambda s: (s.row, s.col) in SHOWN36,
-                  title=lambda s: f'Row {s.row}, column {s.col}: record {s.digit}', say=lambda s: SHOWN36[s.row, s.col]),
+      steps=[step('boxes[box].add(digit)', plan=2, tone='info',
+                  title=lambda s: f'Row {s.row}, column {s.col}: record {s.digit}', say=record36),
              step('return False', plan=2, tone='bad', where=bad36, title=lambda s: f'{s.digit} is already in box {s.box}',
                   say=lambda s: f'Row {s.row} and column {s.col} have no {s.digit}, but box {s.box} does, from row 4, column 0. That breaks the box rule, so stop here.')],
+      gap=empty36,
       outro='Invalid, found in one pass as soon as the second 4 was read. The rest of the board did not matter.')
 
 # ---------------------------------------------------------------- 438 Find All Anagrams in a String
@@ -873,14 +905,14 @@ def window438(s):
     if 'e' in part:
         return f'"e" is not in the pattern, so no window containing position 3 can match. This method still sorts it to find out.'
     if len(set(part)) < len(part):
-        return f'This window has a second {quoted(extra)} in place of {quoted(missing)}. Same letters, wrong counts: no match.'
+        return f'This window has a second {quoted(extra)} in place of {quoted(missing)}. The counts are wrong: no match.'
     return f'"{part}" does not sort to "abc".'
 scene(438, 'brute', view=view, start='for left',
       plan=['Take each window as long as the pattern', 'Sort its letters', 'Equal to the sorted pattern: record the start'],
       intro='An anagram has the same letters in any order, so it has the same length as the pattern "abc". The direct way: sort every window of that length and compare.',
       steps=[step('if sorted(s[left:right + 1]) == target', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'Start {s.left}: "{s.s[s.left:s.right + 1]}" ' + ('is an anagram' if s._branch else 'is not'), say=window438)],
-      outro=lambda s: f'Anagrams start at {" and ".join(map(str, s._result))}. Neighbouring windows share all but two letters, yet each was sorted anew.')
+      outro=lambda s: f'Anagrams start at {" and ".join(map(str, s._result))}. Neighbouring windows share all but one letter, yet each was sorted anew.')
 
 def counts438(s, lo, hi, mark=True):
     have = have438(s, lo, hi) if hi >= lo else {}
@@ -932,10 +964,11 @@ def slide438(s):
     return f'{move}. Too many {quoted(extra)}, not enough {quoted(missing)}.'
 scene(438, 'fast', view=view, start='left = 0',
       plan=['Let one new letter in on the right', 'Too long? Let one letter out on the left', 'Counts equal the need: record the start'],
-      intro='Sorting repeats work, because the next window differs by only two letters. Keep a count of the letters inside, and update just the one entering and the one leaving.',
+      intro='Sorting repeats work, because the next window swaps just one letter out and one in. Keep a count of the letters inside, and update just the one entering and the one leaving.',
       steps=[step('if right - left + 1 == len(p) and counts == required', plan=lambda s: 2 if s._branch else 0 if s.right < len(s.p) else 1,
                   tone=lambda s: 'good' if s._branch else 'info',
                   title=lambda s: f'Window "{s.s[s.left:s.right + 1]}"' + (': match' if s._branch else ''), say=slide438)],
+      gap=lambda s: f'First the pattern "{s.p}" is counted, one letter at a time. Those counts are the need.',
       outro=lambda s: f'The answer is {s._result}. Each letter entered once and left at most once, however long the pattern is.')
 
 # ---------------------------------------------------------------- 525 Contiguous Array
@@ -948,37 +981,39 @@ def view(s):
             mark = {j: 'good' for j in range(len(nums)) if best525(nums)[0] <= j <= best525(nums)[1]}
         return [array('bits', nums, mark=mark)]
     l, r = s.left, s.right
-    return [array('bits', nums, window=(l, r, 'good'), mark={j: 'info' if nums[j] else 'alt' for j in range(l, r + 1)}, ptr=[('from', l, 'info'), ('to', r, 'active')])]
+    return [array('bits', nums, window=(l, r, 'good' if s.balance == 0 else 'info'), mark={j: 'info' if nums[j] else 'alt' for j in range(l, r + 1)}, ptr=[('from', l, 'info'), ('to', r, 'active')])]
 def best525(nums):
-    spans = [(j - i + 1, -i, i, j) for i in range(len(nums)) for j in range(i, len(nums)) if 2 * sum(nums[i:j + 1]) == j - i + 1]
-    top = max(spans)
+    spans_ = [(j - i + 1, -i, i, j) for i in range(len(nums)) for j in range(i, len(nums)) if 2 * sum(nums[i:j + 1]) == j - i + 1]
+    top = max(spans_)
     return top[2], top[3]
+def longest525(s):
+    n = s.right - s.left + 1 if s.balance == 0 else 0
+    return max(s.max_length or 0, n)
 def found525(s):
-    l, r = s.left, s.right
+    l, r, bal = s.left, s.right, s.balance
     n = r - l + 1
-    before = s._prev.max_length or 0
+    bit = s.nums[r]
+    before = s.max_length or 0
+    if bal != 0:
+        if l == r:
+            return f'Start {l} with a fresh balance. The {bit} at position {r} makes it {fmt(bal)}.'
+        old = bal - (1 if bit else -1)
+        return f'Take in the {bit} at position {r}: balance {fmt(old)} → {fmt(bal)}. Positions {l} to {r} do not balance.'
     if before == 0:
-        return f'Try every start and stretch it rightward, counting ones minus zeros. Here they cancel for the first time: length {n}.'
+        return f'Every start is stretched rightward, counting ones minus zeros. Here they cancel for the first time: length {n}.'
     if n > before:
         return f'{n // 2} zeros and {n // 2} ones: longer than {before}, so {n} is the new longest.'
-    if l == 1:
-        return 'Now from start 1, counting from zero again. The "1, 0" pair balances, but it is shorter than what we have.'
-    if l == 2:
-        return f'Start 2 first balances after {n} values. That is still short of {before}.'
-    if l == 3:
-        return f'From start 3 a balanced pair appears at once. A length of {n} changes nothing.'
-    return f'The last useful start. Positions {l} and {r} balance, too late to grow past {before}.'
-def shown525(s):
-    """The first balanced stretch of each start, plus every improvement."""
-    first = next(j for j in range(s.left, len(s.nums)) if 2 * sum(s.nums[s.left:j + 1]) == j - s.left + 1)
-    return s.right == first or s.max_length > (s._prev.max_length or 0)
+    if n == before:
+        return f'Positions {l} to {r} balance too, but length {n} only ties the longest.'
+    return f'Positions {l} to {r} balance, yet length {n} is shorter than {before}.'
 scene(525, 'brute', view=view, start='for left',
       plan=['Start a stretch at every position', 'Extend it, adding +1 for a 1 and −1 for a 0', 'Balance zero: equal zeros and ones'],
       intro='Find the longest stretch with as many zeros as ones. The direct way: try every stretch and keep a running balance for each start.',
-      steps=[step('max_length = max', plan=2, where=shown525, tone=lambda s: 'good' if s.max_length > (s._prev.max_length or 0) else 'info',
-                  title=lambda s: f'Positions {s.left} to {s.right} balance', say=found525)],
-      facts=lambda s: [('longest', s.max_length, 'good')],
-      outro=lambda s: f'The longest balanced stretch has length {s._result}. All 28 stretches were added up, including several more balanced ones that were too short to matter.')
+      steps=[step('if balance == 0', plan=lambda s: 2 if s.balance == 0 else 0 if s.left == s.right else 1,
+                  tone=lambda s: 'good' if longest525(s) > (s.max_length or 0) else 'info',
+                  title=lambda s: f'Positions {s.left} to {s.right}: balance {fmt(s.balance)}', say=found525)],
+      facts=lambda s: [('balance', s.balance, 'info'), ('longest', longest525(s), 'good')] if s._phase == 'step' else [],
+      outro=lambda s: f'The longest balanced stretch has length {s._result}. All 28 stretches were added up, including several balanced ones that never beat the longest.')
 
 def history525(nums, upto):
     out, b = [0], 0
@@ -1169,6 +1204,7 @@ scene(567, 'fast', view=view, start='left = 0',
       intro='Think of the pattern as a debt of letters. A window of the same length matches exactly when it settles every debt and brings nothing extra.',
       steps=[step('if right - left + 1 == len(s1) and counts == required', plan=lambda s: 2 if s._branch else 0 if s.right < len(s.s1) else 1,
                   tone=lambda s: 'good' if s._branch else 'info', title=lambda s: f'Window "{s.s2[s.left:s.right + 1]}"' + (': all settled' if s._branch else ''), say=step567)],
+      gap=lambda s: f'First the pattern "{s.s1}" is counted, one letter at a time. Those counts are the debt.',
       outro=lambda s: f'True, found after reading {s.right + 1} of {len(s.s2)} letters. Each slide changed just two counts.')
 
 # ---------------------------------------------------------------- 152 Maximum Product Subarray
@@ -1190,26 +1226,30 @@ def view(s):
 def note152(s):
     return s.max_product > s._prev.max_product if s._prev and s._prev.max_product is not None else s.max_product > s.nums[0]
 def brute152(s):
-    l, r, best = s.left, s.right, s.max_product
-    if r < len(s.nums) - 1:
-        return f'Position {r} alone gives {fmt(s.product)}, which beats the old best.'
-    if l == 0:
-        return 'Multiply rightward from position 0, checking every product. The zero wipes out everything after it, so the best is still the first 2.'
-    if l == 1:
-        return 'From −5 the running product is negative, then stuck at 0. Nothing beats 2.'
-    if l == 2:
-        return 'Starting on the zero, every product is 0.'
-    if l == 3:
-        return f'3 × −2 is negative, but the next negative, −4, flips it to {best}. Stopping early would have missed this.'
-    if l == 4:
-        return f'−2 × −4 = 8: two negatives make a positive, though not above {best}.'
-    return f'The last value alone, −4, cannot beat {best}.'
+    l, r, p, best = s.left, s.right, s.product, s.max_product
+    x = s.nums[r]
+    tail = f' A new best: {best}.' if note152(s) else f' The best stays {best}.'
+    if l == r:
+        if l == 0:
+            return f'Multiply rightward from position 0 and check every product. The first one is just {x}.'
+        return f'Start {l}: the product begins again, holding only {fmt(x)}.' + tail
+    old = math.prod(s.nums[l:r])
+    if x == 0:
+        return f'The 0 at position {r} wipes the product out, and it stays 0 for every later end from start {l}.' + tail
+    if old == 0:
+        if r == len(s.nums) - 1:
+            return f'Start {l} runs out here. Every end from the zero onward gave 0.' + tail
+        if x < 0:
+            return f'Even a negative like {fmt(x)} cannot revive it, since 0 times anything is 0.' + tail
+        return f'Times {fmt(x)} is still 0: once a zero is inside, nothing can lift the product.' + tail
+    if old < 0 and x < 0:
+        return f'Two negatives make a positive: {fmt(old)} × {fmt(x)} = {p}.' + tail
+    return f'One more value, {fmt(x)}, turns the product from {fmt(old)} into {fmt(p)}.' + tail
 scene(152, 'brute', view=view, start='for left',
       plan=['Start at each position', 'Multiply rightward one value at a time', 'Keep the largest product seen'],
       intro='Find the largest product of a contiguous stretch. Negatives and zeros mean a small product can later become large. The direct way: try every stretch.',
-      steps=[step('max_product = max(max_product, product)', plan=lambda s: 2 if note152(s) else 1, tone=lambda s: 'good' if note152(s) else 'info',
-                  where=lambda s: s.right == len(s.nums) - 1 or note152(s),
-                  title=lambda s: f'Start {s.left} finished' if s.right == len(s.nums) - 1 else f'New best: {s.max_product}', say=brute152)],
+      steps=[step('max_product = max(max_product, product)', plan=lambda s: 2 if note152(s) else 0 if s.left == s.right else 1, tone=lambda s: 'good' if note152(s) else 'info',
+                  title=lambda s: f'Positions {s.left} to {s.right}: product {fmt(s.product)}', say=brute152)],
       facts=lambda s: [('best', s.max_product, 'good')],
       outro=lambda s: f'The largest product is {s._result}. All 21 stretches were multiplied, restarting from 1 for each start.')
 
@@ -1287,6 +1327,18 @@ def note73(s):
     if k == 2:
         return f'Another zero. Row {r} and column {c} must be cleared too, so both numbers are noted.'
     return f'Row {r} is already listed, so only column {c} is new.'
+def scan73(s):
+    """Note for the passes between drawn frames of the two-list version."""
+    orig = s._init.matrix
+    every = [(r, c) for r in range(len(orig)) for c in range(len(orig[0]))]
+    if s.matrix == orig:
+        p = s._prev
+        last = (p.row, p.col) if p and p.col is not None else (-1, 0)
+        cells = [x for x in every if last < x < (s.row, s.col)]
+        return f'Checked and not zero: {cells_text(cells)}.' if cells else ''
+    if s.row == 0:
+        return 'Row 3 is scanned too and holds no zero. Then clearing starts, one cell at a time.'
+    return f'Row {s.row} is walked one cell at a time; this step shows it finished.'
 def wipe73(s):
     r = s.row
     if r == 0:
@@ -1301,6 +1353,7 @@ scene(73, 'brute', view=view, start='for row',
       intro='Every row and column that contains a 0 must become all zeros. The direct way: first write down which ones, then clear them.',
       steps=[step('zero_cols.add(col)', plan=0, tone='info', title=lambda s: f'Zero at row {s.row}, column {s.col}', say=note73),
              step('matrix[row][col] = 0', plan=1, tone='move', where=last73, title=lambda s: f'Clear row {s.row}' if s.row in s.zero_rows else f'Row {s.row}: clear listed columns', say=wipe73)],
+      gap=scan73,
       outro='Done. The two lists needed extra memory for up to every row and column. The matrix itself can hold those notes.')
 
 def flags73(s):
@@ -1347,6 +1400,18 @@ def last_inner73(s):
     mx = s.matrix
     cols = [c for c in range(1, len(mx[0])) if mx[s.row][0] == 0 or mx[0][c] == 0]
     return s.col == cols[-1]
+def notes73(s):
+    orig = s._init.matrix
+    inner = [(r, c) for r in range(1, len(orig)) for c in range(1, len(orig[0]))]
+    if s._marking:
+        last = (s._prev.row, s._prev.col) if s._prev and s._prev.col is not None else (0, 0)
+        cells = [x for x in inner if last < x < (s.row, s.col)]
+        return f'Checked, no zero: {cells_text(cells)}.' if cells else ''
+    if any(src.startswith('for col in range(n):') for src, _ in s._gap):
+        return 'Row 0 is cleared one cell at a time, columns 0 to 4.'
+    if s.row == 1:
+        return 'Row 3 has no zero to note. Clearing then visits the inner cells one by one.'
+    return f'Row {s.row} is walked from column 1 to 4; this step shows it finished.'
 scene(73, 'fast', view=view, start='m, n =',
       plan=['Remember if row 0 or column 0 had a zero', 'Note inner zeros in row 0 and column 0', 'Clear inner cells using those notes', 'Clear row 0 and column 0 last'],
       intro='The first row and first column can serve as the two note lists. Their own zeros must be remembered first, because the notes will overwrite them.',
@@ -1356,6 +1421,7 @@ scene(73, 'fast', view=view, start='m, n =',
              step('matrix[row][col] = 0', plan=2, tone='move', where=last_inner73, title=lambda s: f'Apply the notes to row {s.row}', say=inner73),
              step('if first_col_zero', plan=3, tone='good', before=True, title='Finally the top row',
                   say='The notes have all been read, so the top row can be cleared. Column 0 had no zero of its own and stays as it is.')],
+      gap=notes73,
       outro='Same result with only two yes or no values of extra memory. Order mattered: notes first, the inner cells next, the edges last.')
 
 # ---------------------------------------------------------------- 54 Spiral Matrix
@@ -1372,45 +1438,69 @@ def fresh54(s):
     return list(s.answer or [])[before:]
 def view(s):
     return taken54(s, 0 if s._phase != 'step' else len(fresh54(s)))
-def turned54(s):
-    return s.direction != ((s._prev.direction or 0) if s._prev else 0) or s.step == len(s.matrix) * len(s.matrix[0]) - 1
 HEADING = ['right', 'down', 'left', 'up']
-def side54(s):
-    n = len(s.answer)
-    got = ', '.join(map(str, fresh54(s)))
-    if n == 4:
-        return f'Walk right collecting {got}. The next step would leave the matrix, so turn clockwise.'
-    if n == 6:
-        return f'Going down gives {got}. The bottom edge is reached: turn left.'
-    if n == 9:
-        return f'Leftward along the bottom: {got}. The left edge forces another turn.'
-    if n == 10:
-        return f'Up one cell for {got}. The cell above holds 1, already visited, so turn right again.'
-    return f'The inner cells {got} finish it. All 12 cells have been taken, so the walk stops.'
+MOVES = [(0, 1), (1, 0), (0, -1), (-1, 0)]
+def turned54(s):
+    return s.direction != ((s._prev.direction or 0) if s._prev else 0)
+def cell54(s):
+    v = fresh54(s)[0]
+    before = (s._prev.direction or 0) if s._prev else 0
+    r, c = next((r, c) for r, row in enumerate(s.matrix) for c, x in enumerate(row) if x == v)
+    ahead = (r + MOVES[before][0], c + MOVES[before][1])
+    inside = 0 <= ahead[0] < len(s.matrix) and 0 <= ahead[1] < len(s.matrix[0])
+    old, new = HEADING[before], HEADING[s.direction]
+    if len(s.answer) == len(s.matrix) * len(s.matrix[0]):
+        return f'{v} is cell {len(s.answer)} of {len(s.answer)}. Every cell has been taken, so the walk stops.'
+    if turned54(s):
+        if inside:
+            return f'Take {v}. Ahead is {s.matrix[ahead[0]][ahead[1]]}, already taken, so turn clockwise and head {new}.'
+        return f'Take {v}. One more step {old} would leave the matrix, so turn clockwise and head {new}.'
+    return f'Take {v}. The next cell {old}, holding {s.matrix[ahead[0]][ahead[1]]}, is free, so keep going.'
 scene(54, 'brute', view=view, start='for step',
       plan=['Walk one cell at a time, noting visited cells', 'Turn right at an edge or a visited cell', 'Stop after every cell is taken'],
       intro='Read the matrix in a clockwise spiral. The direct way: walk like a robot, and turn whenever the next cell is outside or already visited.',
-      steps=[step('col += delta_col', plan=lambda s: 2 if len(s.answer) == 12 else 1, tone='move', where=turned54,
-                  title=lambda s: f'Take {", ".join(map(str, fresh54(s)))}', say=side54)],
+      steps=[step('col += delta_col', plan=lambda s: 2 if len(s.answer) == 12 else 1 if turned54(s) else 0, tone=lambda s: 'move' if turned54(s) else 'info',
+                  title=lambda s: f'Take {fresh54(s)[0]}', say=cell54)],
       outro='The order is right, but it needed a visited set as big as the matrix.')
 
 def view(s):
     return taken54(s, 0 if s._phase != 'step' else len(fresh54(s)))
-def box54(s):
-    return f'rows {s.top} to {s.bottom}, columns {s.left} to {s.right}'
+def box54(top, bottom, left, right):
+    rows = f'row {top}' if top == bottom else f'rows {top} to {bottom}'
+    return f'{rows}, columns {left} to {right}'
+def top54(s):
+    v = fresh54(s)[0]
+    if s.col < s.right:
+        if s.top:
+            return f'Second lap, on the inner rectangle: its top side starts with {v}.'
+        return f'Read the top side of the rectangle from left to right: {v}.' if s.col == s.left else f'Still along the top row: {v} comes next.'
+    if s.top + 1 > s.bottom:
+        return f'{v} ends this top side. Dropping the row puts the top edge below the bottom edge.'
+    return f'{v} ends the top side, so drop that row. Left to read: {box54(s.top + 1, s.bottom, s.left, s.right)}.'
+def right54(s):
+    v = fresh54(s)[0]
+    if s.row < s.bottom:
+        return f'Now go down the right column, starting with {v}.'
+    return f'{v} ends the right column. Pull the right edge in: {box54(s.top, s.bottom, s.left, s.right - 1)}.'
+def bottom54(s):
+    v = fresh54(s)[0]
+    if s.col == s.right:
+        return f'A row is still left, so read the bottom side backwards, from {v}.'
+    if s.col > s.left:
+        return f'Carry on leftward along the bottom: {v}.'
+    return f'{v} ends the bottom side. Remaining: {box54(s.top, s.bottom - 1, s.left, s.right)}.'
+def left54(s):
+    return f'Climb the left column for {fresh54(s)[0]}. That closes the first lap, leaving {box54(s.top, s.bottom, s.left + 1, s.right)}.'
+side54 = lambda name: (lambda s: f'{name} side: {fresh54(s)[0]}')
 scene(54, 'fast', view=view, start='while top',
       plan=['Read the top side, then pull the top in', 'Read the right side, then pull it in', 'Bottom side, only if a row remains', 'Left side, only if a column remains'],
       intro='The unread part is always a rectangle. Keep its four edges, peel off one side at a time and shrink that edge. No visited set is needed.',
-      steps=[step('top += 1', plan=0, tone='move', title=lambda s: f'Top side: {", ".join(map(str, fresh54(s)))}',
-                  say=lambda s: f'Read the whole top row of the rectangle, then drop it. Left to read: {box54(s)}.' if s.top == 1 else f'Second lap. The top side of the inner rectangle holds {" and ".join(map(str, fresh54(s)))}. Now the top edge passes the bottom edge.'),
-             step('right -= 1', plan=1, tone='move', where=lambda s: bool(fresh54(s)), title=lambda s: f'Right side: {", ".join(map(str, fresh54(s)))}',
-                  say=lambda s: f'Go down the right column. It is finished, leaving {box54(s)}.'),
-             step('bottom -= 1', plan=2, tone='move', title=lambda s: f'Bottom side: {", ".join(map(str, fresh54(s)))}',
-                  say=lambda s: f'A row is still left, so read it backwards. Remaining: {box54(s)}.'),
-             step('left += 1', plan=3, tone='move', where=lambda s: bool(fresh54(s)), title=lambda s: f'Left side: {", ".join(map(str, fresh54(s)))}',
-                  say=lambda s: f'Climb the left column to close the lap. An inner strip remains: {box54(s)}.'),
+      steps=[step('answer.append(matrix[top][col])', plan=0, tone='move', title=side54('Top'), say=top54),
+             step('answer.append(matrix[row][right])', plan=1, tone='move', title=side54('Right'), say=right54),
+             step('answer.append(matrix[bottom][col])', plan=2, tone='move', title=side54('Bottom'), say=bottom54),
+             step('answer.append(matrix[row][left])', plan=3, tone='move', title=side54('Left'), say=left54),
              step('if top <= bottom', plan=2, tone='bad', where=lambda s: not s._branch, title='No bottom side left',
-                  say='The top edge is now below the bottom edge. Without this check, the row just read would be read again backwards.')],
+                  say='No cells were left for the right side, yet its edge still moved in. The top is now below the bottom; without this check, 6 would be read again.')],
       outro='All 12 values in spiral order, using only four edge numbers besides the output.')
 
 # ---------------------------------------------------------------- 74 Search a 2D Matrix
@@ -1541,12 +1631,17 @@ def word151(s):
     if len(s.words) == 2:
         return f'"{w}" is met second, so it goes second. Reading from the back delivers words already reversed.'
     return f'The scan runs off the front of the text while reading "{w}". That also ends a word.'
+def scan151(s):
+    if any(src.startswith('while left') for src, _ in s._gap):
+        return f'The left pointer steps back one letter at a time across "{s.words[-1]}".'
+    return 'The right pointer steps over spaces one at a time until it meets a letter.'
 scene(151, 'fast', view=view, start='while right >= 0',
       plan=['From the back, skip spaces', 'Scan left across one word', 'Append it, then join at the end'],
       intro='Read the text from right to left. The words are then met in exactly the order the answer needs, so nothing has to be reversed.',
       steps=[step('left = right', plan=0, tone='move', title=lambda s: f'Skip spaces to position {s.right}', say=skip151),
              step('words.append', plan=2, tone='good', where=found151, title=lambda s: f'Take the word "{s.words[-1]}"', say=word151),
              step('break', plan=0, tone='move', before=True, title='Only a space was left', say='Skipping it runs past the front of the text, so there is no further word to collect.')],
+      gap=scan151,
       outro=lambda s: f'Joined with single spaces: "{s._result}". One backward pass, without split or reverse.')
 
 # ---------------------------------------------------------------- 1004 Max Consecutive Ones III
@@ -1562,27 +1657,38 @@ def view(s):
         return [array('nums', s.nums)]
     return [window1004(s, 'bad' if s.zeros > s.k else 'good')]
 def stop1004(s):
+    l = s.left
+    n = s.right - l
+    if l == 0:
+        return f'From position 0, a third zero appears. It cannot be included, so the best from here is {n} values.'
+    if l == 1:
+        return f'The same third zero stops start 1, after {n} values.'
+    if l == 2:
+        return f'Starting on a zero leaves room for only one more. Length {n}.'
+    return f'A third zero at position {s.right}, so start {l} ends with {n} values.'
+def grow1004(s):
     l, r = s.left, s.right
-    n = r - l if s.zeros > s.k else r - l + 1
-    best = s.max_length
-    if s.zeros > s.k:
-        if l == 0:
-            return f'From position 0, stretch until a third zero appears. It cannot be included, so the best from here is {n} values.'
-        if l == 1:
-            return f'Start over from position 1 and recount. The same third zero stops it, after {n} values.'
-        if l == 2:
-            return f'Starting on a zero leaves room for only one more. Length {n}.'
-        return f'Position {l} reaches {n} values before the third zero. That is a new best.'
-    if l == 4:
-        return f'From position 4 the end arrives with only 2 zeros used: {n} values, tying the best.'
-    if l == 5:
-        return f'Position 5 runs to the end too, but {n} is under {best}.'
-    return f'Start {l} can reach at most {n}, which cannot beat {best}.'
+    n = r - l + 1
+    best, before = s.max_length, s._prev.max_length or 0
+    bit = s.nums[r]
+    if r == len(s.nums) - 1:
+        if l == 4:
+            return f'From position 4 the end arrives with only 2 zeros used: {n} values, tying the best.'
+        if l == 5:
+            return f'Position 5 runs to the end too, but {n} is under {best}.'
+        return f'Start {l} can reach at most {n}, which cannot beat {best}.'
+    if l == r == 0:
+        return f'The first start: no zeros counted yet. The first value is a {bit}, so length 1.'
+    if l == r:
+        return f'Start {l}, counting zeros from nothing again. The first value is a {bit}: length 1.'
+    tail = ', a new best.' if n > before else f'. The best stays {best}.'
+    return f'Position {r} holds a {bit}. With {plural(s.zeros, "zero")} inside, length {n} is allowed' + tail
 scene(1004, 'brute', view=view, start='for left',
       plan=['Start at each position', 'Extend while at most k zeros are inside', 'Keep the longest'],
       intro='Up to 2 zeros may be flipped to 1. So the question is: what is the longest stretch with at most 2 zeros? Try every start.',
       steps=[step('if zeros > k', plan=1, tone='bad', where=lambda s: s._branch, title=lambda s: f'Start {s.left}: third zero at {s.right}', say=stop1004),
-             step('max_length = max', plan=2, tone='info', where=lambda s: s.right == len(s.nums) - 1, title=lambda s: f'Start {s.left}: reached the end', say=stop1004)],
+             step('max_length = max', plan=2, tone=lambda s: 'good' if s.max_length > (s._prev.max_length or 0) else 'info',
+                  title=lambda s: f'Start {s.left}: reached the end' if s.right == len(s.nums) - 1 else f'Positions {s.left} to {s.right}: length {s.right - s.left + 1}', say=grow1004)],
       facts=lambda s: [('longest', s.max_length, 'good')] if s._phase != 'end' else [],
       outro=lambda s: f'The answer is {s._result}. Every start recounted zeros that the previous start had already counted.')
 
@@ -1604,6 +1710,8 @@ def fit1004(s):
         return f'A second zero still fits. Length {n}, but no flips are left.'
     if n > before:
         return f'A 1 costs nothing. The window reaches {n}, a new best.'
+    if n == best:
+        return f'Another free 1. Length {n} only ties the best.'
     return f'Another free 1. Length {n}, still short of {best}.'
 def shrink1004(s):
     gone = s.nums[s.left - 1]

@@ -170,7 +170,25 @@ table(p){return '<div class="scroll"><table><thead><tr>'+p.head.map(h=>'<th>'+es
 intervals(p,W){
  const all=p.rows.flatMap(r=>r[1]);if(!all.length)return '<div class="empty">empty</div>';
  const vals=[...new Set(all.flatMap(a=>[a[0],a[1]]))].sort((a,b)=>a-b),lo=vals[0],hi=vals.at(-1),w=clamp(300,W,760),L=14,x=v=>L+8+(v-lo)*(w-2*L-16)/Math.max(1,hi-lo);let y=6,out='';
- p.rows.forEach(([n,items])=>{out+=T(L,y+12,n,{s:13,a:'start',c:'var(--muted)'});y+=20;const lanes=[];items.forEach(([a,b,t,s])=>{let k=lanes.findIndex(e=>e<a);if(k<0){k=lanes.length;lanes.push(b)}else lanes[k]=b;const Y=y+k*30,c=t==='plain'||t==='dim'?'var(--bar)':K(t),bw=Math.max(8,x(b)-x(a)),lb=s||a+'–'+b;out+='<g'+(t==='dim'?' opacity=".35"':'')+'><rect x="'+x(a)+'" y="'+Y+'" width="'+bw+'" height="22" rx="6" fill="color-mix(in srgb,'+c+' 30%,var(--cell))" stroke="'+c+'" stroke-width="2"/>'+(tw(lb,13)<bw-6?T(x(a)+bw/2,Y+16,lb,{s:13,w:700}):T(x(b)+5>w-tw(lb,12)?x(a)-5:x(b)+5,Y+16,lb,{s:12,w:700,a:x(b)+5>w-tw(lb,12)?'end':'start',halo:1}))+'</g>'});y+=Math.max(1,lanes.length)*30+8});
+ p.rows.forEach(([name,items])=>{
+  out+=T(L,y+12,name,{s:13,a:'start',c:'var(--muted)'});y+=20;
+  const lanes=[];
+  items.forEach(([a,b,t,label])=>{
+   const left=x(a),width=Math.max(8,x(b)-left),right=left+width,text=label||a+'–'+b;
+   const inside=tw(text,13)<width-6,labelWidth=tw(text,12)+6;
+   const useLeft=right+5+labelWidth>w&&left-5-labelWidth>=0;
+   const start=inside||!useLeft?left:left-5-labelWidth;
+   const stop=inside||useLeft?right:Math.min(w,right+5+labelWidth);
+   let lane=lanes.findIndex(ranges=>ranges.every(([from,to])=>stop+5<=from||to+5<=start));
+   if(lane<0){lane=lanes.length;lanes.push([])}
+   lanes[lane].push([start,stop]);
+   const Y=y+lane*30,c=t==='plain'||t==='dim'?'var(--bar)':K(t);
+   const labelX=inside?left+width/2:useLeft?left-5:Math.min(right+5,w-labelWidth);
+   out+='<g'+(t==='dim'?' opacity=".35"':'')+'><rect x="'+left+'" y="'+Y+'" width="'+width+'" height="22" rx="6" fill="color-mix(in srgb,'+c+' 30%,var(--cell))" stroke="'+c+'" stroke-width="2"/>'
+       +T(labelX,Y+16,text,{s:inside?13:12,w:700,a:inside?'middle':useLeft?'end':'start',halo:!inside})+'</g>';
+  });
+  y+=Math.max(1,lanes.length)*30+8;
+ });
  out='<path d="M'+L+' '+y+' H'+(w-L)+'" stroke="var(--muted)"/>'+out;let last=-99;vals.forEach(v=>{out+='<path d="M'+x(v)+' '+y+' v5" stroke="var(--muted)"/>';if(x(v)-last>20){out+=T(x(v),y+18,v,{s:12,w:500,c:'var(--muted)'});last=x(v)}});
  if(p.at)out+='<path d="M'+x(p.at[0])+' 4 V'+y+'" stroke="'+K('active')+'" stroke-width="2.5" stroke-dasharray="6 4"/>'+T(x(p.at[0]),y+34,p.at[1]??p.at[0],{s:13,c:K('active'),w:700});
  return svg(w,y+(p.at?40:24),out,p.label);
