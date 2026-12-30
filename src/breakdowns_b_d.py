@@ -153,6 +153,7 @@ BREAKDOWNS = {
         ('buffer=[None]*k', 'The k places are created once and used again and again.'),
         ('front=size=0', 'These two numbers describe the whole queue.'),
         ('if action=="enQueue":', 'The next free place is size steps after front. % k wraps past the end to place 0.'),
+        ('buffer[rear]', 'Store the value there and count it. The call returns whether there was room.'),
         ('elif action=="deQueue":', 'Empty the front place and move front one step. No other item moves.'),
         ('elif action=="Front":', 'front points to the first item.'),
         ('elif action=="Rear":', 'The last item is size − 1 steps after front, again with wrapping.'),

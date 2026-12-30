@@ -242,6 +242,8 @@ BREAKDOWNS = {
     (37, 'fast'): [
         ('rows=[set() for _ in range(9)]', 'Remember the used digits of every row, column and box, so checking a digit needs no scan.'),
         ('for row in range(9):', 'Read the board once. Save the empty cells and record the given digits.'),
+        ('box=', 'Number the nine 3 × 3 boxes from 0 to 8, left to right and top to bottom.'),
+        ('if digit=="."', 'An empty cell must be solved. A given digit is recorded in its row, column and box.'),
         ('def choices(cell):', 'Start with all nine digits and remove those already used in the row, column and box.'),
         ('if not empty:', 'Every cell is filled, so the board is solved.'),
         ('cell=min(', 'Take the cell with the fewest possible digits. A wrong guess is less likely there.'),

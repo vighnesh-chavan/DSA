@@ -138,7 +138,7 @@ scene(783, 'brute', view=view783b, start='while stack',
                   tone=lambda s: 'good' if s._sub == 0 or gaps783(s, s._sub + 1) < gaps783(s, s._sub) else 'info',
                   title=lambda s: f'Gap between {s.values[s._sub]} and {s.values[s._sub + 1]}',
                   calc=lambda s: f'{s.values[s._sub + 1]} − {s.values[s._sub]} = {s.values[s._sub + 1] - s.values[s._sub]}', say=gap783)],
-      facts=lambda s: [('stack', 'hidden', 'info'), ('=smallest gap', gaps783(s, s._sub + 1), 'good')] if s._sub is not None else [],
+      facts=lambda s: [('stack', 'hidden', 'info'), ('=index', s._sub + 1, 'info')] if s._sub is not None else [],
       outro=lambda s: f'The smallest gap is {s._result}. The walk was cheap; the sort was the extra cost, and the tree order makes it unnecessary.')
 
 def order783(s): return inorder(s._init.root)
@@ -730,7 +730,7 @@ scene(1462, 'fast', view=view1462f, start='for via', gap=lambda s: 'Pairs with n
              step('return [reach', before=True, expand=lambda s: range(len(s.queries)), plan=2, tone=lambda s: 'good' if s.reach[s.queries[s._sub][0]][s.queries[s._sub][1]] else 'bad',
                   title=lambda s: f'Look up {s.queries[s._sub][0]} before {s.queries[s._sub][1]}',
                   say=lambda s: ['Row 0, column 4 is ticked. No walking.', 'Row 4 has no tick at all: nothing comes after course 4.', 'Row 3, column 2 was ticked when chains through course 1 were allowed.', 'Row 0, column 3 is empty. No arrow ever points into 3.'][s._sub])],
-      facts=lambda s: [('=query', '{}, {}'.format(*s.queries[s._sub]), 'info')] if s._sub is not None else [],
+      facts=lambda s: [('=a', s.queries[s._sub][0], 'info'), ('=b', s.queries[s._sub][1], 'info')] if s._sub is not None else [],
       outro='The table costs more to build once, but every later question is a single lookup.')
 
 # ---------------------------------------------------------------- 1557 Minimum Number of Vertices to Reach All Nodes

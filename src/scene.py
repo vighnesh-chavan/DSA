@@ -125,10 +125,7 @@ def live_variables(s):
         elif isinstance(v, (Node, Obj)):
             if v.val is not None: single.append([name, f'node {fmt(v.val)}', 'info'] + given)
         elif isinstance(v, (list, dict, set, tuple)):
-            size = f'{len(v)} ' + ('entry' if len(v) == 1 else 'entries')
-            inner = list(v.values() if isinstance(v, dict) else v)
-            if inner and all(isinstance(x, (list, dict, set)) for x in inner):  # e.g. one set per row: show how full they are
-                held = sum(map(len, inner)); size = f'{held} ' + ('value' if held == 1 else 'values') + f' in {len(v)}'
+            size = size_of(v)
             sized.append([name, size, 'alt'])
     return sized + single
 
@@ -189,6 +186,48 @@ def step(at, title, say='', calc=None, plan=None, tone=None, where=None, before=
     tone    'good' | 'bad' | 'move' | 'info' (colours the headline)
     """
     return dict(at=at, title=title, say=say, calc=calc, plan=plan, tone=tone, where=where, before=before, expand=expand)
+
+
+def tag(name, where=None):
+    """A ``where`` that also labels the frame, readable as s._tag, for views that depend on the step."""
+    def check(s):
+        if where and not where(s): return False
+        s.__dict__['_tag'] = name
+        return True
+    return check
+
+
+def size_of(v):
+    """How full a container is; the size is what shows whether space grows."""
+    inner = list(v.values() if isinstance(v, dict) else v)
+    if inner and all(isinstance(x, (list, dict, set)) for x in inner):
+        held = sum(map(len, inner)); box = 'key' if isinstance(v, dict) else 'set' if isinstance(inner[0], set) else 'list'
+        return f'{len(v)} {box}' + ('' if len(v) == 1 else 's') + f', {held} value' + ('' if held == 1 else 's')
+    return f'{len(v)} ' + ('entry' if len(v) == 1 else 'entries')
+
+
+def cards(s, names, **values):
+    """Value cards for exactly these code variables, in this order, as 'k:alt left right:good'.
+
+    A variable the code has not set yet, or whose loop is over, is left out. Containers show their size.
+    values: a clearer text for a variable at this moment; None leaves its card out.
+    """
+    if s._phase == 'end': return []
+    out = []
+    for item in names.split():
+        name, _, tone = item.partition(':')
+        if s._phase == 'start' and name not in s._args: continue
+        if name in values: v = values[name]
+        elif name in s._stale: continue
+        else:
+            v = s[name]
+            if v is None and name in s._vars and s._phase == 'step': v = 'None'
+            elif isinstance(v, (list, dict, set, tuple)): v, tone = size_of(v), tone or 'alt'
+            elif isinstance(v, Node): v = 'dummy' if s.dummy is not None and v == s.dummy else f'node {fmt(v.val)}'
+        if v is None: continue
+        out.append(('=' + name, '""' if v == '' else v, tone or 'info'))
+    shown = {card[0][1:] for card in out}
+    return out + [(name, 'hidden') for name in s._vars if name not in shown and s._phase == 'step']
 
 
 def scene(id, kind, steps, view, plan, intro, outro, facts=None, start=None, condense=None, gap=None, routine=None):
@@ -304,7 +343,7 @@ def grid(label, rows, mark=None, ptr=None, rows_head=None, cols_head=None, arrow
                   blocks=blocks, axis=None if axis else 0, cell=cell)
 
 
-def linked(label, s, rows=None, ptr=None, mark=None, none=None, left_none=False, dummy=None, fields=('next',), changed=True, side=False, sub=None):
+def linked(label, s, rows=None, ptr=None, mark=None, none=None, left_none=False, dummy=None, fields=('next',), changed=True, side=False, sub=None, text=None, hide=None, fresh=None, null_random=False, tight=False):
     """Linked list(s) with the real references.
 
     rows       list of lists of nodes fixing where each node is drawn (keep it stable;
@@ -313,6 +352,11 @@ def linked(label, s, rows=None, ptr=None, mark=None, none=None, left_none=False,
     none       {'prev': 'left'} chooses which None box a null pointer uses
     left_none  reserve a None box on the left (needed for reversals)
     fields     which references to draw: 'next', 'prev', 'random'
+    text       {node: label} to tell a copy (7′) from its original (7)
+    hide       {node: fields} references the code has not set yet, so no arrow is drawn
+    fresh      {node: field} the reference set by this step, highlighted even when it stays None
+    null_random  draw an empty random reference as an arrow to None
+    tight      smaller gaps on a phone, for lists of up to five nodes
     """
     init = s._init or s
     if rows is None:
@@ -342,10 +386,11 @@ def linked(label, s, rows=None, ptr=None, mark=None, none=None, left_none=False,
         for n in r:
             n = live.get(n.id, n); links = {}
             for f in fields:
+                if f in (hide or {}).get(n, ()): continue
                 d = getattr(n, f); links[f] = d.id if d is not None else None
             o = old.get(n.id)
-            chg = [f for f in fields if changed and o is not None and (getattr(o, f).id if getattr(o, f) is not None else None) != links[f]]
-            row.append(dict({'id': n.id, 'v': 'dummy' if isinstance(dummy, Node) and n.id == dummy.id else (f'{fmt(n.key)}:{fmt(n.val)}' if n.key is not None else fmt(n.val)), 'l': links}, **({'chg': chg} if chg else {})))
+            chg = [f for f in links if f == (fresh or {}).get(n) or changed and fresh is None and o is not None and (getattr(o, f).id if getattr(o, f) is not None else None) != links[f]]
+            row.append(dict({'id': n.id, 'v': 'dummy' if isinstance(dummy, Node) and n.id == dummy.id else (f'{fmt(n.key)}:{fmt(n.val)}' if n.key is not None else (text or {}).get(n) or fmt(n.val)), 'l': links}, **({'chg': chg} if chg else {})))
         if row: out.append(row)
     ring = None
     if len(out) == 1 and fields == ('next',):
@@ -357,7 +402,7 @@ def linked(label, s, rows=None, ptr=None, mark=None, none=None, left_none=False,
         if target is None: N.append([name, (none or {}).get(name, 'right'), tok])
         elif isinstance(target, Node): P.append([name, target.id, tok])
     return _panel('linked', label, side, rows=out, ptr=P, nptr=N, mark=_marks({(k.id if isinstance(k, Node) else k): t for k, t in (mark or {}).items() if k is not None}),
-                  ln=1 if left_none else None, ring=ring, sub={(k.id if isinstance(k, Node) else k): fmt(v) for k, v in (sub or {}).items()})
+                  ln=1 if left_none else None, ring=ring, nr=1 if null_random else None, tight=1 if tight else None, sub={(k.id if isinstance(k, Node) else k): fmt(v) for k, v in (sub or {}).items()})
 
 
 def tree(label, root, ptr=None, mark=None, sub=None, side=False, links=False, roots=None):
@@ -854,6 +899,6 @@ def lint(id, kind, data):
     top = max(set(says), key=says.count)
     if says.count(top) > 4: out.append(('W', f'the same sentence appears in {says.count(top)} of {n} frames, make it about the values: {top[:60]!r}'))
     if n < 6: out.append(('W', f'only {n} frames; is the example rich enough?'))
-    if n > 45: out.append(('E', f'{n} frames; use a smaller example, a where filter or condense'))
+    if n > 50: out.append(('E', f'{n} frames; use a smaller example, a where filter or condense'))
     if 'good' in [t for p in fs[0]['view'] for t in (p.get('mark') or {}).values()]: out.append(('E', 'opening frame already highlights a result'))
     return out

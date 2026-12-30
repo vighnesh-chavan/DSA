@@ -285,6 +285,8 @@ BREAKDOWNS = {
     ],
     (827, 'brute'): [
         ('def largest():', 'This measures the largest island of the current grid from scratch. seen keeps an island from being counted twice.'),
+        ('for row in range(n)', 'Look for land that has not been counted yet.'),
+        ('stack=[(row,col)]', 'It starts a new island, so flood from here and count its cells in area.'),
         ('while stack:', SPREAD),
         ('best=max(best,area)', 'The island is complete. Keep the larger area.'),
         ('return best', 'Return the largest island of this version of the grid.'),
@@ -295,6 +297,7 @@ BREAKDOWNS = {
     (827, 'fast'): [
         ('n=len(grid)', 'labels will hold an island number for each land cell, and areas the size of each island.'),
         ('for row in range(n):', 'Land without a number starts a new island.'),
+        ('island+=1', 'Give the island the next number and flood from this cell.'),
         ('while stack:', 'Give every cell of the island the same number and count the cells.'),
         ('areas[island]=area', 'Save the size under the island number.'),
         ('best=max(areas.values()', 'Changing nothing is allowed. default covers a grid with no land.'),

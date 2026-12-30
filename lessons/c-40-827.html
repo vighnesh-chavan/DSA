@@ -90,29 +90,27 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
                 grid[row][col]=1
                 answer=max(answer,largest())
                 grid[row][col]=0
-    return answer</code></pre><h3>Code breakdown</h3><details class="code-part" open><summary>Part 1 · lines 1–12</summary><pre><code>def largestIsland(grid):
+    return answer</code></pre><h3>Code breakdown</h3><details class="code-part" open><summary>Part 1 · lines 1–5</summary><pre><code>def largestIsland(grid):
     n=len(grid)
     def largest():
         seen=set()
-        best=0
-        for row in range(n):
+        best=0</code></pre><p>This measures the largest island of the current grid from scratch. seen keeps an island from being counted twice.</p></details><details class="code-part" open><summary>Part 2 · lines 6–9</summary><pre><code>        for row in range(n):
             for col in range(n):
                 if grid[row][col]!=1 or (row,col) in seen:
-                    continue
-                stack=[(row,col)]
+                    continue</code></pre><p>Look for land that has not been counted yet.</p></details><details class="code-part" open><summary>Part 3 · lines 10–12</summary><pre><code>                stack=[(row,col)]
                 seen.add((row,col))
-                area=0</code></pre><p>This measures the largest island of the current grid from scratch. seen keeps an island from being counted twice.</p></details><details class="code-part" open><summary>Part 2 · lines 13–19</summary><pre><code>                while stack:
+                area=0</code></pre><p>It starts a new island, so flood from here and count its cells in area.</p></details><details class="code-part" open><summary>Part 4 · lines 13–19</summary><pre><code>                while stack:
                     r,c=stack.pop()
                     area+=1
                     for nr,nc in ((r-1,c),(r+1,c),(r,c-1),(r,c+1)):
                         if 0&lt;=nr&lt;n and 0&lt;=nc&lt;n and grid[nr][nc]==1 and (nr,nc) not in seen:
                             seen.add((nr,nc))
-                            stack.append((nr,nc))</code></pre><p>Look at the four side neighbors. Only land inside the grid that has not been seen joins the stack, and it is marked at once so it cannot be added twice.</p></details><details class="code-part" open><summary>Part 3 · lines 20–20</summary><pre><code>                best=max(best,area)</code></pre><p>The island is complete. Keep the larger area.</p></details><details class="code-part" open><summary>Part 4 · lines 21–21</summary><pre><code>        return best</code></pre><p>Return the largest island of this version of the grid.</p></details><details class="code-part" open><summary>Part 5 · lines 22–22</summary><pre><code>    answer=largest()</code></pre><p>Changing nothing is allowed, so start with the current largest island.</p></details><details class="code-part" open><summary>Part 6 · lines 23–28</summary><pre><code>    for row in range(n):
+                            stack.append((nr,nc))</code></pre><p>Look at the four side neighbors. Only land inside the grid that has not been seen joins the stack, and it is marked at once so it cannot be added twice.</p></details><details class="code-part" open><summary>Part 5 · lines 20–20</summary><pre><code>                best=max(best,area)</code></pre><p>The island is complete. Keep the larger area.</p></details><details class="code-part" open><summary>Part 6 · lines 21–21</summary><pre><code>        return best</code></pre><p>Return the largest island of this version of the grid.</p></details><details class="code-part" open><summary>Part 7 · lines 22–22</summary><pre><code>    answer=largest()</code></pre><p>Changing nothing is allowed, so start with the current largest island.</p></details><details class="code-part" open><summary>Part 8 · lines 23–28</summary><pre><code>    for row in range(n):
         for col in range(n):
             if grid[row][col]==0:
                 grid[row][col]=1
                 answer=max(answer,largest())
-                grid[row][col]=0</code></pre><p>Turn one water cell into land, measure the whole grid again, and restore the cell before trying the next.</p></details><details class="code-part" open><summary>Part 7 · lines 29–29</summary><pre><code>    return answer</code></pre><p>Return the best result of all trials.</p></details><h3>Complexity</h3><p>O(n⁴) worst-case time, O(n²) flood-fill storage.</p></section><section><h2>Optimized approach</h2><h3>Thought process</h3><p>Label each existing island with a unique ID and area. For every zero, sum areas of distinct adjacent IDs plus one.</p><h3>Python implementation</h3><pre><code>def largestIsland(grid):
+                grid[row][col]=0</code></pre><p>Turn one water cell into land, measure the whole grid again, and restore the cell before trying the next.</p></details><details class="code-part" open><summary>Part 9 · lines 29–29</summary><pre><code>    return answer</code></pre><p>Return the best result of all trials.</p></details><h3>Complexity</h3><p>O(n⁴) worst-case time, O(n²) flood-fill storage.</p></section><section><h2>Optimized approach</h2><h3>Thought process</h3><p>Label each existing island with a unique ID and area. For every zero, sum areas of distinct adjacent IDs plus one.</p><h3>Python implementation</h3><pre><code>def largestIsland(grid):
     n=len(grid)
     labels=[[0]*n for _ in range(n)]
     areas={}
@@ -143,23 +141,22 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
     n=len(grid)
     labels=[[0]*n for _ in range(n)]
     areas={}
-    island=0</code></pre><p>labels will hold an island number for each land cell, and areas the size of each island.</p></details><details class="code-part" open><summary>Part 2 · lines 6–13</summary><pre><code>    for row in range(n):
+    island=0</code></pre><p>labels will hold an island number for each land cell, and areas the size of each island.</p></details><details class="code-part" open><summary>Part 2 · lines 6–9</summary><pre><code>    for row in range(n):
         for col in range(n):
             if grid[row][col]!=1 or labels[row][col]:
-                continue
-            island+=1
+                continue</code></pre><p>Land without a number starts a new island.</p></details><details class="code-part" open><summary>Part 3 · lines 10–13</summary><pre><code>            island+=1
             labels[row][col]=island
             stack=[(row,col)]
-            area=0</code></pre><p>Land without a number starts a new island.</p></details><details class="code-part" open><summary>Part 3 · lines 14–20</summary><pre><code>            while stack:
+            area=0</code></pre><p>Give the island the next number and flood from this cell.</p></details><details class="code-part" open><summary>Part 4 · lines 14–20</summary><pre><code>            while stack:
                 r,c=stack.pop()
                 area+=1
                 for nr,nc in ((r-1,c),(r+1,c),(r,c-1),(r,c+1)):
                     if 0&lt;=nr&lt;n and 0&lt;=nc&lt;n and grid[nr][nc]==1 and not labels[nr][nc]:
                         labels[nr][nc]=island
-                        stack.append((nr,nc))</code></pre><p>Give every cell of the island the same number and count the cells.</p></details><details class="code-part" open><summary>Part 4 · lines 21–21</summary><pre><code>            areas[island]=area</code></pre><p>Save the size under the island number.</p></details><details class="code-part" open><summary>Part 5 · lines 22–22</summary><pre><code>    best=max(areas.values(),default=0)</code></pre><p>Changing nothing is allowed. default covers a grid with no land.</p></details><details class="code-part" open><summary>Part 6 · lines 23–26</summary><pre><code>    for row in range(n):
+                        stack.append((nr,nc))</code></pre><p>Give every cell of the island the same number and count the cells.</p></details><details class="code-part" open><summary>Part 5 · lines 21–21</summary><pre><code>            areas[island]=area</code></pre><p>Save the size under the island number.</p></details><details class="code-part" open><summary>Part 6 · lines 22–22</summary><pre><code>    best=max(areas.values(),default=0)</code></pre><p>Changing nothing is allowed. default covers a grid with no land.</p></details><details class="code-part" open><summary>Part 7 · lines 23–26</summary><pre><code>    for row in range(n):
         for col in range(n):
             if grid[row][col]==0:
-                neighbors={labels[r][c] for r,c in ((row-1,col),(row+1,col),(row,col-1),(row,col+1)) if 0&lt;=r&lt;n and 0&lt;=c&lt;n and labels[r][c]}</code></pre><p>For each water cell, collect the numbers of the islands on its four sides. A set counts an island once even if it touches two sides.</p></details><details class="code-part" open><summary>Part 7 · lines 27–27</summary><pre><code>                best=max(best,1+sum(areas[i] for i in neighbors))</code></pre><p>The new island is the filled cell plus every island it touches.</p></details><details class="code-part" open><summary>Part 8 · lines 28–28</summary><pre><code>    return best</code></pre><p>Return the largest possible island.</p></details><h3>Complexity</h3><p>O(n²) time and O(n²) labels/areas; n grid side.</p></section><section><h2>Test cases</h2><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;grid&quot;: [[1, 1, 0], [1, 0, 0], [0, 1, 1]]}</code></td><td><code>6</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;grid&quot;: [[1, 0], [0, 1]]}</code></td><td><code>3</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;grid&quot;: [[1, 1], [1, 1]]}</code></td><td><code>4</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;grid&quot;: [[0]]}</code></td><td><code>1</code></td><td class="answer">Pass</td></tr></tbody></table></div></section><section><h2>Interview check</h2><p>Why deduplicate adjacent island IDs?</p><details><summary>Reveal answer</summary><p>The same island may touch the flipped cell on multiple sides; its area should be added only once.</p></details></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="c-41-108.html">Next: Convert Sorted Array to Binary Search Tree →</a></nav></main><script>"use strict";
+                neighbors={labels[r][c] for r,c in ((row-1,col),(row+1,col),(row,col-1),(row,col+1)) if 0&lt;=r&lt;n and 0&lt;=c&lt;n and labels[r][c]}</code></pre><p>For each water cell, collect the numbers of the islands on its four sides. A set counts an island once even if it touches two sides.</p></details><details class="code-part" open><summary>Part 8 · lines 27–27</summary><pre><code>                best=max(best,1+sum(areas[i] for i in neighbors))</code></pre><p>The new island is the filled cell plus every island it touches.</p></details><details class="code-part" open><summary>Part 9 · lines 28–28</summary><pre><code>    return best</code></pre><p>Return the largest possible island.</p></details><h3>Complexity</h3><p>O(n²) time and O(n²) labels/areas; n grid side.</p></section><section><h2>Test cases</h2><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;grid&quot;: [[1, 1, 0], [1, 0, 0], [0, 1, 1]]}</code></td><td><code>6</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;grid&quot;: [[1, 0], [0, 1]]}</code></td><td><code>3</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;grid&quot;: [[1, 1], [1, 1]]}</code></td><td><code>4</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;grid&quot;: [[0]]}</code></td><td><code>1</code></td><td class="answer">Pass</td></tr></tbody></table></div></section><section><h2>Interview check</h2><p>Why deduplicate adjacent island IDs?</p><details><summary>Reveal answer</summary><p>The same island may touch the flipped cell on multiple sides; its area should be added only once.</p></details></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="c-41-108.html">Next: Convert Sorted Array to Binary Search Tree →</a></nav></main><script>"use strict";
 const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function theme(){const root=document.documentElement,light=root.dataset.theme==="light";root.dataset.theme=light?"dark":"light";$("theme").textContent=light?"☀":"☾";$("theme").setAttribute("aria-label",light?"Switch to light theme":"Switch to dark theme")}
@@ -247,11 +244,11 @@ grid(p,W,old,side){
 },
 linked(p,W){
  const rows=p.rows,longest=Math.max(1,...rows.map(r=>r.length)),flds=new Set(rows.flat().flatMap(n=>Object.keys(n.l))),fs0=W<500?17:21;
- const nw=clamp(W<500?40:60,Math.max(...rows.flat().map(n=>tw(n.v,n.v==='dummy'?13:fs0)))+18,96),NB=W<500?40:50,left=p.ln?NB+(W<500?24:42):6,ga=clamp(W<500?22:34,(W-left-NB-50-longest*nw)/Math.max(1,longest-1),70),nh=W<500?46:58;
+ const slim=p.tight&&W<500,nw=clamp(slim?34:W<500?40:60,Math.max(...rows.flat().map(n=>tw(n.v,n.v==='dummy'?13:fs0)))+(slim?10:18),96),NB=W<500?40:50,left=p.ln?NB+(W<500?24:42):slim?14:6,ga=clamp(slim?12:W<500?22:34,(W-left-NB-50-longest*nw)/Math.max(1,longest-1),70),nh=W<500?46:58;
  const pos={},by=group(p.ptr),mark=p.mark||{},where={};let out='',lab='';
  rows.forEach((r,j)=>r.forEach((n,i)=>where[n.id]=[j,i]));
  const arcOf=(n,f)=>{const a=where[n.id],b=where[n.l[f]];return !b?0:(a[0]!==b[0]?0:(f!=='next'||Math.abs(a[1]-b[1])!==1)?Math.abs(a[1]-b[1])||1:0)};
- const own=p.ring!==undefined?[]:rows.map(r=>[Math.max(0,...r.flatMap(n=>Object.keys(n.l).map(f=>f==='next'?arcOf(n,f):0))),Math.max(0,...r.flatMap(n=>Object.keys(n.l).map(f=>f!=='next'&&f!=='prev'?arcOf(n,f):0))),r.some((n,i)=>i<r.length-1&&n.l.next===null&&!(p.ln&&i===0))?14:0]);if(p.probe)return own;
+ const own=p.ring!==undefined?[]:rows.map(r=>[Math.max(0,...r.flatMap(n=>Object.keys(n.l).map(f=>f==='next'?arcOf(n,f):0))),Math.max(0,...r.flatMap(n=>Object.keys(n.l).map(f=>f!=='next'&&f!=='prev'?(p.nr&&n.l[f]===null?1:arcOf(n,f)):0))),r.some((n,i)=>i<r.length-1&&n.l.next===null&&!(p.ln&&i===0))?14:0]);if(p.probe)return own;
  const rises=own.map((o,j)=>o.map((v,k)=>Math.max(v,p.rise?.[j]?.[k]||0)));
  let y=4,ys=[],rowW=0;
  if(p.ring!==undefined){ // lead-in plus a real circle
@@ -265,7 +262,7 @@ linked(p,W){
  const N={left:[],right:[]};(p.nptr||[]).forEach(q=>N[q[1]==='left'?'left':'right'].push([q[0],0,q[2]]));
  const row0=rows[0]||[],rx=left+Math.max(0,row0.length*(nw+ga)-ga)+36+NB/2,ry=ys[0]??30;let nullR=p.ring===undefined&&N.right.length>0;
  rows.flat().forEach(n=>{const [x,y]=pos[n.id],[j,i]=where[n.id],r=rows[j];Object.keys(n.l).forEach(f=>{const to=n.l[f],chg=(n.chg||[]).includes(f),t=chg?'good':f==='random'?'alt':f==='prev'?'dim':(mark[n.id]==='done'||mark[n.id]==='good')?'done':'link',w=chg?3.2:2.2;
-  if(to===null||!pos[to]){if(f!=='next'||(to!==null))return;
+  if(to===null||!pos[to]){if(f==='random'&&to===null&&p.nr){out+=arrow(x-9,y-nh/2-2,x-9,y-nh/2-17,t,{w,dash:1,hl:7})+T(x-4,y-nh/2-22,'None',{s:12,c:'var(--muted)',halo:1});return}if(f!=='next'||(to!==null))return;
    if(i===r.length-1){const ex=x+nw/2+(j===0&&p.ring===undefined?36:26);out+=arrow(x+nw/2+3,y,ex-3,y,t,{w});if(j===0&&p.ring===undefined)nullR=true;else out+=T(ex+3,y+5,'None',{s:13,a:'start',c:'var(--muted)'})}
    else if(p.ln&&i===0)out+=arrow(x-nw/2-3,y,8+NB,y,t,{w});
    else{out+=arrow(x+nw/2-9,y+nh/2+1,x+nw/2+3,y+nh/2+13,t,{w:2,hl:7})+T(x+nw/2+7,y+nh/2+24,'None',{s:12,a:'middle',c:'var(--muted)',halo:1})}return}

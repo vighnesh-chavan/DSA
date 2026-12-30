@@ -187,7 +187,8 @@ BREAKDOWNS = {
         ('for second', 'Same rule for the second value. The check second > first + 1 still allows the two fixed values to be equal to each other.'),
         ('left,right=second+1', 'The other two values come from the ends of what remains.'),
         ('if total<target:', 'Too small needs a larger left value; too big needs a smaller right value.'),
-        ('else:', 'Save the four values, then move both pointers past any copies so the same answer is not saved twice.'),
+        ('else:', 'The sum matches. Save the four values, then move both pointers.'),
+        ('while left<right and nums[left]', 'Skip equal values on the left, then on the right. They would give the same four numbers again.'),
     ],
     (904, 'brute'): [
         ('for left', 'Try each tree as the starting point, with empty baskets.'),

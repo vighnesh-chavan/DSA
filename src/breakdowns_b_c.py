@@ -109,7 +109,8 @@ BREAKDOWNS = {
     (1249, 'brute'): [
         ('chars=list(s)', 'A list allows single characters to be deleted.'),
         ('balance=0', 'Start a fresh scan. balance counts "(" still waiting for a partner; bad = −1 means no faulty ")" was found.'),
-        ('for index,char', 'If balance drops below 0, this ")" has no partner before it. Nothing later can help, so stop here.'),
+        ('for index,char', 'Read from left to right. "(" adds one to the balance and ")" takes one away.'),
+        ('if balance<0', 'Below 0, this ")" has no partner before it, and nothing later can help. Remember where it is and stop the scan.'),
         ('if bad>=0:', 'Delete that one bracket and scan again.'),
         ('elif balance>0:', 'Some "(" was never closed. Delete the last one, because an earlier one may still have a partner after it.'),
         ('else:', 'The scan found nothing wrong.'),

@@ -713,7 +713,7 @@ scene(2104, 'fast', view=view, start='def contribution',
                   calc=lambda s: f'{s.nums[s.index]} × {s.index - s.left} × {s.right - s.index} = {s.nums[s.index] * (s.index - s.left) * (s.right - s.index)}', say=pop2104),
              step('stack.append', where=lambda s: s.right < len(s.nums), expand=lambda s: ['push'], plan=lambda s: 1 if big2104(s) else 3, tone='info',
                   title=lambda s: f'{"Largest" if big2104(s) else "Smallest"} pass: {s.nums[s.right]} waits', say=push2104)],
-      facts=lambda s: [('sign', '−1 (largest)' if big2104(s) else '1 (smallest)', 'pink'), ('index', 'hidden')] + ([('=largest total', sum2104(s._args['nums'], max), 'good')] if stepping(s) and not big2104(s) else []),
+      facts=lambda s: [('sign', '−1 (largest)' if big2104(s) else '1 (smallest)', 'pink'), ('index', 'hidden')],
       outro=lambda s: f'{sum2104(s._args["nums"], max)} − {sum2104(s._args["nums"], min)} = {s._result}. Two passes, and each position was handled once per pass.')
 
 # ---------------------------------------------------------------- 630 Course Schedule III
@@ -1384,7 +1384,7 @@ def view(s):
     a = s._args['nums']; step_ = s._phase == 'step'
     w = (s.left, s.right, 'info') if step_ else None
     good = step_ and s._args['lower'] <= s.total <= s._args['upper']
-    return [array('Numbers (band: the piece being summed)', a, window=w, mark={i: 'good' if good else 'bad' for i in (range(s.left, s.right + 1) if step_ else [])}, ptr=[('left', s.left if step_ else None, 'info'), ('right', s.right if step_ else None, 'active')])]
+    return [array(f'Numbers (band: the piece being summed, wanted sum {fmt(s._args["lower"])} to {fmt(s._args["upper"])})', a, window=w, mark={i: 'good' if good else 'bad' for i in (range(s.left, s.right + 1) if step_ else [])}, ptr=[('left', s.left if step_ else None, 'info'), ('right', s.right if step_ else None, 'active')])]
 def brute327(s):
     t, lo, hi = s.total, s.lower, s.upper; cut = s.nums[s.left:s.right + 1]
     how = f'{fmt(cut[0])} alone' if len(cut) == 1 else f'Adding {fmt(cut[-1])} to the running sum'
@@ -1399,7 +1399,6 @@ scene(327, 'brute', view=view, start='for left',
       intro=lambda s: f'Count the contiguous pieces whose sum is from {fmt(s._args["lower"])} to {s._args["upper"]}. Directly: add up every piece.',
       steps=[step('if lower<=total<=upper', plan=2, tone=lambda s: 'good' if s.lower <= s.total <= s.upper else 'bad',
                   title=lambda s: f'Sum of {listing(s.nums[s.left:s.right + 1])}', calc=lambda s: f'sum = {fmt(s.total)}', say=brute327)],
-      facts=lambda s: [('=lower to upper', f'{fmt(s.lower)} to {fmt(s.upper)}', 'pink')] if stepping(s) else [],
       outro=lambda s: f'{s._result} pieces. Ten sums for four numbers; the count of pieces grows with the square of the length.')
 
 def view(s):

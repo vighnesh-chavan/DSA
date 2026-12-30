@@ -276,6 +276,7 @@ scene(88, 'brute', view=view,
       intro='nums1 has 4 real values and 4 empty slots for the 4 values of nums2. The direct way: join all the real values and sort them.',
       steps=[step('nums1[:] =', before=True, plan=lambda s: 0 if s._sub == 0 else 2 if s._sub == s.m + s.n - 1 else 1, tone='move', expand=lambda s: range(s.m + s.n),
                   title=lambda s: f'Sorted slot {s._sub}: {sorted(s.nums1[:s.m] + s.nums2)[s._sub]}', say=take88)],
+      facts=lambda s: cards(s, 'm n'),
       outro='Correct, but sorting ignores that both lists were already in order, and it builds a temporary list to do it.')
 
 def view(s):

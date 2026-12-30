@@ -186,11 +186,11 @@ grid(p,W,old,side){
 },
 linked(p,W){
  const rows=p.rows,longest=Math.max(1,...rows.map(r=>r.length)),flds=new Set(rows.flat().flatMap(n=>Object.keys(n.l))),fs0=W<500?17:21;
- const nw=clamp(W<500?40:60,Math.max(...rows.flat().map(n=>tw(n.v,n.v==='dummy'?13:fs0)))+18,96),NB=W<500?40:50,left=p.ln?NB+(W<500?24:42):6,ga=clamp(W<500?22:34,(W-left-NB-50-longest*nw)/Math.max(1,longest-1),70),nh=W<500?46:58;
+ const slim=p.tight&&W<500,nw=clamp(slim?34:W<500?40:60,Math.max(...rows.flat().map(n=>tw(n.v,n.v==='dummy'?13:fs0)))+(slim?10:18),96),NB=W<500?40:50,left=p.ln?NB+(W<500?24:42):slim?14:6,ga=clamp(slim?12:W<500?22:34,(W-left-NB-50-longest*nw)/Math.max(1,longest-1),70),nh=W<500?46:58;
  const pos={},by=group(p.ptr),mark=p.mark||{},where={};let out='',lab='';
  rows.forEach((r,j)=>r.forEach((n,i)=>where[n.id]=[j,i]));
  const arcOf=(n,f)=>{const a=where[n.id],b=where[n.l[f]];return !b?0:(a[0]!==b[0]?0:(f!=='next'||Math.abs(a[1]-b[1])!==1)?Math.abs(a[1]-b[1])||1:0)};
- const own=p.ring!==undefined?[]:rows.map(r=>[Math.max(0,...r.flatMap(n=>Object.keys(n.l).map(f=>f==='next'?arcOf(n,f):0))),Math.max(0,...r.flatMap(n=>Object.keys(n.l).map(f=>f!=='next'&&f!=='prev'?arcOf(n,f):0))),r.some((n,i)=>i<r.length-1&&n.l.next===null&&!(p.ln&&i===0))?14:0]);if(p.probe)return own;
+ const own=p.ring!==undefined?[]:rows.map(r=>[Math.max(0,...r.flatMap(n=>Object.keys(n.l).map(f=>f==='next'?arcOf(n,f):0))),Math.max(0,...r.flatMap(n=>Object.keys(n.l).map(f=>f!=='next'&&f!=='prev'?(p.nr&&n.l[f]===null?1:arcOf(n,f)):0))),r.some((n,i)=>i<r.length-1&&n.l.next===null&&!(p.ln&&i===0))?14:0]);if(p.probe)return own;
  const rises=own.map((o,j)=>o.map((v,k)=>Math.max(v,p.rise?.[j]?.[k]||0)));
  let y=4,ys=[],rowW=0;
  if(p.ring!==undefined){ // lead-in plus a real circle
@@ -204,7 +204,7 @@ linked(p,W){
  const N={left:[],right:[]};(p.nptr||[]).forEach(q=>N[q[1]==='left'?'left':'right'].push([q[0],0,q[2]]));
  const row0=rows[0]||[],rx=left+Math.max(0,row0.length*(nw+ga)-ga)+36+NB/2,ry=ys[0]??30;let nullR=p.ring===undefined&&N.right.length>0;
  rows.flat().forEach(n=>{const [x,y]=pos[n.id],[j,i]=where[n.id],r=rows[j];Object.keys(n.l).forEach(f=>{const to=n.l[f],chg=(n.chg||[]).includes(f),t=chg?'good':f==='random'?'alt':f==='prev'?'dim':(mark[n.id]==='done'||mark[n.id]==='good')?'done':'link',w=chg?3.2:2.2;
-  if(to===null||!pos[to]){if(f!=='next'||(to!==null))return;
+  if(to===null||!pos[to]){if(f==='random'&&to===null&&p.nr){out+=arrow(x-9,y-nh/2-2,x-9,y-nh/2-17,t,{w,dash:1,hl:7})+T(x-4,y-nh/2-22,'None',{s:12,c:'var(--muted)',halo:1});return}if(f!=='next'||(to!==null))return;
    if(i===r.length-1){const ex=x+nw/2+(j===0&&p.ring===undefined?36:26);out+=arrow(x+nw/2+3,y,ex-3,y,t,{w});if(j===0&&p.ring===undefined)nullR=true;else out+=T(ex+3,y+5,'None',{s:13,a:'start',c:'var(--muted)'})}
    else if(p.ln&&i===0)out+=arrow(x-nw/2-3,y,8+NB,y,t,{w});
    else{out+=arrow(x+nw/2-9,y+nh/2+1,x+nw/2+3,y+nh/2+13,t,{w:2,hl:7})+T(x+nw/2+7,y+nh/2+24,'None',{s:12,a:'middle',c:'var(--muted)',halo:1})}return}

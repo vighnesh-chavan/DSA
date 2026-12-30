@@ -5,7 +5,7 @@
   python3 src/build.py --only 1,206    single lessons (loads every scene file)
   --out DIR                            write somewhere other than src/site
 """
-import argparse, copy, html, importlib, json, pathlib, re, sys, random
+import ast, argparse, copy, html, importlib, json, pathlib, re, sys, random
 from collections import deque
 from lessons import LESSONS
 from study_examples import apply_examples
@@ -79,6 +79,13 @@ def shell(title,body,script='',css=css,js=base_js,favicon_href='favicon.svg'):
     return f'<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} · DSA Study</title>{icon}<style>{css}</style></head><body><main>{body}</main><script>{js}\n{script}</script></body></html>'
 def header(eyebrow,title,sub):return f'<header><div class="eyebrow">{e(eyebrow)}</div><h1>{e(title)}</h1><p class="muted">{e(sub)}</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header>'
 def pycode(code):return '<pre><code>'+e(code)+'</code></pre>'
+def check_cards(id,kind,code,frames):
+    """Refuse to build a page whose value cards are not variables of the code shown on it."""
+    tree=ast.parse(code);known={n.id for n in ast.walk(tree) if isinstance(n,ast.Name)}|{n.arg for n in ast.walk(tree) if isinstance(n,ast.arg)}
+    shown=[{card[0] for card in frame.get('facts',[])} for frame in frames[1:-1]]
+    unknown=set().union(*shown,{card[0] for card in frames[0].get('facts',[])})-known
+    assert not unknown,f'{id} {kind}: value cards that are not variables in the code: {sorted(unknown)}'
+    assert any(shown),f'{id} {kind}: no value card in any step'
 def lesson_page(row,lesson):
     id=row['id'];data={}
     for kind in ('brute','fast'):
@@ -97,6 +104,7 @@ def lesson_page(row,lesson):
             live=scene_engine.value_cards(live,5-max(map(len,inputs)),{name for cards in named for name,card in cards.items() if card[1]!='hidden'})
             for frame,kept,values in zip(frames[:-1],inputs,live): frame['facts']=kept+values
         if reviewed: frames[-1]['facts']=[card for card in frames[-1]['facts'] if card[0]=='Answer']
+        check_cards(id,kind,lesson[kind],frames)
     lessons=[r for r in roadmap if r['id'] in LESSONS];i=lessons.index(row)
     nav='<nav class="nav"><a href="../index.html">← Roadmap</a>'+ (f'<a href="{filename(lessons[i+1])}">Next: {e(lessons[i+1]["title"])} →</a>' if i+1<len(lessons) else '')+'</nav>'
     goal=header(f'{row["sheet"]} · {row["group"]} · Sr no. {row["serial"]} · LC #{id}',row['title'],row['difficulty']+' · '+row['type'])

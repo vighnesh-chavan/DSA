@@ -11,7 +11,8 @@ let pages=0,frames=0,old=[],bad=[];
 for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.html'))){
  const html=fs.readFileSync(path.join(dir,f),'utf8');pages++;
  if(!html.includes('id="walk"')){old.push(f);continue}
- if(/<(script|link|img)[^>]+(src|href)=/.test(html))bad.push(f+': loads an external file');
+ // The shared favicon beside the site is the one linked file allowed.
+ if(/<(script|link|img)[^>]+(src|href)=/.test(html.replace('<link rel="icon" type="image/svg+xml" href="../favicon.svg">','')))bad.push(f+': loads an external file');
  const line=html.slice(html.lastIndexOf('\nlesson(')+8,html.lastIndexOf(');</script>')),data=JSON.parse(line.replace(/\\u003c/g,'<'));
  for(const mode of ['brute','fast']){
   const {frames:fs2,plan}=data[mode],say=(i,t)=>bad.push(f+' '+mode+' step '+i+': '+t),sig=v=>JSON.stringify(v.map(p=>[p.t,p.label,p.side])),first=sig(fs2[0].view);

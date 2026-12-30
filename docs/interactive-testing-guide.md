@@ -139,6 +139,8 @@ roles clean:
       structure in the shown code (e.g. a hash map, a stack, left/right
       pointers, a running best). If it is not in the code, it should not be
       a card.
+- [ ] The build refuses a page whose card name is not a variable or argument in
+      the code shown on it, or that has no cards. Values still need checking.
 - [ ] Cards show variables and their current values, never a complexity label
       such as "O(1)". Complexity is stated below the interactive only.
 - [ ] No invented metrics/counters that are not part of the algorithm
