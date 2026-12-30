@@ -316,6 +316,11 @@ scene(501, 'brute', view=view501b, start='visit(root)',
                   say=lambda s: f'{listed([v for v, c in s.counts.items() if c == s.best])} both reach {s.best}, so both are modes.')],
       outro=lambda s: f'The modes are {listed(s._result)}. The table needs a slot for every different value, and it ignores that an inorder walk of a BST already lines equal values up.')
 
+def before501(s):
+    """The value read just before the current one, which is what this step compares with."""
+    order = inorder_of(s._init.root); k = order.index(s.node)
+    return ('previous', order[k - 1].val if k else 'None', 'info')
+
 def inorder_of(n): return [] if n is None else inorder_of(n.left) + [n] + inorder_of(n.right)
 
 def view501f(s):
@@ -330,7 +335,7 @@ def view501f(s):
     marks = {n: 'done' for n in order[:k]}
     if cur is not None: marks[cur] = 'active'
     if s._phase == 'end': marks = {n: ('good' if n.val in answer else 'done') for n in order}
-    return [tree('Tree · walked left, node, right', root, ptr=[('here', cur, 'active')] if cur is not None else [], mark=marks),
+    return [tree('Tree · walked left, node, right', root, ptr=([('here', cur, 'active')] if cur is not None else []) + ([('previous', order[k - 2], 'info')] if cur is not None and k > 1 else []), mark=marks),
             array('Values in the order read · blue = current run', read, mark=hit, index=False),
             chips('Modes so far', answer, side=True, empty='none yet')]
 
@@ -349,7 +354,7 @@ scene(501, 'fast', view=view501f, start='visit(root)',
       intro='An inorder walk of a BST reads the values in sorted order, so equal values arrive side by side. Then only the current run needs counting.',
       steps=[step('visit(node.right)', before=True, plan=lambda s: 2 if s.run >= s.best else 1, tone=lambda s: 'good' if s.run >= s.best else 'info',
                   title=lambda s: f'Read {fmt(s.node.val)}: run of {s.run}', calc=lambda s: f'run {s.run}, best {s.best}', say=run501)],
-      facts=lambda s: [('answer', count_d(len(s.answer or [])), 'good')],
+      facts=lambda s: [('answer', count_d(len(s.answer or [])), 'good')] + ([before501(s)] if s._phase == 'step' else []),
       outro=lambda s: f'The modes are {listed(s._result)}. No table was needed: one previous value and two counters replaced it.')
 
 # ---------------------------------------------------------------- 530 Minimum Absolute Difference in BST
@@ -414,7 +419,7 @@ def view530f(s):
         i = gaps.index(min(gaps))
         cells = {i: 'good', i + 1: 'good'}; arcs = [(i, i + 1, 'good', f'gap {gaps[i]}')]
         marks[order[i]] = marks[order[i + 1]] = 'good'
-    return [tree('Tree · walked left, node, right', root, ptr=[('here', cur, 'active')] if cur is not None else [], mark=marks),
+    return [tree('Tree · walked left, node, right', root, ptr=([('here', cur, 'active')] if cur is not None else []) + ([('previous', order[k - 2], 'info')] if cur is not None and k > 1 else []), mark=marks),
             array('Values in the order read (sorted)', read, mark=cells, arcs=arcs, index=False)]
 
 def gap530(s):
@@ -432,6 +437,7 @@ scene(530, 'fast', view=view530f, start='visit(root)',
       intro='In sorted order the closest partner of a value is its neighbour. An inorder walk of a BST delivers sorted order for free.',
       steps=[step('visit(node.right)', before=True, plan=lambda s: 1 if s.best == float('inf') else 2, tone=lambda s: 'good' if s.best < (s._prev.best if s._prev.best is not None else float('inf')) else 'info',
                   title=lambda s: f'Read {fmt(s.node.val)}', calc=lambda s: None if s.best == float('inf') else f'smallest gap = {s.best}', say=gap530)],
+      facts=lambda s: [before501(s)] if s._phase == 'step' else [],
       outro=lambda s: f'The smallest difference is {s._result}. Only 5 neighbouring pairs were checked, and just one previous value was stored.')
 
 # ---------------------------------------------------------------- 700 Search in a BST
@@ -636,7 +642,7 @@ def view617b(s):
     marks = {by[k].id: 'done' for k in new}
     if s._phase == 'end': marks = {by[k].id: 'good' for k in new}
     if cur is not None: marks[cur.id] = 'active'
-    return [tree('Each circle: tree 1 | tree 2 · under it: new node', root, ptr=[('here', cur, 'active')] if cur is not None else [],
+    return [tree('Each circle: tree 1 | tree 2 · under it: new node', root, ptr=[('root1 | root2', cur, 'active')] if cur is not None else [],
                  sub={by[k].id: v for k, v in new.items()}, mark=marks)]
 
 def say617b(s):
@@ -673,11 +679,13 @@ def view617f(s):
     root = overlay617(s._init.root1, s._init.root2, text, by)
     marks = {by[k].id: 'good' for k in summed}
     marks.update({n.id: 'info' for k, n in by.items() if k[0] is None and k[1] in linked_})
-    cur = None
+    cur, ptr = None, []
     if s._phase == 'step':
         g = graft617(s)
         cur = by[(None, g.id)] if g is not None and s.root1 is not None else by[key617(s._call.root1, s._call.root2)]
-    return [tree('Each circle: tree 1 (edited) | tree 2 · blue = borrowed', root, ptr=[('here', cur, 'active')] if cur is not None else [], mark=marks)]
+        here = by[key617(s._call.root1, s._call.root2)]
+        ptr = [('root1 | root2', here, 'active')] + ([('borrowed', cur, 'info')] if cur is not here else [])
+    return [tree('Each circle: tree 1 (edited) | tree 2 · blue = borrowed', root, ptr=ptr, mark=marks)]
 
 def add617(s):
     a, b = s._call.root1, s._call.root2
@@ -721,7 +729,7 @@ def view106b(s):
         b = {**span(start, start + s.split - 1, 'info'), **span(start + s.split, p - 1, 'alt'), p: 'active'}
     if s._phase == 'end': root = s._ret
     if s._phase == 'start': root = None
-    return [tree('Tree being rebuilt', root, ptr=[('new', cur, 'active')] if cur is not None else []),
+    return [tree('Tree being rebuilt', root, ptr=[('root', cur, 'active')] if cur is not None else []),
             array('Inorder · blue = left part, purple = right part', ino, mark=a, index=False, small=True),
             array('Postorder · the last value of a part is its root', post, mark=b, index=False, small=True)]
 
@@ -738,7 +746,7 @@ scene(106, 'brute', view=view106b, start='if not inorder',
       intro='Postorder ends with the root. Inorder places the root between its left and right subtrees. Together they pin down the tree, one root at a time.',
       steps=[step('split=inorder.index', plan=1, tone='move', title=lambda s: f'Root {s.value}: split the inorder part', say=say106b,
                   calc=lambda s: f'{len(s.inorder[:s.split])} on the left, {len(s.inorder) - s.split - 1} on the right')],
-      facts=lambda s: [(n, count_d(len((s._call.args if s._phase == 'step' else s._args)[n])), 'alt') for n in ('inorder', 'postorder')],
+      facts=lambda s: ([('split', f'{s.split} in this part', 'info')] if s._phase == 'step' else []) + [(n, count_d(len((s._call.args if s._phase == 'step' else s._args)[n])), 'alt') for n in ('inorder', 'postorder')],
       outro='The tree is rebuilt. Each step searched the inorder part for the root and copied both lists into smaller ones, work that adds up on tall trees.')
 
 def view106f(s):
@@ -757,9 +765,9 @@ def view106f(s):
     b = {i: 'done' for i in range(n - used, n)}
     if s._phase == 'step': b[n - used] = 'active'
     if s._phase == 'end': root = s._ret
-    return [tree('Tree being rebuilt', root, ptr=[('new', cur, 'active')] if cur is not None else []),
-            array('Inorder · numbers are the mapped positions', ino, mark=a, index=True, small=True),
-            array('Postorder · taken from the back', post, mark=b, index=False, small=True)]
+    return [tree('Tree being rebuilt', root, ptr=[('root', cur, 'active')] if cur is not None else []),
+            array('Inorder · numbers are the mapped positions, band = left to right', ino, mark=a, index=True, small=True, window=(s._call.left, s._call.right, 'info') if s._phase == 'step' else None),
+            array('Postorder · taken from the back, blue = cursor', post, mark={**b, **({s.cursor: 'info'} if s._phase == 'step' and s.cursor >= 0 else {})}, index=False, small=True)]
 
 def say106f(s):
     v, lo, hi, m = s.value, s._call.left, s._call.right, s.split
@@ -770,10 +778,11 @@ def say106f(s):
     return f'{v} is next from the back, with {m - lo} on the left and {hi - m} on the right.'
 
 scene(106, 'fast', view=view106f, start='cursor=',
-      plan=['Remember where each value sits in inorder', 'Take the next root from the back of postorder', 'Build the right range, then the left'],
+      plan=['Note each value\'s inorder position', 'Take the next root from the back', 'Build the right range, then the left'],
       intro='Reading postorder backwards gives the root, the right subtree, then the left. So one cursor supplies the roots, and two numbers describe each part.',
       steps=[step('split=positions', plan=1, tone='move', title=lambda s: f'Next root: {s.value}', say=say106f,
                   calc=lambda s: f'range {s._call.left} to {s._call.right}, split at {s.split}')],
+      facts=lambda s: [('cursor', f'{s.cursor} (value {s._args["postorder"][s.cursor]})' if s.cursor >= 0 else '−1 (none left)', 'info')] if s._phase == 'step' else [],
       outro='Every node took one lookup and no list was copied. The map replaces the repeated searching, and the cursor replaces slicing the postorder.')
 
 # ---------------------------------------------------------------- 449 Serialize and Deserialize BST
@@ -794,7 +803,7 @@ def view449b(s):
         mark[k] = 'active'
         cur = by.get(s._call.id) or by.get(s._call.parent)
     if s._phase == 'end': root, mark = s._ret, {i: 'done' for i in range(len(text))}
-    return [tree('Tree: written out, then rebuilt', root, ptr=[('here', cur, 'active')] if cur is not None else []),
+    return [tree('Tree: written out, then rebuilt', root, ptr=[('node' if s._call.id in by else 'parent', cur, 'active')] if cur is not None else []),
             array('Text written · # marks an empty child', text, index=False, mark=mark)]
 
 def empty449(s):
@@ -876,8 +885,8 @@ def view449f(s):
             cur = by.get(s._call.parent)
             if nxt < len(values): mark[nxt] = 'bad'
     if s._phase == 'end': root, mark = s._ret, {i: 'done' for i in range(len(values))}
-    return [tree('Tree: written out, then rebuilt', root, ptr=[('here', cur, 'active')] if cur is not None else []),
-            array('Values written, parents before children', values, index=False, mark=mark, ptr=[('next', nxt, 'info')] if s._phase == 'step' and nxt < len(values) else [])]
+    return [tree('Tree: written out, then rebuilt', root, ptr=[('node' if s._call.id in taken else 'parent', cur, 'active')] if cur is not None else []),
+            array('Values written, parents before children', values, index=False, mark=mark, ends=True, ptr=[('next', nxt, 'info')] if s._phase == 'step' else [])]
 
 def bound449(v):
     return '−∞' if v == -float('inf') else '∞' if v == float('inf') else str(v)
@@ -990,7 +999,7 @@ scene(538, 'brute', view=view538b, start='while stack',
                   say=lambda s: 'Keep every node and its value as it was, because the tree is about to be overwritten.' if len(s.nodes) == 1 else f'{s.node.val} is saved too: {len(s.nodes)} nodes are in the list.'),
              step('node.val=sum', plan=2, tone='move', title=lambda s: f'{s.values[s.index]} becomes {s.node.val}',
                   calc=lambda s: ' + '.join(str(x) for x in sorted((x for x in s.values if x >= s.values[s.index]), reverse=True)) + (f' = {s.node.val}' if s.node.val != s.values[s.index] else ''), say=sum538)],
-      facts=lambda s: [('root', 'hidden', 'info')],
+      facts=lambda s: [('root', 'hidden', 'info')] + ([('index', f'{s.index} (value {s.values[s.index]})', 'info')] if s._phase == 'step' and s.index is not None else []),
       outro='Every node is correct, but each one re-added largely the same big values. A search tree can hand them over in order, largest first.')
 
 def view538f(s):
@@ -1032,11 +1041,11 @@ def row117(n):
 
 def view117b(s):
     step_ = s._phase == 'step'
-    q = list(s.queue or []) if step_ else []
+    q = list(s.queue or []) if step_ else [live117(s)] if s._phase == 'start' else []
     cur = s.node if step_ else None
     marks = {n: 'info' for n in q}
     if cur is not None: marks[cur.id] = 'active'
-    return [tree(TREE117 + ' · blue = in the queue', live117(s), links=True, ptr=[('taken', cur, 'active')] if cur is not None else [], mark=marks),
+    return [tree(TREE117 + ' · blue = in the queue', live117(s), links=True, ptr=[('node', cur, 'active')] if cur is not None else [], mark=marks),
             queue('Queue (front first)', q, show=lambda n: n.val)]
 
 def take117(s):
@@ -1071,6 +1080,7 @@ def view117f(s):
     ptr = []
     if level is not None and not (node is not None and node.id == level.id and not node.left and not node.right): ptr.append(('row', level, 'info'))
     if node is not None: ptr.append(('parent' if node.left or node.right else 'here', node, 'active'))
+    if step_ and s.tail is not None and s.tail.val != 0: ptr.append(('tail · child' if child is not None else 'tail', s.tail, 'good'))
     return [tree(TREE117 + ' · blue = row being walked', live117(s), links=True, ptr=ptr, mark=marks)]
 
 def hook117(s):
@@ -1109,10 +1119,10 @@ differ433 = lambda a, b: [i for i in range(len(a)) if a[i] != b[i]]
 def genes433(s): return list(dict.fromkeys([s._args['startGene']] + s._args['bank']))
 def name433(s, g): return 'SABCDE'[genes433(s).index(g)]
 
-def graph433(s, label, edges, mark, emark, height=290):
+def graph433(s, label, edges, mark, emark, height=290, ptr=()):
     gs = genes433(s)
     ix = {g: i for i, g in enumerate(gs)}
-    return graph(label, range(len(gs)), [(ix[a], ix[b]) for a, b in edges], pos={i: POS433[i] for i in range(len(gs))}, height=height,
+    return graph(label, range(len(gs)), [(ix[a], ix[b]) for a, b in edges], pos={i: POS433[i] for i in range(len(gs))}, height=height, ptr=[(n, ix[g], t) for n, g, t in ptr],
                  names={i: 'SABCDE'[i] for i in range(len(gs))}, sub={i: g for i, g in enumerate(gs)},
                  mark={ix[g]: t for g, t in mark.items()}, edge_mark={(ix[a], ix[b]): t for (a, b), t in emark.items()})
 
@@ -1149,7 +1159,8 @@ def view433b(s):
     if s._phase == 'end':
         p = path433(edges, start, end)
         mark = {g: 'good' for g in p}; emark = {(a, b): 'good' for a, b in zip(p, p[1:])}
-    return [graph433(s, 'Genes · a line joins genes one letter apart', edges, mark, emark),
+    ptr = [] if s._phase != 'step' else [('gene', s.gene, 'active')] + ([('other', s.other, 'info')] if s.seen is None else [('neighbor', s.neighbor, 'good')] if s._sub != 'goal' else [])
+    return [graph433(s, 'Genes · a line joins genes one letter apart', edges, mark, emark, ptr=ptr),
             queue('Queue: gene and mutations used', [f'{name433(s, g)} after {k}' for g, k in (s.queue or [])] if s._phase == 'step' else [])]
 
 def edge433(s):
@@ -1204,7 +1215,7 @@ def view433f(s):
         mark = {g: 'good' for g in p}; emark = {(a, b): ('good' if (a, b) in zip(p, p[1:]) else 'info') for a, b in edges}
     shown = s.candidate if new else (s.gene if step_ else start)
     cells = {differ433(s.gene, s.candidate)[0]: 'good'} if new else {}
-    return [graph433(s, 'Genes · lines appear only when a mutation finds a gene', edges, mark, emark, 215),
+    return [graph433(s, 'Genes · lines appear only when a mutation finds a gene', edges, mark, emark, 215, [('gene', s.gene, 'active')] + ([('candidate', s.candidate, 'good')] if new else []) if step_ else ()),
             array('Letters of the gene being tried · green = the swap', list(shown), mark=cells, heads=range(1, 9), small=True),
             queue('Queue', [f'{name433(s, g)} after {k}' for g, k in (s.queue or [])] if step_ else [], side=True)]
 
@@ -1240,7 +1251,7 @@ POS841 = {0: (.02, .5), 1: (.27, .1), 2: (.27, .9), 3: (.55, .5), 4: (.8, .5), 5
 def graph841(s, label, mark, emark):
     rooms = s._args['rooms']
     return graph(label, range(len(rooms)), [(a, b) for a, r in enumerate(rooms) for b in r], directed=True, pos=POS841,
-                 sub={i: 'keys ' + (', '.join(map(str, r)) if r else 'none') for i, r in enumerate(rooms)}, mark=mark, edge_mark=emark, height=300)
+                 sub={i: 'keys ' + (', '.join(map(str, r)) if r else 'none') for i, r in enumerate(rooms)}, mark=mark, edge_mark=emark, height=300, ptr=[('room', s.room, 'active')] if s._phase == 'step' else [])
 
 def view841b(s):
     rooms = s._args['rooms']
@@ -1323,8 +1334,8 @@ scene(841, 'fast', view=view841f, start='while stack',
 example(886, {'n': 5, 'dislikes': [[1, 2], [2, 3], [3, 4], [1, 4], [4, 5]]}, True)
 POS886 = {1: (.38, .08), 2: (.78, .08), 3: (.78, .9), 4: (.38, .9), 5: (.02, .5)}
 
-def graph886(s, label, mark, emark, sub):
-    return graph(label, range(1, s._args['n'] + 1), s._args['dislikes'], pos=POS886, mark=mark, edge_mark=emark, sub=sub, height=280)
+def graph886(s, label, mark, emark, sub, ptr=()):
+    return graph(label, range(1, s._args['n'] + 1), s._args['dislikes'], pos=POS886, mark=mark, edge_mark=emark, sub=sub, height=280, ptr=list(ptr))
 
 def side886(mask, p): return (mask >> (p - 1)) & 1
 
@@ -1339,7 +1350,7 @@ def view886b(s):
         if s._sub == 'apart': emark = {e: 'good' for e in lines[:lines.index((s.a, s.b)) + 1]}
         elif s.valid: emark = {e: 'good' for e in lines}
         else: emark = {**{e: 'good' for e in lines[:lines.index((s.a, s.b))]}, (s.a, s.b): 'bad'}
-    return [graph886(s, 'People · a line means these two dislike each other', mark, emark, sub)]
+    return [graph886(s, 'People · a line means these two dislike each other', mark, emark, sub, [('a', s.a, 'active'), ('b', s.b, 'active')] if s._phase == 'step' else ())]
 
 def try886(s):
     a, b = s.a, s.b
@@ -1363,7 +1374,7 @@ scene(886, 'brute', view=view886b, start='for mask',
                   title=lambda s: f'Split {s.mask + 1}: {s.a} and {s.b} clash', say=try886),
              step('if((mask', where=lambda s: not s._branch and [s.a, s.b] == s._args['dislikes'][-1], plan=2, tone='good',
                   title=lambda s: f'Split {s.mask + 1}: no clash', say=try886)],
-      facts=lambda s: [('mask', f'{s.mask:0{s._args["n"]}b}', 'alt')] if s._phase == 'step' else [],
+      facts=lambda s: [('mask', f'{s.mask:0{s._args["n"]}b}' + (f' (B: {listed([p for p in range(1, s._args["n"] + 1) if side886(s.mask, p)])})' if s.mask else ' (all in A)'), 'alt')] if s._phase == 'step' else [],
       outro='Found on the 11th of 32 splits. Every extra person doubles the number of splits, yet each dislike pair already forces who must be where.')
 
 def view886f(s):
@@ -1376,7 +1387,7 @@ def view886f(s):
     if s._phase == 'step':
         if s.neighbor is not None and s.node is not None: emark[s.node, s.neighbor] = 'active' if s._branch is None else 'good'
     if s._phase == 'end': emark = {tuple(e): 'good' for e in s._args['dislikes']}
-    return [graph886(s, 'People · a line means these two dislike each other', mark, emark, sub),
+    return [graph886(s, 'People · a line means these two dislike each other', mark, emark, sub, () if s._phase != 'step' else [('start', s.start, 'active')] if s.neighbor is None or s.node is None else [('node', s.node, 'active'), ('neighbor', s.neighbor, 'info')]),
             queue('Queue: placed, neighbours not yet checked', list(s.queue or []) if s._phase == 'step' else [])]
 
 def place886(s):
@@ -1401,7 +1412,7 @@ scene(886, 'fast', view=view886f, start='for start', gap=gap886,
              step('queue.append(neighbor)', plan=1, tone='move', title=lambda s: f'{s.neighbor} goes opposite {s.node}', say=place886),
              step('elif color[neighbor]', plan=2, tone='good', where=lambda s: not s._branch,
                   title=lambda s: f'Check {s.node} against {s.neighbor}', say=check886)],
-      facts=lambda s: [('graph', 'hidden', 'alt'), ('color', '[' + ', '.join(map(fmt, s.color)) + ']', 'alt')] if s._phase == 'step' else [],
+      facts=lambda s: [('graph', 'hidden', 'alt'), ('color', ', '.join(f'{p}:{"AB"[c]}' for p, c in enumerate(s.color) if p and c != -1), 'alt')] if s._phase == 'step' else [],
       outro='Every line joins two different groups, so the split exists. A loop with an odd number of people would have forced a clash. Each line was examined only twice.')
 
 # ---------------------------------------------------------------- 909 Snakes and Ladders
@@ -1545,6 +1556,8 @@ letter990 = lambda i: 'abcde'[i]
 eq990 = lambda e: f'{e[0]} {"=" if e[1] == "=" else "≠"} {e[3]}'
 pair990 = lambda e: (ord(e[0]) - 97, ord(e[3]) - 97)
 
+def lettered990(s, *names): return [(k, f'{getattr(s, k)} (letter {letter990(getattr(s, k))})', 'info') for k in names]
+
 def eqchips(s, mark): return chips('Equations', [eq990(e) for e in s._args['equations']], mark=mark)
 
 def view990b(s):
@@ -1560,7 +1573,8 @@ def view990b(s):
             mark[s.b] = 'alt'
             if s.seen or s.node == s.b: mark[s.node] = 'bad' if s.node == s.b else 'active'
     if s._phase == 'end': mark = {0: 'bad', 2: 'bad'}; cm = {eqs.index('c!=a'): 'bad'}
-    return [graph('Letters · a line = said to be equal', range(5), edges, pos=POS990, names={i: letter990(i) for i in range(5)}, mark=mark, edge_mark=emark, height=220),
+    return [graph('Letters · a line = said to be equal', range(5), edges, pos=POS990, names={i: letter990(i) for i in range(5)}, mark=mark, edge_mark=emark, height=220,
+                  ptr=[('node', s.node, 'active')] if s._phase == 'step' and s.equation[1] == '!' else []),
             eqchips(s, cm)]
 
 def walk990(s):
@@ -1585,7 +1599,7 @@ scene(990, 'brute', view=view990b, start='for equation in equations', gap=gap990
                   say=lambda s: f'{letter990(s.node)} is on the to-visit list a second time. Its lines were followed before, so drop it.'),
              step('if node==b:return False', plan=2, tone='bad', where=lambda s: s._branch, title=lambda s: f'Reached {letter990(s.b)}: contradiction',
                   say=lambda s: f'The lines lead from {s.equation[0]} to {s.equation[3]}, so they must be equal, but {eq990(s.equation)} says otherwise. No assignment works.')],
-      facts=lambda s: [('a', 'hidden', 'info'), ('b', 'hidden', 'info')],
+      facts=lambda s: [] if s._phase != 'step' else lettered990(s, 'a', 'b') if s.equation[1] == '=' else [('a', 'hidden', 'info'), *lettered990(s, 'node', 'b')],
       outro='The answer is no. Every inequality started a fresh walk over the same lines, repeating work when there are many of them.')
 
 def root990(parent, v):
@@ -1627,6 +1641,7 @@ scene(990, 'fast', view=view990f, start='for equation in equations', gap=gap990,
       steps=[step('parent[find(a)]=find(b)', plan=0, tone='good', title=lambda s: f'{eq990(s.equation)}: merge', say=union990),
              step('if find(a)==find(b):return False', plan=2, tone=lambda s: 'bad' if root990(s.parent, s.a) == root990(s.parent, s.b) else 'good',
                   title=lambda s: f'Check {eq990(s.equation)}', say=check990)],
+      facts=lambda s: lettered990(s, 'a', 'b') if s._phase == 'step' else [],
       outro='The answer is no. Each test only followed a few arrows to two leaders instead of walking the whole group again.')
 
 # ---------------------------------------------------------------- 1376 Time Needed to Inform All Employees
@@ -1713,10 +1728,10 @@ scene(1376, 'fast', view=view1376f, start='while stack', gap=gap1376,
 example(1514, {'n': 5, 'edges': [[3, 4], [2, 3], [2, 4], [1, 3], [1, 2], [0, 2], [0, 1]], 'succProb': [0.5, 0.75, 0.25, 0.25, 0.5, 0.25, 0.75], 'start_node': 0, 'end_node': 4}, 0.140625)
 POS1514 = {0: (.02, .5), 1: (.3, .06), 2: (.34, .94), 3: (.72, .2), 4: (.98, .8)}
 
-def net1514(s, label, mark, emark, best):
+def net1514(s, label, mark, emark, best, ptr=()):
     a = s._args
     return graph(label, range(a['n']), [(u, v, p) for (u, v), p in zip(a['edges'], a['succProb'])], pos=POS1514, mark=mark, edge_mark=emark,
-                 sub={i: fmt(float(x)) for i, x in enumerate(best)}, height=290)
+                 sub={i: fmt(float(x)) for i, x in enumerate(best)}, height=290, ptr=list(ptr))
 
 def direction(s):
     """Which way the edge just improved: the end whose value equals the other times p."""
@@ -1733,7 +1748,7 @@ def view1514brute(s):
         else:
             mark.update({s.a: 'info', s.b: 'info'}); emark[s.a, s.b] = 'active'
     if s._phase == 'end': mark = {v: 'good' for v in range(5)}; emark = {e: 'good' for e in ((0, 1), (1, 2), (2, 3), (3, 4))}
-    return [net1514(s, 'Line = success chance · under node = best so far', mark, emark, best)]
+    return [net1514(s, 'Line = success chance · under node = best so far', mark, emark, best, [('a', s.a, 'active'), ('b', s.b, 'active')] if s._phase == 'step' else ())]
 
 def relax1514(s):
     u, v = direction(s); old = s._prev.best or [1.0, 0, 0, 0, 0]
@@ -1776,7 +1791,7 @@ def view1514f(s):
         elif s.neighbor is not None and s._vars.get('candidate') is not None and s._branch is None:
             mark[s.neighbor] = 'good'; emark[s.node, s.neighbor] = 'good'
     if s._phase == 'end': mark = {v: 'good' for v in range(5)}; emark = {e: 'good' for e in ((0, 1), (1, 2), (2, 3), (3, 4))}
-    return [net1514(s, 'Line = success chance · under node = best so far', mark, emark, best),
+    return [net1514(s, 'Line = success chance · under node = best so far', mark, emark, best, () if s._phase != 'step' else [('node', s.node, 'active')] + ([('neighbor', s.neighbor, 'info')] if emark else [])),
             chips('Waiting, most likely first', [f'node {v}: {fmt(p)}' for p, v in heap_])]
 
 def chain1514(s):

@@ -244,7 +244,7 @@ graph(p,W){
   if(t==='dim')s='<g opacity=".35">'+s+'</g>';if(on)top+=s;else out+=s;if(wt!=='')lab+=T(mxx,myy+5,wt,{s:14,w:700,c:on&&t!=='dim'?K(t):'var(--muted)',halo:1})});
  out+=top;
  /* The note of a node goes where it covers no other node, and if possible no edge: below, above, right or left. */
- const placed=[],spots=p.sub?p.v.map((_,i)=>{const X=x(i),Y=y(i),B=Math.max(54,tw(String(p.sub[i]??''),13)),cand=[[0,r+15,'middle',X-B/2,Y+r+3],[0,-r-7-(p.ptr?16:0),'middle',X-B/2,Y-r-19],[r+6,5,'start',X+r+4,Y-8],[-r-6,5,'end',X-r-4-B,Y-8]];
+ const placed=[],spots=p.sub?p.v.map((_,i)=>{const X=x(i),Y=y(i),B=Math.max(54,tw(String(p.sub[i]??''),13)),cand=[[0,r+15,'middle',X-B/2,Y+r+3],[0,-r-7-(p.ptr?16:0),'middle',X-B/2,Y-r-19-(p.ptr?16:0)],[r+6,5,'start',X+r+4,Y-8],[-r-6,5,'end',X-r-4-B,Y-8]];
   let best=cand[0],low=1e9;cand.forEach((c,k)=>{const L=c[3],U=c[4],hit=(a,b,m)=>a>L-m&&a<L+B+m&&b>U-m&&b<U+15+m;let cost=k*.6+(L<0||L+B>w||U<0||U+15>h?40:0);
    p.v.forEach((_,o)=>{if(o!==i){const nx=clamp(L,x(o),L+B),ny=clamp(U,y(o),U+15);if(Math.hypot(nx-x(o),ny-y(o))<r+2)cost+=30}});
    p.e.forEach(([a,b])=>{for(let f=.1;f<.95;f+=.05)if(hit(x(a)+(x(b)-x(a))*f,y(a)+(y(b)-y(a))*f,0)){cost+=3;break}});placed.forEach(q=>{if(L<q[0]+B+6&&L+B+6>q[0]&&U<q[1]+17&&U+17>q[1])cost+=20});if(cost<low){low=cost;best=c}});placed.push([best[3],best[4]]);return best}):[];
