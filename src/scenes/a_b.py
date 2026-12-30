@@ -462,8 +462,8 @@ def extend14(s):
     k = s.index
     c = s.smallest[k - 1]
     if k == 1:
-        return f'Compare just these two words, letter by letter. Both begin with "{c}".'
-    return f'Both continue with "{c}". Whatever these two share so far, every word between them shares too.'
+        return f'Compare just these two words, letter by letter. Both begin with "{c}". Move index to column {k}.'
+    return f'Both continue with "{c}". Whatever these two share so far, every word between them shares too. Move index to column {k}.'
 scene(14, 'fast', view=view, start='smallest = min',
       plan=['Find the first word in dictionary order', 'Find the last word in dictionary order', 'Compare only those two, letter by letter'],
       intro='Checking every word on every column is more work than needed. In dictionary order, words with the same start sit together, so the two extremes are enough.',
@@ -728,7 +728,7 @@ def view(s):
     if s.left is None:
         return [array('nums', s.nums)]
     a, b = s.left, s.right
-    return [array('nums', s.nums, mark={**front, **back, a: 'good', b: 'good'}, ptr=[('swap', a, 'good'), ('swap', b, 'good')])]
+    return [array('nums', s.nums, mark={**front, **back, a: 'good', b: 'good'}, ptr=[('left', a, 'good'), ('right', b, 'good')])]
 def flip189(s):
     j, n, k = s._sub, len(s.nums), s._init.k
     v = whole189(s)
@@ -886,7 +886,7 @@ def view(s):
     if s._branch and l not in found:
         found.append(l)
     tone = 'good' if s._branch else 'info'
-    return [array('text', list(text), window=(l, s.right, tone), mark={j: tone for j in range(l, s.right + 1)}),
+    return [array('text', list(text), window=(l, s.right, tone), mark={j: tone for j in range(l, s.right + 1)}, ptr=[('left', l, 'info'), ('right', s.right, 'active')]),
             chips('window, sorted', sorted(text[l:s.right + 1])), chips('start positions found', found, side=True)]
 def window438(s):
     l, r, part = s.left, s.right, s.s[s.left:s.right + 1]
@@ -1149,7 +1149,7 @@ def view(s):
         return [array('text to search', list(text)), chips('pattern, sorted', sorted(s.s1)), chips('window, sorted', [], empty='–')]
     hit = s._phase == 'end' or bool(s._branch)
     tone = 'good' if hit else 'info'
-    return [array('text to search', list(text), window=(l, s.right, tone), mark={j: tone for j in range(l, s.right + 1)}),
+    return [array('text to search', list(text), window=(l, s.right, tone), mark={j: tone for j in range(l, s.right + 1)}, ptr=[('left', l, 'info'), ('right', s.right, 'active')]),
             chips('pattern, sorted', sorted(s.s1)), chips('window, sorted', sorted(text[l:s.right + 1]), mark={0: 'good', 1: 'good'} if hit else {})]
 def look567(s):
     part = s.s2[s.left:s.right + 1]
@@ -1215,7 +1215,7 @@ def view(s):
         p *= x
         prods.append(p)
     best = max(prods)
-    return [array('nums', nums, window=(l, r, 'info'), mark={j: 'info' for j in range(l, r + 1)}, ptr=[('start', l, 'active')]),
+    return [array('nums', nums, window=(l, r, 'info'), mark={j: 'info' for j in range(l, r + 1)}, ptr=[('left', l, 'info'), ('right', r, 'active')]),
             chips('products from this start', [fmt(x) for x in prods], mark={prods.index(best): 'good'} if best == s.max_product else {})]
 def note152(s):
     return s.max_product > s._prev.max_product if s._prev and s._prev.max_product is not None else s.max_product > s.nums[0]
@@ -1420,17 +1420,19 @@ scene(73, 'fast', view=view, start='m, n =',
 # ---------------------------------------------------------------- 54 Spiral Matrix
 example(54, {'matrix': [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]}, [1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7])
 
-def taken54(s, new):
+def taken54(s, new, ahead=None, label='matrix · green = taken'):
     got = list(s.answer or [])
     where = {v: (r, c) for r, row in enumerate(s.matrix) for c, v in enumerate(row)}
     old = len(got) - new
     mark = {where[v]: 'done' if i < old else 'good' for i, v in enumerate(got)}
-    return [grid('matrix', s.matrix, mark=mark), chips('collected, in order', got, mark={i: 'good' for i in range(old, len(got))}, empty='nothing yet')]
+    if ahead: mark[ahead] = 'active'
+    return [grid(label, s.matrix, mark=mark), chips('collected, in order', got, mark={i: 'good' for i in range(old, len(got))}, empty='nothing yet')]
 def fresh54(s):
     before = len(s._prev.answer or []) if s._prev else 0
     return list(s.answer or [])[before:]
 def view(s):
-    return taken54(s, 0 if s._phase != 'step' else len(fresh54(s)))
+    left = s._phase == 'step' and len(s.answer) < len(s.matrix) * len(s.matrix[0])
+    return taken54(s, 0 if s._phase != 'step' else len(fresh54(s)), (s.row, s.col) if left else None, 'matrix · green = taken, orange = next cell')
 HEADING = ['right', 'down', 'left', 'up']
 MOVES = [(0, 1), (1, 0), (0, -1), (-1, 0)]
 def turned54(s):

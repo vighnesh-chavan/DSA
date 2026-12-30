@@ -1115,7 +1115,7 @@ def view(s):
             m = from918(s)[1]
             run = [(s.left + i) % len(s.nums) for i in range(m)]; end = run[-1]
     mark = {i: 'info' for i in run}
-    ptr = [('start', s.left, 'alt'), ('end', end, 'active')] if q else []
+    ptr = [('start', s.left, 'alt'), ('end' if end == s.right else 'best run ends', end, 'active')] if q else []
     return [array('nums (the two ends are joined)', s.nums, ptr=ptr, mark=mark)]
 def from918(s):
     n = len(s.nums); sums = [sum(s.nums[(s.left + i) % n] for i in range(m)) for m in range(1, n + 1)]

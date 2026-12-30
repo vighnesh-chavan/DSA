@@ -39,12 +39,15 @@ def near(p, rows, cols):
 def done94(s):
     return [c for c in calls_named(s, 'inorderTraversal') if c.done and c.args['root'] is not None]
 
+def after94(node):
+    return after94(node.left) + after94(node.right) + [node] if node else []
 def view94b(s):
     cur = s._call.args['root'] if s._phase == 'step' else None
     finished = {c.args['root'].id for c in done94(s)}
     if cur is not None and s._ret is not None: finished.add(cur.id)
     if s._phase == 'end': finished = set(ids_under(s._init.root))
-    rows = [[c.args['root'].val, fmt(c.ret)] for c in done94(s)]
+    order = {n.id: k for k, n in enumerate(after94(s._init.root))}  # the order in which the calls return
+    rows = [[c.args['root'].val, fmt(c.ret)] for c in sorted(done94(s), key=lambda c: order[c.args['root'].id])]
     if cur is not None and s._ret is not None: rows.append([cur.val, fmt(s._ret)])
     if s._phase == 'end': rows = [[s._init.root.val, fmt(s._result)]]
     return [tree('Tree (green = subtree already listed)', s._init.root, ptr=[('here', cur, 'active')] if cur else [],
@@ -1084,7 +1087,7 @@ def gap399(s):
     elif starts: out.append(f'{listed(starts)} have units and start no group.')
     return ' '.join(out)
 scene(399, 'brute', view=view399b,
-      plan=['Build a graph from the equations', 'For each query, walk from the top name', 'Multiply the ratios along the way', 'Unreachable or unknown: −1'],
+      plan=['Build a graph from the equations', 'For each query, walk from the top name', 'Multiply the ratios along the way', 'Save the product, or −1 if it cannot be reached'],
       intro='a/b = 2 lets us step from a to b multiplying by 2, or from b to a multiplying by one half. A query is then a walk between two names.',
       steps=[step('seen.add(node)', plan=2, tone='info', where=visit399, title=lambda s: f'{s.start} ÷ {s.end}: at {s.node}', calc=lambda s: f'{s.start}/{s.node} = {fmt(s.ratio)}', say=visit_say399),
              step('results.append(answer)', plan=3, tone=lambda s: 'bad' if s.answer == -1 else 'good', where=answer399,
@@ -1328,7 +1331,7 @@ def view721b(s):
     if step_ and kind == 'merge': mark = {s.left: 'good'}
     groups = s.groups or [(a[0], set(a[1:])) for a in s._args['accounts']]
     if s._phase == 'end': groups = [(g[0], set(g[1:])) for g in s._result]
-    return [table('Groups (at first, one per account)', ['name', 'emails'], rows721(groups), mark=mark)]
+    return [table('Groups (at first, one per account)', ['group', 'name', 'emails'], [[i, *row] for i, row in enumerate(rows721(groups))], mark=mark)]
 def miss721(s):
     if s._branch: return False
     s.__dict__['_kind721'] = 'miss'; return True
@@ -1352,8 +1355,8 @@ def merge_say721(s):
 scene(721, 'brute', view=view721b,
       plan=['Compare two groups\' email sets', 'Shared email: merge them and restart', 'Stop when no pair overlaps'],
       intro='Accounts belong to one person if they share an email, directly or through a chain. A shared name alone means nothing. The direct way: compare groups pair by pair.',
-      steps=[step('if groups[left][1]&groups[right][1]', plan=0, tone='bad', where=miss721, title=lambda s: f'Groups {s.left + 1} and {s.right + 1}: no overlap', say=miss_say721),
-             step('changed=True', plan=1, tone='good', where=inside('right', tag721('merge')), title=lambda s: f'Groups {s.left + 1} and {s.right + 1} overlap: merge', say=merge_say721),
+      steps=[step('if groups[left][1]&groups[right][1]', plan=0, tone='bad', where=miss721, title=lambda s: f'Groups {s.left} and {s.right}: no overlap', say=miss_say721),
+             step('changed=True', plan=1, tone='good', where=inside('right', tag721('merge')), title=lambda s: f'Groups {s.left} and {s.right} overlap: merge', say=merge_say721),
              step('while changed', plan=2, tone='good', where=lambda s: s.right is not None and quiet721(s), title='A full pass found no overlap', say='Every pair has been compared and none shares an email. The groups are final.')],
       gap=lambda s: 'The last group has no later group left to compare with.' if passes(s, 'for left in range(len(groups))') else '',
       outro='Three people remain. Each merge restarted the pairwise comparisons, so the same unrelated pairs were tested again and again.')

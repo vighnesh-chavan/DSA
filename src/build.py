@@ -90,6 +90,9 @@ def check_cards(id,kind,code,frames):
     vague={'now','start','end','L','R','curr','prev','first','second'}-known
     arrows={str(p[0]).split()[0] for frame in frames[1:-1] for panel in frame['view'] if panel['t']!='grid' for p in panel.get('ptr',[])+panel.get('nptr',[])}
     assert not arrows&vague,f'{id} {kind}: arrows must use names from the code, not {sorted(arrows&vague)}'
+    for i,frame in enumerate(frames):
+        names=[card[0] for card in frame.get('facts',[])]
+        assert len(names)==len(set(names)),f'{id} {kind} step {i}: the same value card twice: {names}'
 def lesson_page(row,lesson):
     id=row['id'];data={}
     for kind in ('brute','fast'):
@@ -102,7 +105,8 @@ def lesson_page(row,lesson):
             # A reviewed scene may still show an input worth keeping in view, or name a variable to always show or reword.
             # A leading "=" shows a variable the engine cannot see yet; the value "hidden" leaves one out, such as a constant lookup table.
             named=[{card[0].lstrip('='):card for card in frame.get('facts',[])} if reviewed else {} for frame in frames]
-            inputs=[[[name,*card[1:]] for name,card in cards.items() if card[1]!='hidden' and (name in lesson['args'] or name=='answer' or card[0][0]=='=')] for cards in named]
+            shown={card[0] for cards in live for card in cards}
+            inputs=[[[name,*card[1:]] for name,card in cards.items() if card[1]!='hidden' and (name in lesson['args'] or name=='answer' and 'answer' not in shown or card[0][0]=='=')] for cards in named]
             live=[[card for card in values if cards.get(card[0],card)[1]!='hidden' and cards.get(card[0],card)[0][0]!='='] for values,cards in zip(live,named)]
             live=[[cards.get(card[0],card) for card in values] for values,cards in zip(live,named)]
             live=scene_engine.value_cards(live,5-max(map(len,inputs)),{name for cards in named for name,card in cards.items() if card[1]!='hidden'})

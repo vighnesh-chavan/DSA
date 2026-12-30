@@ -1179,7 +1179,7 @@ def view(s):
         ptr = [('start', i, 'info')]
         if s._sub == 'skip': mark = {i: 'dim'}
         else:
-            j = values.index(s.value); mark = {j: 'good'}; ptr = [('start', i, 'info'), ('taking', j, 'active')]
+            j = values.index(s.value); mark = {j: 'good'}; ptr = [('start', i, 'info'), ('value', j, 'active')]
     row = [counts.get(v, 0) for v in values] if s.counts is not None else []
     return [array('Hand as dealt', s._args['hand'], small=True, index=False),
             array('Copies left of each card value', row, heads=values if row else None, ptr=ptr if row else [], mark=mark if row else {})]

@@ -201,7 +201,7 @@ def view(s):
         at = s.index; out = s.chars; bag = s.collected
         mark = {i: 'done' for i in pos if i < at}; mark[at] = 'good' if at in pos else 'active'
     elif s._phase == 'end': out = list(s._result); mark = {i: 'good' for i in pos}
-    return [array('Characters', out, ptr=[('now', at, 'active')], mark=mark),
+    return [array('Characters', out, ptr=[('now' if s.index is None else 'index', at, 'active')], mark=mark),
             stack('Saved vowels (top is taken first)', bag, side=False, mark={len(bag) - 1: 'info'} if bag else {})]
 def save345(s):
     pos = where345(s.s); k = s._sub; c = s.s[pos[k]]

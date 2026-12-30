@@ -56,9 +56,9 @@ def view(s):
     rows = parts21(s)
     end = s._phase == 'end'
     attached = s._done21 and s.tail is not None and s.tail.next is not None
-    ptr = [('head', s._ret, 'good')] if end else [('tail', s.tail, 'good')] + ([('rest', s.tail.next, 'info')] if attached else [('list 1', s.list1, 'active'), ('list 2', s.list2, 'alt')])
+    ptr = [('head', s._ret, 'good')] if end else [('tail', s.tail, 'good')] + ([('rest', s.tail.next, 'info')] if attached else [('list1', s.list1, 'active'), ('list2', s.list2, 'alt')])
     mark = {n: 'done' for n in (chain(s.dummy)[1:] if end else chain(s.dummy)[1:chain(s.dummy).index(s.tail) + 1] if s.tail is not None else [])}
-    return [linked('Top: merged so far. Below: what is left of each list', s, rows=rows, fields=ARCS, ptr=ptr, mark=mark)]
+    return [linked('Top: merged so far. Below: what is left. Slanted arrow = old link, replaced next', s, rows=rows, fields=ARCS, ptr=ptr, mark=mark)]
 from1 = lambda s: s.tail in chain(s._init.list1)
 def say21(s):
     took = s.tail.val
@@ -420,7 +420,7 @@ def view(s):
         for r in rows2(s)[:2]:
             if k < len(r): mark[r[k]] = 'active'
         mark[s.tail] = 'good'
-        ptr = [('written', s.tail, 'good')]
+        ptr = [('written', s.tail, 'good')] + [(name, node, 'info') for name, node in (('l1', s.l1), ('l2', s.l2)) if node is not None]
     return [linked(L2, s, rows=rows2(s), ptr=ptr, mark=mark)]
 def carried2(s): return s.total - s.digit1 - s.digit2
 def say2f(s):
@@ -576,7 +576,7 @@ scene(148, 'brute', view=view, start='nodes=[]',
       outro='Sorted, using an array as large as the list. Merge sort can work on the list itself.')
 
 L148 = 'Sublists: split downwards, sorted on the way back'
-vals148 = lambda n: ' '.join(str(x.val) for x in chain(n))
+vals148 = lambda n: ' '.join(str(x.val) for x in chain(n)) or '(empty)'
 def table148(s):
     c = s._call
     if s._phase == 'step' and c.name == 'merge' and s._ret is None:
@@ -1045,7 +1045,7 @@ def garden1482(s, day):
         mark[k] = 'active' if s.bloomDay[k] <= day else 'bad'
     for g, members in enumerate(groups):
         for i in members: mark[i] = ('good', 'alt')[g % 2]; heads[i] = 'ABCDE'[g]
-    return array('Bloom day of each flower; letters mark bouquets', s.bloomDay, mark=mark, heads=heads)
+    return array('Bloom day of each flower; letters mark bouquets', s.bloomDay, mark=mark, heads=heads, ptr=[('bloom', k, 'active' if s.bloomDay[k] <= day else 'bad')] if k is not None else [])
 made1482 = lambda s, day: f'{len(bouquets1482(s, day))} bouquet' + ('' if len(bouquets1482(s, day)) == 1 else 's')
 open1482 = lambda s, day: sum(b <= day for b in s.bloomDay)
 def view(s):

@@ -301,7 +301,9 @@ intervals(p,W){
 numline(p,W){
  const w=clamp(300,W,760),span=Math.max(1,p.hi-p.lo),x=v=>26+(v-p.lo)*(w-52)/span,by=group(p.ptr),y=30;let out='<path d="M26 '+y+' H'+(w-26)+'" stroke="var(--line)" stroke-width="9" stroke-linecap="round"/>';
  if(p.win)out+='<path d="M'+x(p.win[0])+' '+y+' H'+(x(p.win[1])+.01)+'" stroke="'+K('info')+'" stroke-width="9" stroke-linecap="round"/>';
- const every=Math.ceil(span/Math.floor((w-52)/30));for(let v=p.lo;v<=p.hi;v++){const t=(p.mark||{})[v];if(t)out+='<circle cx="'+x(v)+'" cy="'+y+'" r="8" fill="'+K(t)+'"/>';else if(span<=60)out+='<circle cx="'+x(v)+'" cy="'+y+'" r="2.5" fill="var(--muted)"/>';if((v-p.lo)%every===0||t||by[v])out+=(v-p.lo)%every===0||!(((v-p.lo)%every<every/2.2)||(every-(v-p.lo)%every<every/2.2))?T(x(v),y-15,v,{s:12.5,w:t||by[v]?700:500,c:t||by[v]?'var(--text)':'var(--muted)'}):''}
+ const want=[],shown=[],every=Math.ceil(span/Math.floor((w-52)/30)); /* labels: pointed at first, then marked, then the ends; none may touch */
+ for(let v=p.lo;v<=p.hi;v++){const t=(p.mark||{})[v];if(t)out+='<circle cx="'+x(v)+'" cy="'+y+'" r="8" fill="'+K(t)+'"/>';else if(span<=60)out+='<circle cx="'+x(v)+'" cy="'+y+'" r="2.5" fill="var(--muted)"/>';if((v-p.lo)%every===0||t||by[v])want.push([by[v]?0:t?1:v===p.lo||v===p.hi?2:3,v])}
+ want.sort((a,b)=>a[0]-b[0]).forEach(([k,v])=>{const h=tw(String(v),12.5)/2+3;if(shown.some(q=>Math.abs(q[0]-x(v))<q[1]+h))return;shown.push([x(v),h]);out+=T(x(v),y-15,v,{s:12.5,w:k<2?700:500,c:k<2?'var(--text)':'var(--muted)'})});
  const [lab,rows]=pointers(Object.entries(by).filter(([v])=>+v>=p.lo&&+v<=p.hi).map(([v,ps])=>[x(+v),ps.map(q=>[q[0]+' '+v,0,q[2]])]),y+9,w);out+=lab;
  return svg(w,y+26+rows*17+4,out,p.label);
 },
