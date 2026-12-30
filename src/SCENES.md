@@ -16,7 +16,7 @@ The learner is preparing for interviews and wants the *thinking*, not the code.
 
 ## The example input
 
-Check it before writing anything. It must exercise the algorithm: failed attempts before success, a window that both grows and shrinks, both pointers moving, a branch that fails and backtracks, overlapping and separate intervals, DP cells that use every transition, a tree with uneven branches. Replace a weak one with `example(id, args, expected)`; keep it small (arrays 5-9 items, strings up to 9, grids up to 5x5, trees 6-9 nodes, graphs 5-7 vertices) and valid for the original problem. **Work out `expected` by hand**: the build runs both solutions against it. The old example is kept as a test automatically.
+Check it before writing anything. It must exercise the algorithm: failed attempts before success, a window that both grows and shrinks, both pointers moving, a branch that fails and backtracks, overlapping and separate intervals, DP cells that use every transition, a tree with uneven branches. Keep the current one unless it truly fails to exercise the algorithm; then replace it with `example(id, args, expected)`; keep it small (arrays 5-9 items, strings up to 9, grids up to 5x5, trees 6-9 nodes, graphs 5-7 vertices) and valid for the original problem. **Work out `expected` by hand**: the build runs both solutions against it. The old example is kept as a test automatically.
 
 ## Anatomy
 
@@ -34,6 +34,14 @@ Check it before writing anything. It must exercise the algorithm: failed attempt
 - `plan`: 2-5 plain-English steps of the method; each frame highlights one.
 - `view` must return **the same panels in every frame** (same function, label, side), empty when unused. Use at most three. `side=True` puts small helpers (map, stack) beside the diagram.
 - `facts`: at most 5 short values that are not already obvious from the picture. The answer is added to the last frame for you.
+
+## Never skip work silently
+
+A learner who sees a pointer jump from 1 to 8 thinks the page is broken. `check.py` compares every loop pass of the real run with the frames and fails when passes ran that nothing accounts for. Resolve each one, in this order of preference:
+
+1. **Draw it.** Loosen `where=`. Up to 45 frames is fine for brute force. Never change the example to get fewer frames: learners know these inputs. Attempts (pairs, starts, windows, candidates, subsets) should be drawn whenever possible, above all in brute force: watching the loops move is the lesson.
+2. **Say it.** `gap=lambda s: ...` on the scene writes a line above the step: *In between, not drawn: "R at 2 to 7 with L at 0. The level stays 1, so none beats width 8."* Build it from `s._gap`, a list of `(loop source, {variable: value})`, name what was tried, and make sure it is true.
+3. **Declare it routine.** `routine={'while stack': 'the step shows the finished flood fill'}` is only for passes that are not separate attempts: scanning letters inside one comparison, building a map, checking four neighbours. The step's own text must describe that work as a whole. Never use it for a loop named in the plan.
 
 ## Traps earlier authors hit
 

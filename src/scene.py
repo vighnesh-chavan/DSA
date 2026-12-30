@@ -140,16 +140,21 @@ def step(at, title, say='', calc=None, plan=None, tone=None, where=None, before=
     return dict(at=at, title=title, say=say, calc=calc, plan=plan, tone=tone, where=where, before=before, expand=expand)
 
 
-def scene(id, kind, steps, view, plan, intro, outro, facts=None, start=None, condense=None):
+def scene(id, kind, steps, view, plan, intro, outro, facts=None, start=None, condense=None, gap=None, routine=None):
     """Register a scene. ``kind`` is 'brute' or 'fast'.
 
     start     source statement before which the opening snapshot is taken
               (default: before the first statement, only the input exists)
     condense  (head, tail): when there are more frames, keep that many from each end
+    gap       function of the state, called when loop passes ran since the previous frame without
+              being drawn. s._gap lists them as (loop source, {variable: value}). Return the
+              sentence shown to the learner: what was tried in between, and why it did not matter
+    routine   {start of a loop statement: reason}. Loops whose passes are not separate attempts,
+              because one step describes them as a whole. The reason is for reviewers
     """
     assert kind in ('brute', 'fast') and (id, kind) not in SCENES, (id, kind)
     SCENES[id, kind] = dict(steps=steps, view=view, plan=plan, intro=intro, outro=outro, facts=facts,
-                            start=start, condense=condense)
+                            start=start, condense=condense, gap=gap, routine=routine or {})
 
 
 def example(id, args, expected):
@@ -520,6 +525,7 @@ def trace(id, code, args, sc):
     fn = next(v for k, v in ns.items() if callable(v) and k not in ('ListNode', 'Node', 'TreeNode'))
     inputs = prepare(id, args)
     events, calls, info, pending, tests = [], [], {}, {}, {}
+    passes, last = [], {}     # every loop pass: (events recorded before it, header line, loop variables)
     boot = {'init': None, 'start': None, 'end': None}
 
     def shot(frame, **meta):
@@ -563,6 +569,10 @@ def trace(id, code, args, sc):
             return tracer
         if event == 'line':
             settle(frame, frame.f_lineno)
+            h = last.get(frame); last[frame] = frame.f_lineno
+            if h and norm[h - 1].startswith(('for', 'while')) and (indent[frame.f_lineno - 1] > indent[h - 1] and frame.f_lineno > h or frame.f_lineno == h and not norm[h - 1].endswith(':')):
+                names = re.findall(r'[a-z_]\w*', lines[h - 1].split(' in ')[0] if norm[h - 1].startswith('for') else lines[h - 1])
+                passes.append((len(events), h, {k: v for k, v in frame.f_locals.items() if k in names and isinstance(v, (int, str)) and not isinstance(v, bool)}))
             if boot['init'] is None: boot['init'] = shot(frame)
             if boot['start'] is None and frame.f_lineno in start_lines: boot['start'] = shot(frame)
             rs = rules.get(frame.f_lineno)
@@ -586,10 +596,11 @@ def trace(id, code, args, sc):
     try: fn(**inputs)
     finally: sys.settrace(old)
     if boot['end'] is None: raise SceneError('solution did not finish')
+    boot['passes'] = passes
     return boot, events
 
 
-def frames(id, kind, code, args, result):
+def frames(id, kind, code, args, result, audit=None):
     """Build the serialisable frames for one approach."""
     sc = SCENES[id, kind]; boot, events = trace(id, code, args, sc)
     init = boot['init'] or boot['end']
@@ -612,14 +623,35 @@ def frames(id, kind, code, args, result):
         if s._phase == 'end': fr['facts'] = [['Answer', fmt(s._result) if s._result != '' else '"" (empty)', 'good']] + [f for f in fr.get('facts', []) if f[1] != fmt(s._result)]
         out.append(fr); prev = s
 
+    passes, lines, seen = boot['passes'], code.splitlines(), -1
+    calm = tuple(_norm(k) for k in sc['routine'])
+    for k in calm:
+        if not any(_norm(l).startswith(k) for l in lines): raise SceneError(f'routine: no loop starts with {k!r}')
+
+    def missed(k):
+        """Loop passes since the previous frame that no frame shows (the last one belongs to this frame)."""
+        here = [p for p in passes if p[0] > seen and (k is None or p[0] <= k)]
+        keep = [p for i, p in enumerate(here) if k is None or any(q[1] == p[1] for q in here[i + 1:])]
+        return [(lines[h - 1].strip(), v) for _, h, v in keep if not _norm(lines[h - 1]).startswith(calm or ('\0',))]
+
+    def note(s, gone):
+        if not gone: return
+        text = sc['gap'](s.clone(_gap=gone, _init=init, _prev=out_prev())) if sc['gap'] else ''
+        if text: out[-1]['gap'] = text
+        if audit is not None: audit.append((len(out) - 1, gone, text or ''))
+
+    before = [None]
+    def out_prev(): return before[0]
     first = (boot['start'] or init).clone(_phase='start')
     emit(first, 'Start', sc['intro'], None, None, None)
-    for r, s in events:
+    for k, (r, s) in enumerate(events):
         for sub in (r['expand'](s.clone(_init=init, _prev=prev)) if r['expand'] else [None]):
             t = s.clone(_sub=sub, _init=init, _prev=prev)
             if r['where'] and not r['where'](t): continue
-            emit(t, r['title'], r['say'], r['calc'], r['plan'], r['tone'])
-    emit(boot['end'].clone(_phase='end', _result=result), 'Done', sc['outro'], None, None, 'good')
+            before[0] = prev; emit(t, r['title'], r['say'], r['calc'], r['plan'], r['tone'])
+            note(t, missed(k)); seen = k
+    end = boot['end'].clone(_phase='end', _result=result); before[0] = prev
+    emit(end, 'Done', sc['outro'], None, None, 'good'); note(end, missed(None))
     if sc['condense']:
         head, tail = sc['condense']
         if len(out) > head + tail + 1:
@@ -645,7 +677,8 @@ def lint(id, kind, data):
             out.append(('E', f'frame {i}: panels change ({[p["label"] for p in f["view"]]}); always return the same panels, empty if needed'))
         if not f['view']: out.append(('E', f'frame {i}: nothing drawn'))
         if len(f['view']) > 4: out.append(('W', f'frame {i}: {len(f["view"])} panels is a lot'))
-        for k in ('title', 'say', 'calc'):
+        if len(f.get('gap', '')) > 150: out.append(('E', f'frame {i}: note about undrawn passes too long ({len(f["gap"])})'))
+        for k in ('title', 'say', 'calc', 'gap'):
             t = f.get(k) or ''
             if _CODE.search(re.sub(r'"[^"]*"', '', t)): out.append(('E', f'frame {i} {k} looks like code: {t!r}'))
         if len(f['title']) > 60: out.append(('E', f'frame {i}: title too long: {f["title"]!r}'))

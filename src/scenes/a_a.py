@@ -45,7 +45,6 @@ scene(1, 'fast', view=view, start='for index',
       outro=lambda s: f'Positions {s._result[0]} and {s._result[1]}. Each number was visited once; the map replaced the whole inner search.')
 
 # ---------------------------------------------------------------- 11 Container With Most Water
-example(11, {'height': [2, 7, 4, 7, 3, 6]}, 24)
 def view(s):
     ok = s.has('left', 'right') and s.left < s.right
     l, r = (s.left, s.right) if ok else (None, None)
@@ -78,6 +77,7 @@ scene(11, 'brute', view=view, start='for left',
       steps=[step('max_area = max', plan=lambda s: 2 if better(s) else 0 if s.right == s.left + 1 else 1, tone=lambda s: 'good' if better(s) else 'bad', calc=area_calc,
                   title=lambda s: f'Walls {s.left} and {s.right}: ' + ('new best' if better(s) else 'not better'),
                   say=pair11)],
+      gap=lambda s: 'L at the last wall. It has no wall to its right, so there is no pair to measure.',
       facts=area_facts, outro=lambda s: f'All {len(s.height) * (len(s.height) - 1) // 2} pairs were measured. The largest holds {s._result}. Much of it was wasted: narrower pairs with the same short wall could never win.')
 def measure11(s):
     a, b, w = s.height[s.left], s.height[s.right], s.right - s.left
