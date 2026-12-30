@@ -103,6 +103,19 @@ class Call:
         return self.__dict__.get('args', {}).get(k)
 
 
+def live_variables(s):
+    """The code's own variables and what they hold now; containers show their size."""
+    single, sized = [], []
+    for name, v in s._vars.items():
+        if name.startswith('_') or name == 'answer' or name in s._args or v is None: continue
+        if isinstance(v, (bool, int, float, str)): single.append([name, fmt(v), 'info'])
+        elif isinstance(v, Obj):
+            if v.val is not None: single.append([name, f'node {fmt(v.val)}', 'info'])
+        elif isinstance(v, (list, dict, set, tuple)):
+            sized.append([name, f'{len(v)} ' + ('entry' if len(v) == 1 else 'entries'), 'alt'])
+    return (sized[:3] + single)[:5]
+
+
 class State:
     """Live variables by attribute; anything not yet assigned reads as None.
 
@@ -685,6 +698,7 @@ def frames(id, kind, code, args, result, audit=None):
         if sc['facts']:
             fr['facts'] = [[f[0], fmt(f[1]), f[2] if len(f) > 2 else 'plain'] for f in sc['facts'](s) if f and f[1] is not None]
         if s._phase == 'end': fr['facts'] = [['Answer', fmt(s._result) if s._result != '' else '"" (empty)', 'good']] + [f for f in fr.get('facts', []) if f[1] != fmt(s._result)]
+        if s._phase == 'step': fr['live'] = live_variables(s)
         out.append(fr); prev = s
 
     passes, lines, seen = boot['passes'], code.splitlines(), 0

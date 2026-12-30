@@ -82,10 +82,9 @@ def lesson_page(row,lesson):
             result=run(lesson[kind],args,id)
             assert result==expected,(id,kind,args,result,expected)
         data[kind]=steady(scene_engine.frames(id,kind,lesson[kind],lesson['args'],lesson['expected']))
-        if id in AUXILIARY_SPACE:
-            bound = AUXILIARY_SPACE[id][0 if kind == 'brute' else 1]
-            for frame in data[kind]['frames'][:-1]:
-                frame['facts'] = [['Auxiliary space', bound, 'info'], *frame.get('facts', [])]
+        live=[frame.pop('live',[]) for frame in data[kind]['frames']]
+        if id in AUXILIARY_SPACE and not any(frame.get('facts') for frame in data[kind]['frames'][:-1]):
+            for frame,values in zip(data[kind]['frames'][:-1],live): frame['facts']=values
     lessons=[r for r in roadmap if r['id'] in LESSONS];i=lessons.index(row)
     nav='<nav class="nav"><a href="../index.html">← Roadmap</a>'+ (f'<a href="{filename(lessons[i+1])}">Next: {e(lessons[i+1]["title"])} →</a>' if i+1<len(lessons) else '')+'</nav>'
     goal=header(f'{row["sheet"]} · {row["group"]} · Sr no. {row["serial"]} · LC #{id}',row['title'],row['difficulty']+' · '+row['type'])

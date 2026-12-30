@@ -138,6 +138,8 @@ roles clean:
       structure in the shown code (e.g. a hash map, a stack, left/right
       pointers, a running best). If it is not in the code, it should not be
       a card.
+- [ ] Cards show variables and their current values, never a complexity label
+      such as "O(1)". Complexity is stated below the interactive only.
 - [ ] No invented metrics/counters that are not part of the algorithm
       (e.g. "pairs tried: 3" in Two Sum brute force — the code has no such
       variable, and it does not represent extra space; the number of steps
