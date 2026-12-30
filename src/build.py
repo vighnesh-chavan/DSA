@@ -109,14 +109,41 @@ if cli.group or only:sys.exit()
 metadata=[dict(r,ready=r['id'] in LESSONS,path='lessons/'+filename(r)) for r in roadmap]
 body=header('Python · Interview preparation','DSA Study','Study in roadmap order: sheet → priority group → original serial number.')
 body+='<section><div class="grid"><div><div class="stat">'+str(len(LESSONS))+'/400</div><small>Lessons published</small></div><div><div class="stat">4</div><small>Roadmap sheets</small></div><div><div class="stat" id="studied">0</div><small>Marked studied on this device</small></div></div><p class="muted">Source: ProductBased-Roadmap · DSA tabs A–D</p></section>'
-body+='<section><h2>Questions</h2><div class="tabs" id="sheets"></div><div class="toolbar" id="groups"></div><input class="filter" type="search" id="filter" placeholder="Search problem, pattern or LeetCode number" aria-label="Filter questions"><div class="toolbar"><p class="muted" id="count" aria-live="polite"></p><span class="spacer"></span><button id="clearFilters" type="button">Clear filters</button></div><ul class="list" id="questions"></ul></section><footer>Study progress is saved locally in this browser. Pending entries link to the original practice problem, not a finished lesson.</footer>'
+body+='<section><h2>Questions</h2><div class="tabs" id="sheets"></div><div class="toolbar" id="groups"></div><input class="filter" type="search" id="filter" placeholder="Search problem, pattern or LeetCode number" aria-label="Search questions"><div class="toolbar"><p class="muted" id="count" aria-live="polite"></p><span class="spacer"></span><button id="clearFilters" type="button">Clear filters</button></div><ul class="list" id="questions"></ul></section><footer>Study progress is saved locally in this browser. Pending entries link to the original practice problem, not a finished lesson.</footer>'
 home_js=r'''
 const roadmap=DATA;
 const sheets=[...new Set(roadmap.map(x=>x.sheet))],groups=["Group A","Group B","Group C","Group D","Group E"];
+const words=text=>text.toLowerCase().match(/[a-z0-9]+/g)||[];
+const searchWords=new Map(roadmap.map(row=>[row.id,words(`${row.title} ${row.type}`)]));
 let sheet=null,group=null,studied={};
 try{studied=JSON.parse(localStorage.getItem("dsa-study-v1")||"{}")}catch{}
+function oneTypo(term,word){
+ if(Math.abs(term.length-word.length)>1)return false;
+ if(term.length>word.length)[term,word]=[word,term];
+ let i=0;
+ while(i<term.length&&term[i]===word[i])i++;
+ if(term.length<word.length)return term.slice(i)===word.slice(i+1);
+ return term.slice(i+1)===word.slice(i+1)||
+   (term[i]===word[i+1]&&term[i+1]===word[i]&&term.slice(i+2)===word.slice(i+2));
+}
+function search(rows,query){
+ const id=query.match(/^(?:(?:lc|leetcode)\s*#?\s*|#\s*)?(\d+)$/i);
+ if(id){
+  const number=Number(id[1]);
+  if(roadmap.some(row=>row.id===number)||id[0]!==id[1])return rows.filter(row=>row.id===number);
+  return rows.filter(row=>row.serial===number||String(row.id).includes(id[1]));
+ }
+ const terms=words(query);
+ const direct=(term,word)=>term.length<3?word.startsWith(term):word.includes(term);
+ const matches=(row,fuzzy)=>terms.every(term=>term===String(row.id)||searchWords.get(row.id).some(word=>
+   direct(term,word)||(fuzzy&&/^[a-z]{4,}$/.test(term)&&oneTypo(term,word))));
+ const exact=rows.filter(row=>matches(row,false));
+ return exact.length?exact:rows.filter(row=>matches(row,true));
+}
 function update(){for(let [id,items,active,select] of [["sheets",sheets,sheet,x=>sheet=sheet===x?null:x],["groups",groups,group,x=>group=group===x?null:x]]){let box=$(id);box.replaceChildren();items.forEach(x=>{let b=document.createElement("button");b.textContent=x;b.setAttribute("aria-pressed",x===active);b.onclick=()=>{select(x);update()};box.append(b)})}
-let q=$("filter").value.trim().toLowerCase();let rows=roadmap.filter(x=>(!sheet||x.sheet===sheet)&&(!group||x.group===group)&&(!q||[x.title,x.id,x.type,x.serial].some(t=>String(t).toLowerCase().includes(q))));
+const q=$("filter").value.trim();
+const filtered=roadmap.filter(x=>(!sheet||x.sheet===sheet)&&(!group||x.group===group));
+const rows=q?search(filtered,q):filtered;
 $("count").textContent=rows.length+" questions · "+rows.filter(x=>x.ready).length+" published";
 $("clearFilters").disabled=!sheet&&!group&&!$("filter").value;
 $("questions").innerHTML=rows.map(x=>'<li><span class="num">'+x.serial+'</span><div class="label"><a href="'+esc(x.ready?x.path:x.url)+'">'+esc(x.title)+'</a><small>LC #'+x.id+' · '+esc(x.type)+' · '+esc(x.difficulty)+'</small><small>'+esc(x.sheet)+' · '+esc(x.group)+'</small></div><span class="pill '+(x.ready?'done':'muted')+'">'+(x.ready?'Ready':'Pending')+'</span>'+(x.ready?'<input class="check" type="checkbox" aria-label="Mark '+esc(x.title)+' studied" data-id="'+x.id+'" '+(studied[x.id]?'checked':'')+'>':'')+'</li>').join("");
