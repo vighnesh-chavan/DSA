@@ -29,7 +29,7 @@ add(242,"Check whether two lowercase strings contain the same characters with th
 ["Different lengths cannot match.","Repeated letters matter: aab and abb are different."],
 "Sort both strings and compare the arrangements. Equal sorted strings contain the same multiset of characters.",
 "Count characters in the first string, subtract counts using the second, and reject any missing or exhausted character. Equal lengths ensure all counts end at zero.",
-"O(n log n + m log m) time and O(n+m) space for sorted lists; n,m are string lengths.","O(n+m) expected time, O(1) auxiliary space for the fixed 26-letter alphabet (O(u) for a general alphabet).",
+"O(n log(n+1) + m log(m+1)) time and O(n+m) auxiliary space for sorted lists. n and m are the input lengths.","O(n+m) time and O(1) auxiliary space for the fixed 26-letter alphabet. n and m are the input lengths. With an expanding alphabet, the dictionary uses space proportional to the distinct letters and the linear time assumes constant-time hash operations.",
 '''
 def isAnagram(s, t):
     sorted_s = sorted(s)
@@ -229,7 +229,7 @@ add(15,"Return unique value triplets whose sum is zero.",{"nums":[-1,0,1,2,-1,-4
 ["Repeated values may form a valid triplet, but duplicate triplets are not allowed.","All positive values give no result; [0,0,0] gives one triplet."],
 "Enumerate index triples, sort each matching triple and store it in a set to deduplicate.",
 "Sort once. Fix each first value, then use two pointers for the remaining target. If the sum is too small move left forward; if too large move right backward. Skip duplicate values.",
-"O(n³) expected time; O(r) space for r unique output triplets.","O(n²) time; O(n) space for a sorted copy, excluding output. n is the array length.",
+"O(n³) expected time with hash-set deduplication. The set uses O(r) auxiliary space, where n is the array length and r is the number of unique output triplets.","O(n²) time and O(n) auxiliary space for a sorted copy, excluding the output. n is the array length.",
 '''
 def threeSum(nums):
     triplets = set()
@@ -331,7 +331,7 @@ add(424,"Return the longest substring that can be made uniform with at most k re
 ["k=0 means longest existing uniform run.","If k is at least the string length, the entire string fits."],
 "Extend each possible start, track counts, and evaluate how many characters differ from the most frequent letter.",
 "Maintain a sliding window and historical maximum frequency. If window length minus max frequency exceeds k, shrink from left. A stale maximum can retain an invalid current window, but never falsely improve the best length: a window of that size with that historical frequency was already reachable.",
-"O(n²) expected time; O(1) space for the 26 uppercase letters.","O(n) expected time, O(1) space for the fixed alphabet; n is string length.",
+"O(n²) time and O(1) auxiliary space. n is the string length, and the count table has at most 26 entries.","O(n) time and O(1) auxiliary space. n is the string length, each pointer advances at most n times, and the count table has at most 26 entries.",
 '''
 def characterReplacement(s, k):
     max_length = 0
@@ -601,7 +601,7 @@ add(76,"Find the shortest substring of s that contains every character of t, inc
 ["Target duplicates count: AAB requires two As.","If no covering substring exists, return an empty string.","A target longer than source cannot be covered."],
 "Try each start and extend until the substring covers all required character counts. Keep the shortest qualifying interval.",
 "Maintain required counts, window counts, and the number of distinct requirements satisfied. Expand right until all are satisfied; shrink left until a requirement breaks. Each right endpoint's shortest valid window is considered.",
-"O(n²u + m) upper-bound time; O(u) counts, n source length, m target length, u distinct target characters.","O(n+m) expected time and O(u) auxiliary space for target counts (window tracks only target letters).",
+"O(n²u + m) time and O(n+u) auxiliary space for substring copies and count tables. n and m are the source and target lengths, and u is the number of distinct target letters.","O(n+m) time for the fixed English-letter alphabet and O(u) auxiliary space excluding the returned substring. n and m are the source and target lengths, and u is the number of distinct target letters.",
 '''
 def minWindow(s, t):
     required = {}
@@ -3348,7 +3348,7 @@ add(75,"Sort an array containing only 0, 1 and 2 in place.",{"nums":[2,0,2,1,1,0
 ["All equal values remain unchanged.","A swapped-in value from the right must still be examined."],
 "Count how many of each color occur, then overwrite the array with that many zeros, ones and twos.",
 "Use Dutch national flag boundaries: low is the next zero slot, mid is the current unknown value, high is the last unknown slot. Move zero left, two right, and advance over one.",
-"O(n) time, O(1) space; two passes.","O(n) time, O(1) space; one partition pass.",
+"O(n) time over two passes and O(1) auxiliary space for three counts. n is the number of values.","O(n) time over one partition pass and O(1) auxiliary space for three indices. n is the number of values.",
 '''
 def sortColors(nums):
     counts=[0,0,0]
@@ -3401,8 +3401,8 @@ def findMin(nums):
 add(33,"Return the index of target in a rotated ascending array of distinct integers, or -1.",{"nums":[4,5,6,7,0,1,2],"target":0},4,
 ["An absent target returns -1.","One-element input needs a direct comparison."],
 "Scan each index until the target matches.",
-"At least one half of the current interval is sorted. Check whether target falls in that half's value range; keep that half or search the other half.",
-"O(n) time and O(1) space.","O(log n) time and O(1) space.",
+"Check the midpoint first. If the range still has other positions, at least one side of the rotation is sorted. The target's value range determines which side to keep.",
+"O(n) time and O(1) auxiliary space, where n is the array length.","O(log(n+1)) time and O(1) auxiliary space, where n is the array length.",
 '''
 def search(nums,target):
     for index,number in enumerate(nums):
@@ -3457,7 +3457,7 @@ add(22,"Generate every well-formed string containing n pairs of parentheses.",{"
 ["An opening bracket cannot be closed before it is opened.","Exactly n opening and n closing brackets are required."],
 "Generate all length-2n strings of two bracket types and validate each using a balance counter.",
 "Backtrack only on valid prefixes: add an opener if fewer than n used; add a closer only if more openers than closers used.",
-"O(n·4^n) time, O(n) working space plus output.","O(n·Cₙ) output-sensitive time, Cₙ is nth Catalan number; O(n) recursion stack excluding output.",
+"O(n·4^n) time and O(n) auxiliary space excluding output, where n is the number of pairs. There are 4^n candidate strings of length 2n.","O(n·Cₙ) time, where n is the number of pairs and Cₙ is the number of valid strings. The O(n) recursive depth holds separate immutable prefixes of lengths up to 2n, for O(n²) auxiliary space excluding output.",
 '''
 def generateParenthesis(n):
     from itertools import product
@@ -3520,7 +3520,7 @@ add(215,"Find the kth largest element in an unsorted array, counting duplicates.
 ["k=1 means maximum.","Duplicates are counted individually."],
 "Sort in descending order and select index k−1.",
 "Maintain a min-heap of at most k largest values seen. Push each element; if the heap grows beyond k, remove its smallest value. The root is the kth largest.",
-"O(n log n) time, O(n) copied sorted storage.","O(n log k) time, O(k) auxiliary space; O(n) when k=1.",
+"O(n log(n+1)) time and O(n) auxiliary space for the sorted copy, where n is the number of values.","O(n log(k+1)) time and O(k) auxiliary space, where n is the number of values and k is the requested rank.",
 '''
 def findKthLargest(nums,k):
     ranked=sorted(nums,reverse=True)
@@ -3590,7 +3590,7 @@ add(23,"Merge k sorted linked lists into one sorted list.",{"lists":[[1,4,5],[1,
 ["Some or all input lists can be empty.","Equal-valued nodes are distinct references."],
 "Collect every node value, sort the values and create a merged linked list.",
 "Keep the head of each nonempty list in a min-heap. Pop the smallest node, append it, and push its next node; a tie-break serial avoids comparing node objects.",
-"O(N log N) time, O(N) auxiliary value list plus new nodes.","O(N log k) time, O(k) auxiliary heap. N is total nodes, k lists.",
+"O(k+N log(N+1)) time and O(N) auxiliary space for the value list, excluding new output nodes. N is the total node count and k is the number of input lists.","O(k+N log(k+1)) time and O(k) auxiliary space for the heap. N is the total node count and k is the number of input lists.",
 '''
 def mergeKLists(lists):
     values=[]
@@ -3714,7 +3714,7 @@ add(4,"Find the median of two sorted arrays; at least one is nonempty.",{"nums1"
 ["One array may be empty.","For even total length, average the two central elements."],
 "Merge the two sorted sequences then compute the middle value(s).",
 "Binary search the partition of the shorter array. The left combined half contains (m+n+1)//2 elements. A partition is valid when each left boundary is <= the opposite right boundary.",
-"O(m+n) time and O(m+n) merged storage.","O(log min(m,n)) time (or O(1) when one is empty), O(1) space.",
+"O(m+n) time and O(m+n) auxiliary space for the merged array, where m and n are the input lengths.","O(log(min(m,n)+2)) time and O(1) auxiliary space, where m and n are the input lengths.",
 '''
 def findMedianSortedArrays(nums1,nums2):
     merged=[]

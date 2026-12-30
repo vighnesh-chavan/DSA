@@ -3,6 +3,10 @@ from scene import *
 
 # ---------------------------------------------------------------- 1 Two Sum
 def view(s):
+    if s._phase == 'end':
+        a, b = s._result
+        return [array('nums', s.nums, ptr=[(f'index {i}', i, 'good') for i in (a, b)],
+                      mark={i: 'good' if i in (a, b) else 'dim' for i in range(len(s.nums))})]
     hit = s.has('left', 'right') and s.nums[s.left] + s.nums[s.right] == s.target
     return [array('nums', s.nums, ptr=[('first', s.left, 'good' if hit else 'info'), ('second', s.right, 'good' if hit else 'active')],
                   mark={i: 'good' for i in (s.left, s.right)} if hit else {i: 'dim' for i in range(s.left or 0)})]
@@ -20,14 +24,20 @@ scene(1, 'brute', view=view, start='for left',
                   title=lambda s: 'Match found' if s._branch else 'Not this pair',
                   calc=lambda s: f'{fmt(s.nums[s.left])} + {fmt(s.nums[s.right])} = {pair(s)}' + (' ✓' if s._branch else f'  ≠  {s.target}'),
                   say=lambda s: 'The two values reach the target, so these two positions are the answer.' if s._branch else miss1(s))],
-      facts=lambda s: [('target', s.target, 'alt'), ('pairs tried', 0 if s.right is None else s.left * len(s.nums) - s.left * (s.left + 1) // 2 + s.right - s.left)],
       outro=lambda s: f'Positions {s._result[0]} and {s._result[1]} work. Every earlier pair was added up one at a time: that repeated work is what the hash map removes.')
 
 def view(s):
-    i, found = s.index, s._phase == 'end' or (s.complement is not None and s.complement in (s.seen or {}) and s.complement != s.number)
-    mate = (s.seen or {}).get(s.complement) if found else None
-    return [array('nums', s.nums, ptr=[('now', i, 'good' if found else 'active'), ('partner', mate, 'good')],
-                  mark={**{j: 'done' for j in (s.seen or {}).values()}, **({i: 'good', mate: 'good'} if found else {i: 'active'})}),
+    i = s.index
+    mate = (s.seen or {}).get(s.complement)
+    found = mate is not None and mate != i
+    ptr = [('now', i, 'good' if found else 'active'), ('partner', mate if found else None, 'good')]
+    mark = {j: 'done' for j in (s.seen or {}).values()}
+    if i is not None: mark[i] = 'good' if found else 'active'
+    if found: mark[mate] = 'good'
+    if s._phase == 'end':
+        ptr = [(f'index {j}', j, 'good') for j in s._result]
+        mark = {j: 'good' if j in s._result else 'dim' for j in range(len(s.nums))}
+    return [array('nums', s.nums, ptr=ptr, mark=mark),
             mapping('Seen so far: value → position', s.seen, mark={s.complement: 'good'} if found else {s.number: 'info'})]
 scene(1, 'fast', view=view, start='for index',
       plan=['Take the next number', 'Work out the partner it needs', 'Partner already seen? Done', 'Otherwise remember this number'],
@@ -41,7 +51,7 @@ scene(1, 'fast', view=view, start='for index',
              step('seen[number] = index', plan=3, tone='move', title=lambda s: f'Remember {fmt(s.number)}',
                   say=lambda s: f'Store {fmt(s.number)} with position {s.index}. Any later number can then find it in one lookup.' if s.index == 0 else
                       f'{fmt(s.number)} joins the map at position {s.index}, ready for a later {fmt(s.target - s.number)}.')],
-      facts=lambda s: [('target', s.target, 'alt'), ('current', s.number, 'active'), ('needs', s.complement, 'info')],
+      facts=lambda s: [('Map entries', len(s.seen or {}), 'info')],
       outro=lambda s: f'Positions {s._result[0]} and {s._result[1]}. Each number was visited once; the map replaced the whole inner search.')
 
 # ---------------------------------------------------------------- 11 Container With Most Water
@@ -172,11 +182,15 @@ def view(s):
     tone = None
     if w[0] is not None:
         tone = 'good' if true_need424(s) <= s.k else 'info' if r - l + 1 - s.max_frequency <= s.k else 'bad'
-    c = common(s.counts)
-    if s._phase == 'end': w, tone = win424(s), 'good'
+    counts = s.counts
+    if s._phase == 'end':
+        w, tone = win424(s), 'good'
+        part = s.s[w[0]:w[1] + 1]
+        counts = {c: part.count(c) for c in dict.fromkeys(part)}
+    c = common(counts)
     return [array('text', s.s, window=(*w, tone), ptr=[('start', w[0], 'info'), ('end', w[1], 'active')],
-                  mark={i: 'pink' for i in range(l, r + 1) if s.s[i] != c} if w[0] is not None and s._phase != 'end' else {}),
-            mapping('Letters in the window', s.counts if s._phase != 'end' else {}, mark={c: 'info'} if s._phase != 'end' else {})]
+                  mark={i: 'pink' for i in range(w[0], w[1] + 1) if s.s[i] != c} if w[0] is not None else {}),
+            mapping('Letters in the highlighted window', counts, mark={c: 'info'} if c is not None else {})]
 def win424(s):
     n, size = len(s.s), s._result
     return next((i, i + size - 1) for i in range(n - size + 1) if size - max(s.s[i:i + size].count(c) for c in set(s.s[i:i + size])) <= s.k)
@@ -185,7 +199,7 @@ def true_need424(s):
     return len(part) - max((part.count(c) for c in set(part)), default=0)
 need = lambda s: s.right - s.left + 1 - s.max_frequency
 size424 = lambda s: f'{s.right - s.left + 1} letter' + ('s' if s.right > s.left else '')
-win_facts = lambda s: [('window length', s.right - s.left + 1 if s.has('right') else None), ('replacements allowed', s.k, 'alt'), ('best', s.max_length, 'good')] if s._phase != 'end' else []
+win_facts = lambda s: [('Count-map entries', len(s.counts or {}), 'info'), ('Best length', s.max_length, 'good')] if s._phase != 'end' else []
 fit_calc = lambda s: f'{size424(s)} − {s.max_frequency} most common = {need(s)} to replace'
 seen_calc424 = lambda s: f'{size424(s)} − {s.max_frequency} (highest count seen) = {need(s)}'
 def need_of424(text): return len(text) - max(text.count(c) for c in set(text))
@@ -221,17 +235,18 @@ def grow_say424(s):
 def drop_say424(s):
     part, t = s.s[s.left:s.right + 1], true_need424(s)
     if t <= s.k: return f'"{part}" is valid at length {len(part)}. Only a longer valid window could improve the answer.'
-    if s.left == 1: return f'"{part}" really needs {t} changes. The old highest count is kept on purpose: the window grows again only when a count beats it.'
-    return f'"{part}" is not truly valid either. That is safe, because it never claims more than the best of {s.max_length}.'
+    if s.left == 1: return f'"{part}" really needs {t} changes. The saved count of {s.max_frequency} came from an earlier window. It still caps the length at {s.max_frequency + s.k}, already reached by "{s.s[:s.max_length]}".'
+    return f'"{part}" needs {t} changes. It ties the proven best of {s.max_length}. Going longer would require beating the saved frequency of {s.max_frequency}.'
 scene(424, 'fast', view=view, start='for right',
       plan=['Extend the window to the right', 'Compare with the highest letter count seen', 'Too many? Drop the leftmost letter', 'Record a longer window'],
-      intro=lambda s: f'Keep one window and slide it. A window works when everything except its most common letter can be replaced within {s.k}. Only a longer one is worth finding.',
+      intro=lambda s: f'Keep the highest letter count ever seen, even after a letter leaves. It caps the length at that count plus {s.k}. A valid window at a recorded length may have occurred earlier.',
       steps=[step('max_frequency = max', plan=1, tone=lambda s: 'info' if need(s) <= s.k else 'bad', calc=seen_calc424,
                   title=lambda s: f'Take in "{s.char}"', say=grow_say424),
              step('left += 1', plan=2, tone='move', calc=seen_calc424, title=lambda s: f'Drop "{s.s[s.left - 1]}" from the left',
                   say=drop_say424),
              step('max_length = max', plan=3, tone='good', where=lambda s: s.max_length > (s._prev.max_length or 0), title=lambda s: f'Best length is now {s.max_length}', say=lambda s: 'A single letter always fits, so the best starts at 1.' if s.max_length == 1 else f'"{s.s[s.left:s.right + 1]}" is the longest window that fits so far.')],
-      facts=win_facts, outro=lambda s: f'The longest window is {s._result}. Both ends only ever moved right, so each letter was added and removed at most once.')
+      facts=lambda s: win_facts(s) + [('Highest count seen', s.max_frequency, 'alt')] if s._phase != 'end' else [],
+      outro=lambda s: f'The highlighted window proves length {s._result}. By each record, a window with the saved count has already occurred. Extending it to the recorded length stays within the replacement budget.')
 
 # ---------------------------------------------------------------- 242 Valid Anagram
 def runs242(s):
@@ -476,8 +491,7 @@ scene(49, 'brute', view=view, start='groups = []',
              step('groups.append([word])', plan=2, tone='good', title=lambda s: f'"{s.word}" starts a new group',
                   say=lambda s: f'There are no groups yet, so "{s.word}" starts the first one.' if s.index == 0 else
                       f'Nothing matched, so "{s.word}" opens a group that its later anagrams can join.')],
-      facts=lambda s: [('groups so far', len(s.groups or []), 'info')],
-      outro=lambda s: f'{len(s._result)} groups. Each word was tried against group after group until one matched, so the work grows with words × groups.')
+      outro=lambda s: f'{len(s._result)} groups. Group order and word order within each group can vary. Every word was tried against existing groups until one matched.')
 
 def view(s):
     ended = s._phase == 'end'
@@ -505,8 +519,8 @@ scene(49, 'fast', view=view, start='groups = {}',
                   title=lambda s: f'"{s.word}" joins the "{sig(s.key)}" group' if s.key in (s._prev.groups or {}) else f'New group for "{sig(s.key)}"',
                   say=add49)],
       gap=lambda s: f'The letters of "{s.word}" were counted one at a time. The key shows the finished counts.',
-      facts=lambda s: [('groups so far', len(s.groups or {}), 'info')],
-      outro=lambda s: f'{len(s._result)} groups from one pass. Each word cost one count of its letters and one dictionary step, not a comparison with every other word.')
+      facts=lambda s: [('Signature keys', len(s.groups or {}), 'info')],
+      outro=lambda s: f'{len(s._result)} groups from one pass. The display follows first encounters, and any group order or word order within a group is valid.')
 
 # ---------------------------------------------------------------- 238 Product of Array Except Self
 def prod(xs):
@@ -719,6 +733,7 @@ scene(560, 'fast', view=view, start='for index',
       outro=lambda s: f'{s._result} stretches, found in one pass. The map answers "how many earlier cuts work" instantly, even with negative values.')
 
 # ---------------------------------------------------------------- 15 3Sum
+example(15, {'nums': [-1, 0, 1, 2, -1, -4, -1]}, [[-1, -1, 2], [-1, 0, 1]])
 trip15 = lambda items: ['(' + ', '.join(fmt(x) for x in t) + ')' for t in items]
 def view(s):
     live = s._phase == 'step' and s.has('first', 'left', 'right')
@@ -749,43 +764,54 @@ scene(15, 'brute', view=view, start='for first',
              step('triplets.add', plan=2, tone=lambda s: 'good' if fresh15(s) else 'bad', title=lambda s: 'A new triplet' if fresh15(s) else 'Zero, but already stored',
                   calc=lambda s: f'{sum15(s)} = 0', say=lambda s: ('Store its values in sorted order, so the same three values always look identical.' if len(s.triplets) == 1 else f'No stored set has these three values, so there are now {len(s.triplets)}.') if fresh15(s) else 'Different positions, same values. The set keeps only one copy.')],
       gap=lambda s: 'Choices with no room left for the later values were passed over: there is no third position to add.',
-      facts=lambda s: [('found', len(s.triplets or []), 'good')],
+      facts=lambda s: [('Set entries', len(s.triplets or []), 'info')],
       outro=lambda s: f'{len(s._result)} distinct triplets. Testing every group of three grows with n × n × n.')
 def view(s):
-    live = s._phase == 'step' and s.first is not None
-    two = live and s.left is not None and not (s.first > 0 and s.nums[s.first] == s.nums[s.first - 1])
-    zero = two and s.total == 0
-    skip = live and not two
-    ptr = [('a', s.first, 'bad' if skip else 'alt')] if live else []
-    if two: ptr += [('L', s.left, 'good' if zero else 'info'), ('R', s.right, 'good' if zero else 'active')]
+    kind = s._sub if s._phase == 'step' else None
+    live = s.first is not None and kind is not None
+    zero = kind == 'save'
+    ptr = [(f'a {s.first}', s.first, 'bad' if kind == 'anchor' else 'alt')] if live else []
+    if live and kind != 'anchor':
+        ptr += [(f'L {s.left}', s.left, 'good' if zero else 'info'),
+                (f'R {s.right}', s.right, 'good' if zero else 'active')]
     mark = {i: 'dim' for i in range(s.first)} if live else {}
+    if kind == 'anchor': mark.update({s.first - 1: 'info', s.first: 'bad'})
+    if kind == 'skipL': mark[s.left - 1] = 'bad'
+    if kind == 'skipR': mark[s.right + 1] = 'bad'
     return [array('nums', s.nums, ptr=ptr, mark=mark),
             chips('Triplets found', trip15(s.triplets or []))]
-def got15(s):
-    return s.triplets[-1]
-def sumv15(t): return ' + '.join(f'({fmt(x)})' if x < 0 else fmt(x) for x in t)
 def move15(s):
-    a, x, y = s.nums[s.first], s.nums[s.left], s.nums[s.right]
-    if s.total > 0: return f'Even the smallest remaining partner is too big for {fmt(y)}, so it is ruled out.'
-    if s.left - 1 > s.first and x == s.nums[s.left - 1]: return f'This is another {fmt(x)}, so the sum is the same as before. Rule it out too.'
-    if s.left == s.first + 1: return f'Even the largest remaining partner cannot rescue {fmt(x)}, so it is ruled out.'
-    return f'Same story for {fmt(x)}: even with {fmt(y)} beside it, the sum stays below zero.'
-def zero15(s):
-    a = fmt(s.nums[s.first])
-    if s.right - s.left <= 2: return f'Both move again and cross each other, so no pair is left to try with a = {a}.'
-    return 'Both L and R now move: with the same a, keeping either value would only allow the same triplet again.'
+    x, y = s.nums[s.left], s.nums[s.right]
+    if s.total > 0: return f'Even the smallest remaining partner is too big for R at {s.right} ({fmt(y)}), so move R left.'
+    return f'Even with R at {s.right} ({fmt(y)}), L at {s.left} ({fmt(x)}) leaves {fmt(abs(s.total))} short of zero. Move L right.'
+def moved15(s):
+    if s.right <= s.left:
+        return f'L is at {s.left} and R at {s.right}, so no distinct pair remains for a at {s.first}.'
+    return 'The saved values fixed each other as partners for this anchor. Move past the matched positions, then skip any repeated values.'
 scene(15, 'fast', view=view, start='nums = sorted(nums)',
       plan=['Sort the values', 'Fix the smallest value of the triplet', 'Move L up if too small, R down if too big', 'Skip values that would repeat a triplet'],
       intro='Three values must add to zero. Fix one, then the other two must add to its negative. If the values are sorted, two pointers can find those pairs.',
       steps=[step('nums = sorted(nums)', plan=0, tone='move', title='Sort the values', say='Now moving L right makes the sum larger, and moving R left makes it smaller. Equal values also sit together.'),
-             step('if first > 0 and nums[first] == nums[first - 1]', plan=3, tone='bad', where=lambda s: s._branch, title=lambda s: f'Skip the second {fmt(s.nums[s.first])}',
-                  say=lambda s: f'Every triplet starting with {fmt(s.nums[s.first])} was already found using the earlier copy.'),
-             step('total = nums[first]', plan=2, tone='info', where=lambda s: s.total != 0, title=lambda s: 'Too small: move L right' if s.total < 0 else 'Too big: move R left',
+             step('if first > 0 and nums[first] == nums[first - 1]', plan=3, tone='bad', where=lambda s: s._branch,
+                  expand=lambda s: ['anchor'], title=lambda s: f'Skip repeated anchor at position {s.first}',
+                  say=lambda s: f'Positions {s.first - 1} and {s.first} both hold {fmt(s.nums[s.first])}. Starting here would repeat triplets covered by the first copy.'),
+             step('total = nums[first]', plan=2, tone='info', where=lambda s: s.total != 0, expand=lambda s: ['compare'],
+                  title=lambda s: 'Too small: move L right' if s.total < 0 else 'Too big: move R left',
                   calc=lambda s: f'{sum15(s)} = {fmt(s.total)}',
                   say=move15),
-             step('triplets.append', plan=2, tone='good', title=lambda s: 'The sum is zero: record it', calc=lambda s: f'{sumv15(got15(s))} = 0',
-                  say=zero15)],
-      facts=lambda s: [('a', s.nums[s.first] if s._phase == 'step' and s.first is not None else None, 'alt'), ('found', len(s.triplets or []), 'good')],
+             step('triplets.append', plan=2, tone='good', expand=lambda s: ['save'], title='The sum is zero: record it',
+                  calc=lambda s: f'{sum15(s)} = 0',
+                  say=lambda s: f'Positions {s.first}, {s.left}, and {s.right} contribute the saved triplet. The three pointers are still at those positions.'),
+             step('right -= 1', plan=2, tone='move', where=lambda s: s._prev._sub == 'save',
+                  expand=lambda s: ['advance'], title='Advance both pointers after the match', say=moved15),
+             step('left += 1', plan=3, tone='bad', expand=lambda s: ['skipL'],
+                  where=lambda s: s._prev._sub in ('advance', 'skipL') and s.total == 0,
+                  title=lambda s: f'Skip the duplicate at L {s.left - 1}',
+                  say=lambda s: f'Position {s.left - 1} repeats {fmt(s.nums[s.left - 1])} from position {s.left - 2}. Advance L to {s.left}; the discarded value could only repeat the saved triplet.'),
+             step('right -= 1', plan=3, tone='bad', expand=lambda s: ['skipR'],
+                  where=lambda s: s._prev._sub in ('advance', 'skipL', 'skipR') and s.total == 0 and s.right < s._prev.right,
+                  title=lambda s: f'Skip the duplicate at R {s.right + 1}',
+                  say=lambda s: f'Position {s.right + 1} repeats {fmt(s.nums[s.right + 1])} from position {s.right + 2}. Move R to {s.right} to avoid the same triplet.')],
       outro=lambda s: f'{len(s._result)} triplets. For each a, the two pointers cross the rest once, so the work grows with n × n instead of n × n × n.')
 
 # ---------------------------------------------------------------- 3 Longest Substring Without Repeating Characters
@@ -983,7 +1009,8 @@ def view(s):
     dst = (s.col, n - 1 - s.row) if live else None
     done = {} if s.row is None else {(c, n - 1 - r): 'done' for r in range(n) for c in range(n) if (r, c) <= (s.row or 0, s.col or 0)} if live else {}
     if s._phase == 'end': done = {(r, c): 'good' for r in range(n) for c in range(n)}
-    return [grid('Saved copy of the start', s.original or [[None] * n for _ in range(n)], mark={src: 'active'} if live else {}),
+    saved = {src: 'active'} if live else {(r, c): 'info' for r in range(n) for c in range(n)} if s.original and s._phase == 'step' else {}
+    return [grid('Read source (copied before writes)', s.original if s.original is not None else s.matrix, mark=saved),
             grid('The matrix being rewritten', s.matrix, mark={**done, **({dst: 'active'} if live else {})})]
 def move48(s):
     n, r, c = len(s.matrix), s.row, s.col; v, to = s.original[r][c], n - 1 - r
@@ -998,7 +1025,8 @@ scene(48, 'brute', view=view, start='n = len',
              step('matrix[col][n - 1 - row]', plan=2, tone='info', title=lambda s: f'Move {s.original[s.row][s.col]} to its new place',
                   calc=lambda s: f'row {s.row}, column {s.col} → row {s.col}, column {len(s.matrix) - 1 - s.row}',
                   say=move48)],
-      outro='Every value sits a quarter turn clockwise from where it began. It was simple, but needed a full second copy.')
+      facts=lambda s: [('Cells stored in the copy', sum(map(len, s.original or [])), 'info')],
+      outro='Every value sits a quarter turn clockwise from where it began. The read source still holds the full second copy.')
 def view(s):
     n = len(s.matrix); live = s._phase == 'step'
     mark, arrows = {}, []
@@ -1189,8 +1217,8 @@ def brute_say380(s):
         if not ok: return f'{v} is not in the list.'
         if s._prev.values[-1] == v: return f'Found {v} by searching. It was at the end, so cutting it out moved nothing this time.'
         return f'Found {v} by searching, then cut it out. Every later value slid one place left.'
-    if n == 1: return f'Only {s.values[0]} is stored, so it is the one picked. With more values, each would be equally likely.'
-    return 'Pick any position at random. With a gap-free list every value is equally likely.'
+    if n == 1: return f'Any currently stored value is a valid result. Only {s.values[0]} remains here, so every draw gives it.'
+    return f'This draw picked {ok}. Any currently stored value is valid, and each is equally likely.'
 title380 = lambda s: f'getRandom returns {s.results[-1]}' if s.operation == 'getRandom' else f'{s.operation} {s.value}: {s.results[-1]}'
 every380 = dict(title=title380, tone=lambda s: 'bad' if s.results[-1] is False else 'good')
 scene(380, 'brute', view=view, start='for operation',
@@ -1198,7 +1226,7 @@ scene(380, 'brute', view=view, start='for operation',
       intro='Support insert, remove and get-random without duplicates. A plain list can do all three, but it has to search for values.',
       steps=[step(at, plan=lambda s: {'insert': 0, 'remove': 1, 'getRandom': 2}[s.operation], say=brute_say380, **every380)
              for at in ('results.append(False)', 'results.append(True)', 'results.append(random')],
-      facts=lambda s: [('size', len(s.values or []), 'info')],
+      facts=lambda s: [('List slots', len(s.values or []), 'info')],
       outro='Every answer is correct, but each insert and remove searched the list, and removing from the middle shifts values. Both grow with n.')
 def view(s):
     step_ = s._phase == 'step'
@@ -1230,7 +1258,8 @@ def fast_say380(s):
         if moved == v: return f'Drop the last slot and forget {v}. Nothing else had to move.'
         if earlier_remove380(s, len(s.results) - 1): return f'Again the last value, {moved}, took the gap. Its entry is updated, the spare slot is dropped and {v} is deleted.'
         return f'{moved} now lives at position {s.index}, so its map entry changes too. The last slot is then dropped and {v} forgotten.'
-    return 'The list has no gaps, so a random position gives a fair pick in one step.'
+    if len(s.values) == 1: return f'Any currently stored value is valid. Only {s.values[0]} remains in this run, so it is the only possible result.'
+    return f'This draw picked {ok}. Any currently stored value is valid. The gap-free list gives each one an equal chance.'
 def fast_plan380(s): return {'insert': 0, 'remove': 2, 'getRandom': 3}[s.operation]
 def plain380(s):
     s.__dict__['number380'] = 0
@@ -1245,30 +1274,30 @@ scene(380, 'fast', view=view, start='for operation',
              step('results.append(False)', plan=fast_plan380, say=fast_say380, where=plain380, **every380),
              step('results.append(True)', plan=fast_plan380, say=fast_say380, where=plain380, **every380),
              step('results.append(random', plan=fast_plan380, say=fast_say380, where=plain380, **every380)],
-      facts=lambda s: [('size', len(s.values or []), 'info')],
+      facts=lambda s: [('List slots', len(s.values or []), 'info'), ('Map entries', len(s.positions or {}), 'alt')],
       outro='Same answers, and every call took a fixed number of steps on average: no searching and no shifting.')
 
 # ---------------------------------------------------------------- 76 Minimum Window Substring
 def best76(s):
-    if s._phase == 'end': return list(s._result)
-    if s.best is not None: return list(s.best)
-    if s.best_length is None or s.best_length > len(s.s): return []
-    return list(s.s[s.best_start:s.best_start + s.best_length])
+    if s._phase == 'end': return s._result
+    if s.best is not None: return s.best
+    if s.best_length is None or s.best_length > len(s.s): return ''
+    return s.s[s.best_start:s.best_start + s.best_length]
 def covers76(s):
     part = s.s[s.left:s.right + 1]
     return all(part.count(c) >= n for c, n in s.required.items())
 def view(s):
-    live = s._phase == 'step' and s.has('left', 'right') and s.left <= s.right
+    live = s._phase in ('step', 'end') and s.has('left', 'right') and s.left <= s.right
     ok = live and covers76(s)
-    w = (s.left, s.right, 'good' if ok else 'info') if live else None
-    if s._phase == 'end': w = (s.s.find(s._result), s.s.find(s._result) + len(s._result) - 1, 'good')
-    shown = s._result if s._phase == 'end' else s.s[s.left:s.right + 1] if live else ''
-    counts = {c: shown.count(c) for c in (s.required or {})}
+    w = (s.left, s.right, 'alt' if s._sub == 'keep' else 'good' if ok else 'info') if live else None
+    counts = s.counts or {}
     req = s.required or {}
+    best = best76(s)
     return [array('text', list(s.s), window=w, ptr=[('start', s.left, 'info'), ('end', s.right, 'good' if ok else 'active')] if live else []),
-            table('Letters needed', ['letter', 'in window', 'required'], [[c, counts.get(c, 0), n] for c, n in req.items()],
-                  mark={i: 'good' if counts[c] >= n else 'bad' for i, (c, n) in enumerate(req.items())} if live or s._phase == 'end' else {}),
-            chips('Shortest window so far', best76(s), empty='none yet')]
+            mapping('Letter counts (current / required)', {c: f'{counts.get(c, 0)} / {n}' for c, n in req.items()},
+                    arrow=':', mark={c: 'good' if counts.get(c, 0) >= n else 'bad' for c, n in req.items()} if live else {},
+                    side=False),
+            chips('Saved shortest window', [best] if best else [], mark={0: 'good'} if s._phase == 'end' and best else {}, empty='none yet')]
 miss76 = lambda s: ', '.join(f'"{c}"' for c, n in s.required.items() if s.s[s.left:s.right + 1].count(c) < n)
 def best76_say(s):
     old = s._prev.best
@@ -1281,7 +1310,7 @@ def short76(s):
     return f'"{c}" at position {s.right} {kind}. Start {s.left} still misses {miss76(s)}.'
 def draw76(s):
     if s._branch: return False
-    if s.right in (s.left, len(s.s) - 1) or (s.left, s.right) in ((0, 1), (1, 9)):
+    if s.right in (s.left, len(s.s) - 1):
         return True
     c = s.s[s.right]
     return c in s.required and s.s[s.left:s.right].count(c) < s.required[c]
@@ -1309,7 +1338,7 @@ scene(76, 'brute', view=view, start='for left',
                   calc=lambda s: f'missing {miss76(s)}',
                   say=short76)],
       gap=gap76,
-      routine={'for char in t': 'counts the letters of t once before the search; the table shows the finished counts'},
+      routine={'for char in t': 'counts the letters of t once before the search; the diagram shows the finished counts'},
       outro=lambda s: f'The shortest window is "{s._result}". Every new start counted the same letters again.')
 grew76 = lambda s: s._prev.right != s.right
 def grown76(s):
@@ -1333,9 +1362,14 @@ scene(76, 'fast', view=view, start='for right',
              step('best_start, best_length = left', plan=1, tone='good', title=lambda s: f'"{s.s[s.left:s.right + 1]}" is the new shortest', calc=lambda s: f'length {s.best_length}',
                   say=lambda s: 'The first window holding every letter, so it is the record to beat.' if s._prev.best_length > len(s.s) else
                       f'{s.best_length} letters beats the old record of {s._prev.best_length}.'),
+             step('if right - left + 1 < best_length', plan=1, tone='info', where=lambda s: not s._branch,
+                  expand=lambda s: ['keep'], title=lambda s: f'"{s.s[s.left:s.right + 1]}" is no shorter',
+                  calc=lambda s: f'length {s.right - s.left + 1}, record {s.best_length}',
+                  say=lambda s: f'This covered window only ties length {s.best_length}. Keep the saved one and try trimming.' if s.right - s.left + 1 == s.best_length else
+                      f'All letters fit, but this window is longer than "{best76(s)}". Keep the record and try dropping "{s.s[s.left]}".'),
              step('left += 1', plan=2, tone='move', title=lambda s: f'Drop "{s.outgoing}" from the left',
                   calc=lambda s: f'{s.satisfied} of {len(s.required)} letters covered',
                   say=dropped76)],
-      routine={'for char in t': 'counts the letters of t once before the window moves; the table shows the finished counts'},
-      facts=lambda s: [('covered', f'{s.satisfied} of {len(s.required)}' if s._phase == 'step' else None, 'info')],
-      outro=lambda s: f'The shortest window is "{s._result}". Each letter entered once and left at most once.')
+      routine={'for char in t': 'counts the letters of t once before the window moves; the diagram shows the finished counts'},
+      facts=lambda s: [('Requirement entries', len(s.required or {}), 'alt'), ('Count-map entries', len(s.counts or {}), 'info')],
+      outro=lambda s: f'Return the saved "{s._result}". The visible counts still describe the final live window, which no longer covers every required letter.')

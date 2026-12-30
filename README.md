@@ -13,7 +13,7 @@ Open `index.html` in a browser. Every lesson is one self-contained HTML page wit
 ## Maintain
 Sources live in `src/`. Walkthrough scenes are in `src/scenes/`, one file per priority group; `src/SCENES.md` explains how to write them. The build runs the real solution to collect each step's state, and checks every example and test case.
 
-Use Python 3.12 or newer for building and checking the scenes.
+Use Python 3.14 or newer for building and checking the scenes. Python 3.12 traces one-line loops differently and drops steps from lessons such as 959 and 212.
 
 ```
 python3 src/build.py                 # writes src/site/

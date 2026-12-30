@@ -17,6 +17,7 @@ for file in sorted((pathlib.Path(__file__).parent/'scenes').glob('?_?.py')):
     if not cli.group or file.stem==cli.group:importlib.import_module('scenes.'+file.stem)
 apply_examples(LESSONS,scene_engine.EXAMPLES)
 from explain import walkthrough
+from group_a_review import AUXILIARY_SPACE, RESULT_NOTES, breakdown_for
 from structures import *
 ROOT=pathlib.Path(__file__).parent
 roadmap=json.loads((ROOT/'roadmap.json').read_text())
@@ -81,16 +82,22 @@ def lesson_page(row,lesson):
             result=run(lesson[kind],args,id)
             assert result==expected,(id,kind,args,result,expected)
         data[kind]=steady(scene_engine.frames(id,kind,lesson[kind],lesson['args'],lesson['expected']))
+        if id in AUXILIARY_SPACE:
+            bound = AUXILIARY_SPACE[id][0 if kind == 'brute' else 1]
+            for frame in data[kind]['frames'][:-1]:
+                frame['facts'] = [['Auxiliary space', bound, 'info'], *frame.get('facts', [])]
     lessons=[r for r in roadmap if r['id'] in LESSONS];i=lessons.index(row)
     nav='<nav class="nav"><a href="../index.html">← Roadmap</a>'+ (f'<a href="{filename(lessons[i+1])}">Next: {e(lessons[i+1]["title"])} →</a>' if i+1<len(lessons) else '')+'</nav>'
     goal=header(f'{row["sheet"]} · {row["group"]} · Sr no. {row["serial"]} · LC #{id}',row['title'],row['difficulty']+' · '+row['type'])
     example='<div class="example"><b>Input</b><code>'+e(dump(lesson['args']))+'</code><b>Output</b><code>'+e(dump(lesson['expected']))+'</code></div>'
     if id in (26,27,443): example += "<p class=muted>Tests display [returned k, mutated array[:k]]. The function itself returns k.</p>"
+    if id in RESULT_NOTES: example += f'<p class="muted">{e(RESULT_NOTES[id])}</p>'
     visual='''<section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section>'''
     edges='<section><h2>Edge cases</h2><ul>'+''.join('<li>'+e(x)+'</li>' for x in lesson['edges'])+'</ul></section>'
     sections=''
     for kind,title,reason,complexity in [('brute','Brute force','brute_reason','brute_complexity'),('fast','Optimized approach','fast_reason','fast_complexity')]:
-        sections+=f'<section><h2>{title}</h2><h3>Thought process</h3><p>{e(lesson[reason])}</p><h3>Python implementation</h3>{pycode(lesson[kind])}{walkthrough(lesson[kind])}<h3>Complexity</h3><p>{e(lesson[complexity])}</p></section>'
+        breakdown = breakdown_for(row, kind)
+        sections+=f'<section><h2>{title}</h2><h3>Thought process</h3><p>{e(lesson[reason])}</p><h3>Python implementation</h3>{pycode(lesson[kind])}{walkthrough(lesson[kind], breakdown)}<h3>Complexity</h3><p>{e(lesson[complexity])}</p></section>'
     tests='<section><h2>Test cases</h2><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody>'+''.join(f'<tr><td><code>{e(dump(args))}</code></td><td><code>{e(dump(expected))}</code></td><td class="answer">Pass</td></tr>' for args,expected in [(lesson['args'],lesson['expected'])]+lesson['tests'])+'</tbody></table></div></section>'
     question,answer=lesson['quiz']
     quiz=f'<section><h2>Interview check</h2><p>{e(question)}</p><details><summary>Reveal answer</summary><p>{e(answer)}</p></details></section>'

@@ -195,12 +195,13 @@ def flip103(s):
     return f'Level {s.depth} is odd too: {andj(s.levels[s.depth])} must read right to left. Levels 0 and 2 stay as filed.'
 scene(103, 'brute', view=view103b, start='visit(root,0)',
       plan=['Walk the tree and file each value under its level', 'Afterwards, reverse every other level'],
-      intro='Ignore the zigzag at first. Walk the tree in any order, drop each value into the list for its level, then fix the direction of the odd levels at the end.',
+      intro='Visit left children before right children and file nodes by depth. This fills each level from left to right. Reverse the odd levels after the walk.',
       steps=[step('levels[depth].append', plan=0, tone='info', title=lambda s: f'File {fmt(s._call.node)} under level {s._call.depth}',
                   say=file103),
              step('levels[depth].reverse', plan=1, tone='move', title=lambda s: f'Reverse level {s.depth}', calc=lambda s: f'{names(reversed(s.levels[s.depth]))} → {names(s.levels[s.depth])}',
                   say=flip103)],
-      facts=lambda s: [('levels found', len(s.levels or []), 'info')] if s._phase != 'end' else [],
+      facts=lambda s: [('recursive stack depth', s._call.depth + 1, 'info')]
+      if s._phase == 'step' and s._call.name == 'visit' else [],
       outro=lambda s: f'Every second level is now flipped. It works, but those levels were written one way and then rewritten.')
 
 def taken103(s):
@@ -412,7 +413,6 @@ scene(199, 'brute', view=view199b, start='while queue',
              step('answer.append', plan=1, tone='good', title=lambda s: f'{fmt(s.answer[-1])} is visible on level {len(s.answer) - 1}',
                   calc=lambda s: f'last of [{names(s.level)}] is {fmt(s.answer[-1])}',
                   say=see199)],
-      facts=lambda s: [('visible so far', '[' + names(s.answer or []) + ']', 'good')] if s._phase != 'end' else [],
       outro=lambda s: f'From the right you see {fmt(s._result)}. Note that {s._result[-1]} comes from the left branch. Every level was copied into a list just to use its last item.')
 
 def view199f(s):
@@ -735,7 +735,7 @@ def view200b(s):
 def size200(s): return len(s.component)
 def seed200(s):
     (r, c), = s.component
-    if s.islands == 1: return f'Take any unclaimed land as a seed, here row {r}, column {c}. Count the island now; the scans only grow it.'
+    if s.islands == 1: return f'The set gives row {r}, column {c} as its first seed. Count its island now. The scans only grow it.'
     left = len(s.land) + 1
     return f'{left} land {"cells are" if left > 1 else "cell is"} still unclaimed, so there is another island. Seed it at row {r}, column {c}.'
 def join200(s):
@@ -761,7 +761,7 @@ def apart200(s):
         first = not earlier(s, lambda p: p._again)
         s.__dict__['_again'] = True
         if first: return f'This cell is tested again, as every scan retests all leftover land. Still {d} from row {x}, column {y}.'
-        return f'Again {d} from row {x}, column {y}: no change.'
+        return f'Again {d} from row {x}, column {y}, so leave this cell in the set.'
     if not earlier(s, lambda p: p._apart): return f'Its closest group cell is row {x}, column {y}, {d} moves away. Joining takes exactly 1, so it stays unclaimed for now.'
     return f'{d} moves from row {x}, column {y}, the nearest cell of island {s.islands}: not side by side.'
 def closed200(s):
@@ -775,8 +775,8 @@ def close200(s):
     if s.islands == 1: return f'A full scan added nothing: no leftover land touches these {n} cells.'
     return f'The other {len(s.land)} land cells touch neither of these {n}, so island {s.islands} is closed.'
 scene(200, 'brute', view=view200b, start='while land',
-      plan=['Pick any uncounted land: a new island', 'Scan all remaining land for cells that touch it', 'A scan that adds nothing ends the island'],
-      intro='An island is a group of land cells joined side by side. Start from any land cell and keep scanning the leftover land for neighbors of the group.',
+      plan=['Take any unclaimed cell from the set', 'Test the remaining land in set iteration order', 'A scan that adds nothing ends the island'],
+      intro='Take a seed from the set of unclaimed land. Each sweep checks a snapshot of that set in its iteration order, so the highlighted cell can jump between rows.',
       steps=[step('islands+=1', plan=0, tone='move', title=lambda s: f'Island {s.islands} starts', say=seed200),
              step('land.remove(cell)', plan=1, tone='info', title=lambda s: f'Row {s.cell[0]}, column {s.cell[1]} joins', calc=lambda s: f'island size {size200(s)}',
                   say=join200),
@@ -785,21 +785,27 @@ scene(200, 'brute', view=view200b, start='while land',
              step('while changed', plan=2, tone='good', where=closed200, title=lambda s: f'Island {s.islands} is complete', calc=lambda s: f'size {size200(s)}',
                   say=close200)],
       gap=lambda s: 'The final scan began with no leftover land, so it had no cell to compare.' if any(h == 'while changed:' for h, _ in s._gap) and not s.land else '',
-      facts=lambda s: [('islands', s.islands, 'good'), ('unclaimed land', len(s.land) if s.land is not None else None, 'info')] if s._phase != 'end' else [],
+      facts=lambda s: [('unclaimed land entries', len(s.land or ()), 'info'),
+                       ('current island entries', len(s.component or ()), 'alt')] if s._phase != 'end' else [],
       outro=lambda s: f'There are {s._result} islands. Each growth round re-tested every leftover cell against the whole group.')
 
 def view200f(s):
     g = s._init.grid; step_ = s._phase == 'step'
     seen = set(s.visited or ())
-    if s._phase == 'end': seen = land200(g)
-    now = whole200(g, (s.row, s.col)) if step_ and s.row is not None else set()
-    wait = set(s.stack or []) if step_ else set()
-    mark = {**{p: 'done' for p in seen}, **{p: 'info' for p in seen & now}, **{p: 'alt' for p in wait & now}}
-    skip = step_ and s._branch is True
-    at = (s.r, s.c) if step_ and s.r is not None and (s.r, s.c) in now and not skip else None
-    if at: mark[at] = 'active'
-    return [grid('Map (1 = land) · purple = waiting, green = already counted', g, mark=mark, ptr=[('scan', (s.row, s.col), 'active')] if step_ else []),
-            stack('Cells to expand', s.stack or [], show=lambda p: f'row {p[0]}, col {p[1]}')]
+    waiting = list(s.stack or [])
+    mark = dict.fromkeys(seen, 'done')
+    mark.update(dict.fromkeys(waiting, 'alt'))
+    pointers = []
+    if step_:
+        if s._sub in ('seed', 'skip'):
+            pointers.append(('scan', (s.row, s.col), 'active'))
+        else:
+            pointers.append(('expand', (s.r, s.c), 'active'))
+            mark[s.r, s.c] = 'active'
+            if s._sub == 'push':
+                pointers.append(('added', (s.nr, s.nc), 'alt'))
+    return [grid('Map · purple = visited and on stack, green = expanded', g, mark=mark, ptr=pointers),
+            stack('Visited cells still to expand', waiting, show=lambda p: f'{p[0]}, {p[1]}', mark={len(waiting) - 1: 'alt'} if waiting else {})]
 def look200(s):
     g = s._init.grid; groups = {'new': [], 'seen': [], 'water': [], 'off': []}
     for word, (r, c) in zip(('above', 'below', 'left', 'right'), ((s.r - 1, s.c), (s.r + 1, s.c), (s.r, s.c - 1), (s.r, s.c + 1))):
@@ -807,9 +813,9 @@ def look200(s):
         elif g[r][c] != '1': groups['water'].append(word)
         else: groups['seen' if (r, c) in s.visited else 'new'].append(word)
     say_ = {'new': 'new land', 'seen': 'land already marked', 'water': 'water', 'off': 'off the map'}
-    text = '; '.join(f'{andj(v)}: {say_[k]}' for k, v in groups.items() if v)
-    end = ' Mark and queue the new land.' if groups['new'] else ' Nothing new to queue.'
-    return text[0].upper() + text[1:] + '.' + end
+    text = '. '.join(f'{andj(v).capitalize()}: {say_[k]}' for k, v in groups.items() if v)
+    end = ' Check up, down, left, then right.' if groups['new'] else ' Nothing to add.'
+    return text + '.' + end
 def island200(s):
     if s.islands == 1: return 'This land was never reached by an earlier flood, so it must belong to a new island.'
     if s.islands == 2: return 'The scan moves on and meets unmarked land: the first flood could not get here through the water.'
@@ -832,14 +838,18 @@ def water200(s):
     return 'Water passed over: ' + '; '.join(f'row {r}, column{"s" if len(cs) > 1 else ""} {andj(cs)}' for r, cs in by.items()) + '.' if cells else ''
 scene(200, 'fast', view=view200f, start='for row',
       plan=['Unvisited land found by the scan: count a new island', 'Flood outward, marking every connected cell', 'Visited land is skipped by the scan'],
-      intro='Scan the map once. The first time an island is touched, count it and immediately mark all of it, so it can never be counted again.',
-      steps=[step('islands+=1', plan=0, tone='good', title=lambda s: f'New island number {s.islands}', calc=lambda s: f'found at row {s.row}, column {s.col}',
-                  say=island200),
-             step('r,c=stack.pop()', plan=1, tone='move', title=lambda s: f'Look around row {s.r}, column {s.c}', say=look200),
-             step('stack.append((nr,nc))', plan=1, tone='info', title=lambda s: f'Mark row {s.nr}, column {s.nc}', say='Unvisited land next door belongs to this island. Mark it as it is queued, so no other cell can queue it again.', where=lambda s: len(s.visited) == 2),
-             step('if grid[row][col]!="1"', plan=2, tone='info',
+      intro='Scan the map row by row. When the scan finds unvisited land, count an island and push its first cell. Mark each cell visited when adding it to the stack.',
+      steps=[step('visited.add((row,col))', expand=lambda s: ['seed'], plan=0, tone='good',
+                  title=lambda s: f'New island {s.islands}: mark and push the seed',
+                  calc=lambda s: f'row {s.row}, column {s.col}', say=island200),
+             step('r,c=stack.pop()', expand=lambda s: ['pop'], plan=1, tone='move',
+                  title=lambda s: f'Pop row {s.r}, column {s.c} and check its neighbors', say=look200),
+             step('stack.append((nr,nc))', expand=lambda s: ['push'], plan=1, tone='info',
+                  title=lambda s: f'Mark and push row {s.nr}, column {s.nc}',
+                  say=lambda s: f'It touches row {s.r}, column {s.c}. It is now visited, so no other cell can put it on the stack again.'),
+             step('if grid[row][col]!="1"', expand=lambda s: ['skip'], plan=2, tone='info',
                   title=lambda s: f'Skip row {s.row}, column {s.col}', say=skip200, where=lambda s: s._branch and s._init.grid[s.row][s.col] == '1')],
-      facts=lambda s: [('islands', s.islands, 'good')] if s._phase != 'end' else [],
+      facts=lambda s: [('visited entries', len(s.visited or ()), 'info')] if s._phase != 'end' else [],
       gap=water200, routine={'for nr,nc in': 'checking the four neighbours of one cell; the Look around step reports all four'},
       outro=lambda s: f'There are {s._result} islands. Every cell was handled a fixed number of times.')
 
@@ -1148,16 +1158,18 @@ scene(787, 'brute', view=view787b, start='visit(src,k+1,0)',
 def wins787(s): return s.updated[s.target] < s._prev.updated[s.target]
 def view787f(s):
     step_ = s._phase == 'step'
-    old = list(s.distance) if s.distance else [0] + [float('inf')] * 3
-    new = list(s.updated) if s.updated else None
+    prior = s._prev._prev if s._phase == 'end' else s._prev
+    committed = s._phase == 'end' or (step_ and s._sub == 'save')
     relax = step_ and s._sub == 'try'
-    if step_ and s._sub == 'save': new = None
-    r = s.round_no if s.round_no is not None else -1
+    old = prior.distance if committed else s.distance
+    new = s.distance if committed else s.updated
     marks = {}
     if relax: marks = {(0, s.source): 'info', (1, s.target): 'good' if wins787(s) else 'bad'}
-    if s._phase == 'end': marks = {(0, 3): 'good'}
+    if committed: marks = {(1, city): 'good' for city in range(s.n) if new[city] < old[city]}
+    if s._phase == 'end': marks = {(1, s.dst): 'good'}
     return [graph787(s, 'Flight prices · trip from 0 to 3', mark={s.source: 'info', s.target: 'active'} if relax else {}, edge_mark={(s.source, s.target): 'active'} if relax else {}),
-            grid('Cheapest price to each city', [old, new or [None] * 4], rows_head=['before round', 'this round'], cols_head=['city 0', 'city 1', 'city 2', 'city 3'], mark=marks)]
+            grid('Cheapest price to each city', [old, new or [None] * s.n], rows_head=['before round', 'this round'],
+                 cols_head=[f'city {i}' for i in range(s.n)], mark=marks)]
 def calc787(s): return f'{fmt(s.distance[s.source])} + {s.price} = {fmt(s.distance[s.source] + s.price)}'
 def copy787(s):
     if s.round_no == 0: return 'Copy the prices into a new row. Flights read the old row and write the new one, so a round adds at most one flight.'
@@ -1172,7 +1184,7 @@ def relax787(s):
         if cand == had: return f'City {t} already has {had}, the very same price: nothing changes.'
         return f'{cand} is more than the {had} that city {t} already has.'
     if a == s._args['src']: return f'A direct flight from the start, so city {t} gets its first price.'
-    if s.updated[a] != base: return f'This extends the old price {base} of city {a}, not the new {s.updated[a]}, which would make three flights. It still beats {fmt(had)}.'
+    if s.updated[a] != base: return f'The old price {base} of city {a} uses one flight. Extending the new price {s.updated[a]} would use three flights. The valid total beats {fmt(had)}.'
     if had == float('inf'): return f'City {t} gets its first price, by way of city {a}.'
     return f'Going through city {a} costs {cand}, less than the direct {had}.'
 def round787(s):
@@ -1411,7 +1423,7 @@ scene(785, 'brute', view=view785b, start='for mask',
       intro='A graph is bipartite if its nodes split into two groups with every edge crossing between them. The blunt test: try every possible split.',
       steps=[step('if valid', plan=lambda s: 1 if s.mask == 127 else 0, tone='bad', title=lambda s: f'Split {s.mask + 1} fails on edge {s.node}–{s.neighbor}',
                   calc=lambda s: f'{s.node} and {s.neighbor} are both in {GROUP785[(s.mask >> s.node) & 1]}', say=why785, where=lambda s: not s._branch and (s.mask < 16 or s.mask >= 126))],
-      facts=lambda s: [('splits tried', s.mask + 1, 'info')] if s._phase == 'step' else [],
+      facts=lambda s: [('nodes in group B', [v for v in range(7) if s.mask >> v & 1] or 'none', 'info')] if s._phase == 'step' else [],
       gap=gap785, routine={'for node,neighbors in': 'reading the edges of one split; the step names the first edge that fails it',
                            'for neighbor in neighbors': 'reading the edges of one split; the step names the first edge that fails it'},
       outro='All 128 splits of seven nodes fail, so the answer is False. The count doubles with every extra node, and the triangle 4–5–6 was the cause all along.')
@@ -1543,15 +1555,17 @@ def view79(s, fast):
     mark = {p: 'info' for p in used}
     if cur: mark[cur] = 'active'
     n = len(used)
-    if step_ and fast and s._sub == 'miss': mark[cur] = 'bad'
+    if step_ and fast and s._sub in ('miss', 'used'): mark[cur] = 'bad'
     if step_ and not fast and s._sub == 'full': mark[cur] = 'good' if s.path == w else 'bad'
     if step_ and fast and s._sub == 'found': mark = {p: 'good' for p in used | {cur}}; n = len(w)
     if s._phase == 'end': mark = {p: 'good' for p in [(0, 0), (0, 1), (0, 2), (1, 2)]}; n = len(w)
     board = grid('Board · blue = cells in the current path', b, mark=mark, ptr=[('here', cur, 'active')] if cur else [])
     if fast:
         return [board, chips('Word to spell (blue = letters matched)', list(w), mark={i: 'good' if s._phase == 'end' or (step_ and s._sub == 'found') else 'info' for i in range(n)})]
-    spelt = w if s._phase == 'end' else (s.path if s._sub == 'full' else spelled79(s)) if step_ else ''
-    return [board, chips(f'Path spells (red = differs from "{w}")', list(spelt), mark={i: 'good' if x == w[i] else 'bad' for i, x in enumerate(spelt)})]
+    spelt = w if s._phase == 'end' else (s.path if s._sub in ('attempt', 'full') else spelled79(s)) if step_ else ''
+    checked = s._sub == 'full' or s._phase == 'end'
+    colors = {i: 'good' if x == w[i] else 'bad' for i, x in enumerate(spelt)} if checked else {}
+    return [board, chips(f'Path letters · compared with "{w}" at full length', list(spelt), mark=colors)]
 def spelled79(s): return ''.join(s._args['board'][r][c] for r, c in chain79(s))
 def grow79(s):
     cell = chain79(s)[-1]; r, c = cell; t = spelled79(s); w = s._args['word']
@@ -1572,11 +1586,14 @@ def back79(s):
     t = spelled79(s); cell = chain79(s)[-1]
     if len(t) == 3: return f'Both walks through this F failed, so it becomes free again{" for the upper B" if chain79(s)[1] == (1, 0) else ""}.'
     return 'Every walk through the lower B is used up. Free it, and let A try its other neighbor.'
-scene(79, 'brute', view=lambda s: view79(s, False), start='return any(visit(row,col,""', condense=(20, 5),
+scene(79, 'brute', view=lambda s: view79(s, False), start='return any(visit(row,col,""',
       plan=['Walk to any unused neighbor, collecting letters', 'At full length, compare with the word', 'Step back and free the cell'],
       intro='Spell out every walk of the right length that never reuses a cell, and only then compare it with the word.',
       steps=[step('used.add', plan=0, tone='info', title=lambda s: f'Path now spells "{spelled79(s)}"', say=grow79),
-             step('return path==word', expand=lambda s: ['full'], plan=1, tone=lambda s: 'good' if s._ret else 'bad', title=lambda s: f'Full length: "{s.path}"',
+             step('return path==word', before=True, expand=lambda s: ['attempt'], plan=0, tone='move',
+                  title=lambda s: f'Move to "{s.path[-1]}" to finish this walk',
+                  say=lambda s: f'The walk now spells "{s.path}". Next compare all four letters with "{s.word}".'),
+             step('return path==word', expand=lambda s: ['full'], plan=1, tone=lambda s: 'good' if s._ret else 'bad', title=lambda s: f'Compare "{s.path}" with "{s.word}"',
                   say=full79),
              step('used.remove', plan=2, tone='move', where=lambda s: not s.found, title=lambda s: f'Step back from "{spelled79(s)}"', say=back79)],
       outro='The word exists. Several walks were followed to full length although their third letter was already wrong.')
@@ -1588,17 +1605,36 @@ def match79(s):
         if (r, c) == (1, 0): return f'The B below A fits. Look around it for "{w[2]}".'
         return f'The other B, right of A, fits too. Try for "{w[2]}" from here.'
     return f'This C is next to the second B. Only "{w[3]}" is still missing.'
+def tried_outside79(s):
+    start = len(s._prev._calls)
+    rows, cols = len(s._args['board']), len(s._args['board'][0])
+    outside = [call for call in s._calls[start:] if call.name == 'visit' and not (0 <= call.row < rows and 0 <= call.col < cols)]
+    if not outside: return ''
+    return f'{len(outside)} off-board {"direction was" if len(outside) == 1 else "directions were"} skipped first. '
 def miss79(s):
-    if chain79(s)[1] == (1, 0): return 'F is not the C that is needed, so nothing beyond it is ever tried.'
-    return 'The same F, now reached from the other B. One comparison rejects it again.'
+    r, c, i = s._call.row, s._call.col, s._call.index
+    letter, wanted = s._args['board'][r][c], s.word[i]
+    return tried_outside79(s) + f'Row {r}, column {c} has "{letter}". The path needs "{wanted}", so abandon this direction.'
+def revisit79(s):
+    r, c = s._call.row, s._call.col
+    return tried_outside79(s) + f'Row {r}, column {c} is in the current path, so it cannot be used again.'
 scene(79, 'fast', view=lambda s: view79(s, True), start='return any(visit(row,col,0',
       plan=['Letter matches: take the cell and go on', 'Wrong letter: abandon this direction at once', 'No way onward: free the cell and back up'],
       intro='Check each letter as it is reached. A wrong letter ends that branch immediately, so only paths that match the start of the word are ever extended.',
-      steps=[step('used.add', plan=0, tone='good', title=lambda s: f'"{s._args["board"][s._call.row][s._call.col]}" matches letter {s._call.index + 1}', say=match79),
+      steps=[step('used.add', plan=0, tone='good', title=lambda s: f'"{s._args["board"][s._call.row][s._call.col]}" matches letter {s._call.index + 1}',
+                  say=lambda s: tried_outside79(s) + match79(s)),
+             step('return False', expand=lambda s: ['used'], plan=1, tone='bad',
+                  where=lambda s: inside79(s) and (s._call.row, s._call.col) in s.used,
+                  title=lambda s: f'Skip the used cell at {s._call.row}, {s._call.col}', say=revisit79),
              step('return False', expand=lambda s: ['miss'], plan=1, tone='bad', where=lambda s: inside79(s) and (s._call.row, s._call.col) not in s.used,
                   title=lambda s: f'"{s._args["board"][s._call.row][s._call.col]}" is not "{s._args["word"][s._call.index]}"', say=miss79),
+             step('if not (0<=row', before=True, expand=lambda s: ['attempt'], plan=0, tone='move',
+                  where=lambda s: s._call.index == len(s.word) - 1 and inside79(s) and (s._call.row, s._call.col) not in s.used,
+                  title=lambda s: f'Move to row {s._call.row}, column {s._call.col}',
+                  say=lambda s: tried_outside79(s) + f'This cell is unused. Check whether it holds the final letter, "{s.word[-1]}".'),
              step('return True', expand=lambda s: ['found'], plan=0, tone='good', title='Last letter found', say='Every letter has been matched along one path, so the answer is True.'),
-             step('used.remove', plan=2, tone='move', where=lambda s: not s.found, title=lambda s: f'Back out of row {s._call.row}, column {s._call.col}', say='No C is next to this B. Free the cell, and let A try its other neighbor.')],
+             step('used.remove', plan=2, tone='move', where=lambda s: not s.found, title=lambda s: f'Back out of row {s._call.row}, column {s._call.col}',
+                  say=lambda s: tried_outside79(s) + 'No C is next to this B. Free the cell, and let A try its other neighbor.')],
       outro='The word exists. One dead end was tried and dropped early, and wrong letters were never extended.')
 
 # ---------------------------------------------------------------- 124 Binary Tree Maximum Path Sum
@@ -1642,12 +1678,13 @@ scene(124, 'brute', view=view124b, start='return best(root)',
 def view124f(s):
     cur = s._call.node if s._phase == 'step' else None
     calls = [c for c in s._calls if isinstance(c.args.get('node'), Node)] if s._phase != 'start' else []
-    sub = {c.node.id: f'gives {fmt(c.ret)}' for c in calls if c.done}
-    if cur and s._ret is not None: sub[cur.id] = f'gives {fmt(s._ret)}'
+    sub = {c.node.id: f'adds {fmt(max(0, c.ret))}' for c in calls if c.done and c.node.id != s._init.root.id}
+    if cur and s._ret is not None:
+        sub[cur.id] = f'branch {fmt(s._ret)}' if cur.id == s._init.root.id else f'adds {fmt(max(0, s._ret))}'
     mark = {i: 'done' for i in sub}
     if cur: mark[cur.id] = 'active'
     if s._phase == 'end': mark = {n.id: 'good' for n in all230(s._init.root) if n.val in (15, 20, 7)}
-    return [tree('Tree · "gives" = best sum it can offer its parent', s._init.root, ptr=[('here', cur, 'active')] if cur else [], sub=sub, mark=mark)]
+    return [tree('Tree · "adds" = contribution a parent can use', s._init.root, ptr=[('here', cur, 'active')] if cur else [], sub=sub, mark=mark)]
 def raw124(s): return [c.ret for c in s._calls if c.parent == s._call.id and isinstance(c.args.get('node'), Node)]
 def bend124(s):
     n = s._call.node; here = n.val + s.left + s.right; old = s._prev.best
@@ -1660,7 +1697,7 @@ def offer124(s):
     if n.id == s._init.root.id: return 'The root has no parent, so this offer goes unused. The answer is the best path recorded.'
     if len(kids(n)) == 2: return f'A parent can continue down only one side of {v}, so the offer is {v} + {fmt(max(s.left, s.right))} and the {fmt(min(s.left, s.right))} is left out.'
     if kids(n): return f'With the negative branch dropped, {v} can offer only itself.'
-    if n.val < 0: return f'{v} has no branches, so the only offer is itself, even though it is negative.'
+    if n.val < 0: return f'Return {v}, the sum of the only downward path here. The parent drops the negative result and uses a contribution of 0.'
     if n.val == 15: return 'A positive leaf: a parent gains 15 by extending into it.'
     return 'This leaf offers 7, which will lose to its sibling one level up.'
 scene(124, 'fast', view=view124f, start='gain(root)',
@@ -1671,7 +1708,8 @@ scene(124, 'fast', view=view124f, start='gain(root)',
              step('best=max(best,node.val', plan=1, tone=lambda s: 'good' if s._prev.best is None or s.best > s._prev.best else 'info',
                   title=lambda s: f'Path bending at {fmt(s._call.node)}: {fmt(s._call.node.val + s.left + s.right)}', calc=lambda s: f'{fmt(s._call.node)} + {fmt(s.left)} + {fmt(s.right)} = {fmt(s._call.node.val + s.left + s.right)}',
                   say=bend124),
-             step('return node.val+max', plan=2, tone='move', title=lambda s: f'Node {fmt(s._call.node)} offers {fmt(s._ret)}', calc=lambda s: f'{fmt(s._call.node)} + max({fmt(s.left)}, {fmt(s.right)}) = {fmt(s._ret)}',
+             step('return node.val+max', plan=2, tone='move', title=lambda s: f'Node {fmt(s._call.node)} has branch sum {fmt(s._ret)}',
+                  calc=lambda s: f'{fmt(s._call.node)} + max({fmt(s.left)}, {fmt(s.right)}) = {fmt(s._ret)}',
                   say=offer124)],
       facts=lambda s: [('best path', s.best, 'good')] if s._phase == 'step' and s.best is not None and s.best > -float('inf') else [],
       outro=lambda s: f'The maximum path sum is {s._result}: 15 → 20 → 7. It does not pass through the root.')

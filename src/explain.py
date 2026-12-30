@@ -113,7 +113,28 @@ def logic(line):
         return f"Compute the next {human(left)} value using the expression on the right; inspect it in the next state."
     return "Perform this operation and inspect how the working data changes."
 
-def walkthrough(code):
+def authored_walkthrough(code, sections):
+    lines = code.splitlines()
+    starts = []
+    first = 0
+    for anchor, _ in sections:
+        index = next((i for i in range(first, len(lines)) if lines[i].strip() == anchor), None)
+        if index is None:
+            raise ValueError(f'Code breakdown section not found: {anchor!r}')
+        starts.append(index)
+        first = index + 1
+    starts[0] = 0
+    output = '<h3>Code breakdown</h3>'
+    for number, ((_, explanation), start, end) in enumerate(zip(sections, starts, starts[1:] + [len(lines)]), 1):
+        snippet = html.escape('\n'.join(lines[start:end]))
+        output += (f'<details class="code-part" open><summary>Part {number} · lines {start + 1}–{end}</summary>'
+                   f'<pre><code>{snippet}</code></pre><p>{html.escape(explanation)}</p></details>')
+    return output
+
+
+def walkthrough(code, sections=None):
+    if sections:
+        return authored_walkthrough(code, sections)
     lines=code.splitlines()
     groups=[]
     # Keep the snippets small and avoid breaking a single statement in the middle.

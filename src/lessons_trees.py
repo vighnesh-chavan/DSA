@@ -64,7 +64,7 @@ add(103,"Traverse binary tree levels, alternating left-to-right and right-to-lef
 ["Empty tree returns no levels.","Direction alternates each level, not each node."],
 "Collect nodes by depth with DFS, then reverse each odd-indexed level.",
 "Use BFS in natural left-to-right order, appending values to the corresponding end of a deque depending on level direction.",
-"O(n) time, O(h) recursion plus O(n) output.","O(n) time, O(w) queue and level deque excluding output; w maximum width.",
+"O(n) time and O(h) auxiliary space for recursion, where n is the number of nodes and h is the height.","O(n) time and O(w) auxiliary space for the queue and level deque, excluding output. n is the number of nodes and w is the maximum level width.",
 '''
 def zigzagLevelOrder(root):
     levels=[]
@@ -142,7 +142,7 @@ add(199,"Return the visible node value at each depth when looking at a binary tr
 ["A left child can be visible if no right-side node exists at its depth.","Empty tree returns an empty list."],
 "BFS each level left to right and record its last node.",
 "DFS visit right before left, recording only the first node reached at each new depth.",
-"O(n) time, O(w) queue.","O(n) time, O(h) DFS stack; improves auxiliary space on wide trees but not on skewed trees.",
+"O(n) time and O(w) auxiliary space for the queue and current level, where n is the number of nodes and w is the maximum level width.","O(n) time and O(h) auxiliary space for the DFS stack, where n is the number of nodes and h is the height.",
 '''
 def rightSideView(root):
     from collections import deque
@@ -283,7 +283,7 @@ add(200,"Count connected islands of 1s in a grid using four-directional adjacenc
 ["Diagonal land does not connect.","All-water grid has zero islands."],
 "Collect land coordinates and repeatedly expand a component by scanning the remaining land for adjacent cells until no new land joins.",
 "Scan cells once. When an unvisited land cell is found, run DFS/BFS flood fill and mark its entire component visited.",
-"O(L³) loose time bound for repeated pairwise scans; O(L) space, L land cells.","O(rows·cols) time and O(rows·cols) visited/stack space.",
+"O(R·C + L³) worst-case time and O(L) auxiliary space, where R and C are grid dimensions and L is the number of land cells. The L³ term is a loose bound for repeated scans of the remaining land against the component.","O(R·C) expected time with constant-time visited-set operations and O(R·C) auxiliary space for the stack and visited cells. R and C are the grid dimensions.",
 '''
 def numIslands(grid):
     land={(r,c) for r in range(len(grid)) for c in range(len(grid[0])) if grid[r][c]=="1"}
@@ -446,7 +446,7 @@ add(787,"Find the cheapest flight from src to dst with at most k intermediate st
 ["k stops permits at most k+1 edges.","A cheaper route with too many edges is invalid."],
 "Enumerate routes with at most k+1 flights via DFS, retain the lowest valid cost.",
 "Perform at most k+1 Bellman-Ford rounds. Each round reads the previous distances and writes a copy, preventing multiple extra edges in a single round.",
-"O(b^(k+1)) search paths, O(V+E+k) space; b maximum outgoing degree.","O((k+1)E) time, O(V) distance storage.",
+"O(V+E + 1+b+…+b^(k+1)) time and O(V+E+k) auxiliary space. V is the number of cities, E the number of flights, b the largest outgoing degree, and k the stop limit.","O((k+1)(V+E)) time and O(V) auxiliary space. Each of the k+1 rounds copies V city distances and scans E flights.",
 '''
 def findCheapestPrice(n,flights,src,dst,k):
     graph=[[] for _ in range(n)]
@@ -639,7 +639,7 @@ add(79,"Check if a word can be formed by adjacent grid cells without reusing a c
 ["Only four-neighbor moves count.","The same cell cannot be used twice.","Repeated letters may require different cells."],
 "Enumerate simple paths of the word length and compare the full path string.",
 "Backtrack while matching the next required character; prune mismatches and mark used cells temporarily.",
-"O(RC·4^L) loose time, O(L) path space plus visited; L word length.","O(RC·3^(L−1)) worst-case time, O(L) recursion/visited; pruning reduces practical work.",
+"O(R·C·L·4^L) loose time bound and O(L²) auxiliary space. R and C are board dimensions and L is the word length. Each recursive frame holds its own path string.","O(R·C·3^(L−1)) search bound with constant-time visited checks, and O(L) auxiliary space for the recursion and visited cells. R and C are board dimensions and L is the word length.",
 '''
 def exist(board,word):
     rows,cols=len(board),len(board[0])
@@ -674,8 +674,8 @@ def exist(board,word):
 add(124,"Find the largest sum of values along any nonempty simple path in a binary tree.",{"root":[-10,9,20,None,None,15,7]},42,
 ["A path may start and end at any nodes.","All-negative tree returns its largest single value."],
 "For every node, independently compute the best downward gain for each child and evaluate a path through that node.",
-"Use one postorder traversal. Return node value plus the better nonnegative child gain; update a global best using both nonnegative child gains.",
-"O(nh) time, O(h) recursion.","O(n) time, O(h) stack.",
+"Use one postorder traversal. Each child returns a raw downward gain, which its parent clamps at zero before using it. Update the global best with both usable child gains, and return the node value plus only the better child gain.",
+"O(nh) time and O(h) auxiliary space for recursion, where n is the node count and h is the tree height.","O(n) time and O(h) auxiliary space for recursion, where n is the node count and h is the tree height.",
 '''
 def maxPathSum(root):
     def gain(node):
