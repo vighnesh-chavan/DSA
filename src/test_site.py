@@ -7,10 +7,23 @@ with sync_playwright() as p:
     errors=[]
     page.on('pageerror',lambda error:errors.append(str(error)))
     page.goto((root/'index.html').as_uri())
-    assert page.locator('#questions li').count()==20
-    assert page.locator('#questions .done').count()==20
+    assert page.locator('#questions li').count()==400
+    assert page.locator('#questions .done').count()==400
+    assert page.locator('#sheets [aria-pressed=true],#groups [aria-pressed=true]').count()==0
+    assert page.locator('#clearFilters').is_disabled()
     page.get_by_role('button',name='Group B',exact=True).click()
+    assert page.locator('#questions li').count()==80
+    page.get_by_role('button',name='D. Advanced',exact=True).click()
     assert page.locator('#questions li').count()==20
+    page.get_by_role('button',name='D. Advanced',exact=True).click()
+    assert page.locator('#questions li').count()==80
+    page.locator('#filter').fill('nonexistent xyz')
+    assert page.locator('#questions li').count()==0
+    page.locator('#clearFilters').click()
+    assert page.locator('#filter').input_value()==''
+    assert page.locator('#questions li').count()==400
+    assert page.locator('#sheets [aria-pressed=true],#groups [aria-pressed=true]').count()==0
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     for file in sorted((root/'lessons').glob('*.html')):
         page.goto(file.as_uri())
         assert page.locator('#step').inner_text().startswith('Step 1 of ')

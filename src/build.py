@@ -143,19 +143,20 @@ print(f"Generated {len(LESSONS)} verified lessons")
 metadata=[dict(r,ready=r['id'] in LESSONS,path='lessons/'+filename(r)) for r in roadmap]
 body=header('Python · Interview preparation','DSA Study','Study in roadmap order: sheet → priority group → original serial number.')
 body+='<section><div class="grid"><div><div class="stat">'+str(len(LESSONS))+'/400</div><small>Lessons published</small></div><div><div class="stat">4</div><small>Roadmap sheets</small></div><div><div class="stat" id="studied">0</div><small>Marked studied on this device</small></div></div><p class="muted">Source: ProductBased-Roadmap · DSA tabs A–D</p></section>'
-body+='<section><h2>Questions</h2><div class="tabs" id="sheets"></div><div class="toolbar" id="groups"></div><input class="filter" type="search" id="filter" placeholder="Search problem, pattern or LeetCode number" aria-label="Filter questions"><p class="muted" id="count"></p><ul class="list" id="questions"></ul></section><footer>Study progress is saved locally in this browser. Pending entries link to the original practice problem, not a finished lesson.</footer>'
+body+='<section><h2>Questions</h2><div class="tabs" id="sheets"></div><div class="toolbar" id="groups"></div><input class="filter" type="search" id="filter" placeholder="Search problem, pattern or LeetCode number" aria-label="Filter questions"><div class="toolbar"><p class="muted" id="count" aria-live="polite"></p><span class="spacer"></span><button id="clearFilters" type="button">Clear filters</button></div><ul class="list" id="questions"></ul></section><footer>Study progress is saved locally in this browser. Pending entries link to the original practice problem, not a finished lesson.</footer>'
 home_js=r'''
 const roadmap=DATA;
 const sheets=[...new Set(roadmap.map(x=>x.sheet))],groups=["Group A","Group B","Group C","Group D","Group E"];
-let sheet=sheets[0],group=groups[0],studied={};
+let sheet=null,group=null,studied={};
 try{studied=JSON.parse(localStorage.getItem("dsa-study-v1")||"{}")}catch{}
-function update(){for(let [id,items,active,select] of [["sheets",sheets,sheet,x=>sheet=x],["groups",groups,group,x=>group=x]]){let box=$(id);box.replaceChildren();items.forEach(x=>{let b=document.createElement("button");b.textContent=x;b.setAttribute("aria-pressed",x===active);b.onclick=()=>{select(x);update()};box.append(b)})}
-let q=$("filter").value.trim().toLowerCase();let rows=roadmap.filter(x=>x.sheet===sheet&&x.group===group&&(!q||[x.title,x.id,x.type,x.serial].some(t=>String(t).toLowerCase().includes(q))));
+function update(){for(let [id,items,active,select] of [["sheets",sheets,sheet,x=>sheet=sheet===x?null:x],["groups",groups,group,x=>group=group===x?null:x]]){let box=$(id);box.replaceChildren();items.forEach(x=>{let b=document.createElement("button");b.textContent=x;b.setAttribute("aria-pressed",x===active);b.onclick=()=>{select(x);update()};box.append(b)})}
+let q=$("filter").value.trim().toLowerCase();let rows=roadmap.filter(x=>(!sheet||x.sheet===sheet)&&(!group||x.group===group)&&(!q||[x.title,x.id,x.type,x.serial].some(t=>String(t).toLowerCase().includes(q))));
 $("count").textContent=rows.length+" questions · "+rows.filter(x=>x.ready).length+" published";
-$("questions").innerHTML=rows.map(x=>'<li><span class="num">'+x.serial+'</span><div class="label"><a href="'+esc(x.ready?x.path:x.url)+'">'+esc(x.title)+'</a><small>LC #'+x.id+' · '+esc(x.type)+' · '+esc(x.difficulty)+'</small></div><span class="pill '+(x.ready?'done':'muted')+'">'+(x.ready?'Ready':'Pending')+'</span>'+(x.ready?'<input class="check" type="checkbox" aria-label="Mark '+esc(x.title)+' studied" data-id="'+x.id+'" '+(studied[x.id]?'checked':'')+'>':'')+'</li>').join("");
+$("clearFilters").disabled=!sheet&&!group&&!$("filter").value;
+$("questions").innerHTML=rows.map(x=>'<li><span class="num">'+x.serial+'</span><div class="label"><a href="'+esc(x.ready?x.path:x.url)+'">'+esc(x.title)+'</a><small>LC #'+x.id+' · '+esc(x.type)+' · '+esc(x.difficulty)+'</small><small>'+esc(x.sheet)+' · '+esc(x.group)+'</small></div><span class="pill '+(x.ready?'done':'muted')+'">'+(x.ready?'Ready':'Pending')+'</span>'+(x.ready?'<input class="check" type="checkbox" aria-label="Mark '+esc(x.title)+' studied" data-id="'+x.id+'" '+(studied[x.id]?'checked':'')+'>':'')+'</li>').join("");
 $("studied").textContent=Object.values(studied).filter(Boolean).length;
 $("questions").querySelectorAll("input").forEach(c=>c.onchange=()=>{studied[c.dataset.id]=c.checked;try{localStorage.setItem("dsa-study-v1",JSON.stringify(studied))}catch{};update()})}
-$("filter").oninput=update;update();
+$("filter").oninput=update;$("clearFilters").onclick=()=>{sheet=null;group=null;$("filter").value="";update()};update();
 '''.replace('DATA',dump(metadata))
 (OUT/'index.html').write_text(shell('Roadmap',body,home_js))
 (OUT/'.nojekyll').touch()
