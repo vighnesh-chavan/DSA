@@ -25,13 +25,13 @@ An interactive, offline-friendly Python interview study project based on the Pro
 - **D. Advanced → Group C:** all 20 lessons authored and test-checked.
 - **D. Advanced → Group D:** all 20 lessons authored and test-checked.
 - **D. Advanced → Group E:** all 20 lessons authored and test-checked.
-- **Complete:** 400/400 roadmap problems, 20/20 priority groups. Both implementations pass 2,324 example and edge-case executions; all 10,871 interactive frames pass the automated runtime checks.
+- **Complete:** 400/400 roadmap problems, 20/20 priority groups. Both implementations pass 2,324 example and edge-case executions; all 10,902 interactive frames pass the automated runtime checks.
 - Pending problems are listed, not labeled as completed. Personal studied status is stored in the browser, not synced to a spreadsheet.
 
 ## Study
-Open `index.html` in a browser. Every lesson is a self-contained HTML page. Initial theme is dark, with a light-mode toggle. Switch approaches, step forward/back, inspect pointers and variable state, and reset. The interactive displays semantic algorithm events, not Python lines. Every Next step is one completed candidate, meaningful data structure transition or decision. Python is explained separately. Actual execution is used internally to validate event values.
+Open `index.html` in a browser. Every lesson is a self-contained HTML page. Initial theme is dark, with a light-mode toggle. Switch approaches, step forward/back, inspect pointers and variable state, and reset. The interactive displays semantic algorithm events, not Python lines. Every Next step is one completed candidate, meaningful data structure transition or decision. Python is explained separately. Actual execution is used internally to validate event values. Color-coded pointers, genuine links, water fills, matrix and graph states, formula panels, seek controls and execution history make each transition visible.
 
 ## Maintain
-The source files live in `src/`. Run `python src/build.py` to generate `src/site/`, then copy its contents to the repository root (preserving README and src). Python examples and edge tests are checked as part of generation. Run `node src/test_events.js src/site/lessons` to verify every event changes visual/working state. `src/test_site.py` provides a browser regression test; it needs Playwright and Chromium installed.
+The source files live in `src/`. Run `python src/build.py` to generate `src/site/`, then copy its contents to the repository root (preserving README and src). Python examples and edge tests are checked as part of generation. Run `node src/test_events.js src/site/lessons` to verify every event changes visual/working state. `node src/test_visual_quality.js src/site/lessons` checks diagram contracts, pointer and water behavior, seek and history. `src/test_site.py` provides a browser regression test; it needs Playwright and Chromium installed.
 
 For GitHub Pages, choose **Settings → Pages → Deploy from a branch → main → / (root)** if not already enabled. Push verified changes to main whenever ready.
