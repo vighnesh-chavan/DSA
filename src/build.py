@@ -86,7 +86,7 @@ def lesson_page(row,lesson):
         if reviewed or id in AUXILIARY_SPACE and not any(frame.get('facts') for frame in frames[:-1]):
             # A reviewed scene may still show an input worth keeping in view, or name a variable to always show or reword.
             named=[{card[0]:card for card in frame.get('facts',[])} if reviewed else {} for frame in frames]
-            inputs=[[card for name,card in cards.items() if name in lesson['args']] for cards in named]
+            inputs=[[card for name,card in cards.items() if name in lesson['args'] or name=='answer'] for cards in named]
             live=[[cards.get(card[0],card) for card in values] for values,cards in zip(live,named)]
             live=scene_engine.value_cards(live,5-max(map(len,inputs)),{name for cards in named for name in cards})
             for frame,kept,values in zip(frames[:-1],inputs,live): frame['facts']=kept+values

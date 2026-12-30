@@ -51,7 +51,7 @@ scene(203, 'brute', view=view, start='while head',
              step('nodes[-1].next=None', plan=2, tone='move', where=lambda s: s.nodes[-1] != row203(s)[-1],
                   title=lambda s: f'Cut the arrow after {fmt(s.nodes[-1])}', calc=lambda s: f'{fmt(s.nodes[-1])} → None',
                   say=lambda s: f'The last survivor still pointed at a removed {s.val}. It must end the list.')],
-      facts=lambda s: [('delete', s.val, 'bad'), ('kept', len(s.nodes or []), 'good')],
+      facts=lambda s: [('val', s._args['val'], 'alt')],
       outro=lambda s: f'The new list starts at {fmt(s._ret)}. It needed an extra list holding every survivor; rewiring during the walk avoids that.')
 
 def view(s):
@@ -78,7 +78,7 @@ scene(203, 'fast', view=view, start='while previous.next',
              step('previous=previous.next', plan=3, tone='move', title=lambda s: f'{fmt(s.previous)} is safe: move prev onto it',
                   calc=lambda s: f'{fmt(s.previous)} ≠ {s.val}',
                   say=lambda s: f'Node {fmt(s.previous)} stays in the list for good. ' + ('Next, check what follows it.' if s.previous.next is not None else 'Nothing follows it, so the pass is complete.'))],
-      facts=lambda s: [('delete', s.val, 'bad'), ('removed', len([n for n in row203(s) if n not in chain(s.dummy)]), 'info')],
+      facts=lambda s: [('val', s._args['val'], 'alt')],
       outro='Return whatever follows the dummy. One pass, and no extra list: only the arrows changed.')
 
 # ---------------------------------------------------------------- 1047 Remove All Adjacent Duplicates
@@ -108,7 +108,7 @@ scene(1047, 'brute', view=view, start='while True',
                   calc=lambda s: f'"{s.s}" → "{s.s[:s.index] + s.s[s.index + 2:]}"',
                   say=lambda s: 'The first twins found. Removing them brings their two neighbours together.' if round1047(s) == 1 else
                       'This pair did not exist at first. The last deletion pushed these two letters together.')],
-      facts=lambda s: [('round', round1047(s), 'info'), ('length', len(s.s), 'alt')],
+      facts=lambda s: [('s', s.s, 'alt')],
       outro=lambda s: f'No twins remain: "{s._result}". Every deletion rebuilt the string and restarted the scan, which grows badly on long inputs.')
 
 def view(s):
@@ -125,7 +125,6 @@ scene(1047, 'fast', view=view, start='for index',
                       f'Both vanish, which uncovers "{s.stack[-1]}" as the new top. The next letter is compared with it, so chain reactions need no restart.' if s.stack else 'Both vanish and the stack is empty again. Everything read so far has cancelled out.'),
              step('stack.append(char)', plan=2, tone='move', title=lambda s: f'Keep "{s.char}"',
                   say=lambda s: 'The stack is empty, so there is nothing to pair with yet.' if len(s.stack) == 1 else f'The top is "{s.stack[-2]}", not "{s.char}". It waits for a possible twin later.')],
-      facts=lambda s: [('alive', len(s.stack or []), 'info')],
       outro=lambda s: f'The stack, read bottom to top, is "{s._result}". Each letter was pushed and popped at most once.')
 
 # ---------------------------------------------------------------- 933 Number of Recent Calls
@@ -147,7 +146,6 @@ scene(933, 'brute', view=view, start='for time',
                   calc=lambda s: f'count times from {fmt(s.time - 3000)} to {s.time}',
                   say=lambda s: (lambda old: ('The only ping is the new one, so there is just one to count.' if len(s.history) == 1 else 'The cut-off is before time 0, so both pings pass the test.' if s.time < 3000 else f'The oldest ping is exactly on the cut-off, so all {len(s.history)} still count.') if not old else
                                  f'All {len(s.history)} stored pings are tested. {"One is" if old == 1 else str(old) + " are"} older than {s.time - 3000}, yet still tested on every later ping.')(len(s.history) - s.results[-1]))],
-      facts=lambda s: [('stored', len(s.history or []), 'info'), ('tested now', len(s.history or []), 'active')],
       outro='Old pings can never count again, because time only moves forward. Testing them forever is wasted work.')
 
 def view(s):
@@ -174,7 +172,6 @@ scene(933, 'fast', view=view, start='for time',
                       f'{s.queue[0]} sits exactly on the cut-off. The window includes its edge, so it still counts.' if s.queue[0] == s.time - 3000 else
                       'Nothing expired: the new ping simply joins the others.' if len(s.queue) == len(s._prev.queue) + 1 and s.results[-2] == len(s.queue) - 1 else
                       'Only the pings left in the queue are recent. No counting loop is needed.')],
-      facts=lambda s: [('cut-off', s.time - 3000 if s.time is not None and s._phase == 'step' else None, 'alt')],
       outro='Each ping entered the queue once and left at most once, so the total work stays proportional to the number of pings.')
 
 # ---------------------------------------------------------------- 1539 Kth Missing Positive Number
@@ -197,7 +194,7 @@ scene(1539, 'brute', view=view, start='while missing<k',
                   calc=lambda s: f'{s.missing} of {s.k}',
                   say=lambda s: f'This is missing number {s.k}, so {s.candidate} is the answer.' if s.missing == s.k else
                       f'The next listed number is {s.arr[s.index]}, which is past {s.candidate}.' if s.index < len(s.arr) else f'The list is used up, so {s.candidate} is absent too.')],
-      facts=lambda s: [('k', s.k, 'alt'), ('missing so far', s.missing or 0, 'info')],
+      facts=lambda s: [('k', s._args['k'], 'alt')],
       outro=lambda s: f'The answer is {s._result}. The walk visits every number up to the answer, one at a time, even though the list is sorted.')
 
 def probes1539(s):
@@ -232,7 +229,7 @@ scene(1539, 'fast', view=view, start='while left<right',
              step('return left+k', plan=3, tone='good', before=True, title=lambda s: f'{s.left} listed numbers come before the answer',
                   calc=lambda s: f'{s.left} + {s.k} = {s.left + s.k}',
                   say=lambda s: f'Counting up to the answer passes {s.k} missing numbers and {s.left} listed ones, so it is their sum.')],
-      facts=lambda s: [('k', s.k, 'alt')],
+      facts=lambda s: [('k', s._args['k'], 'alt')],
       outro=lambda s: f'The answer is {s._result}. Three probes replaced a walk through every number from 1.')
 
 # ---------------------------------------------------------------- 703 Kth Largest Element in a Stream
@@ -253,7 +250,7 @@ scene(703, 'brute', view=view, start='for number in adds',
                   calc=lambda s: f'{len(s.values)} scores sorted',
                   say=lambda s: f'{s.number} is too small to reach the top {s.k}, but the whole collection was sorted to find that out.' if s.number < s.ranked[s.k - 1] else
                       f'{s.number} enters at rank {s.ranked.index(s.number) + 1} and pushes {s.ranked[s.k]} below rank {s.k}. {s.ranked[s.k]} can never be reported again, yet it stays in every later sort.')],
-      facts=lambda s: [('k', s.k, 'alt'), ('stored', len(s.values or []), 'info')],
+      facts=lambda s: [('k', s._args['k'], 'alt')],
       outro='Only the top scores ever decide an answer. Keeping and re-sorting the rest is the waste.')
 
 def seeding703(s): return s.number in s._args['nums']
@@ -280,7 +277,7 @@ scene(703, 'fast', view=view, start='for number in nums',
                   calc=lambda s: f'{out703(s)} is popped out',
                   say=lambda s: f'{s.number} is below everything kept, so it goes in and comes straight back out. The top stays.' if out703(s) == s.number else
                       f'{s.number} earns a place and pushes out {out703(s)}. The new smallest on top, {s.heap[0]}, is the answer.')],
-      facts=lambda s: [('k', s.k, 'alt'), ('in heap', len(s.heap or []), 'info')],
+      facts=lambda s: [('k', s._args['k'], 'alt')],
       outro=lambda s: f'The heap never held more than {s.k + 1} scores, so each new score costs very little however long the stream runs.')
 
 # ---------------------------------------------------------------- 1046 Last Stone Weight
@@ -298,7 +295,7 @@ def view(s):
 scene(1046, 'brute', view=view, start='while len(work)>1',
       plan=['Sort all the stones', 'Smash the two heaviest', 'Put any leftover piece back', 'Stop when one stone or none remains'],
       intro='Every turn needs the two heaviest stones. The direct way: sort the whole pile each time, then take the last two.',
-      steps=[step('work.sort()', plan=0, tone='info', title=lambda s: f'Sort {len(s.work)} stones',
+      steps=[step('work.sort()', plan=0, tone='info', expand=lambda s: ['sort'], title=lambda s: f'Sort {len(s.work)} stones',
                   calc=lambda s: f'heaviest two: {s.work[-1]} and {s.work[-2]}',
                   say=lambda s: 'Now the two heaviest sit at the right end.' if len(s.work) == len(s.stones) else
                       f'Only the {s._prev.work[-1]} at the end was out of place, yet the whole pile of {len(s.work)} is sorted again.' if len(s.work) > 3 and s._prev.work[-1] < s._prev.work[-2] else
@@ -309,7 +306,7 @@ scene(1046, 'brute', view=view, start='while len(work)>1',
                       f'The {s.second} disappears. A piece of {s.heaviest - s.second} remains and goes to the end of the pile.'),
              step('if heaviest!=second', plan=1, tone='bad', where=lambda s: not s._branch, title=lambda s: f'{s.heaviest} against {s.second}: both gone',
                   calc=lambda s: f'{s.heaviest} = {s.second}', say='Equal stones destroy each other, so nothing goes back.')],
-      facts=lambda s: [('stones left', len(s.work if s.work is not None else s.stones), 'info')],
+      facts=lambda s: [('heaviest', '–' if s._sub == 'sort' else s.heaviest, 'info'), ('second', '–' if s._sub == 'sort' else s.second, 'info')],
       outro=lambda s: f'The last stone weighs {s._result}. Sorting everything on every turn is far more than needed: only the top two matter.')
 
 def neg1046(v): return -v
@@ -329,7 +326,6 @@ scene(1046, 'fast', view=view, start='while len(heap)>1',
              step('heapq.heappush(heap,', plan=2, tone='move', title=lambda s: f'Push back {s.heaviest - s.second}',
                   calc=lambda s: f'{s.heaviest} − {s.second} = {s.heaviest - s.second}',
                   say=lambda s: f'{s.heaviest - s.second} sifts up only as far as it deserves' + (', which here is the very top.' if -s.heap[0] == s.heaviest - s.second else f'; {-s.heap[0]} stays on top.') if s.heap[1:] else 'It is the only stone left in the heap.')],
-      facts=lambda s: [('stones left', len(s.heap or []), 'info')],
       outro=lambda s: f'One stone of weight {s._result} remains. Each pop or push costs only the height of the heap.')
 
 # ---------------------------------------------------------------- 946 Validate Stack Sequences
@@ -370,7 +366,6 @@ scene(946, 'brute', view=view, start='return search',
                        f'{s.stack[-1]} goes on top. It now covers {s.stack[-2]}.' if len(s.stack) > 1 else f'The stack holds only {s.stack[-1]} now.') if s._call.push_index != s._calls[s._call.parent].push_index else
                       f'Undo the push of {s.pushed[-1]}, then try the other move: pop {s.popped[s.pop_index - 1]}.' if stuck946(s._prev) else
                       f'{s.popped[s.pop_index - 1]} was on top and is the required pop, so this branch removes it.')],
-      facts=lambda s: [('pops matched', len(s.popped) if s._phase == 'end' else s.pop_index or 0, 'good')],
       outro=lambda s: f'Found after {len([c for c in s._calls if c.name == "search"])} states, one dead end included. Choices can double with each number.')
 
 def view(s):
@@ -387,7 +382,6 @@ scene(946, 'fast', view=view, start='for number',
                   say=lambda s: 'All required pops are matched.' if s.pop_index == len(s.popped) else
                       f'The new top {s.stack[-1]} is also the next pop, so keep going.' if s.stack and s.stack[-1] == s.popped[s.pop_index] else
                       f'Next required is {s.popped[s.pop_index]}. ' + (f'The top is {s.stack[-1]}, so push more.' if s.stack else 'The stack is empty, so push more.'))],
-      facts=lambda s: [('pops matched', s.pop_index or 0, 'good')],
       outro=lambda s: 'The stack simulation matched the whole pop order. Every number was pushed once and popped once, with no backtracking.')
 
 # ---------------------------------------------------------------- 1472 Design Browser History
@@ -425,7 +419,6 @@ scene(1472, 'brute', view=view, start='for operation',
                   say=lambda s: f'The forward stack is empty, because the last visit erased it. Nothing moves and {s.back[-1]} stays current.' if moved1472(s) == 0 else ((f'Only {abs(moved1472(s))} steps exist behind, so it stops at {s.back[-1]}. The homepage is never popped.' if s.action == 'back' and abs(moved1472(s)) < s.value else
                       f'Each step back pops one page and pushes it on the forward stack.') if s.action == 'back' else
                       f'The page on top of the forward stack moves back over, one page per step.' if len(s.results) < len(s.operations) else f'The last move brings {s.back[-1]} back from the forward stack.'))],
-      facts=lambda s: [('current page', (s.back or [s.homepage])[-1], 'good')],
       outro='Every answer is right, but each step of back or forward moves a page from one stack to the other, and each visit erases a stack.')
 
 def view(s):
@@ -445,7 +438,6 @@ scene(1472, 'fast', view=view, start='for operation',
                   say=lambda s: ((f'Asked for {s.value} steps, but position 0 is the limit. One subtraction, no walking.' if s._prev.current - s.value < 0 else 'Just move the position left. No page is moved or copied.') if s.action == 'back' else
                       f'Position {s._prev.current + s.value} still holds {s.history[s._prev.current + s.value]}, but it lies past end, so it cannot be reached.' if s._prev.current + s.value > s.end and len(s.history) > s._prev.current + s.value else
                       f'Position {s.current} is within end, so the move is allowed.'))],
-      facts=lambda s: [('current', s.current or 0, 'good'), ('end', s.end or 0, 'alt')],
       outro='Same answers. Back and forward are now a single calculation each, and end marks where the valid history stops.')
 
 # ---------------------------------------------------------------- 1552 Magnetic Force Between Two Balls
@@ -468,7 +460,7 @@ scene(1552, 'brute', view=view, start='for chosen',
                       f'Moving the third ball to {s.chosen[2]} changes nothing: the balls at {s.chosen[0]} and {s.chosen[1]} are still only {s.chosen[1] - s.chosen[0]} apart.' if s._prev.chosen is not None and s._prev.chosen[:2] == s.chosen[:2] and s.distance == s.chosen[1] - s.chosen[0] == s._prev.distance else
                       f'The pair at {s.chosen[0]} and {s.chosen[1]} is only {s.chosen[1] - s.chosen[0]} apart, which limits this set.' if s.chosen[1] - s.chosen[0] <= s.chosen[2] - s.chosen[1] else
                       f'Here the right-hand pair, {s.chosen[1]} and {s.chosen[2]}, is the tight one at {s.distance}.')],
-      facts=lambda s: [('balls', s.m, 'alt'), ('best gap', s.best or 0, 'good')],
+      facts=lambda s: [('m', s._args['m'], 'alt')],
       outro=lambda s: f'The best possible closest gap is {s._result}. All 20 sets of baskets were measured, and that count explodes as baskets grow.')
 
 def view(s):
@@ -508,7 +500,7 @@ scene(1552, 'fast', view=view, start='while left<=right',
              step('left=mid+1', plan=2, tone='good', title=lambda s: f'Gap {s.mid} works',
                   calc=lambda s: f'balls at {", ".join(map(str, s.placed))}',
                   say=lambda s: f'Record {s.mid} as achievable and look for something wider, between {s.left} and {s.right}.' if s.left < s.right else f'Record {s.mid} as achievable. Only gap {s.left} is still untested.' if s.left == s.right else f'{s.mid} fits and nothing wider is left to test.')],
-      facts=lambda s: [('balls needed', s.m, 'alt'), ('best gap', s.best or 0, 'good')],
+      facts=lambda s: [('m', s._args['m'], 'alt')],
       outro=lambda s: f'The answer is {s._result}. Four gap tests, each one pass over the baskets, replaced trying every set.')
 
 # ---------------------------------------------------------------- 147 Insertion Sort List
@@ -537,7 +529,7 @@ scene(147, 'brute', view=view, start='while head',
       steps=[step('nodes.append(head)', plan=0, tone='info', title=lambda s: f'Copy node {s.head.val} into the array',
                   say=lambda s: 'All nodes are now in an array, which allows stepping backwards. The linked list does not.' if s.head.next is None else
                       f'Slot {len(s.nodes)} now holds {s.head.val}. The walk goes on along the arrows.'),
-             step('nodes[cursor-1],nodes[cursor]=', plan=1, tone='move', title=lambda s: f'Swap {s.nodes[s.cursor - 1].val} ahead of {s.nodes[s.cursor].val}',
+             step('nodes[cursor-1],nodes[cursor]=', plan=1, tone='move', expand=lambda s: ['swap'], title=lambda s: f'Swap {s.nodes[s.cursor - 1].val} ahead of {s.nodes[s.cursor].val}',
                   calc=lambda s: f'{s.nodes[s.cursor].val} > {s.nodes[s.cursor - 1].val}',
                   say=lambda s: f'{s.nodes[s.cursor - 1].val} is smaller than its left neighbour, so they trade places and it moves one step left.'),
              step('while cursor>0 and', plan=1, tone='good', where=lambda s: not s._branch,
@@ -550,7 +542,7 @@ scene(147, 'brute', view=view, start='while head',
              step('nodes[-1].next=None', plan=2, tone='good', title=lambda s: f'End the list at {s.nodes[-1].val}',
                   calc=lambda s: ' → '.join(str(n.val) for n in s.nodes),
                   say=lambda s: f'{s.nodes[-1].val} is last, so it points at nothing. The arrows now follow the array order.')],
-      facts=lambda s: [('sorted so far', (s.index + (0 if s._branch is None else 1)) if s.index is not None and s._phase == 'step' and s._sub != 'link' and not linked147(s) else None, 'good')],
+      facts=lambda s: [('cursor', s.cursor - (s._sub == 'swap') if s.cursor is not None else None, 'info')],
       outro='Sorted. It used an extra array with one slot per node, and the arrows were rebuilt afterwards.')
 
 def view(s):
@@ -587,7 +579,6 @@ scene(147, 'fast', view=view, start='while sorted_tail.next',
                   calc=lambda s: f'{shown147(s, s.previous).replace("the ", "")} → {s.current.val} → {s.current.next.val}',
                   say=lambda s: f'{s.current.val} is smaller than everything in the sorted part, so it goes first, right after the dummy. The dummy makes this an ordinary splice.' if s.previous == s.dummy else
                       f'The tail skips to what followed {s.current.val}, and {s.current.val} is linked in between {s.previous.val} and {s.current.next.val}.')],
-      facts=lambda s: [('sorted tail', s.sorted_tail.val if s.sorted_tail is not None else None, 'info')],
       outro='The list is sorted using only arrow changes and a few pointers. A node already in order costs one comparison.')
 
 # ---------------------------------------------------------------- 328 Odd Even Linked List
@@ -618,7 +609,6 @@ scene(328, 'brute', view=view, start='while head',
                       f'{fmt(s.nodes[s.index])} must lead to {fmt(s.nodes[s.index + 1])}, the next node of the ' + ('odd' if s.index < len(s.odd) else 'even') + ' group.'),
              step('nodes[-1].next=None', plan=1, tone='good', title=lambda s: f'End the list at {fmt(s.nodes[-1])}', calc=lambda s: ', '.join(fmt(n) for n in s.nodes),
                   say=lambda s: f'{fmt(s.nodes[-1])} points at nothing. Inside each group the original order is kept.')],
-      facts=lambda s: [('nodes grouped', len(s.odd or []) + len(s.even or []), 'info')],
       outro='Correct, but the two groups need a list entry for every node. The groups can instead be chained directly while walking.')
 
 def view(s):
@@ -646,7 +636,6 @@ scene(328, 'fast', view=view, start='while even',
              step('odd.next=even_head', plan=3, tone='good', title=lambda s: f'Attach {fmt(s.even_head)} after {fmt(s.odd)}',
                   calc=lambda s: f'{fmt(s.odd)} → {fmt(s.even_head)}',
                   say='The odd chain is complete. One arrow from its tail to the saved even start joins the two chains.')],
-      facts=lambda s: [('saved even start', s.even_head, 'pink')],
       outro='Done in one pass with three references. No node was copied; only arrows changed.')
 
 # ---------------------------------------------------------------- 622 Design Circular Queue
@@ -670,7 +659,7 @@ scene(622, 'brute', view=view, start='for operation',
                                  f'{s._prev.queue[0]} leaves. The {len(s.queue)} items behind it all shift one place forward.' if s.action == 'deQueue' else
                                  f'The last item of the list is the rear: {s.queue[-1]}.' if s.action == 'Rear' else f'The front is always at position 0: {s.queue[0]}.' if s.action == 'Front' else
                                  f'{len(s.queue)} of {s.k} places are used.'))],
-      facts=lambda s: [('size', len(s.queue or []), 'info'), ('limit', s.k, 'alt')],
+      facts=lambda s: [('k', s._args['k'], 'alt'), ('success', s.success if s.action in ('enQueue', 'deQueue') else '–', 'info')],
       outro='Every answer is correct, but removing the front moves all the other items. With a large queue that is slow.')
 
 def view(s):
@@ -689,7 +678,7 @@ scene(622, 'fast', view=view, start='for operation',
                                  'The old front slot is emptied and front steps forward. The other items stay put.' if s.action == 'deQueue' else
                                  f'Rear is computed from front and size: slot {(s.front + s.size - 1) % s.k}, even though it lies left of front.' if s.action == 'Rear' else
                                  f'front points straight at {s.buffer[s.front]}.' if s.action == 'Front' else f'Size is {s.size} and there are {s.k} slots.'))],
-      facts=lambda s: [('front slot', s.front or 0, 'good'), ('size', s.size or 0, 'info')],
+      facts=lambda s: [('k', s._args['k'], 'alt')],
       outro='Every operation is a little arithmetic, however large the queue is, and no item is ever moved.')
 
 # ---------------------------------------------------------------- 1209 Remove All Adjacent Duplicates in String II
@@ -711,7 +700,7 @@ scene(1209, 'brute', view=view, start='while True',
              step('s=s[:index-k+1]+s[index+1:]', plan=1, tone='bad', before=True, title=lambda s: f'Three "{s.s[s.index]}" in a row: cut',
                   calc=lambda s: f'"{s.s}" → "{s.s[:s.index - s.k + 1] + s.s[s.index + 1:]}"',
                   say=lambda s: 'The first full run. The letters on either side now meet, which may create a new run.' if len(s.s) == len(s._args['s']) else 'The earlier cut pushed these together into a new run. It was found only by scanning again.')],
-      facts=lambda s: [('k', s.k, 'alt'), ('length', len(s.s), 'info')],
+      facts=lambda s: [('k', s._args['k'], 'alt'), ('s', s.s, 'alt')],
       outro=lambda s: f'No run of {s.k} is left: "{s._result}". Every cut rebuilt the string and started the scan over.')
 
 def view(s):
@@ -731,7 +720,7 @@ scene(1209, 'fast', view=view, start='for index',
              step('stack.pop()', plan=3, tone='bad', title=lambda s: f'Third "{s.char}": the run vanishes',
                   calc=lambda s: f'{s.char} × {s.k} removed',
                   say=lambda s: 'The stack is empty again.' if not s.stack else f'A chain reaction: the last deletion left "{s.char}" × {s.k - 1} on top, so this one letter completed it, with no rescan.' if len(s._prev.stack) < len(s._prev._prev.stack or []) else f'Underneath, "{s.stack[-1][0]} × {s.stack[-1][1]}" is waiting with its count intact. Later letters can continue it.')],
-      facts=lambda s: [('k', s.k, 'alt')],
+      facts=lambda s: [('k', s._args['k'], 'alt'), ('stack', f'{len(s.stack or [])} entr' + ('y' if len(s.stack or []) == 1 else 'ies'), 'alt')],
       outro=lambda s: f'Writing each entry out by its count gives "{s._result}". One pass over the string was enough.')
 
 # ---------------------------------------------------------------- 341 Flatten Nested List Iterator
@@ -762,7 +751,6 @@ scene(341, 'brute', view=view, start='visit(nestedList)',
                       f'The inner list is finished, so {fmt(s.items)} resumes where it paused.' if isinstance(s.items[s.items.index(s.item) - 1], list) else f'The next item along in {fmt(s.items)}.'),
              step('visit(item)', plan=2, tone='move', before=True, title=lambda s: f'Go inside the list {fmt(s.item)}',
                   say=lambda s: 'The outer walk pauses here. Recursion remembers where to resume.' if s.item in s._args['nestedList'] else 'A list inside a list: one level deeper. Two walks are now paused.')],
-      facts=lambda s: [('produced', len(s.answer or []), 'good')],
       outro='Everything was flattened before the first value could be used. An iterator should ideally only do work when the next value is asked for.')
 
 def view(s):
@@ -804,7 +792,7 @@ scene(856, 'brute', view=view, start='while',
                   calc=lambda s: '"()" → 1' if not s.inside else f'2 × ({" + ".join(map(str, s.inside))}) = {s.score}',
                   say=lambda s: ('This pair has nothing inside. It is solved first and written back as a number.' if s.tokens.count(1) == 0 else 'Another innermost pair with nothing inside.') if not s.inside else
                       ('The inside is already a number, so the outer pair just doubles it.' if len(s.inside) == 1 else 'Neighbours inside the same pair are added first, then doubled.'))],
-      facts=lambda s: [('tokens', len(s.tokens if s.tokens is not None else s.s), 'info')],
+      facts=lambda s: [('inside', '–' if s._sub == 'back' else f'{len(s.inside)} entr' + ('y' if len(s.inside) == 1 else 'ies'), 'alt'), ('score', '–' if s._sub == 'back' else s.score, 'info')] if s._phase == 'step' else [],
       outro=lambda s: f'The score is {s._result}. Each reduction scanned the list again to find its pair and then rebuilt it.')
 
 def depth856(text, i): return text[:i + 1].count('(') - text[:i + 1].count(')')
@@ -830,7 +818,6 @@ scene(856, 'fast', view=view, start='for index',
                   say=lambda s: f'This pair is wrapped by {s.depth} outer ' + ('bracket' if s.depth == 1 else 'brackets') + f', so its 1 point is doubled {s.depth} ' + ('time.' if s.depth == 1 else 'times.')),
              step('if s[index-1]=="("', plan=1, tone='move', where=lambda s: not s._branch, title=lambda s: f'Close a wrapper: depth {s.depth}', calc='adds nothing',
                   say=lambda s: 'The whole expression is closed. Every pair has already been counted.' if s.depth == 0 else 'This bracket only wraps other pairs. Its doubling was already applied when they were counted.')],
-      facts=lambda s: [('depth', s.depth or 0, 'info'), ('score', s.score or 0, 'good')],
       outro=lambda s: f'The score is {s._result}, found in one pass with two numbers and no list to rebuild.')
 
 # ---------------------------------------------------------------- 1283 Smallest Divisor Given a Threshold
@@ -853,7 +840,7 @@ scene(1283, 'brute', view=view, start='for divisor',
                   say=lambda s: f'{s.total} is within {s.threshold}. Every smaller divisor was too small, so this is the smallest.' if s._branch else
                       f'Dividing by 1 changes nothing, and the sum is far over {s.threshold}.' if s.divisor == 1 else
                       f'Still over {s.threshold} by {s.total - s.threshold}. ' + ('The total barely moved.' if s.total - sum(up1283(x, s.divisor - 1) for x in s.nums) > -3 else 'A bigger divisor lowers the total.'))],
-      facts=lambda s: [('limit', s.threshold, 'alt'), ('total', s.total if s._phase == 'step' else None, 'info')],
+      facts=lambda s: [('threshold', s._args['threshold'], 'alt')],
       outro=lambda s: f'{s._result} is the answer. Each divisor was tested in turn, and there can be as many as the largest number.')
 
 def view(s):
@@ -873,7 +860,7 @@ scene(1283, 'fast', view=view, start='while left<right',
                       f'{s.total} ≤ {s.threshold}, so nothing larger than {s.divisor} is needed. Keep {s.left} to {s.right}.'),
              step('left=divisor+1', plan=2, tone='bad', title=lambda s: f'Divisor {s.divisor} fails: total {s.total}', calc=lambda s: parts1283(s, s.divisor),
                   say=lambda s: f'{s.total} is over {s.threshold}, and smaller divisors only make it larger. Keep {s.left} to {s.right}.')],
-      facts=lambda s: [('limit', s.threshold, 'alt'), ('total', s.total if s._phase == 'step' else None, 'info')],
+      facts=lambda s: [('threshold', s._args['threshold'], 'alt')],
       outro=lambda s: f'Only {s._result} is left. Four totals were computed where counting upward needed six, and the gap widens with large numbers.')
 
 # ---------------------------------------------------------------- 77 Combinations
@@ -895,7 +882,7 @@ scene(77, 'brute', view=view, start='for mask',
       intro=lambda s: f'List every way to choose {s.k} of the numbers 1 to {s.n}. The direct way: switch each number on or off in every possible pattern, and keep patterns of the right size.',
       steps=[step('answer.append(', plan=1, tone='good', title=lambda s: f'{all77(s)} has {s.k}: keep', say=why77),
              step('if mask.bit_count()==k', plan=1, tone='bad', where=lambda s: not s._branch, title=lambda s: f'{all77(s)}: reject', say=why77)],
-      facts=lambda s: [('pattern', f'{s.mask + 1} of {2 ** s.n}' if s.mask is not None else None, 'info'), ('size wanted', s.k, 'alt')],
+      facts=lambda s: [('n', s._args['n'], 'alt'), ('k', s._args['k'], 'alt'), ('mask', format(s.mask or 0, f'0{s.n}b'), 'info')],
       outro=lambda s: f'{len(s._result)} combinations, found by building all {2 ** s.n} subsets. Every extra number doubles that count.')
 
 def path77(s): return list(s.path or [])
@@ -914,7 +901,7 @@ scene(77, 'fast', view=view, start='backtrack(1)',
              step('answer.append(path[:])', plan=2, tone='good', title=lambda s: f'Record {fmt(s.path)}',
                   say=lambda s: f'{s.k} numbers are chosen. Drop {s.path[-1]} and try the next one in its place.' if s.path[-1] < s.n else
                       f'{s.path[-1]} is the largest number, so nothing else can follow {s.path[0]}. Back up.')],
-      facts=lambda s: [('recorded', len(s.answer or []), 'good')],
+      facts=lambda s: [('n', s._args['n'], 'alt'), ('k', s._args['k'], 'alt')],
       outro=lambda s: f'All {len(s._result)} combinations, and every branch explored led to one. No set was built just to be thrown away.')
 
 # ---------------------------------------------------------------- 373 K Pairs with Smallest Sums
@@ -939,7 +926,7 @@ scene(373, 'brute', view=view, start='for left',
                       f'Larger than its left neighbour, {s.a + s.nums2[s.right - 1]}. The sorted lists give that order for free, but it is not used here.' if s.right == 1 else f'That completes the row for {s.a}.'),
              step('pairs.sort()', plan=1, tone='good', title=lambda s: f'Sort all {len(s.pairs)} sums',
                   say=lambda s: f'Only the first {s.k} are needed. Computing and ordering the other {len(s.pairs) - s.k} was wasted.')],
-      facts=lambda s: [('k', s.k, 'alt'), ('pairs formed', len(s.pairs or []), 'info')],
+      facts=lambda s: [('k', s._args['k'], 'alt')],
       outro='Correct, but the work grows with the product of the two list lengths, even when k is tiny.')
 
 def view(s):
@@ -961,6 +948,7 @@ scene(373, 'fast', view=view, start='while heap',
                       f'The smallest candidate now comes from the row for {s.answer[-1][0]}.' if len(s.answer) < s.k else f'This is pair number {s.k}, so the search stops.'),
              step('heapq.heappush(heap,', plan=2, tone='info', title=lambda s: f'Add {s.nums1[s.left]} + {s.nums2[s.right + 1]} = {s.nums1[s.left] + s.nums2[s.right + 1]}',
                   say=lambda s: f'{s.nums1[s.left]} + {s.nums2[s.right]} was just used, so {s.nums1[s.left]} + {s.nums2[s.right + 1]} now represents that row.')],
+      facts=lambda s: [('k', s._args['k'], 'alt')],
       outro='Blank cells were never computed. The heap held at most one candidate per row.')
 
 # ---------------------------------------------------------------- 378 Kth Smallest in a Sorted Matrix
@@ -982,7 +970,7 @@ scene(378, 'brute', view=view, start='for row',
              step('values.sort()', plan=1, tone='move', title=lambda s: f'Sort all {len(s.values)} values',
                   say='Sorting puts every value in its rank, including all the ranks nobody asked for.'),
              step('return values[k-1]', plan=2, tone='good', before=True, title=lambda s: f'Rank {s.k} is {s.values[s.k - 1]}', say='Read that one position and discard the rest of the work.')],
-      facts=lambda s: [('k', s.k, 'alt')],
+      facts=lambda s: [('k', s._args['k'], 'alt')],
       outro='It works, but it copies and sorts every cell and never uses the fact that the columns are sorted too.')
 
 def view(s):
@@ -1018,7 +1006,7 @@ scene(378, 'fast', view=view, start='while left<right',
                   say=lambda s: f'Rank {s.k} must be a value above {s.mid}.' if s.mid == (s.matrix[0][0] + s.matrix[-1][-1]) // 2 else f'Still short of {s.k} entries, so everything up to {s.mid} is ruled out. The guess need not be in the matrix.' if not any(s.mid in r for r in s.matrix) else f'Even counting {s.mid} itself there are too few.'),
              step('right=mid', plan=3, tone='good', title=lambda s: f'{s.count} entries are ≤ {s.mid}: enough', calc=lambda s: f'{s.count} ≥ {s.k}: keep {s.left} to {s.right}',
                   say=lambda s: f'{s.mid} may be larger than needed, so keep it and look lower.' if s.left < s.right else f'Nothing lower is left. {s.mid} is the first value whose count reaches {s.k}.')],
-      facts=lambda s: [('k', s.k, 'alt'), ('count', s.count if s._phase == 'step' else None, 'info')],
+      facts=lambda s: [('k', s._args['k'], 'alt'), ('count', s.count, 'info')],
       outro=lambda s: f'The range closed on {s._result}, which is in the matrix because the count only jumps at matrix values. Each count took one short walk.')
 
 # ---------------------------------------------------------------- 719 K-th Smallest Pair Distance
@@ -1040,7 +1028,7 @@ scene(719, 'brute', view=view, start='for left',
                   say=lambda s: 'All pairs are measured.' if s.left == len(s.nums) - 2 else f'First partner of {s.nums[s.left]}.' if s.right == s.left + 1 else f'Another partner for {s.nums[s.left]}.' if s.right < len(s.nums) - 1 else f'Last partner of {s.nums[s.left]}. Move to the next number.'),
              step('distances.sort()', plan=1, tone='good', title=lambda s: f'Sorted: rank {s.k} is {s.distances[s.k - 1]}',
                   say=lambda s: f'All {len(s.distances)} distances had to be stored and ordered to read one of them.')],
-      facts=lambda s: [('k', s.k, 'alt')],
+      facts=lambda s: [('k', s._args['k'], 'alt')],
       outro='The number of pairs grows with the square of the list length, so storing them all does not scale.')
 
 def view(s):
@@ -1070,5 +1058,5 @@ scene(719, 'fast', view=view, start='while low<high',
                   say=lambda s: f'Distance number {s.k} must be larger than {s.mid}.'),
              step('high=mid', plan=3, tone='good', title=lambda s: f'Limit {s.mid}: {s.count} pairs, enough', calc=lambda s: f'{s.count} ≥ {s.k}: keep {s.low} to {s.high}',
                   say=lambda s: f'The answer is {s.mid} or smaller.' if s.low < s.high else f'A limit below {s.mid} was already too small, so {s.mid} is the answer.')],
-      facts=lambda s: [('k', s.k, 'alt'), ('pairs within', s.count if s._phase == 'step' else None, 'info')],
+      facts=lambda s: [('k', s._args['k'], 'alt'), ('count', s.count, 'info')],
       outro=lambda s: f'The answer is {s._result}. Only counts were kept, never the list of distances.')

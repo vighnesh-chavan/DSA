@@ -38,7 +38,7 @@ RESULT_NOTES = {
 
 
 # Groups where every lesson is reviewed: cards come from live variables and every breakdown is authored.
-REVIEWED_GROUPS = {'a_b', 'b_b', 'c_b', 'a_c', 'b_c'}
+REVIEWED_GROUPS = {'a_b', 'b_b', 'c_b', 'a_c', 'b_c', 'a_d', 'b_d'}
 
 
 def group_of(row):

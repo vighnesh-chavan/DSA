@@ -96,7 +96,7 @@ scene(844, 'brute', view=view844b, start='for text',
              step('stack.pop()', plan=1, tone='bad', title=lambda s: f'Backspace erases "{s._prev.stack[-1]}"', say=erase844),
              step('texts.append(stack)', plan=2, tone='info', title=lambda s: f'{"s" if len(s.texts) == 1 else "t"} leaves {text844(s.stack)}',
                   say=lambda s: f'That finishes s. Keep {text844(s.stack)} and start t from an empty screen.' if len(s.texts) == 1 else f'Both are built: {text844(s.texts[0])} and {text844(s.texts[1])}. Only now can they be compared.')],
-      facts=lambda s: [(f'{n} became', text844(x), 'info') for n, x in zip('st', s.texts or [])],
+      facts=lambda s: [('texts', f'{len(s.texts)} finished', 'alt')] if s.texts is not None else [],
       outro=lambda s: f'Both screens read {text844(s.texts[0])}, so the answer is True. It worked, but two extra texts had to be built and stored.')
 
 def kept844(text):
@@ -155,7 +155,6 @@ scene(844, 'fast', view=view844f, start='while left>=0 or right>=0',
              keep844('if t[right]=="#"', 'right', 't', 'skip_t'),
              step('if s[left]!=t[right]', plan=2, tone='good', expand=lambda s: ['match'], title=lambda s: f'"{s.s[s.left]}" matches "{s.t[s.right]}"',
                   calc=lambda s: f'"{s.s[s.left]}" = "{s.t[s.right]}"', say=match844)],
-      facts=lambda s: [('skip in s', s.skip_s, 'bad'), ('skip in t', s.skip_t, 'bad')] if s._phase == 'step' else [],
       outro='Both inputs ran out together with every surviving letter equal, so the answer is True. Only two counters and two positions were stored.')
 
 # ---------------------------------------------------------------- 349 Intersection of Two Arrays
@@ -215,7 +214,7 @@ scene(349, 'fast', view=view349f, start='available=set',
              step('available.remove', plan=2, tone='good', expand=lambda s: ['take'], title=lambda s: f'{s.number} is in the set: take it',
                   say=lambda s: f'{s.number} is shared. Record it and delete it from the set, so it cannot be claimed twice.' if len(s.answer) == 1 else f'{s.number} is still waiting in the set, so it joins the answer and leaves the set.'),
              step('if number in available', plan=1, tone='bad', where=lambda s: not s._branch, expand=lambda s: ['no'], title=lambda s: f'{s.number} is not in the set', say=no349)],
-      facts=lambda s: [('answer so far', fmt(s.answer or []), 'good')] if s._phase != 'end' else [],
+      facts=lambda s: [('answer', s.answer or [], 'good')],
       outro=lambda s: f'The answer is {fmt(s._result)}. Each array was read once.')
 
 # ---------------------------------------------------------------- 350 Intersection of Two Arrays II
@@ -280,7 +279,7 @@ scene(350, 'fast', view=view350f, start='for number',
              step('answer.append', plan=2, tone='good', expand=lambda s: ['take'], title=lambda s: f'Spend one {s.number}', say=take350f),
              step('if counts.get', plan=1, tone='bad', where=lambda s: not s._branch, expand=lambda s: ['no'], title=lambda s: f'No {s.number} to match',
                   say=lambda s: f'{s.number} has no counter at all, so nums1 cannot supply it.' if s.number not in s.counts else f'The count of {s.number} is used up.')],
-      facts=lambda s: [('answer so far', fmt(s.answer or []), 'good')] if s._phase != 'end' else [],
+      facts=lambda s: [('answer', s.answer or [], 'good')],
       outro=lambda s: f'The answer is {fmt(s._result)}. One pass to count, one pass to spend, with a single lookup per value.')
 
 # ---------------------------------------------------------------- 448 Find All Numbers Disappeared in an Array
@@ -378,6 +377,7 @@ scene(27, 'brute', view=view27b, start='for index',
                   say=lambda s: f'The very first value is the unwanted {s.val}. Simply do not collect it.' if s.index == 0 else f'Position {s.index} holds {s.val}, so it is not copied.' if s.index < 4 else f'One more {s.val} to leave behind.'),
              step('nums[:len(kept)]=kept', plan=2, tone='move', expand=lambda s: ['copy'], title='Copy the survivors back',
                   say=lambda s: f'The {len(s.kept)} survivors overwrite the first {len(s.kept)} positions. Whatever is left beyond them does not matter.')],
+      facts=lambda s: [('val', s._args['val'], 'alt')],
       outro=lambda s: f'{s._result[0]} values remain. It is correct, but the extra list can grow as large as the array itself.')
 
 def view27f(s):
@@ -407,7 +407,7 @@ scene(27, 'fast', view=view27f, start='for read',
       steps=[step('write+=1', plan=2, tone='good', expand=lambda s: ['keep'], title=lambda s: f'Keep {s.nums[s.read]}: write it at {s.write - 1}', say=keep27f),
              step('if nums[read]!=val', plan=1, tone='bad', where=lambda s: not s._branch, expand=lambda s: ['drop'], title=lambda s: f'Skip the {s.val} at position {s.read}',
                   say=lambda s: 'The writer stays put, so this spot is still free for the next survivor.' if s.read == 0 else f'Only the reader moves on. The writer waits at {s.write}, and the gap between them grows.')],
-      facts=lambda s: [('unwanted', s.val, 'bad'), ('kept so far', s.write if s._phase == 'step' else None, 'good')],
+      facts=lambda s: [('val', s._args['val'], 'alt')],
       outro=lambda s: f'The first {s._result[0]} positions hold the survivors, in their original order. One pass and no extra list.')
 
 # ---------------------------------------------------------------- 66 Plus One
@@ -465,7 +465,6 @@ scene(66, 'fast', view=view66f, start='for index',
              step('digits[index]+=1', plan=2, tone='good', expand=lambda s: ['stop'], title=lambda s: f'Position {s.index} absorbs the carry',
                   calc=lambda s: f'{s.digits[s.index] - 1} + 1 = {s.digits[s.index]}',
                   say=lambda s: f'{s.digits[s.index] - 1} is below 9, so it can take the extra one without overflowing. Everything further left stays as it was.')],
-      facts=lambda s: [('carry', 1 if s._sub == 'nine' or s._phase == 'start' else 0, 'info')] if s._phase != 'end' else [],
       outro='Only the digits that change were touched. If every digit were 9, the loop would finish and one extra 1 would go in front.')
 
 # ---------------------------------------------------------------- 67 Add Binary
@@ -512,8 +511,9 @@ scene(67, 'brute', view=view67b,
              step('total=first+second', plan=1, tone='move', expand=lambda s: [('add', 0)], title='Add the two numbers', calc=lambda s: f'{s.first} + {s.second} = {s.total}',
                   say='One machine addition does all the carrying.'),
              step('return bin', plan=2, tone='good', expand=lambda s: [('out', k) for k in range(5)], title=lambda s: f'Bit for place {2 ** s._sub[1]}: {(s.total >> s._sub[1]) & 1}', say=out67)],
-      facts=lambda s: ([('a', int(s.a[:s._sub[1] + 1], 2) if s._sub[0] == 'a' else s.first, 'info'), ('b', int(s.b[:s._sub[1] + 1], 2) if s._sub[0] == 'b' else s.second if s._sub[0] != 'a' else None, 'info'),
-                       ('sum', s.total if s._sub[0] in ('add', 'out') else None, 'good')] if s._sub else []),
+      facts=lambda s: ([('first', int(s.a[:s._sub[1] + 1], 2) if s._sub[0] == 'a' else s.first, 'info'),
+                       ('second', int(s.b[:s._sub[1] + 1], 2) if s._sub[0] == 'b' else '–' if s._sub[0] == 'a' else s.second, 'info'),
+                       ('total', s.total if s._sub[0] in ('add', 'out') else '–', 'good')] if s._sub else []),
       outro=lambda s: f'The answer is "{s._result}". But real inputs can have thousands of bits, far past what a fixed-size integer holds.')
 
 def cols67(s): return len(s.answer or [])
@@ -585,7 +585,7 @@ scene(2461, 'brute', view=view2461b, start='for left',
       intro=lambda s: f'Look for the largest sum among windows of {s.k} neighbours with no repeated value. The direct way: check every window from scratch.',
       steps=[step('best=max', plan=2, tone='good', expand=lambda s: ['ok'], title=lambda s: f'Window from {s.left}: allowed', calc=lambda s: f'{" + ".join(map(str, s.window))} = {sum(s.window)}', say=ok2461),
              step('if len(set(window))==k', plan=1, tone='bad', where=lambda s: not s._branch, expand=lambda s: ['bad'], title=lambda s: f'Window from {s.left}: repeated value', say=bad2461)],
-      facts=lambda s: [('best', s.best, 'good')],
+      facts=lambda s: [('k', s._args['k'], 'alt')],
       outro=lambda s: f'The answer is {s._result}. Neighbouring windows share all but one value at each end, yet every sum and distinctness check started over.')
 
 def view2461f(s):
@@ -621,7 +621,7 @@ scene(2461, 'fast', view=view2461f, start='for right',
       steps=[step('best=max', plan=2, tone='good', expand=lambda s: ['ok'], title=lambda s: f'All different: sum {s.current_sum}', say=ok2461f),
              step('if right-left+1==k and', plan=lambda s: 0 if s.right < s.k - 1 else 2, tone=lambda s: 'info' if s.right < s.k - 1 else 'bad', where=lambda s: not s._branch, expand=lambda s: ['no'],
                   title=lambda s: f'Take in {s.number}' if s.right < s.k - 1 else 'A value repeats: not allowed', say=no2461)],
-      facts=lambda s: [('sum', s.current_sum if s._phase == 'step' else None, 'info'), ('best', s.best, 'good')],
+      facts=lambda s: [('k', s._args['k'], 'alt')],
       outro=lambda s: f'The answer is {s._result}. Each value entered once and left at most once.')
 
 # ---------------------------------------------------------------- 1438 Longest Subarray With Absolute Diff <= Limit
@@ -684,8 +684,10 @@ def enter1438(s):
     if len(s.min_indices) == 1: return f'{n} is lower than everything waiting in the low queue, which is therefore cleared down to {n}.'
     return f'{n} removes candidates it dominates and lines up behind the rest, ready for when the fronts leave.'
 def gap1438f(s):
-    out = [s.nums[i] for i in reversed(s._prev.min_indices) if i not in s.min_indices]
-    return f'{" then ".join(map(str, out))} left the low queue one at a time: each is older and larger than {s.number}.'
+    low = [s.nums[i] for i in reversed(s._prev.min_indices) if i not in s.min_indices]
+    high = [s.nums[i] for i in reversed(s._prev.max_indices) if i not in s.max_indices]
+    name = lambda out: ' and then '.join(map(str, out))
+    return ' '.join([f'{name(high)} left the high queue: older and smaller than {s.number}.'] * bool(high) + [f'{name(low)} left the low queue: older and larger than {s.number}.'] * bool(low))
 def left1438(s):
     out = s.nums[s.left - 1]
     return f'{out} leaves the window. It was a front candidate, so it leaves that queue too, and the next one is already waiting.'
@@ -725,7 +727,7 @@ scene(1423, 'brute', view=view1423b, start='for left_count',
       intro=lambda s: f'Take exactly {s.k} cards, one at a time from either end. The order does not matter: only how many come from each side. Try every split.',
       steps=[step('best=max', plan=2, tone=lambda s: 'good' if s.score > (s._prev.best or 0) else 'info', expand=lambda s: ['split'],
                   title=lambda s: f'{s.left_count} from the left, {s.right_count} from the right', calc=sum1423, say=split1423)],
-      facts=lambda s: [('best', s.best, 'good')],
+      facts=lambda s: [('k', s._args['k'], 'alt')],
       outro=lambda s: f'The answer is {s._result}. Each split added its cards from scratch, though neighbouring splits share all but one swap.')
 
 def view1423f(s):
@@ -753,7 +755,7 @@ scene(1423, 'fast', view=view1423f, start='for index',
              step('best=max', plan=1, tone=lambda s: 'good' if s.current_sum > (s._prev.best or 0) else 'info', expand=lambda s: ['swap'],
                   title=lambda s: f'Swap a {s.cardPoints[s.left]} for a {s.cardPoints[s.right]}',
                   calc=lambda s: f'{s.current_sum - s.cardPoints[s.right] + s.cardPoints[s.left]} − {s.cardPoints[s.left]} + {s.cardPoints[s.right]} = {s.current_sum}', say=swap1423)],
-      facts=lambda s: [('score', s.current_sum if s._phase == 'step' else None, 'info'), ('best', s.best, 'good')],
+      facts=lambda s: [('k', s._args['k'], 'alt')],
       outro=lambda s: f'The answer is {s._result}. After the first sum, each of the {s._init.k} swaps cost one subtraction and one addition.')
 
 # ---------------------------------------------------------------- 1358 Number of Substrings Containing All Three Characters
@@ -783,7 +785,6 @@ scene(1358, 'brute', view=view1358b, start='for left',
       steps=[step('total+=1', plan=2, tone='good', expand=lambda s: ['hit'], title=lambda s: f'Count "{part1358(s)}"', calc=lambda s: f'total = {s.total}', say=hit1358),
              step('if len(seen)==3', plan=1, tone='bad', expand=lambda s: ['miss'], where=lambda s: not s._branch,
                   title=lambda s: f'"{part1358(s)}": ' + ('nothing to count' if s.right == len(s.s) - 1 else 'a letter is missing'), say=miss1358)],
-      facts=lambda s: [('total', s.total, 'good')],
       outro=lambda s: f'The answer is {s._result}. Each start walked forward again, although the next start needs almost the same letters.')
 
 def view1358f(s):
@@ -811,7 +812,6 @@ scene(1358, 'fast', view=view1358f, start='for right',
       plan=['Read the next letter', 'Note where each letter last appeared', 'Starts up to the oldest of them all work'],
       intro='For each end position, a substring is valid when it starts early enough to include the latest a, the latest b and the latest c.',
       steps=[step('total+=earliest+1', plan=2, tone=lambda s: 'good' if s.earliest >= 0 else 'info', title=lambda s: f'End at {s.right}: add {s.earliest + 1}', calc=lambda s: 'a letter is still missing: 0 starts' if s.earliest < 0 else f'oldest of the three is at {s.earliest}: {s.earliest + 1} valid start' + ('s' if s.earliest else ''), say=count1358)],
-      facts=lambda s: [('total', s.total, 'good')],
       outro=lambda s: f'The answer is {s._result}. One pass, remembering just three positions.')
 
 # ---------------------------------------------------------------- 1456 Maximum Number of Vowels in a Substring of Given Length
@@ -840,7 +840,7 @@ scene(1456, 'brute', view=view1456, start='for left',
       intro=lambda s: f'Find the most vowels in any {s.k} neighbouring letters. The direct way: count each window separately.',
       steps=[step('best=max', plan=1, tone=lambda s: 'good' if s.count > (s._prev.best or 0) else 'info', expand=lambda s: ['win'],
                   title=lambda s: f'"{s.s[s.left:s.right + 1]}": {s.count} vowel' + ('' if s.count == 1 else 's'), say=win1456b)],
-      facts=lambda s: [('best', s.best, 'good')],
+      facts=lambda s: [('k', s._args['k'], 'alt')],
       outro=lambda s: f'The answer is {s._result}. Two neighbouring windows share {s._init.k - 1} letters, and those were counted again every time.')
 
 def slide1456(s):
@@ -858,7 +858,7 @@ scene(1456, 'fast', view=view1456, start='for right',
                   say=lambda s: f'Fill the first window. "{s.char}" is a vowel, so count it.' if s.right == 0 else f'"{s.char}" is not a vowel. The count stays {s.count} while the window grows.'),
              step('best=max', plan=lambda s: 1 if s.left else 2, tone=lambda s: 'good' if s.count > (s._prev.best or 0) else 'move', expand=lambda s: ['win'],
                   title=lambda s: f'"{s.s[s.left:s.right + 1]}": count {s.count}', say=slide1456)],
-      facts=lambda s: [('vowels', s.count if s._phase == 'step' else None, 'info'), ('best', s.best, 'good')],
+      facts=lambda s: [('k', s._args['k'], 'alt')],
       outro=lambda s: f'The answer is {s._result}. Every letter was added once and removed at most once.')
 
 # ---------------------------------------------------------------- 1493 Longest Subarray of 1's After Deleting One Element
@@ -894,7 +894,7 @@ scene(1493, 'brute', view=view1493b, start='for index', gap=gap1493,
       intro='One element must be deleted, then we want the longest unbroken run of 1s. The direct way: try deleting each element in turn.',
       steps=[step('remaining=', plan=1, tone=lambda s: 'good' if runs1493(s.remaining)[0] > (s.best or 0) else 'info', expand=lambda s: ['del'],
                   title=lambda s: f'Delete position {s.index}: run of {runs1493(s.remaining)[0]}', say=del1493)],
-      facts=lambda s: [('best', best1493(s) if s._phase == 'step' else s.best or 0, 'good')],
+      facts=lambda s: [('best', best1493(s), 'good'), ('length', runs1493(s.remaining)[0], 'info')] if s._phase == 'step' else [],
       outro=lambda s: f'The answer is {s._result}. Every deletion rescanned almost the whole array.')
 
 def view1493f(s):
@@ -930,7 +930,6 @@ scene(1493, 'fast', view=view1493f, start='for right',
              step('best=max', where=lambda s: s._prev.right != s.right, plan=2, tone=lambda s: 'good' if s.right - s.left > (s._prev.best or 0) else 'info', title=lambda s: f'Window {s.left} to {s.right} scores {s.right - s.left}',
                   say=grow1493),
              step('left+=1', plan=1, tone='move', title=lambda s: f'Two zeros: move left to {s.left}', say=shrink1493)],
-      facts=lambda s: [('zeros inside', s.zeros if s._phase == 'step' else None, 'bad'), ('best', s.best, 'good')],
       outro=lambda s: f'The answer is {s._result}. The left edge only ever moved forward, so this is a single pass.')
 
 # ---------------------------------------------------------------- 1838 Frequency of the Most Frequent Element
@@ -973,7 +972,7 @@ scene(1838, 'brute', view=view1838b,
              step('if cost>k', plan=2, tone='good', expand=lambda s: ['full'], where=lambda s: not s._branch,
                   title=lambda s: f'Target {s.nums[s.right]}' + (' again' if s.right and s.nums[s.right] == s.nums[s.right - 1] else '') + (': all the way left' if s.left == 0 else f': start at position {s.left}' if s.left == s.right else f': include position {s.left}'),
                   calc=lambda s: f'cost {s.cost} ≤ {s.k}', say=walk1838)],
-      facts=lambda s: [('budget', s.k, 'alt'), ('best', (max(s.best or 0, s.right - s.left + 1) if s._sub == 'full' else s.best) if s._phase == 'step' else None, 'good')],
+      facts=lambda s: [('k', s._args['k'], 'alt'), ('best', max(s.best or 0, s.right - s.left + 1) if s._sub == 'full' else s.best, 'good')],
       outro=lambda s: f'The answer is {s._result}. Each target re-added the costs from scratch, although the next target could reuse the window.')
 
 def view1838f(s):
@@ -1003,7 +1002,7 @@ scene(1838, 'fast', view=view1838f,
              step('left+=1', plan=2, tone='move', expand=lambda s: ['drop'], title=lambda s: f'Drop the {s.nums[s.left - 1]} from the left', calc=calc1838, say=drop1838),
              step('best=max', plan=3, tone='good', expand=lambda s: ['best'], where=lambda s: s.best > (s._prev.best or 0), title=lambda s: f'New best: {s.best}', calc=calc1838,
                   say=lambda s: 'One element is always possible.' if s.right == 0 else f'{s.best} values can all become {s.number} within {s.k} increments.')],
-      facts=lambda s: [('budget', s.k, 'alt'), ('window sum', s.current_sum if s._phase == 'step' and s._sub else None, 'info'), ('best', s.best if s._sub else None, 'good')],
+      facts=lambda s: [('k', s._args['k'], 'alt')],
       outro=lambda s: f'The answer is {s._result}. After sorting, each element enters and leaves the window at most once.')
 
 # ---------------------------------------------------------------- 240 Search a 2D Matrix II
@@ -1030,7 +1029,7 @@ scene(240, 'brute', view=view240b, start='for row',
                   calc=lambda s: f'{s.matrix[s.row][s.col]} {"=" if s._branch else "≠"} {s.target}',
                   say=lambda s: f'{s.target} turns up after {s.row * len(s.matrix[0]) + s.col + 1} comparisons.' if s._branch else row240(s) if s.col == len(s.matrix[0]) - 1
                       else f'This cell holds {s.matrix[s.row][s.col]}. Move right to column {s.col + 1}.')],
-      facts=lambda s: [('target', s.target, 'alt'), ('cells read', 15 if s._phase == 'end' else 0 if s.col is None else s.row * len(s.matrix[0]) + s.col + 1)],
+      facts=lambda s: [('target', s.target, 'alt')],
       outro='The answer is True. In the worst case every cell is read. Sorted rows and columns allow a whole line to be discarded per comparison.')
 
 def view240f(s):
@@ -1123,6 +1122,7 @@ scene(229, 'fast', view=view229f, start='for index',
              step('answer.append', plan=3, tone='good', expand=lambda s: ['check'], title=lambda s: f'{s.candidate} is confirmed',
                   calc=lambda s: f'{s.nums.count(s.candidate)} > {len(s.nums) // 3}',
                   say=lambda s: f'The value {s.candidate} occurs {s.nums.count(s.candidate)} times in the full array, above the threshold.' if len(s.answer) == 1 else f'{s.candidate} also appears {s.nums.count(s.candidate)} times, so both candidates are real.')],
+      facts=lambda s: [('first', s.first, 'info')],
       outro=lambda s: f'The answer is {fmt(s._result)}. Two values and two counters were enough, whatever the size of the array.')
 
 # ---------------------------------------------------------------- 930 Binary Subarrays With Sum
@@ -1226,6 +1226,7 @@ scene(443, 'brute', view=view443b, start='while left',
                   say=lambda s: f'The {s.count} goes after the letter. A count such as 12 would take two cells, "1" and "2".' if s.left == 0 else f'Add the {s.count} behind the "{s.chars[s.left]}".'),
              step('chars[:len(answer)]=answer', plan=2, tone='move', expand=lambda s: ['copy'], title='Copy the result over the front',
                   say=lambda s: f'The {len(s.answer)} output characters replace the first {len(s.answer)} cells. The rest is ignored.')],
+      facts=lambda s: [('count', s.count if s._sub == 'digit' else '–', 'info')],
       outro=lambda s: f'The new length is {s._result[0]}. It works, but the separate output costs extra memory, which the problem asks to avoid.')
 
 def view443f(s):
@@ -1270,6 +1271,7 @@ scene(443, 'fast', view=view443f, start='while read',
              step('chars[write]=char', plan=1, tone='good', expand=lambda s: ['letter'], title=lambda s: f'Write "{s.char}" at {s.write}', say=letter443f),
              step('chars[write]=digit', plan=2, tone='good', expand=lambda s: ['digit'], title=lambda s: f'Write the count "{s.digit}"',
                   say=lambda s: f'The run had {s.count}, so "{s.digit}" follows the letter. Longer counts are written one digit per cell.' if s.start == 0 else f'Put "{s.digit}" after the "{s.char}".')],
+      facts=lambda s: [('count', s.count if s._sub == 'digit' else '–', 'info')],
       outro=lambda s: f'The first {s._result[0]} cells are the answer. The array was edited with only a few variables.')
 
 # ---------------------------------------------------------------- 165 Compare Version Numbers
@@ -1342,5 +1344,4 @@ scene(165, 'fast', view=view165f, start='while left',
              step('b=b*10', plan=1, tone='move', expand=lambda s: ['b'], title=lambda s: f'version2 digit: number is {s.b}', say=lambda s: digit165(s, 'b')),
              step('if a!=b', plan=2, tone=lambda s: 'bad' if s._branch else 'good', expand=lambda s: ['cmp'], title=lambda s: f'Compare {s.a} with {s.b}',
                   calc=lambda s: f'{s.a} {"<" if s.a < s.b else "="} {s.b}', say=cmp165f)],
-      facts=lambda s: [('version1 number', s.a, 'info'), ('version2 number', s.b, 'alt')] if s._phase == 'step' else [],
       outro='The answer is −1, meaning version1 is lower. Only two numbers were held at any time.')
