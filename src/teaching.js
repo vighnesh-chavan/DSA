@@ -76,7 +76,7 @@ function waterV2(a,s,id,step,mode){
  const h=id===11?base+116:base+60;
  return block(id===11?'Water between the selected walls':'Actual trapped water above each elevation',svgWrap(w,h,out,id===11?'Container with selected left and right walls':'Elevation and physical water units',Math.min(w,n*40+34))+legend(id===11?[['green','Left pointer'],['orange','Right pointer'],['blue','Water / width']]:[['blue','Physical water'],['green','Processed water is dark blue'],['orange','Current endpoint']]));
 }
-function nodeViewV2(nodes,s,prior,data,step){
+function nodeViewV2(nodes,s,prior,data,step,mode){
  const id=data.meta.id,old=Object.fromEntries((prior||[]).map(n=>[n.id,n])),by=Object.fromEntries(nodes.map(n=>[n.id,n]));
  const initial=data.brute.events[0].graph||data.fast.events[0].graph||[],orig=new Set(initial.map(n=>n.id));
  let ordered=[...nodes],rows=[];
@@ -91,19 +91,26 @@ function nodeViewV2(nodes,s,prior,data,step){
   else rows=[ordered];
  }
  rows=rows.flatMap(r=>{let chunks=[];for(let i=0;i<r.length;i+=8)chunks.push(r.slice(i,i+8));return chunks});
- let max=Math.max(1,...rows.map(r=>r.length)),w=Math.max(450,max*105+110),h=rows.length*166+20,coords={},np={};
- rows.forEach((row,j)=>row.forEach((n,i)=>{coords[n.id]=[w/2+(i-(row.length-1)/2)*105,76+j*166]}));
+ let max=Math.max(1,...rows.map(r=>r.length)),w=Math.max(420,max*96+128),spacing=134,h=rows.length*spacing+9,coords={},np={};
+ rows.forEach((row,j)=>row.forEach((n,i)=>{coords[n.id]=[w/2+(i-(row.length-1)/2)*96,66+j*spacing]}));
  const ptrs=Object.entries(s).filter(([k,v])=>v?.node&&coords[v.node]&&k!=='head'&&k!=='dummy');
  if(s.head?.node&&coords[s.head.node]&&id!==206)ptrs.unshift(['head',s.head]);
- if(id===206&&step.done&&s.previous?.node)ptrs.push(['new head',s.previous]);
- if(id===206&&step.phase==='start'&&s.head?.node)ptrs.push(['current',s.head]);
+ if(id===206&&step.done){let newHead=mode==='fast'?s.previous:initial.at(-1);if(newHead){let ref=newHead.node?newHead:{node:newHead.id,value:newHead.value};if(!ptrs.some(([k])=>k==='new head'))ptrs.push(['new head',ref])}}
+ if(id===206&&mode==='fast'&&step.phase==='start'&&s.head?.node&&!ptrs.some(([k])=>k==='current'))ptrs.push(['current',s.head]);
+ if(id===206&&mode==='brute'&&!step.done&&Number.isInteger(s.index)&&s.nodes?.[s.index]?.node)ptrs.push(['rewire',s.nodes[s.index]]);
  ptrs.forEach(([k,v])=>(np[v.node]??=[]).push(k));
  let reversed=new Set();if(id===206&&orig.size){for(const n of nodes){let o=initial.find(x=>x.id===n.id);if(o&&o.next!==n.next)reversed.add(n.id)}}
  const visited=new Set((Array.isArray(s.seen)?s.seen:[]).filter(x=>x?.node).map(x=>x.node));
  let out=defs();
+ const explicitNone=id===206&&mode==='fast',leftNull=34,rightNull=w-34,baseY=66;
+ // None is a reference target, not an allocated dummy node.
+ const nullBox=(x,roles)=>{let h='<rect x="'+(x-25)+'" y="'+(baseY-13)+'" width="50" height="26" rx="6" fill="var(--viz-cell)" stroke="var(--v-neutral)" stroke-dasharray="3 3"/>'+txt(x,baseY+5,'None','var(--muted)',13,650);roles.forEach((k,i)=>{let top=i%2===0,y=top?baseY-31:baseY+40,c=pcolor(k);h+=txt(x,y,nameOf(k),shade(c),13,750)+arrow(top?'M'+x+' '+(y+4)+' L'+x+' '+(baseY-15):'M'+x+' '+(y-12)+' L'+x+' '+(baseY+15),c,k==='next_node',1.7)});return h};
+ if(explicitNone&&(!s.previous?.node||reversed.size))out+=nullBox(leftNull,!s.previous?.node?['previous']:[]);
+ if(explicitNone&&(nodes.some(n=>n.next===null&&!reversed.has(n.id))||!s.current?.node&&step.phase!=='start'))out+=nullBox(rightNull,step.phase!=='start'&&!s.current?.node?['current',...(!s.next_node?.node?['next_node']:[])]:[]);
+ const collected=new Set(id===206&&mode==='brute'&&Array.isArray(s.nodes)?s.nodes.map(v=>v?.node):[]);
  for(const n of nodes){let [x,y]=coords[n.id];for(let kind of ['next','prev','random']){
   let dest=n[kind],target=coords[dest],changed=old[n.id]&&old[n.id][kind]!==dest,c=kind==='random'?'purple':kind==='prev'?'neutral':changed||reversed.has(n.id)?'green':'blue';
-  if(!target){if(kind==='next'&&dest===null){let dir=reversed.has(n.id)?-1:1;let end=x+dir*52;out+=arrow('M'+(x+dir*30)+' '+y+' L'+end+' '+y,c,false,2);out+=txt(end+dir*3,y+18,'None','var(--muted)',11,500,dir===1?'start':'end');}continue;}
+  if(!target){if(kind==='next'&&dest===null){let dir=reversed.has(n.id)?-1:1;let end=explicitNone?(dir===-1?leftNull+27:rightNull-27):x+dir*52;out+=arrow('M'+(x+dir*30)+' '+y+' L'+end+' '+y,c,false,2);if(!explicitNone)out+=txt(end+dir*3,y+18,'None','var(--muted)',11,500,dir===1?'start':'end');}continue;}
   let [tx,ty]=target,dx=tx-x,dy=ty-y,d;
   if(dx===0&&dy===0)d='M'+(x-12)+' '+(y-27)+' C'+(x-50)+' '+(y-67)+' '+(x+50)+' '+(y-67)+' '+(x+12)+' '+(y-27);
   else if(dy===0&&Math.abs(dx)<=106&&kind==='next')d='M'+(x+Math.sign(dx)*30)+' '+y+' L'+(tx-Math.sign(dx)*32)+' '+ty;
@@ -111,13 +118,14 @@ function nodeViewV2(nodes,s,prior,data,step){
   else d='M'+(x+Math.sign(dx||1)*30)+' '+y+' C'+(x+Math.sign(dx||1)*47)+' '+y+' '+(tx-Math.sign(dx||1)*47)+' '+ty+' '+(tx-Math.sign(dx||1)*32)+' '+ty;
   out+=arrow(d,c,kind!=='next',changed?3.7:2.4);
  }}
- for(const n of nodes){let [x,y]=coords[n.id],ps=np[n.id]||[],c=reversed.has(n.id)||visited.has(n.id)?'green':ps.length?pcolor(ps[0]):'neutral',filled=reversed.has(n.id)||visited.has(n.id);let label=n.key!==undefined?n.key+': '+n.value:String(n.value);
+ for(const n of nodes){let [x,y]=coords[n.id],ps=np[n.id]||[],c=reversed.has(n.id)||visited.has(n.id)?'green':ps.length?pcolor(ps[0]):'neutral',filled=reversed.has(n.id)||visited.has(n.id);let label=n.key!==undefined?n.key+': '+n.value:String(n.value);if(collected.has(n.id)&&!reversed.has(n.id)&&!ps.length)c='blue';
   out+='<rect x="'+(x-30)+'" y="'+(y-25)+'" width="60" height="50" rx="10" fill="'+(filled?'var(--v-success-bg)':'var(--viz-cell)')+'" stroke="'+shade(c)+'" stroke-width="'+(ps.length?3:2)+'"/>'+txt(x,y+7,label,'var(--text)',label.length>6?13:21,750);
+  if(collected.has(n.id)&&!reversed.has(n.id)&&!step.done)out+=txt(x,y+39,'saved',shade('blue'),10,650);
   if(n.key!==undefined||id===138||label.length>6)out+=txt(x,y+40,id===138?(orig.has(n.id)?'original':'copy')+' '+n.id:'','var(--muted)',10,500);
   ps.slice(0,4).forEach((k,j)=>{let top=j%2===0,offset=Math.floor(j/2)*19,py=top?y-40-offset:y+52+offset,c=pcolor(k);out+=txt(x,py,nameOf(k),shade(c),12,750);out+=arrow(top?'M'+x+' '+(py+4)+' L'+x+' '+(y-29):'M'+x+' '+(py-12)+' L'+x+' '+(y+30),c,k==='next_node',1.7);});
  }
  let sub=id===206?'Node values stay fixed; arrows are the actual next references.':id===138?'Original and cloned nodes occupy separate rows.':'Arrows connect node identities, not just matching values.';
- return block(id===206?'Reverse the linked list':id===146?'Least recent → most recent':id===138?'Original and independent copy':'Live node connections',svgWrap(w,h,out,'Linked list nodes, live arrows, and pointer positions',Math.min(w,max*75+65))+legend([['green','Reversed / visited / changed'],['orange','Current / fast pointer'],['blue','Next / remaining link'],['purple','Other reference / random link']]),sub);
+ return block(id===206?'Reverse the linked list':id===146?'Least recent → most recent':id===138?'Original and independent copy':'Live node connections',svgWrap(w,h,out,'Linked list nodes, live arrows, and pointer positions',Math.min(w,max*68+65))+legend(id===206?[['green','Reversed links / prev'],['orange','curr'],['blue',mode==='fast'?'Saved next':'Collected reference']]:[['green','Changed / visited'],['orange','Active pointer'],['blue','Next reference'],['purple','Other reference']]),sub);
 }
 function mapView(obj,label,prior={},active){
  if(!obj||typeof obj!=='object'||Array.isArray(obj)||obj.node)return '';
@@ -166,6 +174,7 @@ function activeMetrics(data,s,p,step,mode){
  const id=data.meta.id,a=data.args;
  let keys=[];
  if(id===206&&mode==='fast')keys=['previous','current','next_node'];
+ else if(id===206&&mode==='brute'){return step.done?scalar('New head',step.result[0],'green'):scalar('Collected',s.nodes?.length??0,'blue')+(s.current?.node?scalar('Current node',s.current,'orange'):Number.isInteger(s.index)&&s.nodes?.[s.index]?.node?scalar('Reconnecting',s.nodes[s.index],'orange'):'');}
  else if(id===25&&mode==='fast')keys=['group_prev','kth_node','group_next','previous','current','next_node'];
  else if(id===11)keys=['left','right','area','max_area'];
  else if(id===42)keys=['left','right','index','left_max','right_max','water','total_water'];
@@ -193,8 +202,8 @@ function activeMetrics(data,s,p,step,mode){
 }
 function concreteAction(data,step,prior,mode){
  let s=step.state,p=prior||{},a=data.args,id=data.meta.id;
- if(step.done)return {title:'Result',formula:val(step.result),reason:step.logic};
- if(step.phase==='start')return {title:'Start with the input',formula:'',reason:step.logic};
+ if(step.done)return {title:'Result',formula:val(step.result),reason:id===206?'The arrows now lead from the new head to the old head, which points to None.':step.logic};
+ if(step.phase==='start')return id===206&&mode==='fast'?{title:'Initialize the pointers',formula:'prev → None · curr → head',reason:'The reversed chain is empty. curr points at node 1; save the next reference before reversing its arrow.'}:{title:'Start with the input',formula:'',reason:step.logic};
  let formula='',reason=step.logic,title=step.title;
  if(id===11&&isNum(s.left)&&isNum(s.right)){
   let l=s.left,r=s.right,L=a.height[l],R=a.height[r],area=(r-l)*Math.min(L,R);formula='min('+L+', '+R+') × ('+r+' − '+l+') = '+area;
@@ -206,7 +215,7 @@ function concreteAction(data,step,prior,mode){
  else if(title.startsWith('Reverse'))formula=c+' → '+prev;
  else if(title.startsWith('Advance the reversed'))formula='prev now points to '+prev;
  else if(title.startsWith('Advance to'))formula='curr now points to '+c;
- }else if(id===1){if(mode==='brute'&&isNum(s.left)&&isNum(s.right))formula=a.nums[s.left]+' + '+a.nums[s.right]+' '+(a.nums[s.left]+a.nums[s.right]===a.target?'=':'≠')+' '+a.target;else if(isNum(s.number))formula=a.target+' − '+s.number+' = '+s.complement+(s.seen&&Object.hasOwn(s.seen,s.complement)?' · found at index '+s.seen[s.complement]:' · not seen yet');}
+ }else if([1,167].includes(id)){let arr=a.nums||a.numbers;if(isNum(s.left)&&isNum(s.right)){let l=s.left,r=s.right,sum=arr[l]+arr[r];formula=arr[l]+' + '+arr[r]+' = '+sum+' '+(sum===a.target?'✓':sum<a.target?'<':'>')+(sum!==a.target?' '+a.target:'');reason=sum===a.target?'The target is reached: return these two distinct positions.':id===167&&mode==='fast'?(sum<a.target?'Too small: advance L to get a larger sum.':'Too large: move R left to get a smaller sum.'):'This pair does not reach the target. Reject it and try the next pair.';}else if(isNum(s.number)){let found=s.seen&&Object.hasOwn(s.seen,s.complement);formula=a.target+' − '+s.number+' = '+s.complement+(found?' · found at index '+s.seen[s.complement]:' · not in map');reason=found?'The missing value was stored earlier. Return its index and the current index.':'The missing value has not appeared yet. Store '+s.number+' at index '+s.index+' and continue.';}}
  else if(id===53&&isNum(s.current_sum))formula='Current sum '+s.current_sum+' · best '+s.max_sum;
  else if(id===121&&isNum(s.max_profit))formula='Best profit '+s.max_profit+(isNum(s.min_price)?' · lowest buy '+s.min_price:'');
  else if(id===3&&isNum(s.left)&&isNum(s.right))formula='Window "'+a.s.slice(s.left,s.right+1)+'" · length '+(s.right-s.left+1)+' · best '+s.max_length;
@@ -226,17 +235,22 @@ function concreteAction(data,step,prior,mode){
 }
 function diagram(data,step,prior,mode){
  const a=data.args,s=step.state,p=prior?.state||{},id=data.meta.id,type=data.meta.type;
- let out='',rendered=new Set();
- const add=(html,key)=>{if(html){out+=html;if(key)rendered.add(key)}};
+ let out='',rendered=new Set(),panels=[];
+ const add=(html,key)=>{if(html){out+=html;panels.push({html,key});if(key)rendered.add(key)}};
+ // Do not draw a second copy of a linked list merely because the trace
+ // contains the references in an auxiliary array. Reverse List shows the
+ // collection directly on its original nodes.
+ const redundantReference=k=>id===206&&['nodes','head'].includes(k);
+ if(id===206){rendered.add('nodes');rendered.add('head')}
  const rangeType=/Sliding Window|Two Pointers|Kadane|Prefix Sum|Binary Search/.test(type)||[5,647,152,53,2281].includes(id);
- if(step.graph?.length)add(([141,142].includes(id)?cycleGraph(step.graph,s,data,step):null)||nodeViewV2(step.graph,s,prior?.graph,data,step),'graph');
+ if(step.graph?.length)add(([141,142].includes(id)?cycleGraph(step.graph,s,data,step):null)||nodeViewV2(step.graph,s,prior?.graph,data,step,mode),'graph');
  else if(step.tree?.length)add(block('Binary tree',treeView(step.tree,s,prior?.tree)+legend([['orange','Current node'],['green','Changed node'],['neutral','Other nodes']]), 'Actual parent and child links'),'tree');
  else if(step.network?.length)add(block('Live network',networkView(step.network,s)),'network');
  else if(id===11||id===42)add(waterV2(a.height,s,id,step,mode),'height');
  else {
  let network=graphLesson(data,s);
  if(id===1584&&Array.isArray(a.points)){let pts=a.points,x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1])),w=430,h=280,x=v=>35+(v-x0)*360/Math.max(1,x1-x0),y=v=>h-35-(v-y0)*210/Math.max(1,y1-y0),body=defs();let active=s.node??s.index??s.u,used=s.used||s.visited||s.connected||[];pts.forEach((p,i)=>{let c=i===active?'orange':Array.isArray(used)&&used.includes(i)?'green':'neutral';body+='<circle cx="'+x(p[0])+'" cy="'+y(p[1])+'" r="14" fill="var(--viz-cell)" stroke="'+shade(c)+'" stroke-width="3"/>'+txt(x(p[0]),y(p[1])+5,i,'var(--text)',12)+txt(x(p[0]),y(p[1])-19,'('+p.join(',')+')','var(--muted)',11)});add(block('Manhattan geometry',svgWrap(w,h,body,'Points on a plane',330)),'points');}
- if(network){add(block('Graph structure',network+legend([['orange','Active vertex / edge'],['green','Visited / completed'],['neutral','Other vertices']]), 'Follow the active vertex and its frontier.'));for(let k of ['edges','connections','prerequisites','relations','meetings','times','flights','graph','rooms','manager','redEdges','blueEdges','dislikes','edgeList'])rendered.add(k)}
+ if(network){add(block('Graph structure',network+legend([['orange','Active vertex / edge'],['green','Visited / completed'],['neutral','Other vertices']]), 'Follow the active vertex and its frontier.'),'network');for(let k of ['edges','connections','prerequisites','relations','meetings','times','flights','graph','rooms','manager','redEdges','blueEdges','dislikes','edgeList'])rendered.add(k)}
  const intervalType=/Interval|Calendar|Range Module|Balloon/.test(data.meta.title)||/Intervals|Sweep Line/.test(type)||[715,729,731,732,452].includes(id);
  if(intervalType){
   let sets=[];const input=a.intervals||a.points; if(Array.isArray(input)&&input.every(x=>Array.isArray(x)&&x.length===2&&x.every(isNum)))sets.push({label:'Original ranges',values:input,color:'neutral'});
@@ -252,6 +266,7 @@ function diagram(data,step,prior,mode){
    if(([739,1944,84,2866,2355,901,121,123,122].includes(id))&&['temperatures','heights','maxHeights','books','prices'].includes(k))continue;
   if(Array.isArray(v)||typeof v==='string'){
    let live=s[k]??v;if(!Array.isArray(live)&&typeof live!=='string')live=v;
+   if(mode==='fast'&&Array.isArray(s.dp)&&Array.isArray(s.dp[0])&&typeof live==='string'&&Object.values(a).filter(x=>typeof x==='string').length===2&&[72,97,1143,115,583,712].includes(id))continue;
    if(Array.isArray(live)&&live.some(Array.isArray)&&/^(matrix|board|grid|image|heights|isConnected|obstacleGrid|dungeon|triangle|mat|forest)$/.test(k))add(matrixView(live,nameOf(k),s,p[k]),k);
    else {let n=live.length,ptr=arrayPointers(s,k,id,n),range=rangeType&&isNum(s.left)&&isNum(s.right)&&s.left>=0&&s.right<n&&s.left<=s.right?[s.left,s.right]:null;
    add(strip(live,nameOf(k),{pointers:ptr,prior:p[k]??v,range,dimOutside:/Binary Search|Sliding Window/.test(type),indices:!['dictionary','wordDict','words','intervals','points','courses'].includes(k)}),k)}
@@ -261,7 +276,7 @@ function diagram(data,step,prior,mode){
  if(step.tree?.length&&Array.isArray(s.nums)&&!same(s.nums,a.nums))add(strip(s.nums,'Current subarray',{prior:p.nums||[],compare:true}),'nums');
  if(Array.isArray(a.operations))add(opLane(a.operations,s),'operations');
  if(Array.isArray(a.queries))add(opLane(a.queries,s),'queries');
- if(id===70){let n=a.n,st=s.step??0,v=[];let x=1,y=1;for(let i=0;i<=n;i++){let ways=i===0?1:i===1?1:x+y;if(i>=2){x=y;y=ways}v.push(i<=st?ways:'?')}let body=defs(),w=Math.max(340,(n+1)*58+36),base=190;v.forEach((value,i)=>{let x=20+i*58,y=base-i*20;body+='<rect x="'+x+'" y="'+y+'" width="54" height="'+(base+22-y)+'" fill="'+(i===st?'var(--v-success-bg)':'var(--viz-cell)')+'" stroke="'+shade(i===st?'green':'neutral')+'" rx="4"/>'+txt(x+27,y-7,value,'var(--text)',16,700)+txt(x+27,y+17,i,'var(--muted)',12,600)});add(block('Ways to reach each stair',svgWrap(w,base+36,body,'Staircase and number of ways',Math.min(w,430))));}
+ if(id===70&&mode==='fast'){let n=a.n,st=s.step??0,v=[];let x=1,y=1;for(let i=0;i<=n;i++){let ways=i===0?1:i===1?1:x+y;if(i>=2){x=y;y=ways}v.push(i<=st?ways:'?')}let body=defs(),w=Math.max(340,(n+1)*58+36),base=190;v.forEach((value,i)=>{let x=20+i*58,y=base-i*20;body+='<rect x="'+x+'" y="'+y+'" width="54" height="'+(base+22-y)+'" fill="'+(i===st?'var(--v-success-bg)':'var(--viz-cell)')+'" stroke="'+shade(i===st?'green':'neutral')+'" rx="4"/>'+txt(x+27,y-7,value,'var(--text)',16,700)+txt(x+27,y+17,i,'var(--muted)',12,600)});add(block('Ways to reach each stair',svgWrap(w,base+36,body,'Staircase and number of ways',Math.min(w,430))),'stairs');}
  if([69,875,1011,1482,410,1283,2187,1552].includes(id)&&isNum(s.left??s.low)&&isNum(s.right??s.high)){let l=s.left??s.low,r=s.right??s.high,m=s.mid??s.speed??s.day??s.capacity;let lo=Math.min(l,r,isNum(m)?m:l),hi=Math.max(l,r,isNum(m)?m:r),w=420,x=v=>35+(v-lo)*350/Math.max(1,hi-lo),body='<line x1="35" x2="385" y1="49" y2="49" stroke="var(--v-blue)" stroke-width="7" stroke-linecap="round"/>'+txt(x(l),30,'Low '+l,'var(--v-green)',13,700)+txt(x(r),80,'High '+r,'var(--v-orange)',13,700);if(isNum(m))body+='<circle cx="'+x(m)+'" cy="49" r="8" fill="var(--v-orange)"/>'+txt(x(m),106,'Candidate '+m,'var(--v-orange)',13,700);add(block('Candidate search range',svgWrap(w,117,body,'Binary search on feasible values',330)));}
  if([51,52].includes(id)){let cols=s.path||s.cols||[],n=a.n;let board=Array.from({length:n},(_,r)=>Array.from({length:n},(_,c)=>cols[r]===c?'♛':(r+c)%2?'·':' '));add(matrixView(board,'Chessboard · placed queens',s,[],{}),'queens')}
  if(id===287&&mode==='fast')add(block('Follow indices as next references',indexGraph(a.nums,s)),'indexGraph');
@@ -322,8 +337,23 @@ function diagram(data,step,prior,mode){
   if(['directions','graph','adj','adjacency','requirements','symbols','scales','small','tens'].includes(k))continue;
   add(v.some(x=>x?.node)?linkRefList(v,nameOf(k)+' · references',p[k]):strip(v,nameOf(k),{prior:p[k]||[],compare:true,indices:!['candidate','choices','chosen','path','tokens','parts'].includes(k)}),k);
  }
- if(step.done)add('<div class="visual-result"><span>✓ Final answer</span><strong>'+esc(val(step.result))+'</strong></div>');
- return {html:out,rendered};
+ // Rank active, meaningful structures instead of rendering every local
+ // variable below the main visual. Supporting diagrams remain available.
+ const coreKeys=new Set(['graph','tree','network','height','dp','queens','indexGraph','buffer','root','bit','stairs']);
+ const score=(panel,i)=>{let k=panel.key;let special=coreKeys.has(k)?100:0;if(k==='call_path')special=!same(step.call_path,prior?.call_path)?98:10;if(k===undefined)special=42;let changing=k!==undefined&&!same(s[k],p[k])?65:0;let input=k!==undefined&&Object.hasOwn(a,k)?24:0;let aux=['nodes','copies','seen','visited','answer','results','output','result','ordered','work','remaining'].includes(k)?-7:0;return special+changing+input+aux-i*.02};
+ const ranked=panels.map((p,i)=>({...p,i,score:score(p,i)})).sort((a,b)=>b.score-a.score);
+ let chosen=ranked.slice(0,2);
+ if(id===206)chosen=ranked.filter(p=>p.key==='graph').slice(0,1);
+ else if([11,42].includes(id))chosen=ranked.filter(p=>p.key==='height').slice(0,1);
+ else if(ranked.length>2&&ranked[2].score>=58&&ranked[2].key!==undefined&&Object.hasOwn(a,ranked[2].key)&&ranked.slice(0,2).every(p=>p.key!==undefined&&Object.hasOwn(a,p.key)))chosen=ranked.slice(0,3);
+ // Preserve logical input order for adjacent arrays; prefer structural views
+ // (e.g. DP table, tree, graph) over generic auxiliary views.
+ if(!chosen.some(p=>coreKeys.has(p.key)||p.key==='call_path'))chosen.sort((a,b)=>a.i-b.i);
+ let picked=new Set(chosen.map(p=>p.i));let visible=chosen.map(p=>p.html).join('');
+ let extra=panels.filter((p,i)=>!picked.has(i)&&!redundantReference(p.key)).map(p=>p.html).join('');
+ // A terminal marker changes the stage without another redundant answer box.
+ if(step.done)visible+='<div class="diagram-complete" aria-label="Algorithm completed">✓ Complete</div>';
+ return {html:visible||out,extra,count:chosen.length,rendered};
 }
 function historyView(trace,pos,data,mode){
  let start=Math.max(1,pos-7),rows=trace.slice(start,pos+1);if(!rows.length)return '<div class="empty-state">Advance to see the decisions and their results.</div>';
@@ -346,9 +376,14 @@ function lesson(data){
   let html=scene.html;
   if(data.meta.id===42){let a=data.args.height;html+='<div class="water-inspect"><label for="waterIndex">Inspect an elevation</label> <select id="waterIndex">'+a.map((v,i)=>'<option value="'+i+'" '+(i===inspected?'selected':'')+'>Index '+i+'</option>').join('')+'</select><p id="waterDetail"></p></div>';}
   $('visual').innerHTML=html;
+  $('visual').className='visual-stage'+(scene.count>1?' has-pair':'');
+  $('supporting').innerHTML=scene.extra||'';
+  $('supportDetails').hidden=!scene.extra;
+  if(!scene.extra)$('supportDetails').open=false;
   if(data.meta.id===42){let report=()=>{let a=data.args.height,i=inspected,L=Math.max(...a.slice(0,i+1)),R=Math.max(...a.slice(i));$('waterDetail').textContent='Index '+i+': min('+L+', '+R+') − '+a[i]+' = '+(Math.min(L,R)-a[i])+' water unit(s).'};$('waterIndex').onchange=()=>{inspected=Number($('waterIndex').value);report()};report();}
   let metrics=activeMetrics(data,s,p,step,mode);
-  $('state').innerHTML=metrics||'<div class="stat-tile"><small>Selected approach</small><strong>'+(mode==='fast'?'Optimized':'Brute force')+'</strong></div>';
+  $('state').innerHTML=metrics;
+  $('state').hidden=!metrics;
   const act=concreteAction(data,step,p,mode);
   $('operation').innerHTML=step.done?'<b class="answer">Result: '+esc(val(step.result))+'</b><p>'+esc(act.reason)+'</p>':'<b>'+esc(act.title)+'</b>'+(act.formula?'<div class="formula">'+esc(act.formula)+'</div>':'')+'<p>'+esc(act.reason)+'</p>';
   $('change').textContent=step.phase==='start'?'Use Next step to follow the first decision.':step.done?'Walkthrough complete.':step.decision!==undefined?'Decision: '+(step.decision?'condition met':'condition not met'):'';

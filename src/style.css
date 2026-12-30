@@ -73,3 +73,45 @@
 .diagram-block .scroller svg{width:100%;height:auto;min-width:320px;max-width:680px}
 .diagram-block .scroller svg text{font-size:14px}
 .diagram-block .scroller svg text[font-size="10"],.diagram-block .scroller svg text[font-size="11"]{font-size:11px}
+
+/* Compact study workspace: navigation stays in reach; diagrams never consume
+   the whole viewport. Scroll complex structures inside the stage, not the page. */
+.walkthrough{padding:16px;line-height:1.35;overflow:visible}
+.walkthrough h2{font-size:1.15rem;margin:0 0 9px}
+.approaches{padding:3px;gap:4px;margin:0 0 6px;border-radius:9px}
+.approaches button{padding:5px 8px;min-height:36px;font-size:.86rem}
+.walk-dock{position:sticky;top:0;z-index:20;background:var(--surface);padding:7px 0 9px;border-bottom:1px solid var(--border);box-shadow:0 6px 8px -9px var(--bg)}
+.stage-header{margin:0 0 7px;gap:5px}.stage-header h3{font-size:.95rem;line-height:1.3}.stage-badge{font-size:.69rem;padding:3px 8px}
+.walk-nav{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:14px}
+.walk-controls{grid-template-columns:38px 1fr 1fr;gap:5px}
+.walk-controls button{font-size:.84rem;min-height:39px;padding:6px 7px;border-radius:8px;white-space:nowrap}
+.walk-seek{min-width:0}.step-meta{margin:0;gap:8px;font-size:.75rem}.walkthrough #progress{height:17px;min-height:17px;margin:2px 0 0}
+.focus-stage{padding-top:9px;min-width:0}
+.visual-stage{display:flex;flex-direction:column;gap:6px;min-width:0;max-height:min(39svh,290px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.visual-stage:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.diagram-block{padding:8px 9px;border-radius:8px;flex-shrink:0}
+.diagram-heading{margin-bottom:3px;gap:4px}.diagram-heading b{font-size:.80rem}.diagram-heading small{font-size:.68rem}
+.diagram-scroll{padding:1px 0}
+.diagram-svg{display:block;width:auto;height:auto;max-width:100%;max-height:clamp(105px,28svh,205px);margin:auto}
+.diagram-block .scroller svg{width:auto;height:auto;max-height:clamp(105px,28svh,205px);max-width:100%;margin:auto}
+.diagram-legend{margin-top:3px;gap:3px 9px;font-size:.65rem;line-height:1.3}
+.diagram-legend i{width:7px;height:7px;margin-right:4px}
+.array-strip{gap:5px}.array-cell{min-width:36px;gap:1px}.array-value{min-width:36px;min-height:32px;padding:4px 5px;font-size:.94rem;border-radius:6px}
+.pointer-labels{min-height:18px}.pointer-labels span{font-size:.68rem}.pointer-labels i{font-size:.8rem}.array-index{font-size:.66rem;min-height:12px}
+.teaching-matrix{gap:3px}.matrix-tile{height:32px;min-width:35px;padding:2px 4px;font-size:.84rem}.map-grid{gap:4px}.map-entry{padding:5px;font-size:.74rem;gap:4px}.map-entry b{font-size:.74rem}
+.stack-tower{gap:3px;padding:2px 12px}.pile-item{min-height:29px;padding:4px 8px;font-size:.8rem}.queue-lane{gap:4px;padding:2px}.call-stack{gap:3px}.call-frame{padding:4px 8px}.call-frame div{font-size:.78rem}.call-arrow{height:13px;font-size:.8rem}
+.op-chip{min-width:58px;padding:4px 6px;font-size:.72rem}.empty-state{padding:5px;font-size:.75rem}
+.metric-row,.walkthrough .state{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0}
+.walkthrough .state .stat-tile,.stat-tile{flex:1 1 70px;max-width:100%;border-top-width:2px;border-radius:7px;padding:5px 8px;min-width:0}
+.stat-tile small{font-size:.68rem;line-height:1.3}.stat-tile strong{font-size:1.02rem;margin-top:2px;line-height:1.2}.stat-delta{display:none}
+.walkthrough .operation{margin:6px 0 2px;padding:8px 10px;border-radius:7px}.walkthrough .operation b{font-size:.91rem}.walkthrough .operation p{font-size:.80rem;margin:3px 0 0;line-height:1.4}.formula{font-size:.88rem;margin-top:3px}
+.support-details,.history,.work-details{margin-top:9px;padding-top:7px;border-top:1px solid var(--border)}
+.support-details summary,.history summary,.work-details summary{font-size:.78rem;color:var(--muted);font-weight:650;cursor:pointer}
+.support-details .visual-stage{margin-top:6px;max-height:320px}
+.visual-stage .visual-result{padding:5px 8px;font-size:.75rem;display:block}.visual-result strong{font-size:.85rem;margin-left:5px}
+.water-inspect{padding:5px 8px;column-gap:6px;font-size:.75rem}.water-inspect select{min-height:30px;padding:3px 5px}.water-inspect p{font-size:.72rem}
+@media(min-width:760px){.visual-stage.has-pair{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}.visual-stage.has-pair .diagram-svg{max-height:170px}.visual-stage.has-pair .diagram-block{min-width:0}.visual-stage.has-pair .diagram-block:last-child:nth-child(3){grid-column:1/-1}.visual-stage.has-pair .water-inspect{grid-column:1/-1}}
+@media(max-width:600px){.walkthrough{padding:10px 8px}.walk-nav{grid-template-columns:1fr;gap:3px}.walk-controls{grid-template-columns:36px 1fr 1.15fr}.walk-controls button{min-height:37px}.walk-dock{padding:5px 0 6px}.visual-stage{max-height:min(34svh,250px)}.diagram-svg{max-height:clamp(95px,24svh,170px)}.diagram-heading small{max-width:100%}.walkthrough .state .stat-tile{flex:1 1 62px;padding:4px 6px}.walkthrough .operation{padding:7px 8px}.walkthrough .operation p{font-size:.77rem}.walkthrough h2{font-size:1.06rem}}
+@media(max-height:560px) and (orientation:landscape){.visual-stage{max-height:35svh}.diagram-svg{max-height:26svh}}
+.diagram-complete{color:var(--v-green);font-size:.72rem;font-weight:700;padding:0 4px;align-self:end}
+[hidden]{display:none!important}
