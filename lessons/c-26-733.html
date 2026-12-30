@@ -210,7 +210,7 @@ linked(p,W){
  let y=4,ys=[],rowW=0;const drop={};
  if(p.ring===undefined)rows.forEach(r=>{let end=-1e9,low=0;r.forEach((n,i)=>{const ps=by[n.id],gap=i<r.length-1&&n.l.next===null&&!(p.ln&&i===0)?left+i*(nw+ga)+nw+7+20:-1e9;if(!ps){if(gap>end){end=gap;low=0}return}const x=left+i*(nw+ga)+nw/2,h=Math.max(...ps.map(q=>tw(q[0],14)))*.55+3,stub=i<r.length-1&&n.l.next===null&&h*2>nw+8;low=stub||x-h<end&&!low?1:0;drop[n.id]=low;end=Math.max(end,x+h,low?-1e9:gap)})});
  if(p.ring!==undefined){ // lead-in plus a real circle
-  const r=rows[0],lead=r.slice(0,p.ring),ring=r.slice(p.ring),k=ring.length,g2=Math.min(ga,46),rad=Math.max(k<3?64:k<5?88:96,(nw+44)*k/(2*Math.PI)),cx=6+lead.length*(nw+g2)+rad+nw/2,cy=rad*.86+nh/2+36;
+  const r=rows[0],lead=r.slice(0,p.ring),ring=r.slice(p.ring),k=ring.length,g2=Math.min(ga,46),rad=Math.max(k<3?64:k<5?88:96,(nw+44)*k/(2*Math.PI)),cx=6+(lead.length?lead.length*(nw+g2):84)+rad+nw/2,cy=rad*.86+nh/2+36;
   lead.forEach((n,i)=>pos[n.id]=[6+i*(nw+g2)+nw/2,cy]);ring.forEach((n,i)=>{const a=Math.PI+i*2*Math.PI/k;pos[n.id]=[cx+rad*Math.cos(a),cy+rad*.86*Math.sin(a)]});
   rowW=cx+rad+nw/2+46;y=cy+rad*.86+nh/2+44;ys=[cy];
  }else rows.forEach((r,j)=>{const [up,rnd,stub]=rises[j],rise=Math.max(up?16+up*9:0,rnd?26+rnd*9:0),dn=Math.max(0,...r.map(n=>(by[n.id]||[]).length+(drop[n.id]||0))),nl=(p.nptr||[]).length&&j===0?1:0;
@@ -233,7 +233,7 @@ linked(p,W){
   else{const s=Math.sign(dy),sx=x+(dx>=0?1:-1)*Math.min(nw/2-8,Math.abs(dx)/4);out+=arrow(sx,y+s*(nh/2+2),u-(dx>=0?1:-1)*Math.min(nw/2-8,Math.abs(dx)/4),v-s*(nh/2+3),t,{w,dash:f==='random'})}})});
  rows.flat().forEach(n=>{const [x,y]=pos[n.id],ps=by[n.id]||[],t=mark[n.id]||ps[0]?.[2],dm=n.v==='dummy',fs=dm?13:fs0;
   out+='<g'+(mark[n.id]==='dim'?' opacity=".4"':'')+'><rect x="'+(x-nw/2)+'" y="'+(y-nh/2)+'" width="'+nw+'" height="'+nh+'" rx="11" fill="'+(mark[n.id]?tokFill(mark[n.id]):'var(--cell)')+'" stroke="'+(t&&t!=='dim'?K(t):'var(--line)')+'" stroke-width="'+(t&&t!=='dim'?2.8:1.6)+'"'+(dm?' stroke-dasharray="5 4"':'')+'/>'+T(x,y+fs*.36,n.v,{s:fs,w:700})+'</g>';
-  let o=y+nh/2+2;if(p.sub&&p.sub[n.id]!==undefined){out+=T(x,o+13,p.sub[n.id],{s:12.5,c:'var(--muted)',halo:1});o+=16}if(ps.length)lab+=p.ring!==undefined&&y<ys[0]-20?arrow(x,y-nh/2-14,x,y-nh/2-3,ps[0][2],{w:2,hl:7})+T(x,y-nh/2-19,ps.map(q=>q[0]).join(' · '),{s:14,w:700,c:K(ps[0][2]),halo:1}):under(x,o,ps,(drop[n.id]||0)*17)});
+  let o=y+nh/2+2;if(p.sub&&p.sub[n.id]!==undefined){out+=T(x,o+13,p.sub[n.id],{s:12.5,c:'var(--muted)',halo:1});o+=16}if(ps.length)lab+=p.ring===0&&n===rows[0][0]?arrow(x-nw/2-18,y,x-nw/2-3,y,ps[0][2],{w:2,hl:7})+ps.map((q,j)=>T(x-nw/2-22,y+5+(j-(ps.length-1)/2)*17,q[0],{s:14,w:700,a:'end',c:K(q[2]),halo:1})).join(''):p.ring!==undefined&&y<ys[0]-20?arrow(x,y-nh/2-14,x,y-nh/2-3,ps[0][2],{w:2,hl:7})+T(x,y-nh/2-19,ps.map(q=>q[0]).join(' · '),{s:14,w:700,c:K(ps[0][2]),halo:1}):under(x,o,ps,(drop[n.id]||0)*17)});
  if(p.ln){out+=box(6+NB/2,ry,N.left[0]?.[2]);if(N.left.length)lab+=under(6+NB/2,ry+16,N.left)}
  if(nullR){out+=box(rx,ry,N.right[0]?.[2]);if(N.right.length)lab+=under(rx,ry+16,N.right)}
  else if(N.right.length)lab+=T(rowW-4,ry,N.right.map(q=>q[0]).join(', ')+' → None',{s:13,a:'end',c:K(N.right[0][2])});
@@ -353,7 +353,7 @@ pairs(p,W){
 plane(p,W){
  const X=p.v.map(q=>q[0]),Y=p.v.map(q=>q[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),w=clamp(300,W,560),h=300,x=v=>38+(v-x0)*(w-76)/Math.max(1,x1-x0),y=v=>h-34-(v-y0)*(h-74)/Math.max(1,y1-y0);let out='<path d="M14 '+(h-10)+' H'+(w-10)+' M14 '+(h-10)+' V10" stroke="var(--line)" fill="none"/>';
  (p.lines||[]).forEach(([a,b,t,s])=>{const A=p.v[a],B=p.v[b];out+=arrow(x(A[0]),y(A[1]),x(B[0]),y(B[1]),t,{head:false,w:3});if(s)out+=T((x(A[0])+x(B[0]))/2,(y(A[1])+y(B[1]))/2-5,s,{s:13,c:K(t),halo:1,w:700})});
- p.v.forEach((q,i)=>{const t=(p.mark||{})[i];out+='<circle cx="'+x(q[0])+'" cy="'+y(q[1])+'" r="10" fill="'+(t&&t!=='dim'?K(t):'var(--bar)')+'"'+(t==='dim'?' opacity=".35"':'')+'/>'+T(x(q[0]),y(q[1])-16,p.names?p.names[i]:'('+q[0]+', '+q[1]+')',{s:13,halo:1})});
+ p.v.forEach((q,i)=>{const t=(p.mark||{})[i],low=(p.lines||[]).some(([a,b])=>(a===i||b===i)&&p.v[a===i?b:a][1]>q[1]&&Math.abs(p.v[a][0]-p.v[b][0])<.5);out+='<circle cx="'+x(q[0])+'" cy="'+y(q[1])+'" r="10" fill="'+(t&&t!=='dim'?K(t):'var(--bar)')+'"'+(t==='dim'?' opacity=".35"':'')+'/>'+T(x(q[0])+(low?17:0),y(q[1])+(low?5:-16),p.names?p.names[i]:'('+q[0]+', '+q[1]+')',{s:13,halo:1,a:low?'start':'middle'})});
  return svg(w,h,out,p.label);
 },
 bits(p,W){

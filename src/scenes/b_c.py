@@ -401,8 +401,8 @@ def view(s):
     cut = s.new_head is not None and s.new_tail.next is None
     rows = [chain(s._nodes[s.new_head.id])] if cut else [chain(live[0])]
     ptr = []
-    if cut: ptr = [('head', s.new_head, 'good'), ('tail', s.new_tail, 'alt')]
-    elif s.new_tail is not None: ptr = [('head', s.head, 'info'), ('new tail', s.new_tail, 'alt')] + ([('new head', s.new_head, 'good')] if s.new_head is not None else [])
+    if cut: ptr = [('new_head', s.new_head, 'good'), ('new_tail', s.new_tail, 'alt')]
+    elif s.new_tail is not None: ptr = [('head', s.head, 'info'), ('tail', s.tail, 'active'), ('new_tail', s.new_tail, 'alt')] + ([('new_head', s.new_head, 'good')] if s.new_head is not None else [])
     elif s.tail is not None: ptr = [('head', s.head, 'info'), ('tail', s.tail, 'active')]
     return [linked('List', s, rows=rows, ptr=ptr)]
 scene(61, 'fast', view=view, start='while tail.next',
@@ -533,7 +533,7 @@ def view(s):
         row = chain(d)
         paint = {n: 'info' if n.val < x else 'alt' for n in row[1:]}
         if joined and name == 'large': paint = {n: 'dim' for n in row}
-        out.append(linked(label, s, rows=[row], dummy=d, ptr=[('tail', tail, tok)] if not joined else [], mark=paint))
+        out.append(linked(label, s, rows=[row], dummy=d, ptr=[(name + '_tail', tail, tok)] if not joined else [], mark=paint))
     return out
 scene(86, 'fast', view=view, start='while current',
       plan=['Detach the next node', 'Attach it to the small or large chain', 'Join small chain to large chain'],
@@ -593,8 +593,7 @@ def view(s):
         done = lambda row, rest: row if rest is None else row[:row.index(rest)]
         mark = {n: 'done' for n in done(a, s.l1) + done(b, s.l2)} if reading else {}
     if built and s._phase == 'step': mark = {built[0]: 'good'}
-    adding = s._phase == 'step' and s._prev is not None and s.head is not None and s._prev.head != s.head
-    first, second = (s._prev.first, s._prev.second) if adding else (s.first, s.second)
+    first, second = s.first, s.second
     return [digits445(s, built, ptr, mark, (s.l1, s.l2) if s._phase == 'step' else None),
             stack('first · digits of l1', first or [], side=True),
             stack('second · digits of l2', second or [], side=True)]
@@ -606,9 +605,9 @@ def add_say(s):
     a, b = s._prev.first or [], s._prev.second or []
     if not a and not b: return f'Both numbers are used up, but a carry of {carry_in(s)} is left. It needs its own digit at the front.'
     end = f'Write {s.digit} at the front and carry {s.carry}.' if s.carry else f'Write {s.digit} at the front; nothing carries.'
-    if not b: return f'l2 has no digits left, so it counts as 0. {end}'
-    if not (s._prev.carry is not None): return f'The tops of the stacks are the units digits. {end}'
-    return f'The next column is now on top. {end}'
+    if not b: return f'{a[-1]} comes off the first stack. l2 has no digits left, so it counts as 0. {end}'
+    if not (s._prev.carry is not None): return f'{a[-1]} and {b[-1]} come off the tops of the stacks: the units digits. {end}'
+    return f'The next column comes off the stacks: {a[-1]} and {b[-1]}. {end}'
 scene(445, 'fast', view=view, start='while l1',
       plan=['Push each list onto its own stack', 'Pop one digit from each and add the carry', 'Put the new digit in front of the result'],
       intro='Addition must start at the last digit, and these arrows only go forwards. A stack hands values back in reverse order, so push all the digits first.',
@@ -638,7 +637,7 @@ def view(s):
         at = i - 1 if s._sub == 'parent' else i
         mark = {j: 'done' for j in range(at)}
         mark[at] = 'good' if s._sub == 'keep' else 'bad'
-    return [array('Pieces between the slashes ("" is an empty piece)', shown, ptr=[('now', at, 'good' if s._sub == 'keep' else 'bad')], mark=mark, index=False)]
+    return [array('Pieces between the slashes ("" is an empty piece)', shown, ptr=[('index − 1' if s._sub == 'parent' else 'index', at, 'good' if s._sub == 'keep' else 'bad')], mark=mark)]
 def drop_say(s):
     p = s.parts[s.index]
     if p == '': return 'An empty piece comes from the leading slash or a doubled slash. It names nothing, so delete it.'
@@ -689,7 +688,8 @@ def view(s):
     elif s._sub == 'open': mark = {i: 'bad' for i in [max(j for j, c in enumerate(chars) if c == '(')]}
     elif s._sub == 'read': mark = {s.index: 'active'}
     elif s._sub == 'valid': mark = {i: 'good' for i, c in enumerate(chars) if c in '()'}
-    return [array('Text that is left', chars, mark=mark)]
+    at = s.index if cur and s._sub in ('bad', 'read') else next(iter(mark), None) if s._sub == 'open' else None
+    return [array('Text that is left', chars, ptr=[('index', at, mark[at])] if at is not None else [], mark=mark)]
 scene(1249, 'brute', view=view, start='while True',
       plan=['Scan, counting open brackets', 'A ")" with no partner? Delete it and rescan', 'A "(" never closed? Delete the last one', 'Nothing wrong: done'],
       intro='Delete one faulty bracket at a time, then check the whole text again. Keep going until a scan finds nothing wrong.',
@@ -746,7 +746,8 @@ def view(s):
         i = s.index; l, r = a[i], a[i + 1]
         mark = {i: 'bad' if l <= -r else 'good', i + 1: 'bad' if -r <= l else 'good'} if l > 0 and r < 0 else {i: 'active', i + 1: 'active'}
     if s._phase == 'end': mark = {i: 'good' for i in range(len(a))}
-    return [array('Asteroids still flying (+ goes right, − goes left)', a, mark=mark, index=False)]
+    ptr = [('left', s.index, mark[s.index]), ('right', s.index + 1, mark[s.index + 1])] if s._phase == 'step' and s.index is not None else []
+    return [array('Asteroids still flying (+ goes right, − goes left)', a, ptr=ptr, mark=mark, index=False)]
 def pair735(s): return s.survivors[s.index], s.survivors[s.index + 1]
 def clash(s):
     l, r = pair735(s)
@@ -764,6 +765,7 @@ scene(735, 'brute', view=view, start='while True',
                   say=lambda s: f'The left-mover is bigger, so {fmt(pair735(s)[0])} explodes. ' + (f'{fmt(pair735(s)[1])} now faces whatever is to its left.' if s.index else f'Nothing is left to the left of {fmt(pair735(s)[1])}.')),
              step('del survivors[index:index+2]', before=True, plan=1, tone='bad', title=lambda s: f'{fmt(pair735(s)[0])} and {fmt(pair735(s)[1])} destroy each other', calc=clash,
                   say='Equal sizes leave nothing behind.')],
+      facts=lambda s: [('collision', s.left > 0 and s.right < 0, 'info')] if s._phase == 'step' and s.left is not None else [],
       outro=lambda s: f'No right-mover is left in front of a left-mover: {fmt(s._result)} survive. Restarting from the left after every crash rereads pairs already known to be safe.')
 
 def view(s):

@@ -113,6 +113,7 @@ def single_pointer(init, name):
 def live_variables(s):
     """The code's own variables and what they hold now; containers show their size."""
     single, sized = [], []
+    dummies = [v.id for name, v in s._vars.items() if 'dummy' in name and isinstance(v, Node)]
     for name, v in s._vars.items():
         if name.startswith('_') or name in s._stale or name in ('dr', 'dc') or name == 'answer' and not isinstance(v, (bool, int, float)): continue
         if name == 'operation' and isinstance(v, (list, tuple)): continue  # already drawn as the current call
@@ -125,7 +126,8 @@ def live_variables(s):
         elif isinstance(v, tuple) and 0 < len(v) < 5 and all(isinstance(x, (bool, int, float, str)) for x in v):
             single.append([name, '(' + ', '.join(map(fmt, v)) + ')', 'info'])
         elif isinstance(v, (Node, Obj)):
-            if v.val is not None: single.append([name, f'node {fmt(v.val)}', 'info'] + given)
+            if isinstance(v, Node) and v.id in dummies: single.append([name, 'dummy', 'info'] + given)
+            elif v.val is not None: single.append([name, f'node {fmt(v.val)}', 'info'] + given)
         elif isinstance(v, (list, dict, set, tuple)):
             size = size_of(v)
             sized.append([name, size, 'alt'])

@@ -468,6 +468,7 @@ scene(977, 'brute', view=view, start='squares = ',
                   calc=lambda s: f'{fmt(s.nums[s._sub])} × {fmt(s.nums[s._sub])} = {s.nums[s._sub] ** 2}', say=sq977),
              step('squares.sort', plan=1, tone='good', title='Sort the squares', calc=lambda s: fmt(s.squares),
                   say='A general sort puts them in order. It learns nothing from the input already being sorted.')],
+      facts=lambda s: [('squares', f'{s._sub + 1} entr' + ('ies' if s._sub else 'y'), 'alt')] if s._sub is not None else [],
       outro=lambda s: f'Sorted squares: {fmt(s._result)}. The sort was the expensive part, and the order of the input makes it unnecessary.')
 def two977(s):
     n = len(s.nums); end = s._phase == 'end'
@@ -1292,7 +1293,7 @@ def view(s):
     if s._phase == 'end': n = len(s.s)
     mark = {cell6(s, i): 'active'} if i is not None and s._phase != 'end' else {}
     return [array('s', list(s.s), ptr=[('now', i if s._phase != 'end' else None, 'active')], mark={j: 'done' for j in range(n)}),
-            grid('Zigzag, row by row', zig6(s, n), mark=mark, axis=False)]
+            grid('Zigzag, row by row', zig6(s, n), mark=mark, rows_head=range(s.numRows))]
 def put6(s):
     r, c = cell6(s, s.index); ch, i = s.char, s.index
     if i == 0: return f'The first letter starts row 0. From here the writing goes downward.'
@@ -1304,7 +1305,7 @@ def put6(s):
 scene(6, 'brute', view=view, start='for index',
       plan=['Walk down, then up, one letter at a time', 'Append each letter to its row', 'Join the rows in order'],
       intro=lambda s: f'Write the text in a zigzag over {s.numRows} rows, then read row by row. The direct way simulates the writing.',
-      steps=[step('row+=direction', plan=1, tone='move', title=lambda s: f'"{s.char}" goes to row {cell6(s, s.index)[0]}', say=put6)],
+      steps=[step('rows[row].append(char)', plan=1, tone='move', title=lambda s: f'"{s.char}" goes to row {cell6(s, s.index)[0]}', say=put6)],
       outro=lambda s: f'Reading the rows gives "{s._result}". It works, but every letter was first copied into a row list and then joined.')
 def pick6(s):
     """Positions already read, in order."""
@@ -1320,8 +1321,8 @@ def two6(s):
     now = order[-1] if order and s._phase != 'end' else None
     mark = {i: 'done' for i in order}
     if now is not None: mark[now] = 'active'
-    return [array('s', list(s.s), ptr=[('read', now, 'active')], mark=mark),
-            grid('Where each letter sits in the zigzag', zig6(s, len(s.s)), mark={cell6(s, i): 'active' if i == now else 'done' for i in order}, axis=False)]
+    return [array('s', list(s.s), ptr=[('index' if now == s.index else 'diagonal', now, 'active')], mark=mark),
+            grid('Where each letter sits in the zigzag', zig6(s, len(s.s)), mark={cell6(s, i): 'active' if i == now else 'done' for i in order}, rows_head=range(s.numRows))]
 def top6(s):
     i, row, c = s.index, s.row, s.cycle
     if row == 0: return f'Row 0 is touched once per cycle, so its positions are {c} apart. Start at position 0.' if i == 0 else f'Jump one whole cycle of {c}: position {i} is the next letter on top.'
@@ -1337,5 +1338,5 @@ scene(6, 'fast', view=two6, start='for row',
       intro=lambda s: f'The zigzag repeats every {2 * s.numRows - 2} letters. So the positions in each row can be calculated, and the answer read off directly.',
       steps=[step('answer.append(s[index])', plan=1, tone='good', title=lambda s: f'Row {s.row}: take position {s.index}', say=top6),
              step('answer.append(s[diagonal])', plan=2, tone='info', title=lambda s: f'Row {s.row}: take position {s.diagonal}', say=diag6)],
-      facts=lambda s: [('answer', ''.join(s.answer), 'good')] if s.answer else [],
+      facts=lambda s: ([('answer', ''.join(s.answer), 'good')] if s.answer else []) + ([('diagonal', 'hidden')] if s._phase == 'step' and pick6(s)[len(s.answer) - 1] == s.index else []),
       outro=lambda s: f'"{s._result}" was read straight from the text. No row lists, only the answer itself.')
