@@ -6551,3 +6551,4 @@ def mostBooked(n,meetings):
 
 # Later roadmap sheets register their lessons into this central catalog.
 import lessons_trees
+import lessons_advanced

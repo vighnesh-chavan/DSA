@@ -119,8 +119,16 @@ function graphLesson(data,state){
  for(let n of labels){let [x,y]=pos[n],color=state.color?.[n],done=(state.completed||state.order||state.seen||[]).includes?.(n);let fill=color===0?'var(--counted)':color===1?'var(--water)':'var(--raised)';out+='<circle cx="'+x+'" cy="'+y+'" r="23" fill="'+fill+'" stroke="'+(current.includes(n)?'var(--accent)':done?'var(--green)':'var(--border)')+'" stroke-width="3"/><text x="'+x+'" y="'+(y+5)+'" font-size="12" text-anchor="middle">'+esc(n)+'</text>';let label=state.distance?.[n]??state.indegree?.[n]??(id===1514?state.best?.[n]:undefined);if(label!==undefined)out+='<text x="'+x+'" y="'+(y+37)+'" text-anchor="middle" font-size="11">'+esc(label)+'</text>'}
  return '<div class="muted">'+(directed?'Directed graph':'Undirected graph')+'</div><div class="scroller"><svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+out+'</svg></div>';
 }
+function trieView(root){
+ const nodes=[],links=[];let next=0,maxDepth=0;
+ function walk(obj,depth,char,parent){let id=next++;const node={id,depth,char,end:!!obj["#"],x:0};nodes.push(node);maxDepth=Math.max(maxDepth,depth);if(parent!==null)links.push([parent,id]);const children=Object.keys(obj).filter(k=>k!=="#");if(!children.length)node.x=next*45;else{let ids=children.map(k=>walk(obj[k],depth+1,k,id));node.x=ids.reduce((sum,id)=>sum+nodes[id].x,0)/ids.length}return id;}
+ walk(root,0,"root",null);let w=Math.max(320,...nodes.map(n=>n.x+35)),h=(maxDepth+1)*65+20,out="";
+ for(let [a,b] of links){let p=nodes[a],q=nodes[b];out+='<path d="M'+p.x+' '+(30+p.depth*65)+' L'+q.x+' '+(30+q.depth*65)+'" stroke="var(--border)" stroke-width="2"/>'}
+ for(let n of nodes)out+='<circle cx="'+n.x+'" cy="'+(30+n.depth*65)+'" r="19" fill="var(--raised)" stroke="'+(n.end?'var(--green)':'var(--border)')+'" stroke-width="2"/><text x="'+n.x+'" y="'+(35+n.depth*65)+'" text-anchor="middle" font-size="12">'+esc(n.char)+'</text>';
+ return '<div class="muted">Trie · green outline marks complete words</div><div class="scroller"><svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+out+'</svg></div>';
+}
 function lesson(data){
- let mode="brute",pos=0,trace;let inspected=5;const windowed=/Sliding Window/.test(data.meta.type)||[3,424,209,76].includes(data.meta.id);
+ let mode="brute",pos=0,trace;let inspected=5;const windowed=/Sliding Window/.test(data.meta.type)||[3,424,209,76,239].includes(data.meta.id);
  function render(){
  trace=data[mode].events;let step=trace[pos],prev=trace[pos-1]?.state||{},state=step.state;
  $("brute").setAttribute("aria-pressed",mode==="brute");$("fast").setAttribute("aria-pressed",mode==="fast");
@@ -151,6 +159,8 @@ function lesson(data){
  if(data.meta.id===909){let b=data.args.board,n=b.length;visual+='<div class="matrix" style="grid-template-columns:repeat('+n+',minmax(35px,1fr))">'+b.flatMap((row,r)=>row.map((v,c)=>{let d=n-1-r,number=d*n+(d%2===0?c+1:n-c);return '<span class="value '+([state.square,state.landing,state.target].includes(number)?'selected':'')+'">'+number+(v===-1?'':' → '+v)+'</span>'})).join('')+'</div>';}
  if(Array.isArray(state.raster))visual+=cells(state.raster,state,"matrix",false);
  if(Array.isArray(state.reach)&&state.reach.some(Array.isArray))visual+=cells(state.reach,state,"matrix",false);
+ if(Array.isArray(state.dp))visual+=cells(state.dp,{...state,row:state.row??state.left,col:state.col??state.right},"matrix",false);
+ if(data.meta.id===208&&state.root)visual+=trieView(state.root);
  if(step.call_path)visual+=recursionView(step.call_path);
  if(Array.isArray(state.heap))visual+=heapView(state.heap,data.meta.id===973?"Max-heap of squared distances":[1046,2208].includes(data.meta.id)?"Max-heap":"Min-heap",[973,1046,2208].includes(data.meta.id));
  if(Array.isArray(state.lower))visual+=heapView(state.lower,"Lower half · max-heap",true);
