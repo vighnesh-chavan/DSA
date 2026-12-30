@@ -12,6 +12,7 @@ Order is fixed: diagram, then current values, then the explanation, then the Pre
 
 ## General
 
+- Value cards under the diagram show the code's variables and the values they hold now (sizes for lists, maps and heaps), so the learner sees whether space stays constant or grows with n. Never show a complexity label such as O(1) or a work counter such as "pairs tried" in the interactive; complexity is stated only below, with the code.
 - When testing or reviewing lessons, follow `docs/interactive-testing-guide.md`.
 - Follow the exact order in src/roadmap.json: A. Basics groups A–E; B. Intermediate A–E; C. Trees & Graphs A–E; D. Advanced A–E. Keep original question serials and priorities.
 - Only mark a lesson ready when both approaches, real algorithm trace, examples, edge cases, test cases, correctness rationale, complexity with variable definitions, and an interview check are present.

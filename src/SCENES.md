@@ -33,7 +33,7 @@ Check it before writing anything. It must exercise the algorithm: failed attempt
 - `where=` drops uninteresting moments, and `expand=lambda s: range(n)` turns one built-in operation (a sort, a slice comparison) into several honest frames. `condense=(head, tail)` shortens long runs. Pass a third argument, `condense=(head, tail, describe)`, to summarize the work in the omitted frames. `describe` receives the omitted frame dictionaries.
 - `plan`: 2-5 plain-English steps of the method; each frame highlights one.
 - `view` must return **the same panels in every frame** (same function, label, side), empty when unused. Use at most three. `side=True` puts small helpers (map, stack) beside the diagram.
-- `facts`: at most 5 short values that are not already obvious from the picture. The answer is added to the last frame for you.
+- `facts`: at most 5 live variables and their current values (see "Value cards" below). The answer is added to the last frame for you.
 
 ## Never skip work silently
 
@@ -73,3 +73,7 @@ Plain, short, second-person-free sentences. Title up to 60 characters, `say` up 
     node src/shots.js /tmp/x.png 1366x768 1:fast:mid 1:brute:3 11:fast:end   # then open the image
 
 The checks cannot tell whether a sentence is **true**. Compare each storyboard with the numbers in it, and look at real screenshots (opening, two middle frames and the end) for every lesson.
+
+## Value cards (`facts`)
+
+Value cards show the code's variables and the values they hold now (sizes for lists, maps and heaps), so the learner sees whether space stays constant or grows with n. Never show a complexity label such as O(1) or a work counter such as "pairs tried" in the interactive; complexity is stated only below, with the code. Show at most 5 per step.

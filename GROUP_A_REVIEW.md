@@ -2,7 +2,7 @@
 
 This review covers the 25 reported lessons in Group A of A. Basics, B. Intermediate, and C. Trees & Graphs. The rest of the roadmap is outside this review.
 
-The Previous and Next controls step through the work. The values strip should show the working variables and auxiliary storage that the implementation uses. A counter such as “pairs tried” measures work, so it belongs in the narration when it helps explain the trace. Returned results are excluded from the auxiliary-space bound. For design problems, the bound includes the storage used by the data structure.
+The Previous and Next controls step through the work. The values strip should show the working variables and auxiliary storage that the implementation uses, with their current values and never a complexity label such as O(1). A counter such as “pairs tried” measures work, so it belongs in the narration when it helps explain the trace. Returned results are excluded from the auxiliary-space bound. For design problems, the bound includes the storage used by the data structure.
 
 The reported solutions had generic code breakdowns that inferred a variable's purpose from its name. That produced incorrect explanations such as treating Sort Colors' `mid` as a binary-search midpoint. Each reported approach has an authored breakdown that includes the entire implementation and explains its actual decisions. Complexity notes distinguish bounds that rely on expected hash-table performance from deterministic bounds.
 
@@ -10,7 +10,7 @@ The reported solutions had generic code breakdowns that inferred a variable's pu
 
 | Lesson | Reported issue and what to check |
 | --- | --- |
-| 1. Two Sum | The final comparison and completion had identical diagrams. Show the matched indices explicitly at completion. Replace “pairs tried” in the values strip with working state and auxiliary space. |
+| 1. Two Sum | The final comparison and completion had identical diagrams. Show the matched indices explicitly at completion. Replace “pairs tried” in the values strip with the live variables and their current values. |
 | 242. Valid Anagram | The sorting breakdown said it prepares for “the next search.” Sorting makes the character multisets directly comparable. The optimized count table has at most 26 entries. |
 | 49. Group Anagrams | The displayed groups can appear in a different order from the example. The specification accepts any group order and any order within a group. |
 | 15. 3Sum | The duplicate skip was missing, match recording was combined with pointer moves, narration repeated, and the index roles were missing. Appended a third `−1` to the existing example so it exercises a duplicate partner after a match. The two expected triplets stay the same. The save, pointer moves, and skip each have their own state. |
