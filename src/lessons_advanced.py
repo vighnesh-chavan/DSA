@@ -1597,3 +1597,534 @@ def maximalRectangle(matrix):
             stack.append((start,height))
     return best
 ''',[({"matrix":[["0"]]},0),({"matrix":[["1","1"]]},2)],["Why use a histogram for each row?","Every rectangle has a bottom row, and vertical runs encode exactly how far it can extend upward."])
+
+add(648,"Replace each sentence word with the shortest dictionary root that is its prefix.",{"dictionary":["cat","bat","rat"],"sentence":"the cattle was rattled by the battery"},"the cat was rat by the bat",["Unmatched words stay unchanged.","Shortest matching root wins."],"Scan every root for each word.","Build a trie and stop at the first terminal prefix.","O(W·D·L) time, O(output) space; W words, D roots, L max length.","O(total root + sentence characters) time and O(total root characters) trie.",
+'''
+def replaceWords(dictionary,sentence):
+    answer=[]
+    for word in sentence.split():
+        matches=[root for root in dictionary if word.startswith(root)]
+        answer.append(min(matches,key=len) if matches else word)
+    return " ".join(answer)
+''','''
+def replaceWords(dictionary,sentence):
+    root={}
+    for word in dictionary:
+        node=root
+        for char in word:
+            node=node.setdefault(char,{})
+        node["#"]=True
+    answer=[]
+    for word in sentence.split():
+        node=root
+        prefix=""
+        for char in word:
+            if char not in node:break
+            prefix+=char
+            node=node[char]
+            if "#" in node:break
+        answer.append(prefix if "#" in node else word)
+    return " ".join(answer)
+''',[({"dictionary":["a","aa"],"sentence":"aaa b"},"a b")],["Why stop at the first terminal?","Trie traversal visits prefixes in increasing length order."])
+
+add(731,"Accept a half-open booking if it never creates a triple overlap.",{"operations":[[10,20],[50,60],[10,40],[5,15],[5,10],[25,55]]},[True,True,True,False,True,True],["Rejected bookings must not change the calendar.","Touching endpoints do not overlap."],"For every proposed booking, test every pair of previous bookings for a nonempty triple intersection.","Maintain accepted intervals and their pairwise overlaps; reject a booking intersecting any double-booked interval.","O(n³) total, O(n) storage.","O(n²) total scanning, O(n²) loose storage bound; accepted double-booked intervals cannot overlap internally.",
+'''
+def simulate(operations):
+    booked=[]
+    results=[]
+    for start,end in operations:
+        allowed=True
+        for i,(a,b) in enumerate(booked):
+            for c,d in booked[i+1:]:
+                if max(start,a,c)<min(end,b,d):allowed=False
+        if allowed:booked.append((start,end))
+        results.append(allowed)
+    return results
+''','''
+def simulate(operations):
+    booked=[]
+    doubles=[]
+    results=[]
+    for start,end in operations:
+        if any(max(start,a)<min(end,b) for a,b in doubles):
+            results.append(False)
+            continue
+        for a,b in booked:
+            left,right=max(start,a),min(end,b)
+            if left<right:doubles.append((left,right))
+        booked.append((start,end))
+        results.append(True)
+    return results
+''',[({"operations":[[1,3],[1,3],[1,3]]},[True,True,False])],["Why track double overlaps?","A third booking intersecting any double interval would create a triple overlap."])
+
+add(343,"Split integer n into at least two positive integers to maximize product.",{"n":10},36,["Must make at least one split.","For n=2 the answer is one."],"Recursively try every first part and either keep or further split the remainder.","DP stores best product achievable for every smaller integer; compare splitting the second part versus keeping it.","O(2^n) loose time, O(n) stack.","O(n²) time, O(n) space.",
+'''
+def integerBreak(n):
+    def visit(value):
+        best=0
+        for first in range(1,value):
+            best=max(best,first*max(value-first,visit(value-first)))
+        return best
+    return visit(n)
+''','''
+def integerBreak(n):
+    dp=[0]*(n+1)
+    for value in range(2,n+1):
+        for first in range(1,value):
+            dp[value]=max(dp[value],first*max(value-first,dp[value-first]))
+    return dp[n]
+''',[({"n":2},1),({"n":3},2)],["Why compare unsplit remainder and DP remainder?","The first split is required, but further splits may reduce the product."])
+
+add(368,"Return a largest subset of distinct positive integers with each pair divisible in one direction.",{"nums":[1,2,4,8]},[1,2,4,8],["Any maximum subset is valid.","Positive distinct values."],"Enumerate sorted subsets and check consecutive divisibility.","Sorted DP builds longest divisible chain ending at each number and tracks predecessor.","O(n·2^n) time, O(n) working space.","O(n²) time, O(n) space.",
+'''
+def largestDivisibleSubset(nums):
+    from itertools import combinations
+    best=[]
+    for length in range(1,len(nums)+1):
+        for candidate in combinations(sorted(nums),length):
+            if all(b%a==0 for a,b in zip(candidate,candidate[1:])):
+                best=list(candidate)
+                break
+    return best
+''','''
+def largestDivisibleSubset(nums):
+    nums=sorted(nums)
+    dp=[1]*len(nums)
+    parent=[-1]*len(nums)
+    for right in range(len(nums)):
+        for left in range(right):
+            if nums[right]%nums[left]==0 and dp[left]+1>dp[right]:
+                dp[right]=dp[left]+1
+                parent[right]=left
+    index=max(range(len(nums)),key=lambda i:dp[i])
+    answer=[]
+    while index!=-1:
+        answer.append(nums[index])
+        index=parent[index]
+    return answer[::-1]
+''',[({"nums":[7]},[7]),({"nums":[3,9,27]},[3,9,27])],["Why only check chain neighbors?","Divisibility is transitive, so every pair in a divisible sorted chain satisfies the requirement."])
+
+add(738,"Find the greatest integer at most n whose digits never decrease.",{"n":332},299,["Zero is valid.","Repeated digits are allowed."],"Count down and test digit order.","Scan digits right to left; decrease a violating left digit and mark its suffix to become all nines.","O(n·d) worst-case time, O(d) space, d decimal digits.","O(d) time and space.",
+'''
+def monotoneIncreasingDigits(n):
+    for candidate in range(n,-1,-1):
+        digits=str(candidate)
+        if all(a<=b for a,b in zip(digits,digits[1:])):return candidate
+''','''
+def monotoneIncreasingDigits(n):
+    digits=list(str(n))
+    boundary=len(digits)
+    for index in range(len(digits)-1,0,-1):
+        if digits[index-1]>digits[index]:
+            digits[index-1]=str(int(digits[index-1])-1)
+            boundary=index
+    for index in range(boundary,len(digits)):
+        digits[index]="9"
+    return int("".join(digits))
+''',[({"n":10},9),({"n":1234},1234)],["Why fill the suffix with nines?","After reducing the earlier violating position, the largest allowed nondecreasing suffix is all nines."])
+
+add(870,"Reorder nums1 to maximize positions where its value strictly exceeds nums2.",{"nums1":[2,7,11,15],"nums2":[1,10,4,11]},[2,11,7,15],["Ties do not win.","Any optimum permutation is valid."],"Try all permutations and count wins.","Process targets from largest to smallest; win with largest remaining value if possible, otherwise sacrifice smallest.","O(n·n!) time, O(n) recursion.","O(n log n) time, O(n) space.",
+'''
+def advantageCount(nums1,nums2):
+    from itertools import permutations
+    best=-1
+    answer=[]
+    for candidate in permutations(nums1):
+        wins=sum(a>b for a,b in zip(candidate,nums2))
+        if wins>best:
+            best=wins
+            answer=list(candidate)
+    return answer
+''','''
+def advantageCount(nums1,nums2):
+    values=sorted(nums1)
+    order=sorted(range(len(nums2)),key=lambda i:nums2[i],reverse=True)
+    left,right=0,len(values)-1
+    answer=[0]*len(values)
+    for index in order:
+        if values[right]>nums2[index]:
+            answer[index]=values[right]
+            right-=1
+        else:
+            answer[index]=values[left]
+            left+=1
+    return answer
+''',[({"nums1":[2],"nums2":[3]},[2])],["Why sacrifice the minimum when even the maximum cannot win?","No remaining value can beat this target; preserving stronger values maximizes later opportunities."])
+
+add(677,"Support key insertion or replacement and sums over keys sharing a prefix.",{"operations":[["insert","apple",3],["sum","ap"],["insert","app",2],["sum","ap"],["insert","apple",1],["sum","ap"]]},[None,3,None,5,None,3],["Overwriting replaces old value.","Prefix can be an entire key."],"Keep key-value map and scan all keys during queries.","Trie stores aggregate value at each prefix; propagate only the difference on overwrite.","Insert O(1) expected ignoring hashing, sum O(KL), O(total key length).","O(L) per operation, O(total key characters), L operation word length.",
+'''
+def simulate(operations):
+    values={}
+    results=[]
+    for action,key,*rest in operations:
+        if action=="insert":
+            values[key]=rest[0]
+            results.append(None)
+        else:results.append(sum(value for word,value in values.items() if word.startswith(key)))
+    return results
+''','''
+def simulate(operations):
+    values={}
+    root={"total":0}
+    results=[]
+    for action,key,*rest in operations:
+        node=root
+        if action=="insert":
+            delta=rest[0]-values.get(key,0)
+            values[key]=rest[0]
+            node["total"]+=delta
+            for char in key:
+                node=node.setdefault(char,{"total":0})
+                node["total"]+=delta
+            results.append(None)
+        else:
+            for char in key:
+                if char not in node:
+                    node={"total":0}
+                    break
+                node=node[char]
+            results.append(node["total"])
+    return results
+''',[({"operations":[["sum","a"],["insert","a",2],["insert","a",0],["sum","a"]]},[0,None,None,0])],["Why propagate the difference instead of full new value?","The previous value is already included in all prefix totals."])
+
+add(962,"Find maximum j−i with i≤j and nums[i]≤nums[j].",{"nums":[6,0,8,2,1,5]},4,["Equal values qualify.","Width may be zero."],"Try every left and right endpoint.","Store left candidates with strictly decreasing values, then scan right endpoints backward and resolve every eligible candidate.","O(n²) time, O(1) space.","O(n) time and space.",
+'''
+def maxWidthRamp(nums):
+    best=0
+    for left in range(len(nums)):
+        for right in range(left+1,len(nums)):
+            if nums[left]<=nums[right]:best=max(best,right-left)
+    return best
+''','''
+def maxWidthRamp(nums):
+    stack=[]
+    for index,value in enumerate(nums):
+        if not stack or value<nums[stack[-1]]:stack.append(index)
+    best=0
+    for right in range(len(nums)-1,-1,-1):
+        while stack and nums[stack[-1]]<=nums[right]:
+            left=stack.pop()
+            best=max(best,right-left)
+    return best
+''',[({"nums":[3,2,1]},0),({"nums":[1,1]},1)],["Why keep only new minima as left candidates?","An earlier smaller or equal value always yields a wider qualified ramp."])
+
+add(1019,"For each list node return the first later node value strictly larger, or zero.",{"head":[2,7,4,3,5]},[7,0,5,5,0],["Equal nodes do not qualify.","No greater successor yields zero."],"Walk ahead from each node until a greater one is found.","Traverse once, storing unresolved indices in decreasing-value stack; resolve them when a greater node arrives.","O(n²) time, O(n) output.","O(n) time, O(n) stack and output.",
+'''
+def nextLargerNodes(head):
+    answer=[]
+    current=head
+    while current:
+        future=current.next
+        while future and future.val<=current.val:
+            future=future.next
+        answer.append(future.val if future else 0)
+        current=current.next
+    return answer
+''','''
+def nextLargerNodes(head):
+    stack=[]
+    answer=[]
+    current=head
+    while current:
+        index=len(answer)
+        answer.append(0)
+        while stack and stack[-1][1]<current.val:
+            previous,_=stack.pop()
+            answer[previous]=current.val
+        stack.append((index,current.val))
+        current=current.next
+    return answer
+''',[({"head":[1,1]},[0,0])],["Why resolve when a greater node first appears?","The unresolved node has seen no greater value between its own position and the current one."])
+
+add(2104,"Sum maximum minus minimum over every contiguous subarray.",{"nums":[1,3,3]},4,["Single-element ranges are zero.","Equal values need a consistent tie rule."],"Extend each subarray while maintaining its minimum and maximum.","Use monotonic stacks to count subarrays where each element owns the minimum or maximum; subtract contributions.","O(n²) time, O(1) space.","O(n) time and O(n) stack.",
+'''
+def subArrayRanges(nums):
+    total=0
+    for left in range(len(nums)):
+        low=high=nums[left]
+        for right in range(left,len(nums)):
+            low=min(low,nums[right])
+            high=max(high,nums[right])
+            total+=high-low
+    return total
+''','''
+def subArrayRanges(nums):
+    def contribution(sign):
+        stack=[]
+        total=0
+        for right in range(len(nums)+1):
+            while stack and (right==len(nums) or sign*nums[stack[-1]]>sign*nums[right]):
+                index=stack.pop()
+                left=stack[-1] if stack else -1
+                total+=nums[index]*(index-left)*(right-index)
+            stack.append(right)
+        return total
+    return contribution(-1)-contribution(1)
+''',[({"nums":[1,2,3]},4),({"nums":[-1,-1]},0)],["Why use strict popping?","Equal elements are assigned using asymmetric boundaries so each subarray contributes once."])
+
+add(630,"Maximize number of courses taken by their deadlines with no overlapping study time.",{"courses":[[100,200],[200,1300],[1000,1250],[2000,3200]]},3,["Each course has duration and deadline.","Course order is free."],"Enumerate subsets, schedule each by deadline and check feasibility.","Sort by deadline and maintain selected durations in a max heap; replace the longest course if total exceeds deadline.","O(n·2^n) after sorting, O(n) space.","O(n log n) time, O(n) heap.",
+'''
+def scheduleCourse(courses):
+    from itertools import combinations
+    courses=sorted(courses,key=lambda c:c[1])
+    best=0
+    for size in range(1,len(courses)+1):
+        for candidate in combinations(courses,size):
+            time=0
+            valid=True
+            for duration,deadline in candidate:
+                time+=duration
+                if time>deadline:valid=False
+            if valid:best=size;break
+    return best
+''','''
+def scheduleCourse(courses):
+    import heapq
+    heap=[]
+    time=0
+    for duration,deadline in sorted(courses,key=lambda c:c[1]):
+        heapq.heappush(heap,-duration)
+        time+=duration
+        if time>deadline:
+            time+=heapq.heappop(heap)
+    return len(heap)
+''',[({"courses":[[3,2],[4,3]]},0)],["Why remove the longest selected duration?","It restores feasibility while freeing the most possible time for later courses."])
+
+add(140,"Return all sentences formed by splitting s into dictionary words.",{"s":"catsanddog","wordDict":["cat","cats","and","sand","dog"]},["cat sand dog","cats and dog"],["Words may be reused.","Return an empty list when no split exists."],"Explore all matching word boundaries recursively.","Memoize sentences for each suffix index, sharing repeated suffix solutions.","Exponential time and output, O(n) stack excluding results.","O(n² + total intermediate sentence characters) time and space, output may be exponential.",
+'''
+def wordBreak(s,wordDict):
+    words=set(wordDict)
+    answer=[]
+    def visit(start,path):
+        if start==len(s):
+            answer.append(" ".join(path))
+            return
+        for end in range(start+1,len(s)+1):
+            if s[start:end] in words:
+                visit(end,path+[s[start:end]])
+    visit(0,[])
+    return answer
+''','''
+def wordBreak(s,wordDict):
+    words=set(wordDict)
+    memo={len(s):[""]}
+    def visit(start):
+        if start in memo:return memo[start]
+        sentences=[]
+        for end in range(start+1,len(s)+1):
+            word=s[start:end]
+            if word in words:
+                for suffix in visit(end):
+                    sentences.append(word+(" "+suffix if suffix else ""))
+        memo[start]=sentences
+        return sentences
+    return visit(0)
+''',[({"s":"a","wordDict":["b"]},[])],["Why cache lists rather than booleans?","We need all suffix sentences, not merely whether any exists."])
+
+add(174,"Find the minimum initial health needed to reach the bottom-right alive, moving right or down.",{"dungeon":[[-2,-3,3],[-5,-10,1],[10,30,-5]]},7,["Health must stay at least one at every cell.","Positive rooms restore health."],"Try every path, tracking its minimum running balance.","Reverse DP computes required entering health as max(1, smaller next requirement minus current room).","O(2^(R+C)) time, O(R+C) stack.","O(RC) time and space.",
+'''
+def calculateMinimumHP(dungeon):
+    rows,cols=len(dungeon),len(dungeon[0])
+    def visit(row,col,balance,lowest):
+        balance+=dungeon[row][col]
+        lowest=min(lowest,balance)
+        if row==rows-1 and col==cols-1:return 1-lowest
+        best=float("inf")
+        if row+1<rows:best=min(best,visit(row+1,col,balance,lowest))
+        if col+1<cols:best=min(best,visit(row,col+1,balance,lowest))
+        return best
+    return visit(0,0,0,0)
+''','''
+def calculateMinimumHP(dungeon):
+    rows,cols=len(dungeon),len(dungeon[0])
+    dp=[[float("inf")]*(cols+1) for _ in range(rows+1)]
+    dp[rows][cols-1]=dp[rows-1][cols]=1
+    for row in range(rows-1,-1,-1):
+        for col in range(cols-1,-1,-1):
+            dp[row][col]=max(1,min(dp[row+1][col],dp[row][col+1])-dungeon[row][col])
+    return dp[0][0]
+''',[({"dungeon":[[5]]},1),({"dungeon":[[-5]]},6)],["Why work backward?","Required entering health depends directly on the next room's requirement, not on the maximum forward health."])
+
+add(188,"Maximize stock trading profit using at most k completed transactions.",{"k":2,"prices":[3,2,6,5,0,3]},7,["Cannot hold two shares.","Zero transactions gives zero."],"Recursively choose buy, sell or skip each day and count completed sales.","Maintain buy and sell DP states indexed by transaction number, updating in order each day.","O(2^n) loose time, O(n) stack.","O(n·min(k,n)) time, O(min(k,n)) space.",
+'''
+def maxProfit(k,prices):
+    def visit(day,left,holding):
+        if day==len(prices) or left==0:return 0
+        best=visit(day+1,left,holding)
+        if holding:return max(best,prices[day]+visit(day+1,left-1,False))
+        return max(best,-prices[day]+visit(day+1,left,True))
+    return visit(0,k,False)
+''','''
+def maxProfit(k,prices):
+    k=min(k,len(prices)//2)
+    buy=[-float("inf")]*(k+1)
+    sell=[0]*(k+1)
+    for price in prices:
+        for transaction in range(1,k+1):
+            buy[transaction]=max(buy[transaction],sell[transaction-1]-price)
+            sell[transaction]=max(sell[transaction],buy[transaction]+price)
+    return sell[k]
+''',[({"k":0,"prices":[1,3]},0),({"k":1,"prices":[3,2,1]},0)],["Why cap k at n//2?","A complete transaction requires two days; same-day zero-profit trades cannot improve the result."])
+
+add(312,"Burst all balloons in an order maximizing neighbor-product coins.",{"nums":[3,1,5,8]},167,["Missing neighbors count as one.","Neighbor identities change after each burst."],"Recursively try every next balloon and remove it from the remaining list.","Interval DP picks the last balloon burst inside a fixed boundary pair; then both subintervals are independent.","O(n!·n) loose time, O(n²) recursion lists.","O(n³) time, O(n²) space.",
+'''
+def maxCoins(nums):
+    def visit(remaining):
+        best=0
+        for index,value in enumerate(remaining):
+            left=remaining[index-1] if index else 1
+            right=remaining[index+1] if index+1<len(remaining) else 1
+            best=max(best,left*value*right+visit(remaining[:index]+remaining[index+1:]))
+        return best
+    return visit(nums)
+''','''
+def maxCoins(nums):
+    values=[1]+nums+[1]
+    size=len(values)
+    dp=[[0]*size for _ in values]
+    for width in range(2,size):
+        for left in range(size-width):
+            right=left+width
+            for last in range(left+1,right):
+                dp[left][right]=max(dp[left][right],dp[left][last]+dp[last][right]+values[left]*values[last]*values[right])
+    return dp[0][-1]
+''',[({"nums":[1,5]},10),({"nums":[0]},0)],["Why choose the last burst?","Its outside neighbors are fixed boundary balloons, making left and right subproblems independent."])
+
+add(354,"Find maximum envelopes nesting with both width and height strictly increasing.",{"envelopes":[[5,4],[6,4],[6,7],[2,3]]},3,["No rotation.","Equal width cannot nest."],"Sort and compute pairwise longest increasing chain.","Sort width ascending and equal-width height descending; run strictly increasing height LIS with binary search.","O(n²) time, O(n) space.","O(n log n) time, O(n) tails.",
+'''
+def maxEnvelopes(envelopes):
+    envelopes=sorted(envelopes)
+    dp=[1]*len(envelopes)
+    for right,(w,h) in enumerate(envelopes):
+        for left in range(right):
+            a,b=envelopes[left]
+            if a<w and b<h:dp[right]=max(dp[right],dp[left]+1)
+    return max(dp,default=0)
+''','''
+def maxEnvelopes(envelopes):
+    from bisect import bisect_left
+    tails=[]
+    for width,height in sorted(envelopes,key=lambda e:(e[0],-e[1])):
+        index=bisect_left(tails,height)
+        if index==len(tails):tails.append(height)
+        else:tails[index]=height
+    return len(tails)
+''',[({"envelopes":[[1,1],[1,2]]},1)],["Why descending heights on equal widths?","Strict LIS cannot select two envelopes of the same width in decreasing height order."])
+
+add(403,"Determine whether a frog can reach the last stone, first jump one and subsequent jumps k−1,k,k+1.",{"stones":[0,1,3,5,6,8,12,17]},True,["Jump lengths must be positive.","Must land on a stone."],"Recursively try legal next jumps from the current stone.","Store all reachable last-jump lengths for each stone; propagate to existing destinations only.","O(3^n) loose time, O(n) stack and membership.","O(n²) time and space; at most n possible jump lengths per stone.",
+'''
+def canCross(stones):
+    positions=set(stones)
+    def visit(position,jump):
+        if position==stones[-1]:return True
+        for step in (jump-1,jump,jump+1):
+            if step>0 and position+step in positions and visit(position+step,step):return True
+        return False
+    return visit(0,0)
+''','''
+def canCross(stones):
+    jumps={stone:set() for stone in stones}
+    jumps[0].add(0)
+    for position in stones:
+        for jump in jumps[position]:
+            for step in (jump-1,jump,jump+1):
+                destination=position+step
+                if step>0 and destination in jumps:
+                    jumps[destination].add(step)
+    return bool(jumps[stones[-1]])
+''',[({"stones":[0,1,2,3,4,8,9,11]},False)],["Why store jump length as part of state?","The next permitted moves depend on the last jump, even at the same stone."])
+
+add(472,"Find words that are concatenations of at least two other dictionary words.",{"words":["cat","cats","dog","catsdog","dogcat","rat"]},["catsdog","dogcat"],["A component can repeat.","A word cannot count as itself alone."],"For each word recursively test every matching split using all shorter dictionary words.","Process words by length; use prefix DP to determine if each word can be formed from earlier shorter words.","O(N·2^L·L) loose time, O(total characters + L) space.","O(N log N + N·L³) with Python substring copying, O(total characters + L).",
+'''
+def findAllConcatenatedWordsInADict(words):
+    dictionary=set(words)
+    answer=[]
+    for word in words:
+        def visit(start):
+            if start==len(word):return True
+            for end in range(start+1,len(word)+1):
+                part=word[start:end]
+                if part!=word and part in dictionary and visit(end):return True
+            return False
+        if word and visit(0):answer.append(word)
+    return answer
+''','''
+def findAllConcatenatedWordsInADict(words):
+    dictionary=set()
+    found=set()
+    for word in sorted(words,key=len):
+        if not word:continue
+        dp=[False]*(len(word)+1)
+        dp[0]=True
+        for end in range(1,len(word)+1):
+            for start in range(end):
+                if dp[start] and word[start:end] in dictionary:
+                    dp[end]=True
+                    break
+        if dp[-1]:found.add(word)
+        dictionary.add(word)
+    return [word for word in words if word in found]
+''',[({"words":["a","aa","aaa"]},["aa","aaa"])],["Why process by length?","A concatenation uses pieces strictly shorter than the complete word."])
+
+add(327,"Count subarrays whose sum lies inside inclusive bounds lower and upper.",{"nums":[-2,5,-1],"lower":-2,"upper":2},3,["Negative values prevent ordinary sliding window.","Both bounds are inclusive."],"Extend every start and accumulate sums.","Build prefix sums, then merge-sort while counting cross-half differences within bounds using two monotone right pointers.","O(n²) time, O(1) extra.","O(n log n) time, O(n) auxiliary.",
+'''
+def countRangeSum(nums,lower,upper):
+    count=0
+    for left in range(len(nums)):
+        total=0
+        for right in range(left,len(nums)):
+            total+=nums[right]
+            if lower<=total<=upper:count+=1
+    return count
+''','''
+def countRangeSum(nums,lower,upper):
+    prefix=[0]
+    for number in nums:prefix.append(prefix[-1]+number)
+    def visit(values):
+        if len(values)<=1:return 0,values
+        mid=len(values)//2
+        a,left=visit(values[:mid])
+        b,right=visit(values[mid:])
+        count=a+b
+        low=high=0
+        for value in left:
+            while low<len(right) and right[low]-value<lower:low+=1
+            while high<len(right) and right[high]-value<=upper:high+=1
+            count+=high-low
+        merged=[]
+        i=j=0
+        while i<len(left) and j<len(right):
+            if left[i]<=right[j]:merged.append(left[i]);i+=1
+            else:merged.append(right[j]);j+=1
+        return count,merged+left[i:]+right[j:]
+    return visit(prefix)[0]
+''',[({"nums":[0],"lower":0,"upper":0},1)],["Why count between original halves before merging?","All left-half prefix positions occur before right-half positions, guaranteeing valid subarray ordering."])
+
+add(493,"Count pairs i<j with nums[i]>2·nums[j].",{"nums":[1,3,2,3,1]},2,["Negative numbers are permitted.","Strict comparison."],"Inspect every ordered pair.","Merge sort; count cross-half pairs with a monotone right pointer before merging sorted halves.","O(n²) time, O(1) extra.","O(n log n) time, O(n) extra.",
+'''
+def reversePairs(nums):
+    count=0
+    for left in range(len(nums)):
+        for right in range(left+1,len(nums)):
+            if nums[left]>2*nums[right]:count+=1
+    return count
+''','''
+def reversePairs(nums):
+    def visit(values):
+        if len(values)<=1:return 0,values
+        mid=len(values)//2
+        a,left=visit(values[:mid])
+        b,right=visit(values[mid:])
+        count=a+b
+        j=0
+        for value in left:
+            while j<len(right) and value>2*right[j]:j+=1
+            count+=j
+        merged=[]
+        i=j=0
+        while i<len(left) and j<len(right):
+            if left[i]<=right[j]:merged.append(left[i]);i+=1
+            else:merged.append(right[j]);j+=1
+        return count,merged+left[i:]+right[j:]
+    return visit(nums)[0]
+''',[({"nums":[-5,-5]},1),({"nums":[2,4,3,5,1]},3)],["Why count before merging?","Membership in the original adjacent halves preserves the required index ordering."])
