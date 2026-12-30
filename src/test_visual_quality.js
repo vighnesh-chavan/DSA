@@ -29,6 +29,8 @@ function inspect(vh){
    if(document.documentElement.scrollWidth>innerWidth)say(mode,i,'page scrolls sideways');
    for(const b of $('visual').querySelectorAll('.kv b,.op b')){const r=document.createRange();r.selectNodeContents(b);if(r.getClientRects().length>1)say(mode,i,'label broken over lines: "'+b.textContent+'"')}
    for(const s of $('visual').querySelectorAll('[data-op]')){const o=s.querySelector('.now');if(o){const a=o.getBoundingClientRect(),c=s.getBoundingClientRect();if(a.left<c.left-1||a.right>c.right+1)say(mode,i,'current call is cut off')}}
+   for(const svg of $('visual').querySelectorAll('.panel-graph svg,.panel-tree svg')){const cs=[...svg.querySelectorAll('circle')].map(c=>[+c.getAttribute('cx'),+c.getAttribute('cy'),+c.getAttribute('r')]);
+    for(let a=0;a<cs.length;a++)for(let b=a+1;b<cs.length;b++){const d=Math.hypot(cs[a][0]-cs[b][0],cs[a][1]-cs[b][1]);if(d>1&&d<cs[a][2]+cs[b][2]-1)say(mode,i,'nodes overlap')}}
    for(const svg of $('visual').querySelectorAll('svg')){
     for(const q of svg.querySelectorAll('path,rect,circle')){const b=q.getBBox();if(b.x<-1.5||b.y<-1.5||b.x+b.width>+svg.getAttribute('width')+1.5||b.y+b.height>+svg.getAttribute('height')+1.5){say(mode,i,'drawing cut off at the edge');break}}
     const W=+svg.getAttribute('width'),Hh=+svg.getAttribute('height'),ts=[...svg.querySelectorAll('text')].filter(t=>t.textContent).map(t=>{const b=t.getBBox(),f=+t.getAttribute('font-size');return {x:b.x,r:b.x+b.width,y:b.y+b.height*.22,b:b.y+b.height*.8,s:t.textContent,f}});

@@ -1,79 +1,68 @@
-<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Partition List · DSA Study</title><style>:root{color-scheme:dark;--bg:#111720;--surface:#1b2533;--raised:#222f40;--text:#edf3fb;--muted:#b6c3d3;--border:#3a4c63;--accent:#9cc4ff;--active:#263f66;--green:#8fe5b7;--water:#4caddc;--counted:#1267c4;--wall:#8196ac}
-:root[data-theme=light]{color-scheme:light;--bg:#f4f7fa;--surface:#fff;--raised:#eef3f9;--text:#172438;--muted:#54677b;--border:#ced9e5;--accent:#1259b1;--active:#dceaff;--green:#087b43;--wall:#647d99}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.62 system-ui,-apple-system,sans-serif}main{max-width:1000px;margin:auto;padding:clamp(14px,4vw,40px)}header{position:relative;padding:12px 56px 12px 0}h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.13;letter-spacing:-.035em;margin:10px 0}h2{font-size:1.45rem;line-height:1.25;margin:0 0 14px}h3{font-size:1.12rem;margin:18px 0 6px}p{margin:8px 0}a{color:var(--accent);text-underline-offset:3px}button,input,select{font:inherit;color:var(--text);background:var(--raised);border:1px solid var(--border);border-radius:10px;padding:9px 14px;min-height:44px}button{cursor:pointer;font-weight:650}button:hover,button[aria-pressed=true]{background:var(--active);border-color:var(--accent)}button:disabled{cursor:default;opacity:.45}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}section,details.panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:clamp(14px,3vw,25px);margin:16px 0;min-width:0}small,.muted{color:var(--muted)}.eyebrow{font-size:.78rem;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.theme{position:absolute;right:0;top:12px;font-size:1.25rem;width:44px;padding:7px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}.toolbar .spacer{flex:1}progress{width:100%;height:9px;accent-color:var(--accent)}.scroller{overflow-x:auto;padding:10px 2px}.cells{display:flex;gap:5px;width:max-content;min-width:100%;justify-content:center}.cell{display:flex;flex-direction:column;align-items:center;min-width:38px;gap:3px;position:relative}.value{display:grid;place-items:center;min-width:38px;min-height:43px;padding:5px;background:var(--raised);border:1px solid var(--border);border-radius:7px;font-weight:700}.cell.selected .value{border:2px solid var(--accent);background:var(--active)}.cell.window .value{background:var(--active)}.marker{color:var(--accent);font-size:.7rem;font-weight:750;min-height:17px;max-width:88px;text-align:center;overflow-wrap:anywhere}.index{font-size:.73rem;color:var(--muted)}.matrix{display:grid;gap:4px;width:max-content;margin:auto}.matrix .value.selected{outline:2px solid var(--accent)}.state{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin:13px 0}.state div{border:1px solid var(--border);background:var(--bg);border-radius:9px;padding:9px;min-width:0}.state div.changed{border-color:var(--green)}.state b{display:block;color:var(--muted);font-size:.8rem}.state code{overflow-wrap:anywhere;font-size:.86rem}.operation{border-left:3px solid var(--accent);padding:10px 14px;background:var(--bg);border-radius:5px;margin:12px 0}.operation code{white-space:pre-wrap;overflow-wrap:anywhere}.water-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.84rem;color:var(--muted);margin-top:5px}.swatch{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:middle}pre{overflow:auto;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:15px;font-size:.88rem;line-height:1.55}pre code{font-family:ui-monospace,monospace}summary{cursor:pointer;font-weight:700;color:var(--accent)}.example{border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--bg);overflow-wrap:anywhere}.example code{white-space:pre-wrap;overflow-wrap:anywhere}.pill{font-size:.8rem;padding:3px 9px;border:1px solid var(--border);border-radius:20px;white-space:nowrap}.done{color:var(--green)}.nav{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}.list{list-style:none;padding:0}.list li{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--border);padding:10px 0}.list li:last-child{border:0}.list li .label{flex:1;min-width:0}.list li small{display:block}.list li .num{min-width:2ch;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}.tabs{display:flex;gap:8px;flex-wrap:wrap}.filter{width:100%;margin-top:10px}.stat{font-size:1.8rem;font-weight:750;line-height:1.1}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}.grid>div{border:1px solid var(--border);padding:12px;border-radius:10px}.chart{width:100%;min-width:320px;max-height:270px}.chart text{font-family:system-ui;fill:var(--text);font-size:12px}.chart .muted{fill:var(--muted)}.answer{color:var(--green);font-weight:700}.trace-line{display:block;padding:0 5px;white-space:pre}.trace-line.active{background:var(--active);border-left:3px solid var(--accent)}.trace-code{max-height:220px}.trace-line .ln{display:inline-block;width:3ch;color:var(--muted);user-select:none}.check{accent-color:var(--green);width:18px;height:18px;min-height:0}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%}td,th{padding:9px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top;overflow-wrap:anywhere}td code{white-space:pre-wrap}footer{color:var(--muted);font-size:.85rem;margin:24px 0}
-@media(max-width:500px){main{padding:12px}section{padding:15px 12px}.state{grid-template-columns:repeat(2,minmax(0,1fr))}.cell{min-width:34px}.value{min-width:34px}.list li{gap:7px}.list li .pill{font-size:.7rem;padding:2px 6px}.toolbar button{padding:8px 10px}}
-.code-part{border:1px solid var(--border);border-radius:10px;padding:12px;margin:10px 0;background:var(--bg)}.code-part pre{margin:10px 0;background:var(--surface)}.code-part ul{margin:6px 0;padding-left:22px}.code-part li+li{margin-top:5px}
-.mini-list,.mini-map{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;overflow-wrap:anywhere}
-.mini-list>span,.mini-map>span{background:var(--raised);border:1px solid var(--border);padding:3px 6px;border-radius:6px;max-width:100%;font-size:.85rem;overflow-wrap:anywhere}
-.mini-map>span{display:flex;gap:6px;align-items:center}.mini-map>span>b{font-size:.75rem;color:var(--accent)}.mini-map i{font-style:normal}.metric{font-size:1rem;font-weight:650;overflow-wrap:anywhere}
-.node-graph{display:block;min-width:100%;font:13px system-ui,sans-serif}.node-graph text{fill:var(--text)}.node-graph .muted{fill:var(--muted)}
-.stack-view{display:flex;flex-direction:column;align-items:stretch;gap:3px;max-width:220px}.stack-view span{border:1px solid var(--border);border-radius:6px;background:var(--raised);padding:4px;text-align:center}.stack-top{font-size:.68rem;color:var(--accent);font-weight:700}
-.recursion-view{display:grid;gap:6px;margin:8px 0}.recursion-level{padding:8px;border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:7px;overflow-wrap:anywhere}
+<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Partition List · DSA Study</title><style>:root{color-scheme:dark;--bg:#0e0f12;--surface:#1a1b1f;--raised:#26282e;--text:#f1f3f6;--muted:#a9b0bb;--border:#34373f;--accent:#8fbcff;--active:#22324d;--green:#4fd08a;
+--panel:#1a1b1f;--cell:#24272d;--line:#5b6472;--link:#8a94a3;--bar:#94a3b8;--k-active:#ff9d42;--k-good:#4fd08a;--k-bad:#ff7a7a;--k-info:#6fb0ff;--k-alt:#c9a4ff;--k-pink:#ff8fc4;--k-done:#6d9c86;--k-dim:#8a94a3;--k-plain:#f1f3f6;--k-link:#8a94a3}
+:root[data-theme=light]{color-scheme:light;--bg:#f3f5f8;--surface:#fff;--raised:#eef1f5;--text:#17202c;--muted:#566273;--border:#d5dbe3;--accent:#1457b0;--active:#dbe8fb;--green:#0a7a45;
+--panel:#fff;--cell:#f3f5f8;--line:#8c98a8;--link:#76828f;--bar:#7d8ca0;--k-active:#b84d00;--k-good:#0a7a45;--k-bad:#c22f2f;--k-info:#1a62b8;--k-alt:#7440bd;--k-pink:#b3246f;--k-done:#5d8a75;--k-dim:#76828f;--k-plain:#17202c;--k-link:#76828f}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{overflow-wrap:break-word;margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1080px;margin:auto;padding:clamp(12px,3vw,32px)}
+header{position:relative;padding:8px 56px 4px 0}h1{font-size:clamp(1.7rem,4.5vw,2.6rem);line-height:1.15;letter-spacing:-.03em;margin:6px 0}h2{font-size:1.35rem;line-height:1.25;margin:0 0 12px}h3{font-size:1.08rem;margin:18px 0 6px}p{margin:8px 0}
+a{color:var(--accent);text-underline-offset:3px}small,.muted{color:var(--muted)}
+button,input,select{font:inherit;color:var(--text);background:var(--raised);border:1px solid var(--border);border-radius:10px;padding:9px 14px;min-height:44px}
+button{cursor:pointer;font-weight:650}button:hover:not(:disabled),button[aria-pressed=true]{background:var(--active);border-color:var(--accent)}button:disabled{cursor:default;opacity:.42}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+section{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:clamp(14px,3vw,24px);margin:16px 0;min-width:0}
+.eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.theme{position:absolute;right:0;top:8px;font-size:1.2rem;width:44px;padding:7px}
+.nav{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;margin:6px 0}
+.example{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;overflow-wrap:anywhere}
+pre{overflow:auto;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px;font-size:.9rem;line-height:1.5}code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}td code{overflow-wrap:anywhere}.answer{color:var(--green);font-weight:700}
+summary{cursor:pointer;font-weight:650}
+.code-part{border:1px solid var(--border);border-radius:10px;padding:12px;margin:10px 0;background:var(--bg)}.code-part pre{margin:8px 0;background:var(--surface)}.code-part ul{margin:6px 0;padding-left:22px}
 
-/* Interactive teaching workspace: spacious, high-contrast, semantic colors. */
-:root{--v-green:#52d28b;--v-orange:#ffad62;--v-blue:#82b6ff;--v-purple:#c7a4ff;--v-neutral:#91a1b4;--v-water:#234e68;--v-counted:#1778ba;--v-success-bg:#183e2f;--viz-cell:#202a38;--viz-bg:#121b27}
-:root[data-theme=light]{--v-green:#087d49;--v-orange:#b85112;--v-blue:#1b65b5;--v-purple:#7847bc;--v-neutral:#697f96;--v-water:#b9e0f5;--v-counted:#1977bd;--v-success-bg:#d9f1e3;--viz-cell:#f0f4f8;--viz-bg:#f7f9fc}
-.walkthrough{padding:clamp(14px,3.2vw,28px);border-radius:20px}
-.walkthrough h2{margin-bottom:16px}
-.approaches{display:flex;gap:8px;padding:5px;background:var(--viz-bg);border:1px solid var(--border);border-radius:13px;margin-bottom:19px}
-.approaches button{flex:1;background:transparent;border-color:transparent;border-radius:9px;font-weight:700}
-.approaches button[aria-pressed=true]{background:var(--raised);border-color:var(--v-blue);color:var(--v-blue)}
-.stage-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
-.stage-header h3{font-size:1.12rem;margin:0}
-.stage-badge{font-size:.78rem;font-weight:700;color:var(--v-blue);background:var(--viz-bg);padding:4px 11px;border:1px solid var(--border);border-radius:99px;white-space:nowrap}
-.visual-stage{display:flex;flex-direction:column;gap:13px}
-.diagram-block{background:var(--viz-bg);border:1px solid var(--border);border-radius:13px;padding:14px 12px;min-width:0;overflow:hidden}
-.diagram-heading{display:flex;justify-content:space-between;align-items:start;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-.diagram-heading b{font-size:.94rem}.diagram-heading small{font-size:.76rem;max-width:65%;text-align:right}
-.diagram-scroll{overflow:auto;max-width:100%;padding:6px 0;scrollbar-width:thin}
-.diagram-svg{display:block;width:100%;height:auto;max-width:100%;font-family:system-ui,sans-serif}
-.diagram-legend{display:flex;flex-wrap:wrap;gap:8px 15px;align-items:center;color:var(--muted);font-size:.75rem;margin-top:10px}
-.diagram-legend i{width:10px;height:10px;display:inline-block;border-radius:50%;margin-right:5px}
-.array-strip{display:flex;width:max-content;min-width:100%;justify-content:center;align-items:stretch;gap:7px;padding:2px}
-.array-cell{min-width:43px;max-width:125px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;flex:0 0 auto;gap:3px}
-.pointer-labels{min-height:26px;display:flex;align-items:flex-end;justify-content:center;gap:3px;flex-wrap:wrap}
-.pointer-labels span{display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:.72rem;line-height:1.2;white-space:nowrap}
-.pointer-labels i{font-style:normal;font-size:1rem;line-height:1}
-.array-value{display:grid;place-items:center;min-width:43px;min-height:46px;padding:7px 9px;font-size:1.12rem;font-weight:750;line-height:1.2;border:1.5px solid var(--border);border-radius:8px;background:var(--viz-cell);text-align:center;overflow-wrap:anywhere}
-.array-cell.pointed .array-value{border:2px solid var(--cell-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--cell-accent) 15%,transparent)}
-.array-cell.in-range .array-value{background:color-mix(in srgb,var(--v-blue) 17%,var(--viz-cell));border-color:var(--v-blue)}
-.array-cell.updated .array-value{background:var(--v-success-bg);border-color:var(--v-green)}
-.array-cell.dimmed{opacity:.38}.array-cell.pointed{opacity:1}
-.array-index{text-align:center;color:var(--muted);font-size:.72rem;min-height:16px}
-.teaching-matrix{display:grid;gap:5px;width:max-content;margin:0 auto;align-items:center}
-.axis{font-size:.75rem;color:var(--muted);text-align:center}
-.matrix-tile{height:43px;display:grid;place-items:center;font-size:.96rem;font-weight:650;border:1px solid var(--border);background:var(--viz-cell);border-radius:7px;padding:4px 7px;min-width:45px}
-.matrix-focus{background:color-mix(in srgb,var(--v-orange) 16%,var(--viz-cell));outline:2px solid var(--v-orange);border-color:var(--v-orange)}
-.matrix-updated,.matrix-visited{background:var(--v-success-bg);border-color:var(--v-green)}
-.matrix-neighbor{border-color:var(--v-blue);background:color-mix(in srgb,var(--v-blue) 13%,var(--viz-cell))}
-.matrix-empty{visibility:hidden}
-.map-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:7px}
-.map-entry{display:grid;grid-template-columns:auto 13px minmax(0,1fr);align-items:center;gap:7px;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--viz-cell);font-size:.84rem;overflow-wrap:anywhere}
-.map-entry span{color:var(--v-blue);font-weight:700}.map-entry i{font-style:normal;color:var(--muted)}.map-entry b{font-size:.86rem;text-align:right}.map-entry.new-entry{border-color:var(--v-green)}.map-entry.active-entry{outline:2px solid var(--v-orange)}
-.empty-state{padding:14px;color:var(--muted);text-align:center;border:1px dashed var(--border);border-radius:8px;font-size:.84rem}
-.stack-tower{display:flex;flex-direction:column;gap:5px;max-width:260px;margin:0 auto;padding:5px 20px;align-items:stretch}.pile-item{border:1.5px solid var(--border);background:var(--viz-cell);padding:9px 12px;min-height:40px;display:grid;place-items:center;border-radius:7px;font-weight:700;font-size:.95rem;overflow-wrap:anywhere;text-align:center}.pile-new{border-color:var(--v-green);background:var(--v-success-bg)}.pile-end{color:var(--v-blue);text-align:center;font-size:.7rem;font-weight:800;white-space:nowrap}
-.stack-tower .pile-item:first-of-type{border-color:var(--v-orange)}
-.queue-lane{display:flex;align-items:center;gap:7px;overflow-x:auto;padding:5px}.queue-lane .pile-item{min-width:45px;flex-shrink:0;max-width:150px}.queue-arrow{color:var(--v-blue)}
-.operation-lane{display:flex;gap:7px;width:max-content;max-width:none;padding:4px 0}
-.op-chip{border:1px solid var(--border);border-radius:8px;padding:7px 10px;display:flex;flex-direction:column;min-width:72px;background:var(--viz-cell);font-size:.8rem;color:var(--muted)}.op-chip small{font-size:.7rem}.op-chip b{color:var(--text)}.op-current{border-color:var(--v-orange);background:color-mix(in srgb,var(--v-orange) 13%,var(--viz-cell))}.op-done{border-color:var(--v-green)}
-.metric-row,.walkthrough .state{display:grid;grid-template-columns:repeat(auto-fit,minmax(102px,1fr));gap:9px;margin:12px 0}
-.walkthrough .state .stat-tile,.stat-tile{background:var(--viz-bg);border:1px solid var(--border);border-top:3px solid var(--tile-accent);border-radius:10px;padding:10px 11px;min-width:0;overflow-wrap:anywhere}
-.stat-tile small{display:block;color:var(--muted);font-size:.75rem;font-weight:650}.stat-tile strong{display:block;color:var(--tile-accent);font-size:1.3rem;line-height:1.25;margin-top:5px;font-weight:750}.stat-delta{display:block;font-size:.68rem;color:var(--muted);margin-top:3px}
-.walkthrough .operation{border-left:3px solid var(--v-blue);background:var(--viz-bg);border-radius:9px;padding:14px 16px;margin:13px 0}.walkthrough .operation b{font-size:1.05rem}.walkthrough .operation p{margin:6px 0 0;font-size:.91rem}.formula{color:var(--v-blue);font-weight:700;font-size:1.02rem;margin-top:7px;overflow-wrap:anywhere}
-.step-meta{display:flex;justify-content:space-between;gap:10px;margin:12px 0 4px}.walkthrough #progress{display:block;width:100%;height:22px;min-height:22px;padding:0;margin:7px 0 12px;accent-color:var(--v-green);border:none;background:transparent;cursor:pointer}
-.walk-controls{display:grid;grid-template-columns:auto 1fr 1.3fr;gap:8px}.walk-controls button{font-size:.9rem;padding:10px 8px;min-height:46px}.walk-controls .primary:not(:disabled){background:var(--v-blue);color:var(--viz-bg);border-color:var(--v-blue);font-weight:800}
-.history,.work-details{border-top:1px solid var(--border);margin-top:18px;padding-top:12px}.history summary,.work-details summary{font-size:.91rem;color:var(--muted);font-weight:700}.history-list{display:grid;gap:4px;margin-top:10px}.history-row{display:grid;grid-template-columns:28px 1fr;gap:9px;padding:7px 4px;border-bottom:1px solid var(--border);align-items:start}.history-number{font-size:.75rem;color:var(--v-blue);font-weight:700}.history-row b{font-size:.85rem}.history-row small{display:block;font-size:.76rem;overflow-wrap:anywhere}.history table{font-size:.8rem}.history td,.history th{padding:7px}
-.work-details #working{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px}.working-item{padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--viz-bg);overflow-wrap:anywhere}.working-item small{display:block;color:var(--muted);font-size:.72rem}.working-item span{font-size:.8rem}
-.visual-result{display:flex;flex-direction:column;gap:5px;padding:13px 16px;background:var(--v-success-bg);border:1.5px solid var(--v-green);border-radius:10px;overflow-wrap:anywhere}.visual-result span{color:var(--v-green);font-size:.8rem;font-weight:700}.visual-result strong{font-size:1.18rem}
-.call-stack{display:flex;flex-direction:column;gap:4px;align-items:stretch;max-width:540px;margin:auto}.call-frame{padding:9px 13px;background:var(--viz-cell);border:1px solid var(--border);border-radius:8px;overflow-wrap:anywhere}.call-frame small{font-size:.72rem;color:var(--muted)}.call-frame div{font-size:.88rem;font-weight:650}.current-frame{border-color:var(--v-orange);outline:1px solid var(--v-orange)}.call-arrow{text-align:center;color:var(--v-blue);font-size:1.1rem;height:18px}
-.water-inspect{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--viz-bg);padding:11px;border-radius:10px;border:1px solid var(--border)}.water-inspect select{min-height:36px;padding:5px 10px}.water-inspect p{width:100%;margin:0;font-size:.86rem}
-.diagram-block svg:not(.diagram-svg){display:block;margin:auto;max-width:none;min-width:min(100%,300px);font-family:system-ui,sans-serif}.diagram-block svg:not(.diagram-svg) text{fill:var(--text);font-weight:650}
-.diagram-block .scroller{padding:5px 0;max-width:100%;overflow:auto}
-@media(max-width:500px){.walkthrough{padding:13px 10px}.diagram-block{padding:11px 8px}.diagram-heading small{max-width:100%;text-align:left}.diagram-heading{gap:3px}.array-cell{min-width:38px}.array-value{min-width:38px;min-height:43px;font-size:1rem;padding:5px 6px}.walk-controls{grid-template-columns:auto 1fr 1.2fr;gap:5px}.walk-controls button{font-size:.8rem;padding:8px 6px}.walkthrough .state{grid-template-columns:repeat(2,minmax(0,1fr))}.diagram-svg{min-width:0}.step-meta{font-size:.8rem}.diagram-legend{font-size:.7rem}}
-.diagram-block .scroller svg{width:100%;height:auto;min-width:320px;max-width:680px}
-.diagram-block .scroller svg text{font-size:14px}
-.diagram-block .scroller svg text[font-size="10"],.diagram-block .scroller svg text[font-size="11"]{font-size:11px}
-</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="b-54-445.html">Next: Add Two Numbers II →</a></nav><header><div class="eyebrow">B. Intermediate · Group C · Sr no. 53 · LC #86</div><h1>Partition List</h1><p class="muted">Medium · Linked List</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Partition a linked list around x while preserving relative order within both partitions.</p><div class="example"><b>Input</b><br><code>{&quot;head&quot;: [1, 4, 3, 2, 5, 2], &quot;x&quot;: 3}</code><br><b>Expected output</b><br><code>[1, 2, 2, 4, 3, 5]</code></div><p><a href="https://leetcode.com/problems/partition-list/">Practice on LeetCode</a></p><section class="walkthrough"><h2>Interactive algorithm walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div><div class="stage-header"><h3 id="stageTitle">Algorithm visualization</h3><span id="iteration" class="stage-badge"></span></div><div id="visual" class="visual-stage"></div><div class="state" id="state"></div><div class="operation" id="operation" aria-live="polite"></div><p class="muted" id="change"></p><div class="step-meta"><small id="step" aria-live="polite"></small><small id="percent"></small></div><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to algorithm step"><div class="walk-controls"><button id="reset" title="Restart walkthrough">↺ Reset</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button></div><details class="history" open><summary>Execution history</summary><div id="history"></div></details><details class="work-details"><summary>Inspect working state</summary><div id="working"></div></details></section><section><h2>Edge cases</h2><ul><li>Values equal to x belong to the second partition.</li><li>Either partition may be empty.</li></ul></section><section><h2>Brute force</h2><h3>Thought process</h3><p>Collect node references into two arrays by value, concatenate them and reconnect.</p><h3>Python implementation</h3><pre><code>def partition(head,x):
+/* ---- walkthrough ---- */
+.walk{padding:10px 18px 0;scroll-margin-top:2px}
+.walk-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}.walk-top h2{margin:0;font-size:1.12rem}
+.approaches{display:flex;gap:3px;padding:3px;background:var(--bg);border-radius:11px}.approaches button{min-height:36px;padding:5px 16px;border-color:transparent;background:transparent;font-size:.92rem;border-radius:9px;color:var(--muted)}.approaches button[aria-pressed=true]{background:var(--raised);color:var(--text);border-color:var(--border)}
+#visual{display:grid;align-items:start}#story{display:flow-root}.cols{min-width:0}.cols.split{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:28px;align-items:center}.main,.side{display:grid;gap:12px;min-width:0}
+.panel{min-width:0}.cap{font-size:.84rem;font-weight:600;color:var(--muted);margin-bottom:4px}
+.scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}.scroll svg{display:block;margin:0 auto;font-family:inherit}
+.halo{paint-order:stroke;stroke:var(--panel);stroke-width:5px;stroke-linejoin:round}
+.empty{display:inline-block;color:var(--muted);border:1.5px dashed var(--border);border-radius:9px;padding:6px 14px;font-size:.88rem}
+.chips,.lane{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.lane small{font-size:.78rem}.chips,.main .lane,.main .map{justify-content:center}
+.chip{min-width:40px;text-align:center;padding:6px 11px;border:1.5px solid var(--line);border-radius:9px;background:var(--cell);font-weight:700;font-size:1rem;overflow-wrap:anywhere}
+.map{display:flex;flex-wrap:wrap;gap:6px}
+.kv{display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--line);border-radius:9px;background:var(--cell);padding:6px 11px;font-size:1rem;max-width:100%}.kv b{white-space:nowrap}.kv span{overflow-wrap:break-word;min-width:0}.kv i{font-style:normal;color:var(--muted)}.kv span{font-weight:700}
+.chip[data-k],.kv[data-k]{border-color:var(--k);background:color-mix(in srgb,var(--k) 20%,var(--cell))}.chip[data-k=dim],.kv[data-k=dim]{opacity:.45;background:var(--cell)}
+.pile{display:flex;flex-direction:column;gap:4px;align-items:stretch;max-width:180px;margin:auto;text-align:center}.pile small{font-size:.78rem}.pile .floor{height:3px;background:var(--line);border-radius:2px}.pile .chip{padding:5px 10px}
+.op{flex:none;border:1.5px solid var(--border);border-radius:9px;padding:5px 11px;background:var(--cell);font-size:.92rem;display:flex;gap:6px;align-items:baseline}.op.now{border-color:var(--k-active);background:color-mix(in srgb,var(--k-active) 18%,var(--cell))}.op.past{opacity:.75}.op:not(.now):not(.past){opacity:.5}
+.panel table{font-size:.95rem}.panel tr[data-k]{background:color-mix(in srgb,var(--k) 18%,transparent)}.panel tr[data-k=dim]{opacity:.45;background:none}
+.facts{display:flex;flex-wrap:wrap;gap:4px 30px;margin:8px 0 6px}.fact small{display:block;font-size:.82rem;line-height:1.3}.fact b{font-size:1.16rem;line-height:1.3;overflow-wrap:anywhere;color:var(--k,var(--text))}
+.say{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;background:var(--bg);border-radius:12px;padding:11px 16px;border-left:4px solid var(--line)}
+.say.t-good{border-color:var(--k-good)}.say.t-bad{border-color:var(--k-bad)}.say.t-move{border-color:var(--k-active)}.say.t-info{border-color:var(--k-info)}
+.say:first-child{margin-top:12px}.now>b{font-size:1.06rem;line-height:1.35}.calc{font-size:1.12rem;font-weight:650;font-variant-numeric:tabular-nums;color:var(--accent);overflow-wrap:anywhere;line-height:1.4}.now p{margin:2px 0 0;font-size:.97rem;line-height:1.45}.op.now>b{font-size:inherit}
+.skip{float:right;font-size:.78rem;color:var(--muted);border:1px solid var(--border);border-radius:99px;padding:1px 9px}
+.plan{margin:0;padding:0 0 0 20px;font-size:.88rem;line-height:1.35;color:var(--muted);align-self:center;display:grid;gap:4px}.plan .on{color:var(--text);font-weight:650}.plan .on::marker{color:var(--k-active)}
+.dock{position:sticky;bottom:0;z-index:5;background:var(--surface);display:grid;grid-template-columns:44px minmax(110px,170px) minmax(130px,220px) minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0 10px;margin-top:4px}
+.dock button{border-radius:99px;padding:8px 12px}.dock .primary:not(:disabled){background:var(--text);color:var(--bg);border-color:var(--text)}.dock small{font-variant-numeric:tabular-nums;white-space:nowrap;min-width:92px;text-align:right}
+#progress{-webkit-appearance:none;appearance:none;padding:0;border:0;background:transparent;width:100%;min-height:30px;cursor:pointer}
+#progress::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--k-good) var(--at,0%),var(--raised) var(--at,0%))}#progress::-moz-range-track{height:6px;border-radius:6px;background:var(--raised)}#progress::-moz-range-progress{height:6px;border-radius:6px;background:var(--k-good)}
+#progress::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--text);margin-top:-7px}#progress::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--text)}
+#historyBox{border-top:1px solid var(--border);padding:10px 0 12px}#historyBox summary{font-size:.9rem;color:var(--muted)}#history{list-style:none;margin:8px 0 0;padding:0;max-height:300px;overflow:auto}#history button{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;background:none;border:0;border-radius:7px;min-height:34px;padding:4px 8px;font-weight:500;flex-wrap:wrap}#history span{color:var(--muted);min-width:22px}#history b{font-size:.92rem}#history small{font-size:.86rem}#history [aria-current]{background:var(--active)}
+#measure{position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;height:auto;overflow:hidden;display:flow-root}
+@media(prefers-reduced-motion:no-preference){.chg{animation:chg .55s ease-out}@keyframes chg{0%{filter:brightness(1.9)}100%{filter:none}}}
+@media(min-width:701px){.main .chip{min-width:46px;padding:8px 13px;font-size:1.1rem}}
+@media(max-width:700px){.lane.scroll{flex-wrap:nowrap;justify-content:flex-start;padding-bottom:4px}.walk{padding:7px 12px 0}.walk-top h2{display:none}.approaches{flex:1}.approaches button{flex:1;min-height:40px}.say{grid-template-columns:1fr;padding:9px 12px;gap:4px}.now p{font-size:.94rem}.plan{padding:0;list-style-position:inside;display:block}.plan li{display:none}.plan li.on{display:list-item;font-size:.82rem;color:var(--muted);font-weight:500}.facts{gap:2px 20px}
+.dock{grid-template-columns:44px 1fr 1.25fr;gap:6px 8px;padding:5px 0 6px}.dock #progress{grid-column:1/3;grid-row:2;min-height:26px}.dock small{grid-row:2}.main{gap:8px}}
+
+/* ---- roadmap ---- */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}.stat{font-size:1.7rem;font-weight:750}
+.tabs,.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}.toolbar .spacer{flex:1}.filter{width:100%}
+.list{list-style:none;margin:0;padding:0}.list li{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--border)}.list .num{min-width:26px;color:var(--muted)}.list .label{flex:1;min-width:0}.list .label a{font-weight:650}.list small{display:block}
+.pill{font-size:.78rem;border:1px solid var(--border);border-radius:99px;padding:3px 10px}.pill.done{color:var(--green)}.check{width:22px;height:22px;min-height:0;accent-color:var(--green)}
+footer{color:var(--muted);font-size:.9rem;padding:14px 0}
+@media(max-width:500px){.list li{gap:8px}.toolbar button,.tabs button{padding:8px 11px}}
+</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="b-54-445.html">Next: Add Two Numbers II →</a></nav><header><div class="eyebrow">B. Intermediate · Group C · Sr no. 53 · LC #86</div><h1>Partition List</h1><p class="muted">Medium · Linked List</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Partition a linked list around x while preserving relative order within both partitions.</p><div class="example"><b>Input</b><code>{&quot;head&quot;: [1, 4, 3, 2, 5, 2], &quot;x&quot;: 3}</code><b>Output</b><code>[1, 2, 2, 4, 3, 5]</code></div><p><a href="https://leetcode.com/problems/partition-list/">Practice on LeetCode</a></p><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section><h2>Edge cases</h2><ul><li>Values equal to x belong to the second partition.</li><li>Either partition may be empty.</li></ul></section><section><h2>Brute force</h2><h3>Thought process</h3><p>Collect node references into two arrays by value, concatenate them and reconnect.</p><h3>Python implementation</h3><pre><code>def partition(head,x):
     smaller=[]
     larger=[]
     while head:
@@ -124,516 +113,253 @@
     return small_dummy.next</code></pre><ul><li>Compute the next small tail.next value using the expression on the right; inspect it in the next state.</li><li>Finish and return small_dummy.next.</li></ul></details><h3>Complexity</h3><p>O(n) time, O(1) space.</p></section><section><h2>Test cases</h2><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;head&quot;: [1, 4, 3, 2, 5, 2], &quot;x&quot;: 3}</code></td><td><code>[1, 2, 2, 4, 3, 5]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;head&quot;: [2, 1], &quot;x&quot;: 2}</code></td><td><code>[1, 2]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;head&quot;: [], &quot;x&quot;: 1}</code></td><td><code>[]</code></td><td class="answer">Pass</td></tr></tbody></table></div></section><section><h2>Interview check</h2><p>Why append rather than prepend?</p><details><summary>Reveal answer</summary><p>Appending preserves original order within each partition.</p></details></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="b-54-445.html">Next: Add Two Numbers II →</a></nav></main><script>"use strict";
 const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const show=x=>typeof x==="string"?JSON.stringify(x):JSON.stringify(x);
-function theme(){let root=document.documentElement;let light=root.dataset.theme==="light";root.dataset.theme=light?"dark":"light";$("theme").textContent=light?"☀":"☾";$("theme").setAttribute("aria-label",light?"Switch to light theme":"Switch to dark theme")}
+function theme(){const root=document.documentElement,light=root.dataset.theme==="light";root.dataset.theme=light?"dark":"light";$("theme").textContent=light?"☀":"☾";$("theme").setAttribute("aria-label",light?"Switch to light theme":"Switch to dark theme")}
 $("theme").onclick=theme;
-function pointerNames(state,n,i){return Object.keys(state).filter(k=>/^(left|right|index|other|first|second|buy|sell|center|scan_left|scan_right|read|write|mid|low|high|marker|diagonal)$/.test(k)&&state[k]===i&&i>=0&&i<n)}
-function cells(value,state,label,windowed){
- let a=typeof value==="string"?Array.from(value):value;
- if(!Array.isArray(a))return "";
- if(a.some(Array.isArray)&&(label==="matrix"||label==="board"||label==="grid"||label==="image"||label==="heights"||label==="isConnected"||label==="obstacleGrid"||label==="dungeon"||label==="triangle")){
- let width=Math.max(...a.map(row=>row.length));return '<div class="muted">'+esc(label)+'</div><div class="scroller"><div class="matrix" style="grid-template-columns:repeat('+width+',minmax(44px,1fr))">'+a.flatMap((row,r)=>Array.from({length:width},(_,c)=>c<row.length?row[c]:null).map((v,c)=>'<span class="value '+((r===state.row&&(c===state.col||state.col===undefined))||(state.visited||state.used||state.seen||state.selected||state.component||[]).some?.(v=>Array.isArray(v)&&v[0]===r&&v[1]===c)?'selected':'')+'" title="row '+r+', column '+c+'">'+esc(v===null?'·':show(v))+'</span>')).join('')+'</div></div>';
- }
- return '<div class="muted">'+esc(label)+'</div><div class="scroller"><div class="cells">'+a.map((v,i)=>{let p=pointerNames(state,a.length,i);let win=windowed&&Number.isInteger(state.left)&&Number.isInteger(state.right)&&i>=state.left&&i<=state.right;return '<div class="cell '+(p.length?'selected ':'')+(win?'window':'')+'"><span class="marker">'+esc(p.join(' · '))+'</span><span class="value">'+esc(typeof v==='string'?(v===' '?'␠':v):show(v))+'</span><span class="index">'+i+'</span></div>'}).join('')+'</div></div>';
+/* Scene renderer. Frames arrive fully resolved from scene.py: this file only draws
+   them, at real pixel sizes for the available width, so text never gets scaled down. */
+const K=t=>'var(--k-'+(t||'plain')+')';
+const clamp=(lo,x,hi)=>Math.max(lo,Math.min(hi,x));
+const tw=(s,fs)=>{let w=0;for(const c of String(s))w+=/[ilI1.,:'|!()\[\] ]/.test(c)?.36:/[mwMW@%]/.test(c)?.9:.6;return w*fs};
+const T=(x,y,s,o={})=>'<text x="'+x+'" y="'+y+'" text-anchor="'+(o.a||'middle')+'" font-size="'+(o.s||14)+'" font-weight="'+(o.w||600)+'" fill="'+(o.c||'var(--text)')+'"'+(o.halo?' class="halo"':'')+(o.o?' opacity="'+o.o+'"':'')+'>'+esc(s)+'</text>';
+let uid=0;
+const svg=(w,h,body,label,focus)=>'<div class="scroll"'+(focus!==undefined&&focus!==null?' data-fx="'+Math.round(focus)+'"':'')+'><svg width="'+Math.ceil(w)+'" height="'+Math.ceil(h)+'" viewBox="0 0 '+Math.ceil(w)+' '+Math.ceil(h)+'" role="img" aria-label="'+esc(label)+'">'+body+'</svg></div>';
+/* Arrow with its own head: straight or quadratic. */
+function arrow(x1,y1,x2,y2,t,o={}){
+ let c=K(t),w=o.w||2.4,d,ang;
+ if(o.q){d='M'+x1+' '+y1+' Q'+o.q[0]+' '+o.q[1]+' '+x2+' '+y2;ang=Math.atan2(y2-o.q[1],x2-o.q[0])}
+ else{d='M'+x1+' '+y1+' L'+x2+' '+y2;ang=Math.atan2(y2-y1,x2-x1)}
+ let line='<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"'+(o.dash?' stroke-dasharray="5 5"':'')+' stroke-linecap="round"/>';
+ if(o.head===false)return line;
+ const L=o.hl||9,a=.46,p=s=>(x2-L*Math.cos(ang+s))+' '+(y2-L*Math.sin(ang+s));
+ return line+'<path d="M'+x2+' '+y2+' L'+p(a)+' L'+p(-a)+' Z" fill="'+c+'"/>';
 }
-function waterChart(a,state,id,step){
- let n=a.length,w=Math.max(360,n*42+32),gap=(w-30)/n,bar=Math.min(26,gap*.62),base=205,scale=152/Math.max(1,...a),out='';
- let left=state.left,right=state.right;
- if(id===11&&Number.isInteger(left)&&Number.isInteger(right)&&left<right&&right<n&&left>=0){let level=Math.min(a[left],a[right]);out+='<rect x="'+(15+(left+.5)*gap)+'" y="'+(base-level*scale)+'" width="'+((right-left)*gap)+'" height="'+level*scale+'" fill="var(--water)" opacity=".65" rx="2"/>'}
- a.forEach((v,i)=>{let x=15+(i+.5)*gap;let level=id===42?Math.min(Math.max(...a.slice(0,i+1)),Math.max(...a.slice(i))):v;
- if(id===42&&level>v)out+='<rect x="'+(x-gap/2+1)+'" y="'+(base-level*scale)+'" width="'+(gap-2)+'" height="'+((level-v)*scale)+'" fill="'+(step.counted?.includes(i)?'var(--counted)':'var(--water)')+'" rx="2"><title>Index '+i+': '+(level-v)+' water units</title></rect>';
- let p=pointerNames(state,n,i);let chosen=p.length>0;
- out+='<rect x="'+(x-bar/2)+'" y="'+(base-v*scale)+'" width="'+bar+'" height="'+Math.max(2,v*scale)+'" fill="var(--wall)" stroke="'+(chosen?'var(--accent)':'none')+'" stroke-width="3" rx="2"/><text x="'+x+'" y="'+(base-v*scale-5)+'" text-anchor="middle">'+v+'</text><text x="'+x+'" y="222" text-anchor="middle" class="muted">'+i+'</text><text x="'+x+'" y="240" text-anchor="middle" font-weight="bold">'+esc(p.join('/'))+'</text>';
- });
- return '<div class="scroller"><svg class="chart" viewBox="0 0 '+w+' 255" role="img" aria-label="Elevation bars, water and pointer positions">'+out+'<path d="M15 '+base+' H'+(w-15)+'" stroke="var(--border)"/></svg></div><div class="water-legend"><span><i class="swatch" style="background:var(--wall)"></i>Elevation / wall</span><span><i class="swatch" style="background:var(--water)"></i>'+(id===42?'Physically trapped water':'Current container')+'</span>'+(id===42?'<span><i class="swatch" style="background:var(--counted)"></i>Counted water</span>':'')+'</div>';
+const group=ptr=>{const m={};(ptr||[]).forEach(p=>(m[Array.isArray(p[1])?p[1].join():p[1]]??=[]).push(p));return m};
+/* Pointer labels beneath column i, one per line, with a small upward tick. */
+const under=(x,y,ps)=>ps.length?arrow(x,y+13,x,y+1,ps[0][2],{w:2,hl:7})+ps.map((p,j)=>T(x,y+28+j*17,p[0],{s:14,w:700,c:K(p[2]),halo:1})).join(''):'';
+/* Pointers under a row of columns. Labels that would touch a neighbour drop to a lower line. */
+function pointers(cols,y){
+ const taken=[];let out='',rows=0;
+ cols.sort((a,b)=>a[0]-b[0]).forEach(([x,ps])=>{const w=Math.max(...ps.map(q=>tw(q[0],14)))/2+5;let r=0;while(taken.some(t=>t.x+t.w>x-w&&t.x-t.w<x+w&&t.r<r+ps.length&&r<t.r+t.n))r++;
+  taken.push({x,w,r,n:ps.length});rows=Math.max(rows,r+ps.length);const d=r*17;
+  out+=arrow(x,y+13+d,x,y+1,ps[0][2],{w:2,hl:7})+ps.map((q,j)=>T(x,y+28+d+j*17,q[0],{s:14,w:700,c:K(q[2]),halo:1})).join('')});
+ return [out,rows];
 }
-function nodeGraph(nodes,state,prior){
- const n=nodes.length,w=Math.max(350,n*83+25),base=106,h=255;
- const pos=Object.fromEntries(nodes.map((v,i)=>[v.id,42+i*83]));
- const old=Object.fromEntries((prior||[]).map(x=>[x.id,x]));
- const pointers={};
- for(const [k,v] of Object.entries(state))if(v&&typeof v==="object"&&v.node){(pointers[v.node]??=[]).push(k)}
- let out='<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--accent)"/></marker><marker id="ran" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--green)"/></marker></defs>';
- for(const node of nodes){
-   let x=pos[node.id];
-   for(const kind of ["next","prev","random"]){
-     let to=node[kind],tx=pos[to];if(tx===undefined)continue;
-     let random=kind==="random",prev=kind==="prev",stroke=random?"var(--green)":prev?"var(--muted)":"var(--accent)",dash=random?' stroke-dasharray="5 4"':"",d="";
-     if(x===tx)d="M"+(x-8)+" "+(base-19)+" C"+(x-35)+" "+(base-65)+","+(x+35)+" "+(base-65)+","+(x+8)+" "+(base-19);
-     else if(!random&&!prev&&tx>x&&tx-x<=84)d="M"+(x+27)+" "+base+" L"+(tx-27)+" "+base;
-     else if(random||prev||tx>x)d="M"+x+" "+(base-20)+" Q"+((x+tx)/2)+" "+(base-35-Math.min(50,Math.abs(x-tx)*.20))+" "+tx+" "+(base-20);
-     else d="M"+x+" "+(base+20)+" Q"+((x+tx)/2)+" "+(base+40+Math.min(46,Math.abs(x-tx)*.14))+" "+tx+" "+(base+20);
-     out+='<path d="'+d+'" fill="none" stroke="'+stroke+'" stroke-width="2" marker-end="url(#'+(random?'ran':'arr')+')"'+dash+'><title>'+esc(node.id+" "+kind+" → "+to)+'</title></path>';
-   }
- }
- for(const node of nodes){
-   let x=pos[node.id],active=(pointers[node.id]||[]),changed=old[node.id]&&JSON.stringify(old[node.id])!==JSON.stringify(node);let label="key" in node?node.key+": "+node.value:node.value;
-   out+='<rect x="'+(x-27)+'" y="'+(base-20)+'" width="54" height="40" rx="9" fill="var(--raised)" stroke="'+(changed?'var(--green)':active.length?'var(--accent)':'var(--border)')+'" stroke-width="'+(active.length||changed?3:1)+'"/><text x="'+x+'" y="'+(base+5)+'" font-weight="700" text-anchor="middle">'+esc(label)+'</text><text x="'+x+'" y="'+(base+34)+'" text-anchor="middle" class="muted">'+esc(node.id)+'</text>';
-   active.slice(0,4).forEach((p,j)=>out+='<text x="'+x+'" y="'+(base+59+j*14)+'" text-anchor="middle" fill="var(--accent)" font-size="10" font-weight="650">'+esc(p)+'</text>');
-   if(!node.next)out+='<text x="'+x+'" y="'+(base-28)+'" text-anchor="middle" class="muted" font-size="10">next: null</text>';
- }
- return '<div class="muted">Linked nodes · arrows show real references</div><div class="scroller"><svg class="node-graph" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Linked nodes and their pointer arrows">'+out+'</svg></div><p class="muted">Blue: next link · dashed green: random link · gray: previous link. Green outline: changed node.</p>';
-}
-function heapView(values,label,negate=false){
- let a=values.map(x=>Array.isArray(x)?(negate?-x[0]:x[0]):negate?-x:x),n=a.length;
- if(!n)return '<div class="muted">'+esc(label)+' · empty</div>';
- let depth=Math.floor(Math.log2(n))+1,w=Math.max(270,2**(depth-1)*58),h=depth*65+28;
- const xy=i=>{let d=Math.floor(Math.log2(i+1)),k=i-(2**d-1);return [w*(k+.5)/2**d,28+d*65]};
- let out='';
- a.forEach((v,i)=>{if(i){let [x,y]=xy(i),[px,py]=xy((i-1)>>1);out+='<path d="M'+px+' '+py+' L'+x+' '+y+'" stroke="var(--border)" stroke-width="2"/>'}});
- a.forEach((v,i)=>{let [x,y]=xy(i);out+='<circle cx="'+x+'" cy="'+y+'" r="21" fill="var(--raised)" stroke="'+(i?'var(--border)':'var(--accent)')+'" stroke-width="2"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" font-weight="700">'+esc(v)+'</text>'});
- return '<div class="muted">'+esc(label)+' · root: '+esc(a[0])+'</div><div class="scroller"><svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(label)+'">'+out+'</svg></div>';
-}
-function recursionView(path){
- if(!path?.length)return '';
- return '<div class="muted">Active recursive choices (root → current call)</div><div class="recursion-view">'+path.map((f,i)=>'<div class="recursion-level" style="margin-left:'+Math.min(i,6)*12+'px"><span class="muted">Depth '+i+'</span> <b>'+esc(Object.entries(f.values).map(([k,v])=>k.replace(/_/g," ")+": "+show(v)).join(" · "))+'</b></div>').join('')+'</div>';
-}
-function indexGraph(nums,state){
- const w=Math.max(340,nums.length*75),y=82,step=w/nums.length;
- let out='<defs><marker id="edge" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--accent)"/></marker></defs>';
- nums.forEach((v,i)=>{let x=(i+.5)*step,tx=(v+.5)*step;let d=i===v?'M'+(x-8)+' '+(y-19)+' C'+(x-35)+' 15,'+(x+35)+' 15,'+(x+8)+' '+(y-19):'M'+x+' '+(y-20)+' Q'+((x+tx)/2)+' '+Math.max(2,y-40-Math.abs(v-i)*12)+' '+tx+' '+(y-20);out+='<path d="'+d+'" fill="none" stroke="var(--accent)" marker-end="url(#edge)"/>'});
- nums.forEach((v,i)=>{let x=(i+.5)*step,p=["slow","fast","entry"].filter(k=>state[k]===i);out+='<rect x="'+(x-22)+'" y="'+(y-20)+'" width="44" height="40" rx="8" fill="var(--raised)" stroke="'+(p.length?'var(--accent)':'var(--border)')+'" stroke-width="2"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle">'+v+'</text><text x="'+x+'" y="'+(y+38)+'" text-anchor="middle" class="muted">'+i+'</text><text x="'+x+'" y="'+(y+57)+'" text-anchor="middle" font-size="10">'+esc(p.join("/"))+'</text>'});
- return '<div class="muted">Each index points to its stored value</div><div class="scroller"><svg width="'+w+'" height="150" viewBox="0 0 '+w+' 150">'+out+'</svg></div>';
-}
-function treeView(nodes,state,prior){
- const by=Object.fromEntries(nodes.map(n=>[n.id,n])),child=new Set(nodes.flatMap(n=>[n.left,n.right]).filter(Boolean)),pos={},seen=new Set;let counter=0,maxDepth=0;
- function visit(id,d){if(!id||seen.has(id))return;seen.add(id);let n=by[id];visit(n.left,d+1);pos[id]=[35+counter++*69,37+d*83];maxDepth=Math.max(maxDepth,d);visit(n.right,d+1)}
- nodes.filter(n=>!child.has(n.id)).forEach(n=>{visit(n.id,0);counter++});nodes.forEach(n=>visit(n.id,0));
- let w=Math.max(345,counter*69),h=100+maxDepth*83,out='';
- const pointers={};for(const [k,v] of Object.entries(state)){if(v?.node)(pointers[v.node]??=[]).push(k)}
- const old=Object.fromEntries((prior||[]).map(n=>[n.id,n]));
- const activeSet=new Set(Object.values(state).filter(v=>v?.node).map(v=>v.node));
- for(let n of nodes){let [x,y]=pos[n.id];for(let c of [n.left,n.right])if(pos[c])out+='<path d="M'+x+' '+y+' L'+pos[c][0]+' '+pos[c][1]+'" stroke="'+(activeSet.has(n.id)&&activeSet.has(c)?'var(--v-orange)':'var(--v-neutral)')+'" stroke-width="2.5"/>'}
- for(let n of nodes){if(n.next&&pos[n.next]){let [x,y]=pos[n.id],[tx,ty]=pos[n.next];out+='<path d="M'+(x+20)+' '+y+' L'+(tx-20)+' '+ty+'" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4"/>'}}
- for(let n of nodes){let [x,y]=pos[n.id],p=pointers[n.id]||[],changed=old[n.id]&&JSON.stringify(old[n.id])!==JSON.stringify(n);out+='<circle cx="'+x+'" cy="'+y+'" r="24" fill="'+(changed?'var(--v-success-bg)':'var(--viz-cell)')+'" stroke="'+(changed?'var(--v-green)':p.length?'var(--v-orange)':'var(--v-neutral)')+'" stroke-width="'+(changed||p.length?3:2)+'"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" font-weight="700">'+esc(n.value)+'</text><text x="'+x+'" y="'+(y+42)+'" text-anchor="middle" font-size="12">'+esc(p.join("/"))+'</text>'}
- return '<div class="muted">Binary tree · highlighted nodes are current references</div><div class="scroller"><svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Binary tree with current node pointers">'+out+'</svg></div>';
-}
-function networkView(nodes,state){
- let w=Math.max(320,nodes.length*46),h=Math.max(260,w*.7),pos={},out='';
- nodes.forEach((n,i)=>{let a=(i/nodes.length*2-.5)*Math.PI;pos[n.id]=[w/2+(w/2-32)*Math.cos(a),h/2+(h/2-32)*Math.sin(a)]});
- const active=new Set(Object.values(state).filter(v=>v?.node).map(v=>v.node));let drawn=new Set;
- for(let n of nodes)for(let v of n.neighbors||[]){if(!pos[v])continue;let key=[n.id,v].sort().join(":");if(drawn.has(key))continue;drawn.add(key);out+='<path d="M'+pos[n.id].join(' ')+' L'+pos[v].join(' ')+'" stroke="var(--border)" stroke-width="2"/>'}
- for(let n of nodes){let [x,y]=pos[n.id];out+='<circle cx="'+x+'" cy="'+y+'" r="21" fill="var(--raised)" stroke="'+(active.has(n.id)?'var(--accent)':'var(--border)')+'" stroke-width="2"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle">'+esc(n.value)+'</text>'}
- return '<div class="muted">Network connections</div><div class="scroller"><svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+out+'</svg></div>';
-}
-function graphLesson(data,state){
- let a=data.args,id=data.meta.id,labels=[],edges=[],directed=false;
- if([207,210].includes(id)){labels=Array.from({length:a.numCourses},(_,i)=>i);edges=a.prerequisites.map(([x,y])=>[y,x]);directed=true}
- else if([1971,310,1319,2316,1192,1334,1557].includes(id)){labels=Array.from({length:a.n},(_,i)=>i);edges=a.edges||a.connections;directed=id===1557}
- else if(id===547||id===924){let g=a.isConnected||a.graph;labels=g.map((_,i)=>i);edges=g.flatMap((row,u)=>row.flatMap((v,i)=>v&&i>u?[[u,i]]:[]))}
- else if(id===399){labels=[...new Set(a.equations.flat())];edges=a.equations.map((e,i)=>[...e,a.values[i]]);directed=true}
- else if(id===332){labels=[...new Set(a.tickets.flat())];edges=a.tickets;directed=true}
- else if(id===1722){labels=a.source.map((_,i)=>i);edges=a.allowedSwaps}
- else if(id===1579){labels=Array.from({length:a.n},(_,i)=>i+1);edges=a.edges.map(([t,u,v])=>[u,v,'type '+t])}
- else if(id===990){labels=[...new Set(a.equations.flatMap(e=>[e[0],e[3]]))];edges=a.equations.map(e=>[e[0],e[3],e.slice(1,3)])}
- else if(id===947){labels=a.stones.map((_,i)=>i);edges=a.stones.flatMap((x,i)=>a.stones.flatMap((y,j)=>j>i&&(x[0]===y[0]||x[1]===y[1])?[[i,j]]:[]))}
- else if(id===815){labels=a.routes.map((_,i)=>'Bus '+i);edges=a.routes.flatMap((x,i)=>a.routes.flatMap((y,j)=>j>i&&x.some(v=>y.includes(v))?[[labels[i],labels[j]]]:[]))}
- else if(id===2115){labels=[...new Set([...a.recipes,...a.ingredients.flat()])];edges=a.ingredients.flatMap((items,i)=>items.map(v=>[v,a.recipes[i]]));directed=true}
- else if(id===1697){labels=Array.from({length:a.n},(_,i)=>i);edges=a.edgeList}
- else if(id===1462){labels=Array.from({length:a.numCourses},(_,i)=>i);edges=a.prerequisites;directed=true}
- else if(id===2050){labels=Array.from({length:a.n},(_,i)=>i+1);edges=a.relations;directed=true}
- else if(id===2092){labels=Array.from({length:a.n},(_,i)=>i);edges=a.meetings.filter(e=>state.time===undefined||e[2]===state.time)}
- else if(id===1129){labels=Array.from({length:a.n},(_,i)=>i);edges=[...a.redEdges.map(e=>[...e,"red"]),...a.blueEdges.map(e=>[...e,"blue"])];directed=true}
- else if(id===684){labels=Array.from({length:a.edges.length},(_,i)=>i+1);edges=a.edges}
- else if(id===743){labels=Array.from({length:a.n},(_,i)=>i+1);edges=a.times;directed=true}
- else if(id===787){labels=Array.from({length:a.n},(_,i)=>i);edges=a.flights;directed=true}
- else if(id===797||id===847){labels=a.graph.map((_,i)=>i);edges=a.graph.flatMap((ns,u)=>ns.map(v=>[u,v]));directed=true}
- else if(id===886){labels=Array.from({length:a.n},(_,i)=>i+1);edges=a.dislikes}
- else if(id===841){labels=a.rooms.map((_,i)=>i);edges=a.rooms.flatMap((ns,u)=>ns.map(v=>[u,v]));directed=true}
- else if(id===1376){labels=Array.from({length:a.n},(_,i)=>i);edges=a.manager.flatMap((boss,i)=>boss<0?[]:[[boss,i,a.informTime[boss]]]);directed=true}
- else if(id===1514){labels=Array.from({length:a.n},(_,i)=>i);edges=a.edges.map(([u,v],i)=>[u,v,a.succProb[i]])}
- else if(id===785){labels=a.graph.map((_,i)=>i);edges=a.graph.flatMap((ns,u)=>ns.filter(v=>u<v).map(v=>[u,v]))}
- else if(id===127||id===433){labels=[...new Set([a.beginWord??a.startGene,...(a.wordList??a.bank)])];edges=labels.flatMap((x,i)=>labels.slice(i+1).filter(y=>Array.from(x).filter((c,j)=>c!==y[j]).length===1).map(y=>[x,y]))}
- else return "";
- const w=Math.max(320,labels.length*52),h=Math.max(260,w*.72),pos={};labels.forEach((n,i)=>{let a=(i/labels.length*2-.5)*Math.PI;pos[n]=[w/2+(w/2-37)*Math.cos(a),h/2+(h/2-37)*Math.sin(a)]});
- const current=[state.node,state.course,state.source,state.target,state.neighbor,state.dependent,state.a,state.b,state.word,state.candidate,state.u,state.v,state.city,state.vertex,state.parent_node,state.recipe,state.stop].filter(x=>x!==undefined);
- let out='<defs><marker id="garr" markerWidth="7" markerHeight="7" refX="7" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="var(--accent)"/></marker></defs>';
- for(let [u,v,weight] of edges){let [x,y]=pos[u],[tx,ty]=pos[v],d=Math.hypot(tx-x,ty-y)||1,dx=(tx-x)/d,dy=(ty-y)/d;out+='<path d="M'+(x+dx*23)+' '+(y+dy*23)+' L'+(tx-dx*23)+' '+(ty-dy*23)+'" stroke="'+(current.includes(u)&&current.includes(v)?'var(--v-orange)':weight==='red'?'#e47878':weight==='blue'?'var(--v-blue)':'var(--v-neutral)')+'" stroke-width="2.5" '+(directed?'marker-end="url(#garr)"':'')+'/>';if(weight!==undefined)out+='<text x="'+((x+tx)/2)+'" y="'+((y+ty)/2-4)+'" text-anchor="middle" font-size="12">'+weight+'</text>'}
- for(let n of labels){let [x,y]=pos[n],color=state.color?.[n],done=[state.completed,state.order,state.seen,state.visited,state.known,state.infected,state.reached].some(x=>Array.isArray(x)&&x.includes(n));let fill=color===0?'var(--v-success-bg)':color===1?'var(--v-water)':done?'var(--v-success-bg)':'var(--viz-cell)';out+='<circle cx="'+x+'" cy="'+y+'" r="23" fill="'+fill+'" stroke="'+(current.includes(n)?'var(--v-orange)':done?'var(--v-green)':'var(--v-neutral)')+'" stroke-width="3"/><text x="'+x+'" y="'+(y+5)+'" font-size="14" text-anchor="middle">'+esc(n)+'</text>';let label=state.distance?.[n]??state.indegree?.[n]??(id===1514?state.best?.[n]:undefined);if(label!==undefined)out+='<text x="'+x+'" y="'+(y+37)+'" text-anchor="middle" font-size="11">'+esc(label)+'</text>'}
- return '<div class="muted">'+(directed?'Directed graph':'Undirected graph')+'</div><div class="scroller"><svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+out+'</svg></div>';
-}
-function trieView(root,kind){
- const nodes=[],links=[];let next=0,maxDepth=0;
- function walk(obj,depth,char,parent){let id=next++;const node={id,depth,char,end:!!obj["#"]||(kind===820&&Object.keys(obj).length===0),total:obj.total,x:0};nodes.push(node);maxDepth=Math.max(maxDepth,depth);if(parent!==null)links.push([parent,id]);const children=Object.keys(obj).filter(k=>k!=="#"&&obj[k]&&typeof obj[k]==="object");if(!children.length)node.x=next*45;else{let ids=children.map(k=>walk(obj[k],depth+1,k,id));node.x=ids.reduce((sum,id)=>sum+nodes[id].x,0)/ids.length}return id;}
- walk(root,0,"root",null);let w=Math.max(320,...nodes.map(n=>n.x+35)),h=(maxDepth+1)*65+20,out="";
- for(let [a,b] of links){let p=nodes[a],q=nodes[b];out+='<path d="M'+p.x+' '+(30+p.depth*65)+' L'+q.x+' '+(30+q.depth*65)+'" stroke="var(--border)" stroke-width="2"/>'}
- for(let n of nodes)out+='<circle cx="'+n.x+'" cy="'+(30+n.depth*65)+'" r="19" fill="var(--raised)" stroke="'+(n.end?'var(--green)':'var(--border)')+'" stroke-width="2"/><text x="'+n.x+'" y="'+(35+n.depth*65)+'" text-anchor="middle" font-size="12">'+esc(n.char)+(n.total!==undefined?" · "+n.total:"")+'</text>';
- return '<div class="muted">Trie · '+(kind===677?'node labels include aggregate prefix totals':'green outline marks complete words or encoded suffix leaves')+'</div><div class="scroller"><svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+out+'</svg></div>';
-}
+const tokFill=t=>t&&t!=='plain'&&t!=='dim'?'color-mix(in srgb,'+K(t)+' 20%,var(--cell))':'var(--cell)';
 
-/* Teaching-focused renderer. Every view is derived from verified algorithm events.
-   No source lines or executable code are displayed in the interaction. */
-const palette=['green','orange','blue','purple','pink'];
-const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-const nameOf=k=>({previous:'prev',current:'curr',next_node:'next node',max_area:'Max area',total_water:'Total water',max_length:'Best length',current_sum:'Current sum',max_sum:'Best sum',min_price:'Lowest price',max_profit:'Best profit',dp:'DP table',bit:'Fenwick tree',seen:'Visited',last_seen:'Last seen at index',parent:'Parent / representative',answer:'Answer',results:'Operation results',group_prev:'Group predecessor',group_next:'Group boundary',kth_node:'kth node',left_max:'Left maximum',right_max:'Right maximum',left:'Left',right:'Right',mid:'Midpoint',min_stack:'Minimum stack',remaining:'Remaining',tails:'Smallest tails',prefix:'Prefix totals',suffix:'Suffix totals',order:'Order',counts:'Frequency',first_index:'First occurrence',required:'Required counts',window_counts:'Window counts'})[k]||k.replace(/_/g,' ');
-const val=v=>v===null?'None':v===undefined?'—':v?.node?String(v.value)+(typeof v.key!=='undefined'?' (key '+v.key+')':''):Array.isArray(v)?v.map(x=>typeof x==='object'&&x!==null?val(x):String(x??'None')).join(', '):typeof v==='object'?Object.entries(v).map(([k,x])=>k+': '+val(x)).join(' · '):String(v);
-const pcolor=k=>['left','previous','slow','list1','first','head','read','buy','low'].includes(k)?'green':['right','current','fast','list2','second','write','sell','high','node','index','row','col'].includes(k)?'orange':['next_node','group_next','mid','tail','next_first','next_second','kth_node'].includes(k)?'blue':'purple';
-const shade=c=>'var(--v-'+c+')';
-const legend=(items)=>'<div class="diagram-legend">'+items.map(([c,t])=>'<span><i style="background:'+shade(c)+'"></i>'+esc(t)+'</span>').join('')+'</div>';
-const block=(label,inner,sub='')=>'<div class="diagram-block"><div class="diagram-heading"><b>'+esc(label)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</div>'+inner+'</div>';
-const scalar=(label,value,color='blue',delta='')=>'<div class="stat-tile" style="--tile-accent:'+shade(color)+'"><small>'+esc(label)+'</small><strong>'+esc(val(value))+'</strong>'+(delta?'<span class="stat-delta">'+esc(delta)+'</span>':'')+'</div>';
-const svgWrap=(w,h,body,label,min=w)=>'<div class="diagram-scroll"><svg class="diagram-svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" style="min-width:'+Math.min(min,1000)+'px" role="img" aria-label="'+esc(label)+'">'+body+'</svg></div>';
-const defs=()=>'<defs>'+['green','orange','blue','purple','neutral'].map(c=>'<marker id="arrow-'+c+'" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path d="M0 0 L7 3.5 L0 7 Z" fill="'+shade(c)+'"/></marker>').join('')+'</defs>';
-const txt=(x,y,content,color='var(--text)',size=16,weight=600,anchor='middle')=>'<text x="'+x+'" y="'+y+'" fill="'+color+'" font-size="'+size+'" font-weight="'+weight+'" text-anchor="'+anchor+'">'+esc(content)+'</text>';
-const arrow=(d,c='neutral',dash=false,width=2.5)=>'<path d="'+d+'" fill="none" stroke="'+shade(c)+'" stroke-width="'+width+'" '+(dash?'stroke-dasharray="5 5" ':'')+'marker-end="url(#arrow-'+c+')"/>';
-const isNum=x=>Number.isFinite(x);
-function arrayPointers(s,key,id,n){
- let keys=['left','right','index','other','first','second','buy','sell','center','read','write','mid','low','high','marker','diagonal','start','end','i','j','kth','position','previous','split','peak','top','bottom','last','next_index','scan','current_index','left_index','right_index'];
- // Only indices relevant to this input; never reuse a numeric search bound as an array index.
- if(['operations','queries','wordDict','dictionary','edges','prerequisites','flights','times','intervals','points','courses','clips','meetings','envelopes'].includes(key))return {};
- if([875,1011,1482,69,410,1283,2187,1552].includes(id))keys=keys.filter(k=>!['left','right','low','high','mid','start','end'].includes(k));
- if(['s1','word1','text1','nums1','l1'].includes(key))keys=keys.filter(k=>!['j','right','second'].includes(k));
- if(['s2','word2','text2','nums2','l2','t'].includes(key))keys=keys.filter(k=>!['i','left','first'].includes(k));
- const result={};keys.forEach(k=>{let x=s[k];if(Number.isInteger(x)&&x>=0&&x<n)(result[x]??=[]).push(k)});
- return result;
+const NARY=[[19,46,14],[16,38,10],[14,30,8]]; // text size, box height, gap
+const draw={
+array(p,W,old){
+ const n=p.v.length,ends=p.ends?1:0,slots=n+2*ends,fsMax=p.small?17:21,cap=p.small?46:62;
+ if(!n)return '<div class="empty">empty</div>';
+ const gap=slots>14?4:7,longest=Math.max(...p.v.map(s=>String(s).length));
+ let size=clamp(p.small?28:34,(W-gap*(slots-1)-12)/slots,cap);
+ const fs=clamp(14,size*.36,fsMax),need=Math.max(...p.v.map(s=>tw(s,fs)))+14;
+ let cw=Math.max(size,need);const H=clamp(34,Math.min(size,cap),p.small?42:58),w=slots*cw+gap*(slots-1)+12;
+ const arcs=p.arcs||[],arcH=arcs.length?Math.max(...arcs.map(a=>18+Math.min(34,Math.abs(a[0]-a[1])*9)+(a[3]?14:0))):0;
+ const x=i=>6+(i+ends)*(cw+gap)+cw/2,y=arcH+5,by=group(p.ptr),heads=p.heads;
+ let out='';
+ if(p.win){const [a,b,t]=p.win;out+='<rect x="'+(x(a)-cw/2-gap/2+.5)+'" y="'+(y-5)+'" width="'+((b-a+1)*(cw+gap)-1)+'" height="'+(H+10)+'" rx="12" fill="color-mix(in srgb,'+K(t)+' 16%,transparent)" stroke="'+K(t)+'" stroke-width="1.5"/>'}
+ p.v.forEach((v,i)=>{const t=(p.mark||{})[i],pt=by[i]?.[0]?.[2],c=t||pt,chg=old&&old.v.length&&old.v[i]!==v;
+  out+='<g'+(t==='dim'?' opacity=".34"':'')+(chg?' class="chg"':'')+'><rect x="'+(x(i)-cw/2)+'" y="'+y+'" width="'+cw+'" height="'+H+'" rx="9" fill="'+tokFill(t)+'" stroke="'+(c&&c!=='dim'?K(c):'var(--line)')+'" stroke-width="'+(c&&c!=='dim'?2.5:1.5)+'"/>'+T(x(i),y+H/2+fs*.35,v===' '?'␣':v,{s:fs,w:700})+'</g>';
+  if(p.idx!==0||heads)out+=T(x(i),y+H+19,heads?heads[i]??'':i,{s:12.5,w:500,c:'var(--muted)',o:t==='dim'?.5:0})});
+ arcs.forEach(([a,b,t,s])=>{const h=18+Math.min(34,Math.abs(a-b)*9),mx=(x(a)+x(b))/2;out+=arrow(x(a),y-3,x(b),y-3,t,{q:[mx,y-3-h*1.7],hl:8});if(s)out+=T(mx,y-h-2,s,{s:12.5,w:700,c:K(t),halo:1})});
+ const base=y+H+(p.idx!==0||heads?24:4);const [lab,rows]=pointers(Object.entries(by).filter(([i])=>+i>=-ends&&+i<n+ends).map(([i,ps])=>[x(+i),ps]),base);out+=lab;
+ const f=(p.ptr||[]).filter(q=>q[1]>=0&&q[1]<n).map(q=>x(q[1])),mk=Object.entries(p.mark||{}).filter(([,t])=>t==='active'||t==='good').map(([i])=>x(+i));
+ const fx=f.length?f.reduce((a,b)=>a+b)/f.length:mk.length?mk.at(-1):p.win?x(p.win[1]):null;
+ return svg(w,base+(rows?14+rows*17:0)+2,out,p.label,fx);
+},
+bars(p,W){
+ const n=p.v.length,gapMax=p.thin?92:78,g=clamp(26,(W-20)/n,gapMax),w=n*g+20,hi=Math.max(1,...p.v,...(p.level?[p.level[0]]:[]),...Object.values(p.water||{}).map(q=>q[0]),p.box?p.box[2]:0),lo=Math.min(0,...p.v);
+ const plot=W<500?165:215,s=plot/(hi-lo),top=28,zero=top+hi*s,bot=top+plot,x=i=>10+(i+.5)*g,y=v=>zero-v*s,by=group(p.ptr),fs=g<42?14:18;let out='',late='';
+ if(p.box){const [l,r,h,t,s2]=p.box,x1=p.thin?x(l):x(l)-g/2+1,x2=p.thin?x(r):x(r)+g/2-1;const b='<rect x="'+x1+'" y="'+y(h)+'" width="'+Math.max(0,x2-x1)+'" height="'+(zero-y(h))+'" fill="color-mix(in srgb,'+K(t)+' 34%,transparent)" stroke="'+K(t)+'" stroke-width="'+(p.thin?0:2)+'"/>';if(p.thin)out+=b;else late+=b;if(s2&&!p.thin)late+=T((x1+x2)/2,zero-9,s2,{s:14,w:700,c:K(t),halo:1})}
+ for(const [i,[lv,t]] of Object.entries(p.water||{}))if(lv>p.v[i])out+='<rect x="'+(x(+i)-g/2)+'" y="'+y(lv)+'" width="'+g+'" height="'+(y(p.v[i])-y(lv))+'" fill="color-mix(in srgb,'+K(t)+' '+(t==='info'?34:62)+'%,transparent)"/>'+T(x(+i),(y(lv)+y(p.v[i]))/2+5,'+'+(lv-p.v[i]),{s:14,w:700,halo:1});
+ p.v.forEach((v,i)=>{const t=(p.mark||{})[i]||by[i]?.[0]?.[2],bw=p.thin?(t&&t!=='dim'?12:8):g*.7,c=t&&t!=='dim'?K(t):'var(--bar)',h=Math.max(3,Math.abs(v)*s);
+  out+='<g'+(t==='dim'?' opacity=".3"':'')+'><rect x="'+(x(i)-bw/2)+'" y="'+(v>=0?zero-h:zero)+'" width="'+bw+'" height="'+h+'" rx="'+(p.thin?bw/2:4)+'" fill="'+c+'"/>'+((p.water||{})[i]&&p.water[i][0]>v?(h>24?T(x(i),zero-h+18,v,{s:14,w:700,c:'var(--bg)'}):h>13?T(x(i),zero-h/2+4,v,{s:12,w:700,c:'var(--bg)'}):''):T(x(i),v>=0?zero-h-7:zero+h+16,v<0?'−'+-v:v,{s:fs,w:700}))+T(x(i),bot+(lo<0?34:19),i,{s:13,w:500,c:'var(--muted)'})+'</g>'});
+ out+=late+'<path d="M4 '+zero+' H'+(w-4)+'" stroke="var(--muted)" stroke-width="1.5"/>';
+ if(p.level)out+='<path d="M4 '+y(p.level[0])+' H'+(w-4)+'" stroke="'+K('alt')+'" stroke-width="2" stroke-dasharray="6 5"/>'+T(w-6,y(p.level[0])-6,p.level[1]??'',{s:13,a:'end',c:K('alt'),halo:1});
+ const base=bot+(lo<0?39:24);const [lab,rows]=pointers(Object.entries(by).filter(([i])=>+i>=0&&+i<n).map(([i,ps])=>[x(+i),ps]),base);out+=lab;
+ const f=(p.ptr||[]).filter(q=>q[1]>=0&&q[1]<n).map(q=>x(q[1]));
+ return svg(w,base+(rows?14+rows*17:0)+4,out,p.label,f.length?f.reduce((a,b)=>a+b)/f.length:null);
+},
+grid(p,W,old,side){
+ const R=p.v.length;if(!R)return '<div class="empty">empty</div>';
+ const C=Math.max(...p.v.map(r=>r.length)),ax=p.axis!==0,rh=p.rh||(ax?p.v.map((_,i)=>i):null),ch=p.ch||(ax?Array.from({length:C},(_,i)=>i):null);
+ const L=rh?Math.max(20,Math.max(...rh.map(s=>tw(s,14)))+12):0,top=ch?24:2,gap=p.blocks?2:4,budget=(W<500?330:350);
+ let sz=clamp(30,Math.min((W-L-4)/C-gap,(budget-top)/R-gap),R*C<=30?54:48);const fs=clamp(13,sz*.38,19);
+ const need=Math.max(0,...p.v.flat().filter(v=>v!==null).map(v=>tw(v,fs)))+10,cw=Math.max(sz,need);
+ const x=c=>L+c*(cw+gap)+cw/2+(p.blocks?Math.floor(c/p.blocks)*5:0),y=r=>top+r*(sz+gap)+sz/2+(p.blocks?Math.floor(r/p.blocks)*5:0),m=p.mark||{},by=group(p.ptr);let out='',fx=null;
+ if(ch)ch.forEach((s,c)=>out+=T(x(c),15,s,{s:14,w:p.ch?700:500,c:p.ch?'var(--text)':'var(--muted)'}));
+ if(rh)rh.forEach((s,r)=>out+=T(L-9,y(r)+5,s,{s:14,w:p.rh?700:500,a:'end',c:p.rh?'var(--text)':'var(--muted)'}));
+ p.v.forEach((row,r)=>row.forEach((v,c)=>{const t=m[r+','+c],chg=old&&old.v[r]&&old.v[r][c]!==undefined&&old.v[r][c]!==v;if(t==='active')fx=x(c);
+  out+='<g'+(t==='dim'?' opacity=".34"':'')+(chg?' class="chg"':'')+'><rect x="'+(x(c)-cw/2)+'" y="'+(y(r)-sz/2)+'" width="'+cw+'" height="'+sz+'" rx="7" fill="'+(v===null?'transparent':tokFill(t))+'" stroke="'+(t&&t!=='dim'?K(t):'var(--line)')+'" stroke-width="'+(t&&t!=='dim'?2.5:1.2)+'"'+(v===null?' stroke-dasharray="3 4"':'')+'/>'+(v===null||v===''?'':T(x(c),y(r)+fs*.36,v,{s:fs,w:700}))+'</g>'}));
+ (p.arrows||[]).forEach(([a,b,t])=>{const x1=x(a[1]),y1=y(a[0]),x2=x(b[1]),y2=y(b[0]),d=Math.hypot(x2-x1,y2-y1)||1,ux=(x2-x1)/d,uy=(y2-y1)/d,k=Math.min(sz,cw)*.36;out+=arrow(x1+ux*k,y1+uy*k,x2-ux*k,y2-uy*k,t,{w:2.6,hl:9})});
+ let extra=0;for(const [k,ps] of Object.entries(by)){const [r,c]=k.split(',').map(Number);if(r<0||c<0||r>=R||c>=C)continue;fx??=x(c);const s=ps.map(q=>q[0]).join('/');out+='<rect x="'+(x(c)-cw/2-2)+'" y="'+(y(r)-sz/2-2)+'" width="'+(cw+4)+'" height="'+(sz+4)+'" rx="8" fill="none" stroke="'+K(ps[0][2])+'" stroke-width="2.5"/>'+T(x(c),y(r)+sz/2-2,s,{s:11,w:800,c:K(ps[0][2]),halo:1})}
+ return svg(x(C-1)+cw/2+4,y(R-1)+sz/2+4+extra,out,p.label,fx);
+},
+linked(p,W){
+ const rows=p.rows,longest=Math.max(1,...rows.map(r=>r.length)),flds=new Set(rows.flat().flatMap(n=>Object.keys(n.l))),fs0=W<500?17:21;
+ const nw=clamp(W<500?40:60,Math.max(...rows.flat().map(n=>tw(n.v,n.v==='dummy'?13:fs0)))+18,96),NB=W<500?40:50,left=p.ln?NB+(W<500?24:42):6,ga=clamp(W<500?22:34,(W-left-NB-50-longest*nw)/Math.max(1,longest-1),70),nh=W<500?46:58;
+ const pos={},by=group(p.ptr),mark=p.mark||{},where={};let out='',lab='';
+ rows.forEach((r,j)=>r.forEach((n,i)=>where[n.id]=[j,i]));
+ const arcOf=(n,f)=>{const a=where[n.id],b=where[n.l[f]];return !b?0:(a[0]!==b[0]?0:(f!=='next'||Math.abs(a[1]-b[1])!==1)?Math.abs(a[1]-b[1])||1:0)};
+ const own=p.ring!==undefined?[]:rows.map(r=>[Math.max(0,...r.flatMap(n=>Object.keys(n.l).map(f=>f==='next'?arcOf(n,f):0))),Math.max(0,...r.flatMap(n=>Object.keys(n.l).map(f=>f!=='next'&&f!=='prev'?arcOf(n,f):0))),r.some((n,i)=>i<r.length-1&&n.l.next===null&&!(p.ln&&i===0))?14:0]);if(p.probe)return own;
+ const rises=own.map((o,j)=>o.map((v,k)=>Math.max(v,p.rise?.[j]?.[k]||0)));
+ let y=4,ys=[],rowW=0;
+ if(p.ring!==undefined){ // lead-in plus a real circle
+  const r=rows[0],lead=r.slice(0,p.ring),ring=r.slice(p.ring),k=ring.length,g2=Math.min(ga,46),rad=Math.max(k<3?64:k<5?88:96,(nw+44)*k/(2*Math.PI)),cx=6+lead.length*(nw+g2)+rad+nw/2,cy=rad*.86+nh/2+36;
+  lead.forEach((n,i)=>pos[n.id]=[6+i*(nw+g2)+nw/2,cy]);ring.forEach((n,i)=>{const a=Math.PI+i*2*Math.PI/k;pos[n.id]=[cx+rad*Math.cos(a),cy+rad*.86*Math.sin(a)]});
+  rowW=cx+rad+nw/2+46;y=cy+rad*.86+nh/2+44;ys=[cy];
+ }else rows.forEach((r,j)=>{const [up,rnd,stub]=rises[j],rise=Math.max(up?16+up*9:0,rnd?26+rnd*9:0),dn=Math.max(0,...r.map(n=>(by[n.id]||[]).length)),nl=(p.nptr||[]).length&&j===0?1:0;
+  const cy=y+Math.min(rise,70)+nh/2+2;ys.push(cy);r.forEach((n,i)=>pos[n.id]=[left+i*(nw+ga)+nw/2,cy]);
+  y=cy+nh/2+Math.max(dn,nl)*17+(dn||nl?18:6)+Math.max(p.sub?16:0,dn||nl?0:stub)+(flds.has('prev')?8:0)+8;rowW=Math.max(rowW,left+r.length*(nw+ga)-ga+44+NB)});
+ const box=(x,y,on)=>'<rect x="'+(x-NB/2)+'" y="'+(y-14)+'" width="'+NB+'" height="28" rx="7" fill="none" stroke="'+(on?K(on):'var(--line)')+'" stroke-width="'+(on?2.2:1.4)+'" stroke-dasharray="4 3"/>'+T(x,y+5,'None',{s:14,w:600,c:'var(--muted)'});
+ const N={left:[],right:[]};(p.nptr||[]).forEach(q=>N[q[1]==='left'?'left':'right'].push([q[0],0,q[2]]));
+ const row0=rows[0]||[],rx=left+Math.max(0,row0.length*(nw+ga)-ga)+36+NB/2,ry=ys[0]??30;let nullR=p.ring===undefined&&N.right.length>0;
+ rows.flat().forEach(n=>{const [x,y]=pos[n.id],[j,i]=where[n.id],r=rows[j];Object.keys(n.l).forEach(f=>{const to=n.l[f],chg=(n.chg||[]).includes(f),t=chg?'good':f==='random'?'alt':f==='prev'?'dim':(mark[n.id]==='done'||mark[n.id]==='good')?'done':'link',w=chg?3.2:2.2;
+  if(to===null||!pos[to]){if(f!=='next'||(to!==null))return;
+   if(i===r.length-1){const ex=x+nw/2+(j===0&&p.ring===undefined?36:26);out+=arrow(x+nw/2+3,y,ex-3,y,t,{w});if(j===0&&p.ring===undefined)nullR=true;else out+=T(ex+3,y+5,'None',{s:13,a:'start',c:'var(--muted)'})}
+   else if(p.ln&&i===0)out+=arrow(x-nw/2-3,y,8+NB,y,t,{w});
+   else{out+=arrow(x+nw/2-9,y+nh/2+1,x+nw/2+3,y+nh/2+13,t,{w:2,hl:7})+T(x+nw/2+7,y+nh/2+24,'None',{s:12,a:'middle',c:'var(--muted)',halo:1})}return}
+  const [u,v]=pos[to],dx=u-x,dy=v-y;
+  if(p.ring!==undefined){if(to===n.id){out+=arrow(x-10,y-nh/2,x+12,y-nh/2-2,t,{q:[x,y-nh/2-60],w});return}const d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d,e=Math.min(nw/2/Math.max(.01,Math.abs(ux)),nh/2/Math.max(.01,Math.abs(uy)))+4;out+=arrow(x+ux*e,y+uy*e,u-ux*e,v-uy*e,t,{w});return}
+  if(to===n.id){out+=arrow(x-10,y-nh/2-1,x+11,y-nh/2-2,t,{q:[x,y-nh/2-46],w,dash:f!=='next'});return}
+  if(where[to][0]===j){if(f==='next'&&Math.abs(where[to][1]-i)===1){const s=Math.sign(dx),off=flds.has('prev')?-7:rows[j].some(m=>m.id===to&&m.l.next===n.id)?s*7:0;out+=arrow(x+s*(nw/2+3),y+off,u-s*(nw/2+4),v+off,t,{w})}
+   else if(f==='prev'&&Math.abs(where[to][1]-i)===1){const s=Math.sign(dx);out+=arrow(x+s*(nw/2+3),y+9,u-s*(nw/2+4),v+9,t,{w:1.8,hl:7})}
+   else{const k=Math.abs(where[to][1]-i),h=Math.min(70,16+k*9),o=f==='random'?6:0;out+=arrow(x+Math.sign(dx)*6+o,y-nh/2-2,u-Math.sign(dx)*6+o,v-nh/2-3,t,{q:[(x+u)/2,y-nh/2-h*1.75],w,dash:f!=='next'})}}
+  else{const s=Math.sign(dy),sx=x+(dx>=0?1:-1)*Math.min(nw/2-8,Math.abs(dx)/4);out+=arrow(sx,y+s*(nh/2+2),u-(dx>=0?1:-1)*Math.min(nw/2-8,Math.abs(dx)/4),v-s*(nh/2+3),t,{w,dash:f==='random'})}})});
+ rows.flat().forEach(n=>{const [x,y]=pos[n.id],ps=by[n.id]||[],t=mark[n.id]||ps[0]?.[2],dm=n.v==='dummy',fs=dm?13:fs0;
+  out+='<g'+(mark[n.id]==='dim'?' opacity=".4"':'')+'><rect x="'+(x-nw/2)+'" y="'+(y-nh/2)+'" width="'+nw+'" height="'+nh+'" rx="11" fill="'+(mark[n.id]?tokFill(mark[n.id]):'var(--cell)')+'" stroke="'+(t&&t!=='dim'?K(t):'var(--line)')+'" stroke-width="'+(t&&t!=='dim'?2.8:1.6)+'"'+(dm?' stroke-dasharray="5 4"':'')+'/>'+T(x,y+fs*.36,n.v,{s:fs,w:700})+'</g>';
+  let o=y+nh/2+2;if(p.sub&&p.sub[n.id]!==undefined){out+=T(x,o+13,p.sub[n.id],{s:12.5,c:'var(--muted)',halo:1});o+=16}if(ps.length)lab+=p.ring!==undefined&&y<ys[0]-20?arrow(x,y-nh/2-14,x,y-nh/2-3,ps[0][2],{w:2,hl:7})+T(x,y-nh/2-19,ps.map(q=>q[0]).join(' · '),{s:14,w:700,c:K(ps[0][2]),halo:1}):under(x,o,ps)});
+ if(p.ln){out+=box(6+NB/2,ry,N.left[0]?.[2]);if(N.left.length)lab+=under(6+NB/2,ry+16,N.left)}
+ if(nullR){out+=box(rx,ry,N.right[0]?.[2]);if(N.right.length)lab+=under(rx,ry+16,N.right)}
+ else if(N.right.length)lab+=T(rowW-4,ry,N.right.map(q=>q[0]).join(', ')+' → None',{s:13,a:'end',c:K(N.right[0][2])});
+ const f=(p.ptr||[]).filter(q=>pos[q[1]]).map(q=>pos[q[1]][0]);
+ return svg(Math.max(rowW,120),y,out+lab,p.label,f.length?f.reduce((a,b)=>a+b)/f.length:null);
+},
+tree(p,W){
+ const by={},pos={};p.nodes.forEach(n=>by[n.id]=n);let k=0,D=0;
+ const go=(id,d)=>{const n=by[id];if(!n||pos[id])return;pos[id]=[0,d];go(n.l,d+1);pos[id]=[k++,d];D=Math.max(D,d);go(n.r,d+1)};(p.roots||[]).forEach((r,i)=>{if(i)k+=.6;go(r,0)});
+ if(!k)return '<div class="empty">empty tree</div>';
+ const ps=group(p.ptr),sub=p.sub||{},hasL=(p.ptr||[]).length>0,g=clamp(40,(W-24)/k,68),r=g<46?18:W<500||g<60?22:26,lh=clamp(56,(330-r*2)/Math.max(1,D),hasL||Object.keys(sub).length?84:72),x=id=>12+(pos[id][0]+.5)*g,y=id=>r+(hasL?24:6)+pos[id][1]*lh;let out='',lab='',fx=null;
+ p.nodes.forEach(n=>{[n.l,n.r].forEach(c=>{if(pos[c]){const on=(p.mark||{})[n.id]&&(p.mark||{})[c]&&!['dim','plain'].includes(p.mark[c]);out+='<path d="M'+x(n.id)+' '+y(n.id)+' L'+x(c)+' '+y(c)+'" stroke="'+(on?K(p.mark[c]):'var(--link)')+'" stroke-width="'+(on?3:2)+'"/>'}});if(n.n&&pos[n.n])lab+=arrow(x(n.id)+r+2,y(n.id),x(n.n)-r-3,y(n.n),'info',{dash:1,w:2})});
+ p.nodes.forEach(n=>{const t=(p.mark||{})[n.id]||ps[n.id]?.[0]?.[2],X=x(n.id),Y=y(n.id),fs=String(n.v).length>3?13:17;if(t==='active'||fx===null&&ps[n.id])fx=X;
+  out+='<circle cx="'+X+'" cy="'+Y+'" r="'+r+'" fill="var(--panel)"/><g'+(t==='dim'?' opacity=".38"':'')+'><circle cx="'+X+'" cy="'+Y+'" r="'+r+'" fill="'+tokFill(t)+'" stroke="'+(t&&t!=='dim'?K(t):'var(--line)')+'" stroke-width="'+(t&&t!=='dim'?3:1.8)+'"/>'+T(X,Y+fs*.35,n.v,{s:fs,w:700})+'</g>';
+  if(ps[n.id])lab+=T(X,Y-r-7,ps[n.id].map(q=>q[0]).join(' · '),{s:13,w:700,c:K(ps[n.id][0][2]),halo:1});
+  if(sub[n.id]!==undefined)lab+=T(X,Y+r+15,sub[n.id],{s:13,w:700,c:K('alt'),halo:1})});
+ return svg(24+k*g,r*2+(hasL?28:10)+D*lh+(Object.keys(sub).length?18:2),out+lab,p.label,fx);
+},
+nary(p,W){
+ const ns=p.nodes;if(!ns.length)return '<div class="empty">empty</div>';
+ const by={},kids={},pos={};ns.forEach(n=>{by[n[0]]=n;(kids[n[1]]??=[]).push(n[0])});const roots=ns.filter(n=>n[1]===null||!by[n[1]]).map(n=>n[0]);
+ const [fs,bh,g]=NARY[p.size??NARY.length-1],bw=n=>Math.max(bh+4,tw(n[2],fs)+18);let D=0;
+ const wide=id=>{const c=kids[id]||[];return by[id].w=Math.max(bw(by[id]),c.reduce((a,k)=>a+wide(k)+g,-g))};
+ const put=(id,x,d)=>{D=Math.max(D,d);const c=kids[id]||[],tot=c.reduce((a,k)=>a+by[k].w+g,-g);let q=x+(by[id].w-tot)/2;c.forEach(k=>{put(k,q,d+1);q+=by[k].w+g});pos[id]=[c.length?(pos[c[0]][0]+pos[c.at(-1)][0])/2:x+by[id].w/2,d]};
+ let X=4;roots.forEach(r=>{wide(r);put(r,X,0);X+=by[r].w+g});
+ if(p.probe)return X<=W&&D*(bh+24)+bh<=(W<500?210:260);
+ const lh=clamp(46,(340-bh)/Math.max(1,D),bh+(bh>30?28:36)),y=d=>bh/2+3+d*lh;let out='',fx=null;
+ ns.forEach(n=>{if(pos[n[1]]){const [x,d]=pos[n[0]],[u,e]=pos[n[1]],on=!['dim','plain'].includes(n[3]);out+='<path d="M'+u+' '+(y(e)+bh/2)+' C'+u+' '+(y(e)+lh*.55)+' '+x+' '+(y(d)-lh*.5)+' '+x+' '+(y(d)-bh/2)+'" fill="none" stroke="'+(on?K(n[3]):'var(--link)')+'" stroke-width="'+(on?2.6:1.6)+'"/>';if(n[4])out+=T((x+u)/2,(y(d)+y(e))/2+4,n[4],{s:12,halo:1,c:'var(--muted)'})}});
+ ns.forEach(n=>{const [x,d]=pos[n[0]],w=bw(n),t=n[3];if(t==='active')fx=x;out+='<g'+(t==='dim'?' opacity=".55"':'')+'><rect x="'+(x-w/2)+'" y="'+(y(d)-bh/2)+'" width="'+w+'" height="'+bh+'" rx="'+(w<=bh+6?bh/2:9)+'" fill="'+(t==='plain'||t==='dim'?'var(--cell)':'color-mix(in srgb,'+K(t)+' 20%,var(--cell))')+'" stroke="'+(t==='plain'||t==='dim'?'var(--line)':K(t))+'" stroke-width="'+(t==='active'?2.8:1.6)+'"/>'+T(x,y(d)+fs*.35,n[2],{s:fs,w:650})+'</g>'});
+ return svg(X,y(D)+bh/2+4,out,p.label,fx);
+},
+graph(p,W){
+ const n=p.v.length,r=clamp(W<500?19:24,Math.max(...p.v.map(s=>tw(s,15)))/2+8,34),w=Math.min(W,Math.max(320,Math.min(620,150+n*64))),spread=new Set(p.xy.map(q=>q[1])).size,h=p.h||(spread<=1?120:spread<=3?230:300),mx=r+16,my=r+22,x=i=>mx+p.xy[i][0]*(w-2*mx),y=i=>my-6+p.xy[i][1]*(h-2*my),ps=group(p.ptr),both=new Set(p.e.map(e=>e[0]+'-'+e[1]));let out='',lab='',top='';
+ p.e.forEach(([a,b,wt,t])=>{const dx=x(b)-x(a),dy=y(b)-y(a),d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,on=t!=='plain',c=on?t:'link',two=p.dir&&both.has(b+'-'+a);let mxx=(x(a)+x(b))/2,myy=(y(a)+y(b))/2,s;
+  if(a===b){s=arrow(x(a)-8,y(a)-r,x(a)+9,y(a)-r-1,c,{q:[x(a),y(a)-r-44],head:!!p.dir})}
+  else if(two){const cx=mxx-uy*26,cy=myy+ux*26,l1=Math.hypot(cx-x(a),cy-y(a)),l2=Math.hypot(x(b)-cx,y(b)-cy);s=arrow(x(a)+(cx-x(a))/l1*r,y(a)+(cy-y(a))/l1*r,x(b)-(x(b)-cx)/l2*(r+3),y(b)-(y(b)-cy)/l2*(r+3),c,{q:[cx,cy],w:on?3.4:2});mxx=(mxx+cx)/2;myy=(myy+cy)/2}
+  else s=arrow(x(a)+ux*r,y(a)+uy*r,x(b)-ux*(r+(p.dir?3:0)),y(b)-uy*(r+(p.dir?3:0)),c,{w:on?3.6:2,head:!!p.dir});
+  if(t==='dim')s='<g opacity=".35">'+s+'</g>';if(on)top+=s;else out+=s;if(wt!=='')lab+=T(mxx,myy+5,wt,{s:14,w:700,c:on&&t!=='dim'?K(t):'var(--muted)',halo:1})});
+ out+=top;
+ p.v.forEach((v,i)=>{const t=(p.mark||{})[i]||ps[i]?.[0]?.[2],X=x(i),Y=y(i);out+='<circle cx="'+X+'" cy="'+Y+'" r="'+r+'" fill="var(--panel)"/><g'+(t==='dim'?' opacity=".4"':'')+'><circle cx="'+X+'" cy="'+Y+'" r="'+r+'" fill="'+tokFill(t)+'" stroke="'+(t&&t!=='dim'?K(t):'var(--line)')+'" stroke-width="'+(t&&t!=='dim'?3.2:1.8)+'"/>'+T(X,Y+5.5,v,{s:String(v).length>4?13:16,w:700})+'</g>';if(ps[i])lab+=T(X,Y-r-6,ps[i].map(q=>q[0]).join(' · '),{s:13,w:700,c:K(ps[i][0][2]),halo:1});if((p.sub||{})[i]!==undefined)lab+=T(X,Y+r+15,p.sub[i],{s:13,w:700,c:K('alt'),halo:1})});
+ return svg(w,h,out+lab,p.label);
+},
+map(p,W,old){
+ if(!p.v||!p.v.length)return '<div class="empty">empty</div>';const o=old&&Object.fromEntries(old.v||[]);
+ return '<div class="map">'+p.v.map(([k,v])=>'<div class="kv'+(o&&o[k]!==v?' chg':'')+'" '+tone((p.mark||{})[k])+'><b>'+esc(k)+'</b><i>'+p.arrow+'</i><span>'+esc(v)+'</span></div>').join('')+'</div>';
+},
+chips(p,W,old){return !p.v||!p.v.length?'<div class="empty">'+esc(p.empty||'empty')+'</div>':'<div class="chips">'+p.v.map((v,i)=>'<span class="chip'+(old&&(old.v||[])[i]!==v?' chg':'')+'" '+tone((p.mark||{})[i])+'>'+esc(v===' '?'␣':v)+'</span>').join('')+'</div>'},
+stack(p,W,old,side){
+ const a=p.v||[],items=a.map((v,i)=>'<span class="chip'+(old&&(old.v||[])[i]!==v?' chg':'')+'" '+tone((p.mark||{})[i]||(i===a.length-1&&!p.calm?'active':''))+'>'+esc(v)+'</span>');
+ return side?'<div class="pile"><small>top</small>'+(items.reverse().join('')||'<div class="empty">empty</div>')+'<div class="floor"></div></div>':'<div class="lane"><small>bottom</small>'+(items.join('')||'<div class="empty">empty</div>')+'<small>top</small></div>';
+},
+queue(p,W,old){const a=p.v||[];return '<div class="lane"><small>front</small>'+(a.map((v,i)=>'<span class="chip" '+tone((p.mark||{})[i])+'>'+esc(v)+'</span>').join('')||'<div class="empty">empty</div>')+'<small>back</small></div>'},
+ops(p,W){return '<div class="lane scroll" data-op="1">'+p.v.map((v,i)=>'<span class="op'+(i===p.cur?' now':i<p.cur?' past':'')+'"><b>'+esc(v)+'</b>'+(p.res&&p.res[i]!==undefined&&p.res[i]!==null?'<small>→ '+esc(p.res[i])+'</small>':'')+'</span>').join('')+'</div>'},
+table(p){return '<div class="scroll"><table><thead><tr>'+p.head.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+(p.v||[]).map((r,i)=>'<tr '+tone((p.mark||{})[i])+'>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'},
+intervals(p,W){
+ const all=p.rows.flatMap(r=>r[1]);if(!all.length)return '<div class="empty">empty</div>';
+ const vals=[...new Set(all.flatMap(a=>[a[0],a[1]]))].sort((a,b)=>a-b),lo=vals[0],hi=vals.at(-1),w=clamp(300,W,760),L=14,x=v=>L+8+(v-lo)*(w-2*L-16)/Math.max(1,hi-lo);let y=6,out='';
+ p.rows.forEach(([n,items])=>{out+=T(L,y+12,n,{s:13,a:'start',c:'var(--muted)'});y+=20;const lanes=[];items.forEach(([a,b,t,s])=>{let k=lanes.findIndex(e=>e<a);if(k<0){k=lanes.length;lanes.push(b)}else lanes[k]=b;const Y=y+k*30,c=t==='plain'||t==='dim'?'var(--bar)':K(t),bw=Math.max(8,x(b)-x(a)),lb=s||a+'–'+b;out+='<g'+(t==='dim'?' opacity=".35"':'')+'><rect x="'+x(a)+'" y="'+Y+'" width="'+bw+'" height="22" rx="6" fill="color-mix(in srgb,'+c+' 30%,var(--cell))" stroke="'+c+'" stroke-width="2"/>'+(tw(lb,13)<bw-6?T(x(a)+bw/2,Y+16,lb,{s:13,w:700}):T(x(b)+5>w-tw(lb,12)?x(a)-5:x(b)+5,Y+16,lb,{s:12,w:700,a:x(b)+5>w-tw(lb,12)?'end':'start',halo:1}))+'</g>'});y+=Math.max(1,lanes.length)*30+8});
+ out='<path d="M'+L+' '+y+' H'+(w-L)+'" stroke="var(--muted)"/>'+out;let last=-99;vals.forEach(v=>{out+='<path d="M'+x(v)+' '+y+' v5" stroke="var(--muted)"/>';if(x(v)-last>20){out+=T(x(v),y+18,v,{s:12,w:500,c:'var(--muted)'});last=x(v)}});
+ if(p.at)out+='<path d="M'+x(p.at[0])+' 4 V'+y+'" stroke="'+K('active')+'" stroke-width="2.5" stroke-dasharray="6 4"/>'+T(x(p.at[0]),y+34,p.at[1]??p.at[0],{s:13,c:K('active'),w:700});
+ return svg(w,y+(p.at?40:24),out,p.label);
+},
+numline(p,W){
+ const w=clamp(300,W,760),span=Math.max(1,p.hi-p.lo),x=v=>26+(v-p.lo)*(w-52)/span,by=group(p.ptr),y=30;let out='<path d="M26 '+y+' H'+(w-26)+'" stroke="var(--line)" stroke-width="9" stroke-linecap="round"/>';
+ if(p.win)out+='<path d="M'+x(p.win[0])+' '+y+' H'+(x(p.win[1])+.01)+'" stroke="'+K('info')+'" stroke-width="9" stroke-linecap="round"/>';
+ const every=Math.ceil(span/Math.floor((w-52)/30));for(let v=p.lo;v<=p.hi;v++){const t=(p.mark||{})[v];if(t)out+='<circle cx="'+x(v)+'" cy="'+y+'" r="8" fill="'+K(t)+'"/>';else if(span<=60)out+='<circle cx="'+x(v)+'" cy="'+y+'" r="2.5" fill="var(--muted)"/>';if((v-p.lo)%every===0||t||by[v])out+=(v-p.lo)%every===0||!(((v-p.lo)%every<every/2.2)||(every-(v-p.lo)%every<every/2.2))?T(x(v),y-15,v,{s:12.5,w:t||by[v]?700:500,c:t||by[v]?'var(--text)':'var(--muted)'}):''}
+ const [lab,rows]=pointers(Object.entries(by).filter(([v])=>+v>=p.lo&&+v<=p.hi).map(([v,ps])=>[x(+v),ps.map(q=>[q[0]+' '+v,0,q[2]])]),y+9);out+=lab;
+ return svg(w,y+26+rows*17+4,out,p.label);
+},
+plane(p,W){
+ const X=p.v.map(q=>q[0]),Y=p.v.map(q=>q[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),w=clamp(300,W,560),h=300,x=v=>38+(v-x0)*(w-76)/Math.max(1,x1-x0),y=v=>h-34-(v-y0)*(h-74)/Math.max(1,y1-y0);let out='<path d="M14 '+(h-10)+' H'+(w-10)+' M14 '+(h-10)+' V10" stroke="var(--line)" fill="none"/>';
+ (p.lines||[]).forEach(([a,b,t,s])=>{const A=p.v[a],B=p.v[b];out+=arrow(x(A[0]),y(A[1]),x(B[0]),y(B[1]),t,{head:false,w:3});if(s)out+=T((x(A[0])+x(B[0]))/2,(y(A[1])+y(B[1]))/2-5,s,{s:13,c:K(t),halo:1,w:700})});
+ p.v.forEach((q,i)=>{const t=(p.mark||{})[i];out+='<circle cx="'+x(q[0])+'" cy="'+y(q[1])+'" r="10" fill="'+(t&&t!=='dim'?K(t):'var(--bar)')+'"'+(t==='dim'?' opacity=".35"':'')+'/>'+T(x(q[0]),y(q[1])-16,p.names?p.names[i]:'('+q[0]+', '+q[1]+')',{s:13,halo:1})});
+ return svg(w,h,out,p.label);
+},
+bits(p,W){
+ const L=Math.min(120,Math.max(...p.v.map(r=>tw(r[0],14)))+14),V=54,g=3,c=clamp(20,(W-L-V)/p.w-g,38),fs=clamp(13,c*.48,18);let out='';
+ for(let b=0;b<p.w;b++)out+=T(L+b*(c+g)+c/2,12,p.w-1-b,{s:11,w:500,c:'var(--muted)'});
+ p.v.forEach(([n,s,d],r)=>{const y=20+r*(c+10);out+=T(L-10,y+c/2+5,n,{s:14,a:'end'});if(s===null)return;[...s].forEach((ch,b)=>{const t=(p.mark||{})[r+','+(p.w-1-b)];out+='<rect x="'+(L+b*(c+g))+'" y="'+y+'" width="'+c+'" height="'+c+'" rx="5" fill="'+(t?tokFill(t):ch==='1'?'color-mix(in srgb,'+K('info')+' 22%,var(--cell))':'var(--cell)')+'" stroke="'+(t&&t!=='dim'?K(t):'var(--line)')+'" stroke-width="'+(t?2.5:1.2)+'"/>'+T(L+b*(c+g)+c/2,y+c/2+fs*.35,ch,{s:fs,w:700,o:ch==='0'&&!t?.5:0})});out+=T(L+p.w*(c+g)+6,y+c/2+5,'= '+d,{s:14,a:'start'})});
+ return svg(L+p.w*(c+g)+V,20+p.v.length*(c+10),out,p.label);
+}};
+const tone=t=>t?'data-k="'+t+'" style="--k:'+K(t)+'"':'';
+
+function stage(frame,W,prev){
+ const wide=W>=820,side=frame.view.filter(p=>p.side),main=frame.view.filter(p=>!p.side),split=wide&&side.length&&main.length,mw=split?W-268:W,sw=split?240:W;
+ const old=p=>prev&&prev.view.find(q=>q.t===p.t&&q.label===p.label);
+ const one=(p,w,s)=>'<div class="panel panel-'+p.t+'"><div class="cap">'+esc(p.label)+'</div>'+draw[p.t](p,w,old(p),s)+'</div>';
+ return '<div class="cols'+(split?' split':'')+'"><div class="main">'+main.map(p=>one(p,mw,false)).join('')+'</div>'+(side.length?'<div class="side">'+side.map(p=>one(p,sw,split)).join('')+'</div>':'')+'</div>';
 }
-function strip(values,label,opts={}){
- const a=typeof values==='string'?Array.from(values):values;if(!Array.isArray(a))return '';
- const p=opts.pointers||{},prev=opts.prior||[],range=opts.range,visited=opts.visited||[],dim=opts.dimOutside;
- const active=Object.keys(p).length>0;
- const content=a.length?'<div class="diagram-scroll"><div class="array-strip">'+a.map((v,i)=>{
-  let ps=p[i]||[],inRange=range&&i>=range[0]&&i<=range[1],changed=Array.isArray(prev)&&i<prev.length&&!same(v,prev[i]),fresh=opts.compare&&i>=prev.length;
-  let color=ps.length?pcolor(ps[0]):changed||fresh||visited.includes(i)?'green':inRange?'blue':'neutral';
-  let classes=['array-cell',inRange?'in-range':'',ps.length?'pointed':'',changed||fresh?'updated':'',dim&&range&&!inRange?'dimmed':''].join(' ');
-  return '<div class="'+classes+'" style="--cell-accent:'+shade(color)+'"><div class="pointer-labels">'+ps.map(k=>'<span style="color:'+shade(pcolor(k))+'">'+esc(nameOf(k))+'<i>↓</i></span>').join('')+'</div><div class="array-value">'+esc(v===' '?'␠':val(v))+'</div><small class="array-index">'+(opts.indices===false?'':i)+'</small></div>';
- }).join('')+'</div></div>':'<div class="empty-state">Empty</div>';
- let sub=range?'Selected '+range[0]+'–'+range[1]+' · '+(range[1]-range[0]+1)+' positions':opts.sub||'';
- return block(label,content,sub);
-}
-function matrixView(a,label,state,prior=[],opts={}){
- if(!Array.isArray(a)||!a.some(Array.isArray))return '';
- let R=a.length,C=Math.max(...a.map(x=>Array.isArray(x)?x.length:1)),r=opts.row??state.row??state.r,c=opts.col??state.col??state.c;
- if(opts.dp){r=opts.row??state.row??state.i??state.left;c=opts.col??state.col??state.j??state.right}
- let coord=Array.isArray(state.cell)?state.cell:Array.isArray(state.position)?state.position:null;if(coord?.length===2&&!opts.dp){r=coord[0];c=coord[1]}
- const visited=[state.visited,state.used,state.seen,state.component,state.path,state.selected].filter(Array.isArray).flat(1).filter(x=>Array.isArray(x)&&x.length===2);
- let html='<div class="diagram-scroll"><div class="teaching-matrix" style="grid-template-columns:30px repeat('+C+',minmax(45px,max-content))"><span></span>'+Array.from({length:C},(_,i)=>'<span class="axis">'+esc(opts.cols?.[i]??i)+'</span>').join('');
- a.forEach((row,i)=>{html+='<span class="axis">'+esc(opts.rows?.[i]??i)+'</span>';for(let j=0;j<C;j++){
- let v=row[j],empty=j>=row.length,focus=i===r&&j===c,depends=opts.dependencies&&Number.isInteger(r)&&Number.isInteger(c)&&((i===r-1&&j===c)||(i===r&&j===c-1)||(i===r-1&&j===c-1)),done=visited.some(x=>x[0]===i&&x[1]===j),changed=prior[i]&& !same(prior[i][j],v);
- let cl=focus?'matrix-focus':changed?'matrix-updated':done?'matrix-visited':depends?'matrix-neighbor':'';
- html+='<div class="matrix-tile '+cl+(empty?' matrix-empty':'')+'" title="Row '+i+', column '+j+'">'+(empty?'':esc(val(v)))+'</div>';
- }});
- html+='</div></div>';
- let sub=Number.isInteger(r)&&Number.isInteger(c)?'Active cell ('+r+', '+c+')':'';
- return block(label,html+(opts.dp?legend([['orange','Current cell'],['green','Changed value'],...(opts.dependencies?[['blue','Predecessor cells']]:[])]):legend([['orange','Current cell'],['green','Visited / changed']])),sub);
-}
-function waterV2(a,s,id,step,mode){
- let n=a.length,w=Math.max(500,n*59+66),base=206,gap=(w-70)/n,scale=158/Math.max(1,...a),x=i=>35+(i+.5)*gap,y=h=>base-h*scale;
- let l=s.left,r=s.right,valid=Number.isInteger(l)&&Number.isInteger(r)&&l<r&&r<n;
- let out=defs(),idx=id===42?(s.index??step.activeIndex??((step.counted||[]).at(-1))):null;
- const levels=a.map((v,i)=>Math.min(Math.max(...a.slice(0,i+1)),Math.max(...a.slice(i))));
- for(let v=0;v<=Math.max(...a);v+=Math.max(1,Math.ceil(Math.max(...a)/4)))out+='<line x1="22" y1="'+y(v)+'" x2="'+(w-22)+'" y2="'+y(v)+'" stroke="var(--border)" stroke-dasharray="3 5" opacity=".6"/>';
- if(id===11&&valid){let lim=Math.min(a[l],a[r]);out+='<rect x="'+x(l)+'" y="'+y(lim)+'" width="'+(x(r)-x(l))+'" height="'+lim*scale+'" fill="var(--v-water)" rx="2"/>'+txt((x(l)+x(r))/2,y(lim)+17,'water level '+lim,'var(--v-blue)',13,700);}
- if(id===42){a.forEach((v,i)=>{let units=levels[i]-v;if(units>0){let done=step.counted?.includes(i);out+='<rect x="'+(x(i)-gap*.47)+'" y="'+y(levels[i])+'" width="'+gap*.94+'" height="'+units*scale+'" fill="'+(done?'var(--v-counted)':'var(--v-water)')+'" stroke="var(--v-blue)" stroke-width="1" rx="3"/>';out+=txt(x(i),y(levels[i])+Math.min(20,units*scale*.65),units,done?'white':'var(--v-blue)',14,700)}});}
- a.forEach((v,i)=>{
-  let c=i===l?'green':i===r?'orange':i===idx?'orange':'neutral',active=c!=='neutral',dim=id===11&&mode==='fast'&&valid&&(i<l||i>r);
-  let bar=id===11?9:gap*.72;
-  out+='<rect x="'+(x(i)-bar/2)+'" y="'+y(v)+'" width="'+bar+'" height="'+Math.max(3,v*scale)+'" rx="'+(id===11?4:3)+'" fill="'+(active?shade(c):'var(--wall)')+'" opacity="'+(dim?.24:1)+'"/>';
-  out+=txt(x(i),y(v)-9,v,active?shade(c):'var(--text)',19,700);
-  out+=txt(x(i),base+25,i,dim?'var(--muted)':'var(--text)',14,500);
-  let labels=[];if(i===l)labels.push('L');if(i===r)labels.push('R');if(i===idx)labels.push('count');
-  if(labels.length)out+=txt(x(i),base+47,labels.join(' / '),shade(c),15,750);
- });
- out+='<line x1="20" y1="'+base+'" x2="'+(w-20)+'" y2="'+base+'" stroke="var(--v-neutral)" stroke-width="1.4"/>';
- if(id===11&&valid&&mode==='fast'&&!step.done){let m=a[l]<a[r]?l:r,dir=m===l?1:-1;out+=arrow('M'+x(m)+' '+(base+67)+' L'+(x(m)+dir*gap*.67)+' '+(base+67),m===l?'green':'orange',false,3);}
- if(id===11&&valid){out+='<path d="M'+x(l)+' '+(base+83)+' v7 H'+x(r)+' v-7" fill="none" stroke="var(--v-blue)" stroke-width="1.5"/>'+txt((x(l)+x(r))/2,base+106,'width = '+(r-l),'var(--v-blue)',13,650);}
- const h=id===11?base+116:base+60;
- return block(id===11?'Water between the selected walls':'Actual trapped water above each elevation',svgWrap(w,h,out,id===11?'Container with selected left and right walls':'Elevation and physical water units',Math.min(w,n*40+34))+legend(id===11?[['green','Left pointer'],['orange','Right pointer'],['blue','Water / width']]:[['blue','Physical water'],['green','Processed water is dark blue'],['orange','Current endpoint']]));
-}
-function nodeViewV2(nodes,s,prior,data,step){
- const id=data.meta.id,old=Object.fromEntries((prior||[]).map(n=>[n.id,n])),by=Object.fromEntries(nodes.map(n=>[n.id,n]));
- const initial=data.brute.events[0].graph||data.fast.events[0].graph||[],orig=new Set(initial.map(n=>n.id));
- let ordered=[...nodes],rows=[];
- if(id===146&&s.head?.node){let seen=new Set(),a=[],n=by[s.head.node];while(n&&!seen.has(n.id)){a.push(n);seen.add(n.id);n=by[n.next]}rows.push(a);let detached=nodes.filter(n=>!seen.has(n.id));if(detached.length)rows.push(detached);}
- else if(id===138){rows=[nodes.filter(n=>orig.has(n.id)),nodes.filter(n=>!orig.has(n.id))].filter(r=>r.length)}
- else{
-  // Keep original node positions stable. The changed links, not shifting values, show reversal.
-  let dummy=s.dummy?.node||s.group_prev?.node&& !orig.has(s.group_prev.node)?s.dummy?.node||s.group_prev?.node:null;
-  if(dummy&&by[dummy])ordered=[by[dummy],...nodes.filter(n=>n.id!==dummy)];
-  const heads=['head','list1','list2','headA','headB','l1','l2'].map(k=>data.fast.events[0].state[k]?.node).filter(Boolean);
-  if(heads.length>1){let seen=new Set();for(let h of heads){let chain=[],n=initial.find(x=>x.id===h);while(n&&!seen.has(n.id)&&by[n.id]){seen.add(n.id);chain.push(by[n.id]);n=initial.find(x=>x.id===n.next)}if(chain.length)rows.push(chain)}let rest=ordered.filter(n=>!seen.has(n.id));if(rest.length)rows.push(rest)}
-  else rows=[ordered];
- }
- rows=rows.flatMap(r=>{let chunks=[];for(let i=0;i<r.length;i+=8)chunks.push(r.slice(i,i+8));return chunks});
- let max=Math.max(1,...rows.map(r=>r.length)),w=Math.max(450,max*105+110),h=rows.length*166+20,coords={},np={};
- rows.forEach((row,j)=>row.forEach((n,i)=>{coords[n.id]=[w/2+(i-(row.length-1)/2)*105,76+j*166]}));
- const ptrs=Object.entries(s).filter(([k,v])=>v?.node&&coords[v.node]&&k!=='head'&&k!=='dummy');
- if(s.head?.node&&coords[s.head.node]&&id!==206)ptrs.unshift(['head',s.head]);
- if(id===206&&step.done&&s.previous?.node)ptrs.push(['new head',s.previous]);
- if(id===206&&step.phase==='start'&&s.head?.node)ptrs.push(['current',s.head]);
- ptrs.forEach(([k,v])=>(np[v.node]??=[]).push(k));
- let reversed=new Set();if(id===206&&orig.size){for(const n of nodes){let o=initial.find(x=>x.id===n.id);if(o&&o.next!==n.next)reversed.add(n.id)}}
- const visited=new Set((Array.isArray(s.seen)?s.seen:[]).filter(x=>x?.node).map(x=>x.node));
- let out=defs();
- for(const n of nodes){let [x,y]=coords[n.id];for(let kind of ['next','prev','random']){
-  let dest=n[kind],target=coords[dest],changed=old[n.id]&&old[n.id][kind]!==dest,c=kind==='random'?'purple':kind==='prev'?'neutral':changed||reversed.has(n.id)?'green':'blue';
-  if(!target){if(kind==='next'&&dest===null){let dir=reversed.has(n.id)?-1:1;let end=x+dir*52;out+=arrow('M'+(x+dir*30)+' '+y+' L'+end+' '+y,c,false,2);out+=txt(end+dir*3,y+18,'None','var(--muted)',11,500,dir===1?'start':'end');}continue;}
-  let [tx,ty]=target,dx=tx-x,dy=ty-y,d;
-  if(dx===0&&dy===0)d='M'+(x-12)+' '+(y-27)+' C'+(x-50)+' '+(y-67)+' '+(x+50)+' '+(y-67)+' '+(x+12)+' '+(y-27);
-  else if(dy===0&&Math.abs(dx)<=106&&kind==='next')d='M'+(x+Math.sign(dx)*30)+' '+y+' L'+(tx-Math.sign(dx)*32)+' '+ty;
-  else if(dy===0){let height=kind==='prev'?45:kind==='random'?-43:Math.sign(dx)>0?-38:48;d='M'+x+' '+(y+Math.sign(height)*26)+' Q'+((x+tx)/2)+' '+(y+height-Math.sign(-height)*Math.min(24,Math.abs(dx)*.07))+' '+tx+' '+(ty+Math.sign(height)*28);}
-  else d='M'+(x+Math.sign(dx||1)*30)+' '+y+' C'+(x+Math.sign(dx||1)*47)+' '+y+' '+(tx-Math.sign(dx||1)*47)+' '+ty+' '+(tx-Math.sign(dx||1)*32)+' '+ty;
-  out+=arrow(d,c,kind!=='next',changed?3.7:2.4);
- }}
- for(const n of nodes){let [x,y]=coords[n.id],ps=np[n.id]||[],c=reversed.has(n.id)||visited.has(n.id)?'green':ps.length?pcolor(ps[0]):'neutral',filled=reversed.has(n.id)||visited.has(n.id);let label=n.key!==undefined?n.key+': '+n.value:String(n.value);
-  out+='<rect x="'+(x-30)+'" y="'+(y-25)+'" width="60" height="50" rx="10" fill="'+(filled?'var(--v-success-bg)':'var(--viz-cell)')+'" stroke="'+shade(c)+'" stroke-width="'+(ps.length?3:2)+'"/>'+txt(x,y+7,label,'var(--text)',label.length>6?13:21,750);
-  if(n.key!==undefined||id===138||label.length>6)out+=txt(x,y+40,id===138?(orig.has(n.id)?'original':'copy')+' '+n.id:'','var(--muted)',10,500);
-  ps.slice(0,4).forEach((k,j)=>{let top=j%2===0,offset=Math.floor(j/2)*19,py=top?y-40-offset:y+52+offset,c=pcolor(k);out+=txt(x,py,nameOf(k),shade(c),12,750);out+=arrow(top?'M'+x+' '+(py+4)+' L'+x+' '+(y-29):'M'+x+' '+(py-12)+' L'+x+' '+(y+30),c,k==='next_node',1.7);});
- }
- let sub=id===206?'Node values stay fixed; arrows are the actual next references.':id===138?'Original and cloned nodes occupy separate rows.':'Arrows connect node identities, not just matching values.';
- return block(id===206?'Reverse the linked list':id===146?'Least recent → most recent':id===138?'Original and independent copy':'Live node connections',svgWrap(w,h,out,'Linked list nodes, live arrows, and pointer positions',Math.min(w,max*75+65))+legend([['green','Reversed / visited / changed'],['orange','Current / fast pointer'],['blue','Next / remaining link'],['purple','Other reference / random link']]),sub);
-}
-function mapView(obj,label,prior={},active){
- if(!obj||typeof obj!=='object'||Array.isArray(obj)||obj.node)return '';
- const entries=Object.entries(obj);
- return block(label,entries.length?'<div class="map-grid">'+entries.map(([k,v])=>'<div class="map-entry '+(!same(prior?.[k],v)?'new-entry':'')+(String(active)===k?' active-entry':'')+'"><span>'+esc(k)+'</span><i>→</i><b>'+esc(val(v))+'</b></div>').join('')+'</div>':'<div class="empty-state">No entries yet</div>','Key → value');
-}
-function pile(values,label,prior=[],queue=false,source=null){
- if(!Array.isArray(values))return '';
- const a=queue?values:[...values].reverse();
- const cells=a.map((v,i)=>{let raw=queue?i:values.length-1-i,changed=!same(prior[raw],v),desc=source&&Number.isInteger(v)&&v>=0&&v<source.length?'index '+v+' · value '+source[v]:val(v);return '<div class="pile-item '+(changed?'pile-new':'')+'">'+esc(desc)+'</div>'});
- return block(label,'<div class="'+(queue?'queue-lane':'stack-tower')+'"><small class="pile-end">'+(queue?'FRONT →':'TOP ↓')+'</small>'+(cells.length?cells.join(queue?'<span class="queue-arrow">→</span>':''):'<span class="empty-state">Empty</span>')+(queue?'<small class="pile-end">← BACK</small>':'<small class="pile-end">BOTTOM</small>')+'</div>');
-}
-function intervalView(sets,title){
- let all=sets.flatMap(s=>s.values).filter(a=>Array.isArray(a)&&a.length===2&&a.every(isNum));if(!all.length)return '';
- let lo=Math.min(...all.map(a=>a[0])),hi=Math.max(...all.map(a=>a[1])),w=520,x=v=>54+(v-lo)*420/Math.max(1,hi-lo),y=30,body='';
- const ticks=[...new Set(all.flat())].sort((a,b)=>a-b);
- ticks.forEach(t=>{body+='<line x1="'+x(t)+'" y1="15" x2="'+x(t)+'" y2="'+(all.length*31+sets.length*28+32)+'" stroke="var(--border)" stroke-dasharray="3 4"/>';});
- sets.forEach(set=>{if(!set.values.length)return;body+=txt(10,y,set.label,shade(set.color),12,700,'start');y+=22;set.values.forEach(a=>{if(!Array.isArray(a)||a.length!==2||!a.every(isNum))return;body+='<line x1="'+x(a[0])+'" x2="'+x(a[1])+'" y1="'+y+'" y2="'+y+'" stroke="'+shade(set.color)+'" stroke-width="11" stroke-linecap="round"/>'+txt(x(a[0]),y-8,a[0],'var(--text)',11)+txt(x(a[1]),y-8,a[1],'var(--text)',11);y+=30;});y+=6;});
- body+='<line x1="54" x2="474" y1="'+y+'" y2="'+y+'" stroke="var(--v-neutral)"/>';
- ticks.forEach(t=>{body+=txt(x(t),y+18,t,'var(--muted)',10,500)});
- return block(title,svgWrap(w,y+28,body,title,400));
-}
-function histogram(values,s,prior,label,mode,id){
- if(!values.length||!values.every(isNum))return '';
- let n=values.length,w=Math.max(360,n*53+24),base=155,max=Math.max(1,...values),min=Math.min(0,...values),scale=120/(max-min),zero=base+min*scale,gap=(w-24)/n,p=arrayPointers(s,'nums',id,n),out='';
- for(let i=0;i<n;i++){let v=values[i],x=12+(i+.5)*gap,y=zero-v*scale,active=p[i]?.length,changed=prior?.length===n&&!same(prior[i],v),color=active?pcolor(p[i][0]):changed?'green':'neutral';out+='<rect x="'+(x-gap*.32)+'" y="'+Math.min(zero,y)+'" width="'+gap*.64+'" height="'+Math.max(2,Math.abs(v*scale))+'" rx="4" fill="'+shade(color)+'" opacity="'+(active||changed?1:.6)+'"/>'+txt(x,v>=0?y-5:y+15,v,'var(--text)',14,650)+txt(x,base+24,i,'var(--muted)',12,500);if(active)out+=txt(x,base+42,p[i].map(nameOf).join('/'),shade(color),11,700)}
- out+='<line x1="8" x2="'+(w-8)+'" y1="'+zero+'" y2="'+zero+'" stroke="var(--border)"/>';
- return block(label,svgWrap(w,base+54,out,label,Math.min(w,n*40+20)));
-}
-function recursionV2(path,previous){
- if(!path?.length)return '';
- return block('Recursive call stack', '<div class="call-stack">'+path.map((f,i)=>'<div class="call-frame '+(i===path.length-1?'current-frame':'')+'"><small>Depth '+(i+1)+'</small><div>'+esc(Object.entries(f.values||{}).map(([k,v])=>nameOf(k)+': '+val(v)).join(' · ')||'Explore subproblem')+'</div></div>').join('<div class="call-arrow">↓</div>')+'</div>','The active branch is at the bottom');
-}
-function opLane(a,s){
- if(!Array.isArray(a))return '';
- let idx=Array.isArray(s.results)?s.results.length-1:Array.isArray(s.answer)?s.answer.length-1:-1;
- if(Array.isArray(s.operation)){let i=a.findIndex((x,i)=>i>=Math.max(0,idx)&&same(x,s.operation));if(i>=0)idx=i;}
- return block('Operation sequence','<div class="diagram-scroll"><div class="operation-lane">'+a.map((o,i)=>'<div class="op-chip '+(i===idx?'op-current':i<idx?'op-done':'')+'"><small>'+(i+1)+'</small><b>'+esc(val(o))+'</b></div>').join('')+'</div></div>',idx>=0?'Request '+(idx+1)+' of '+a.length:'');
-}
-function linkRefList(values,label,prior){
- return strip(values.map(v=>v?.node?v.value:v),label,{prior:(prior||[]).map(v=>v?.node?v.value:v),compare:true});
-}
-function simpleValue(v){return v===null||['number','string','boolean'].includes(typeof v)||v?.node}
-function changedKeys(s,p){return Object.keys(s).filter(k=>!same(s[k],p[k]))}
-function activeMetrics(data,s,p,step,mode){
- const id=data.meta.id,a=data.args;
- let keys=[];
- if(id===206&&mode==='fast')keys=['previous','current','next_node'];
- else if(id===25&&mode==='fast')keys=['group_prev','kth_node','group_next','previous','current','next_node'];
- else if(id===11)keys=['left','right','area','max_area'];
- else if(id===42)keys=['left','right','index','left_max','right_max','water','total_water'];
- else if(id===141||id===142)keys=['slow','fast','current'];
- else if(id===1)keys=['number','complement','target','left','right','index'];
- else if(id===53)keys=['number','current_sum','max_sum','left','right','index'];
- else if(id===424)keys=['left','right','max_frequency','max_length','k'];
- else if(id===3)keys=['left','right','char','max_length'];
- else if(id===121)keys=['buy','sell','price','min_price','max_profit'];
- else if(id===70)keys=['step','previous','current'];
- else if(id===69)keys=['left','mid','right','square','best'];
- else if(id===322)keys=['total','coin','remaining'];
- else if(id===72||id===1143||id===97)keys=['row','col','i','j'];
- const desired=['left','right','low','high','mid','start','end','index','current','previous','next_node','slow','fast','row','col','i','j','char','number','value','target','total','count','best','max_length','min_length','max_sum','current_sum','balance','cost','profit','area','max_area','length','size','remaining','distance','node','neighbor','course','dependent','key','action','candidate','day','capacity'];
- const scalarKeys=Object.keys(s).filter(k=>simpleValue(s[k])&&(s[k]!==null||s[k]?.node||keys.includes(k))&&(!Object.hasOwn(a,k)||!same(s[k],a[k])||['target','k','amount','capacity'].includes(k)));
- if(!keys.length)keys=[...new Set([...desired.filter(k=>scalarKeys.includes(k)),...scalarKeys.filter(k=>!same(s[k],p[k]))])].slice(0,8);
- // Prefer live metrics, and don't repeat raw input scalars unless they constrain the operation.
- let chosen=keys.filter(k=>Object.hasOwn(s,k)||id===206&&mode==='fast');
- if(!chosen.length&&step.phase==='start')chosen=Object.keys(a).filter(k=>simpleValue(a[k])&&typeof a[k]!=='string').slice(0,5);
- return chosen.map((k,i)=>{
- let v=Object.hasOwn(s,k)?s[k]:(id===206&&k==='current'?s.head:null),old=p[k],c=k.includes('best')||k.startsWith('max')||k.startsWith('total')?'green':pcolor(k);
- let delta=isNum(v)&&isNum(old)&&v!==old?((v-old>0?'+':'')+(v-old)):simpleValue(old)&&old!==undefined&&!same(old,v)&&String(val(old)).length<22?'was '+val(old):'';
- return scalar(nameOf(k),v,c,delta);
- }).join('');
-}
-function concreteAction(data,step,prior,mode){
- let s=step.state,p=prior||{},a=data.args,id=data.meta.id;
- if(step.done)return {title:'Result',formula:val(step.result),reason:step.logic};
- if(step.phase==='start')return {title:'Start with the input',formula:'',reason:step.logic};
- let formula='',reason=step.logic,title=step.title;
- if(id===11&&isNum(s.left)&&isNum(s.right)){
-  let l=s.left,r=s.right,L=a.height[l],R=a.height[r],area=(r-l)*Math.min(L,R);formula='min('+L+', '+R+') × ('+r+' − '+l+') = '+area;
-  reason=mode==='fast'?('Move '+(L<R?'L to '+(l+1):'R to '+(r-1))+'. '+(L<R?'The left wall is shorter.':L>R?'The right wall is shorter.':'Both walls are equal in height.')+' Keeping the limiting wall and narrowing the container cannot improve the area. '+(s.max_area>(p.max_area??0)?'New maximum: '+s.max_area+'.':'Maximum remains '+s.max_area+'.')):'The pair holds '+area+' units. Compare with the greatest area so far ('+s.max_area+'), then evaluate another pair.';
- }else if(id===42){let i=s.index??step.activeIndex??s.left;let h=a.height[i];if(isNum(h)){let boundary=mode==='brute'?Math.min(s.left_max,s.right_max):i===s.left?s.left_max:s.right_max;formula=(mode==='brute'?'min('+s.left_max+', '+s.right_max+')':String(boundary))+' − '+h+' = '+(s.water??0)+' unit(s)';}}
- else if(id===206&&mode==='fast'){
- const c=s.current?.value??'None',prev=s.previous?.value??'None',n=s.next_node?.value??'None';
- if(title.startsWith('Save'))formula='Keep next node '+n+' before changing '+c+'’s arrow';
- else if(title.startsWith('Reverse'))formula=c+' → '+prev;
- else if(title.startsWith('Advance the reversed'))formula='prev now points to '+prev;
- else if(title.startsWith('Advance to'))formula='curr now points to '+c;
- }else if(id===1){if(mode==='brute'&&isNum(s.left)&&isNum(s.right))formula=a.nums[s.left]+' + '+a.nums[s.right]+' '+(a.nums[s.left]+a.nums[s.right]===a.target?'=':'≠')+' '+a.target;else if(isNum(s.number))formula=a.target+' − '+s.number+' = '+s.complement+(s.seen&&Object.hasOwn(s.seen,s.complement)?' · found at index '+s.seen[s.complement]:' · not seen yet');}
- else if(id===53&&isNum(s.current_sum))formula='Current sum '+s.current_sum+' · best '+s.max_sum;
- else if(id===121&&isNum(s.max_profit))formula='Best profit '+s.max_profit+(isNum(s.min_price)?' · lowest buy '+s.min_price:'');
- else if(id===3&&isNum(s.left)&&isNum(s.right))formula='Window "'+a.s.slice(s.left,s.right+1)+'" · length '+(s.right-s.left+1)+' · best '+s.max_length;
- else if(id===424&&isNum(s.left)&&isNum(s.right))formula='Length '+(s.right-s.left+1)+' − max frequency '+s.max_frequency+' = '+(s.right-s.left+1-s.max_frequency)+' replacements';
- else if(id===560&&isNum(s.prefix_sum))formula='Prefix '+s.prefix_sum+' − target '+a.k+' = '+(s.prefix_sum-a.k);
- else if(id===322&&isNum(s.total)&&isNum(s.coin)&&Array.isArray(s.dp))formula='Amount '+s.total+' · coin '+s.coin+' · best '+val(s.dp[s.total]);
- else if(id===72&&Array.isArray(s.dp)&&isNum(s.row)&&isNum(s.col)){let r=s.row,c=s.col;formula='Cost for "'+a.word1.slice(0,r)+'" → "'+a.word2.slice(0,c)+'" = '+val(s.dp[r]?.[c]);}
- else if(id===70&&isNum(s.current))formula='Ways to reach stair '+s.step+' = '+s.current;
- else if(id===739&&isNum(s.previous)&&isNum(s.index))formula='Day '+s.index+' − day '+s.previous+' = '+(s.index-s.previous)+' days';
- else if(id===141||id===142){if(s.slow?.node&&s.fast?.node)formula='slow: '+s.slow.value+' · fast: '+s.fast.value+(s.slow.node===s.fast.node?' · same node!':' · different nodes');}
- else if(Array.isArray(s.dp)&&Array.isArray(s.dp[0])){let r=s.row??s.i??s.left,c=s.col??s.j??s.right;if(isNum(r)&&isNum(c)&&s.dp[r]?.[c]!==undefined)formula='Cell ('+r+', '+c+') → '+val(s.dp[r][c]);}
- else if(s.operation)formula='Request: '+val(s.operation)+(Array.isArray(s.results)&&s.results.at(-1)!==null?' · result '+val(s.results.at(-1)):'');
- else if(isNum(s.left)&&isNum(s.right)&&Array.isArray(a.nums)&&s.left>=0&&s.right<a.nums.length&&s.left<=s.right)formula='Positions '+s.left+'–'+s.right+' · '+val(a.nums.slice(s.left,s.right+1));
- // Otherwise summarize concrete changed working values; the rationale remains problem-specific.
- if(!formula){let ks=changedKeys(s,p).filter(k=>!Object.hasOwn(a,k)&&simpleValue(s[k])&&s[k]!==null).slice(0,4);formula=ks.map(k=>nameOf(k)+': '+val(s[k])).join(' · ');}
- return {title,formula,reason};
-}
-function diagram(data,step,prior,mode){
- const a=data.args,s=step.state,p=prior?.state||{},id=data.meta.id,type=data.meta.type;
- let out='',rendered=new Set();
- const add=(html,key)=>{if(html){out+=html;if(key)rendered.add(key)}};
- const rangeType=/Sliding Window|Two Pointers|Kadane|Prefix Sum|Binary Search/.test(type)||[5,647,152,53,2281].includes(id);
- if(step.graph?.length)add(([141,142].includes(id)?cycleGraph(step.graph,s,data,step):null)||nodeViewV2(step.graph,s,prior?.graph,data,step),'graph');
- else if(step.tree?.length)add(block('Binary tree',treeView(step.tree,s,prior?.tree)+legend([['orange','Current node'],['green','Changed node'],['neutral','Other nodes']]), 'Actual parent and child links'),'tree');
- else if(step.network?.length)add(block('Live network',networkView(step.network,s)),'network');
- else if(id===11||id===42)add(waterV2(a.height,s,id,step,mode),'height');
- else {
- let network=graphLesson(data,s);
- if(id===1584&&Array.isArray(a.points)){let pts=a.points,x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1])),w=430,h=280,x=v=>35+(v-x0)*360/Math.max(1,x1-x0),y=v=>h-35-(v-y0)*210/Math.max(1,y1-y0),body=defs();let active=s.node??s.index??s.u,used=s.used||s.visited||s.connected||[];pts.forEach((p,i)=>{let c=i===active?'orange':Array.isArray(used)&&used.includes(i)?'green':'neutral';body+='<circle cx="'+x(p[0])+'" cy="'+y(p[1])+'" r="14" fill="var(--viz-cell)" stroke="'+shade(c)+'" stroke-width="3"/>'+txt(x(p[0]),y(p[1])+5,i,'var(--text)',12)+txt(x(p[0]),y(p[1])-19,'('+p.join(',')+')','var(--muted)',11)});add(block('Manhattan geometry',svgWrap(w,h,body,'Points on a plane',330)),'points');}
- if(network){add(block('Graph structure',network+legend([['orange','Active vertex / edge'],['green','Visited / completed'],['neutral','Other vertices']]), 'Follow the active vertex and its frontier.'));for(let k of ['edges','connections','prerequisites','relations','meetings','times','flights','graph','rooms','manager','redEdges','blueEdges','dislikes','edgeList'])rendered.add(k)}
- const intervalType=/Interval|Calendar|Range Module|Balloon/.test(data.meta.title)||/Intervals|Sweep Line/.test(type)||[715,729,731,732,452].includes(id);
- if(intervalType){
-  let sets=[];const input=a.intervals||a.points; if(Array.isArray(input)&&input.every(x=>Array.isArray(x)&&x.length===2&&x.every(isNum)))sets.push({label:'Original ranges',values:input,color:'neutral'});
-  for(let [k,c] of [['work','blue'],['answer','green'],['booked','blue'],['intervals','green'],['doubles','orange'],['remaining','blue']]){
-   if(Array.isArray(s[k])&&s[k].some(x=>Array.isArray(x)&&x.length===2&&x.every(isNum))&&!same(s[k],input))sets.push({label:nameOf(k),values:s[k],color:c});
-  }
-  if(isNum(s.start)&&isNum(s.end))sets.push({label:'Current request',values:[[s.start,s.end]],color:'orange'});
-  if([715].includes(id)&&isNum(s.left)&&isNum(s.right))sets.push({label:'Current request',values:[[s.left,s.right]],color:'orange'});
-  if(sets.length&&sets.some(x=>x.values.length)){add(intervalView(sets,'Intervals on a number line'));for(let k of ['intervals','points','work','answer','booked','doubles','remaining'])if(sets.some(x=>x.values===s[k]||x.values===a[k]))rendered.add(k)}
- }
- for(let [k,v] of Object.entries(a)){
-  if(rendered.has(k)||k==='operations'||k==='queries')continue;
-   if(([739,1944,84,2866,2355,901,121,123,122].includes(id))&&['temperatures','heights','maxHeights','books','prices'].includes(k))continue;
-  if(Array.isArray(v)||typeof v==='string'){
-   let live=s[k]??v;if(!Array.isArray(live)&&typeof live!=='string')live=v;
-   if(Array.isArray(live)&&live.some(Array.isArray)&&/^(matrix|board|grid|image|heights|isConnected|obstacleGrid|dungeon|triangle|mat|forest)$/.test(k))add(matrixView(live,nameOf(k),s,p[k]),k);
-   else {let n=live.length,ptr=arrayPointers(s,k,id,n),range=rangeType&&isNum(s.left)&&isNum(s.right)&&s.left>=0&&s.right<n&&s.left<=s.right?[s.left,s.right]:null;
-   add(strip(live,nameOf(k),{pointers:ptr,prior:p[k]??v,range,dimOutside:/Binary Search|Sliding Window/.test(type),indices:!['dictionary','wordDict','words','intervals','points','courses'].includes(k)}),k)}
-  }
- }
- }
- if(step.tree?.length&&Array.isArray(s.nums)&&!same(s.nums,a.nums))add(strip(s.nums,'Current subarray',{prior:p.nums||[],compare:true}),'nums');
- if(Array.isArray(a.operations))add(opLane(a.operations,s),'operations');
- if(Array.isArray(a.queries))add(opLane(a.queries,s),'queries');
- if(id===70){let n=a.n,st=s.step??0,v=[];let x=1,y=1;for(let i=0;i<=n;i++){let ways=i===0?1:i===1?1:x+y;if(i>=2){x=y;y=ways}v.push(i<=st?ways:'?')}let body=defs(),w=Math.max(340,(n+1)*58+36),base=190;v.forEach((value,i)=>{let x=20+i*58,y=base-i*20;body+='<rect x="'+x+'" y="'+y+'" width="54" height="'+(base+22-y)+'" fill="'+(i===st?'var(--v-success-bg)':'var(--viz-cell)')+'" stroke="'+shade(i===st?'green':'neutral')+'" rx="4"/>'+txt(x+27,y-7,value,'var(--text)',16,700)+txt(x+27,y+17,i,'var(--muted)',12,600)});add(block('Ways to reach each stair',svgWrap(w,base+36,body,'Staircase and number of ways',Math.min(w,430))));}
- if([69,875,1011,1482,410,1283,2187,1552].includes(id)&&isNum(s.left??s.low)&&isNum(s.right??s.high)){let l=s.left??s.low,r=s.right??s.high,m=s.mid??s.speed??s.day??s.capacity;let lo=Math.min(l,r,isNum(m)?m:l),hi=Math.max(l,r,isNum(m)?m:r),w=420,x=v=>35+(v-lo)*350/Math.max(1,hi-lo),body='<line x1="35" x2="385" y1="49" y2="49" stroke="var(--v-blue)" stroke-width="7" stroke-linecap="round"/>'+txt(x(l),30,'Low '+l,'var(--v-green)',13,700)+txt(x(r),80,'High '+r,'var(--v-orange)',13,700);if(isNum(m))body+='<circle cx="'+x(m)+'" cy="49" r="8" fill="var(--v-orange)"/>'+txt(x(m),106,'Candidate '+m,'var(--v-orange)',13,700);add(block('Candidate search range',svgWrap(w,117,body,'Binary search on feasible values',330)));}
- if([51,52].includes(id)){let cols=s.path||s.cols||[],n=a.n;let board=Array.from({length:n},(_,r)=>Array.from({length:n},(_,c)=>cols[r]===c?'♛':(r+c)%2?'·':' '));add(matrixView(board,'Chessboard · placed queens',s,[],{}),'queens')}
- if(id===287&&mode==='fast')add(block('Follow indices as next references',indexGraph(a.nums,s)),'indexGraph');
- if(id===622&&Array.isArray(s.buffer)){let b=s.buffer,n=b.length,w=300,r=98,body=defs();b.forEach((v,i)=>{let angle=(i/n*2-.5)*Math.PI,x=w/2+r*Math.cos(angle),y=w/2+r*Math.sin(angle),active=i===s.front;body+='<circle cx="'+x+'" cy="'+y+'" r="25" fill="var(--viz-cell)" stroke="'+shade(active?'orange':'blue')+'" stroke-width="2"/>'+txt(x,y+6,val(v),'var(--text)',17,700)+txt(x,y+40,i,'var(--muted)',12,500)});body+=txt(w/2,w/2,'Size '+s.size,'var(--text)',18);add(block('Circular queue',svgWrap(w,w,body,'Circular queue buffer',280)),'buffer')}
- if(id===1482&&s.day!==undefined)add(strip(a.bloomDay.map(x=>x<=s.day?'✓':'·'),'Ready flowers at day '+s.day,{visited:a.bloomDay.map((x,i)=>x<=s.day?i:-1)}));
- if(id===1011&&s.capacity!==undefined){let loads=[[]],load=0;for(let x of a.weights){if(load+x>s.capacity){loads.push([]);load=0}loads.at(-1).push(x);load+=x}loads.forEach((v,i)=>add(strip(v,'Day '+(i+1)+' · load '+v.reduce((x,y)=>x+y,0),{indices:false})));}
- if(id===909){let b=a.board,n=b.length;add(matrixView(b.map((row,r)=>row.map((v,c)=>{let d=n-1-r,t=d*n+(d%2===0?c+1:n-c);return v===-1?t:t+' → '+v})),'Board square transitions',s,[]));}
- if([85,84,2866,2355,739,1944,901,121,123,122].includes(id)){
-  const k=id===85?'heights':id===739?'temperatures':id===1944||id===84?'heights':id===2866?'maxHeights':id===2355?'books':'prices',v=s[k]??a[k];
-  if(Array.isArray(v)&&v.every(isNum))add(histogram(v,s,p[k]||[],id===85?'Current row histogram':id===739?'Temperatures by day':id===121||id===122||id===123?'Price by day':'Height / value profile',mode,id),k)
- }
- if(Array.isArray(s.dp)){
-  if(s.dp.some(Array.isArray)){
-   let strings=Object.entries(a).filter(([k,v])=>typeof v==='string');
-   let rows,cols;if(strings.length>=2){let x=strings[0][1],y=strings[1][1];if(s.dp.length===x.length+1&&s.dp[0].length===y.length+1){rows=['∅',...x];cols=['∅',...y]}}
-   add(matrixView(s.dp,'Dynamic programming table',s,p.dp,{dp:true,rows,cols,dependencies:[72,1143,97,221,62,63].includes(id)}),'dp');
-  }else{
-   let at=s.total??s.index??s.end??s.col??s.value??s.right??s.subtotal??s.step;
-   let pointers=isNum(at)&&at>=0&&at<s.dp.length?{[at]:['current']}:{};add(strip(s.dp,'Dynamic programming states',{pointers,prior:p.dp||[],compare:true}),'dp')
-  }
- }
- const heapKeys=['heap','lower','upper','buys','sells','occupied','free','busy','available'];
- for(let k of heapKeys){if(!Array.isArray(s[k])||rendered.has(k))continue;
-  let use=k==='heap'||k==='lower'||k==='upper'||['buys','sells','occupied','free','busy'].includes(k)||(k==='available'&&id===1942);
-  if(!use)continue;let neg=k==='lower'||k==='buys'||(k==='heap'&&[973,1046,2208,630,857].includes(id));
-  add(block(k==='lower'?'Smaller half · max heap':k==='upper'?'Larger half · min heap':nameOf(k)+' · '+(neg?'max heap':'heap'),heapView(s[k],nameOf(k),neg)),k)
- }
- if([208,211,212,648,677,820].includes(id)&&s.root&&typeof s.root==='object'&&!s.root.node)add(block('Prefix tree',trieView(s.root,id)), 'root');
- if(Array.isArray(s.bit))add(strip(s.bit,'Fenwick partial sums',{prior:p.bit,compare:true,pointers:arrayPointers(s,'bit',id,s.bit.length)}),'bit');
- if(step.call_path?.length)add(recursionV2(step.call_path,prior?.call_path),'call_path');
- // Visualize the actual auxiliary structure; not a wall of serialized locals.
- const queueKeys=['queue','deque','frontier','radiant','dire','incoming','outgoing','pending','waiting'];
- const stackKeys=['stack','min_stack','first','second','transfer','operators','values_stack','node_stack'];
- let inputNumbers=a.nums||a.temperatures||a.prices||a.heights||a.strength||a.books||a.maxHeights;
- const indexStackIds=[739,84,85,907,2104,962,1019,1475,2281,2355,2454,503,496,1944];
- for(let k of [...queueKeys,...stackKeys])if(Array.isArray(s[k])&&!rendered.has(k)){
-  const q=queueKeys.includes(k),source=!q&&indexStackIds.includes(id)&&Array.isArray(inputNumbers)&&id!==1944?inputNumbers:null;
-  add(pile(s[k],nameOf(k)+(q?' · queue':' · stack'),p[k]||[],q,source),k);
- }
- const primaryArrays=['sorted_s','sorted_t','squares','reversed_copy','choices','parts','chosen','unique','tokens','candidate','differences','p','row','answer','results','output','result','path','current_path','ordered','nodes','copies','visited','seen','completed','order','prefix','suffix','double','tails','values','work','remaining','sorted_values','ranked','selected','parent','rank','indegree','distance','distances','labels','component','reach','raster','palindrome','left','right','greed','cookies','digits','groups','words','pieces','chars','buffer','available','counts','frequency','frequencies','buckets','window','matched','collected','unmatched','buildable','reachable','booked','doubles','covered','land','islands','children','requirements'];
- for(let k of primaryArrays){
-  let v=s[k];if(rendered.has(k)||!Array.isArray(v)||Object.hasOwn(a,k)&&same(v,a[k]))continue;
-  if(v.some(Array.isArray)&&['distance','reach','raster','palindrome','labels'].includes(k)){add(matrixView(v,nameOf(k),s,p[k]),k);continue}
-  if(v.length>50)continue;
-  add(v.some(x=>x?.node)?linkRefList(v,nameOf(k)+' · node references',p[k]):strip(v,nameOf(k),{prior:p[k]||[],compare:true,indices:!['seen','visited','completed','groups','words','pieces','selected','remaining','unmatched','buildable','reachable','land','covered'].includes(k)}),k);
- }
- const mapKeys=['counts','seen','last_seen','prefix_counts','first_index','first','required','window_counts','frequency','positions','mapping','forward','backward','values','nodes','clones','memo','cache','lookup','ends','remaining','parent','rank','distance','best','changes','groups','jumps','neighbors','adjacency','indices','available','buckets','ranks','last','buildable'];
- for(let k of mapKeys){let v=s[k];if(rendered.has(k)||!v||typeof v!=='object'||Array.isArray(v)||v.node)continue;
-  const entries=Object.entries(v);if(entries.length>32){const changes=entries.filter(([key,value])=>!same(p[k]?.[key],value)).slice(-12);add(mapView(Object.fromEntries(changes.length?changes:entries.slice(-12)),nameOf(k)+' · recent entries',p[k],s.key??s.number??s.char),k)}
-  else add(mapView(v,nameOf(k),p[k]||{},s.key??s.number??s.char),k)
- }
- // A scalar-only problem still gets a concrete diagram of its changing quantities.
- if(!out){let numbers=Object.entries(s).filter(([k,v])=>simpleValue(v)&&v!==null).slice(0,10);add(block('Current quantities','<div class="metric-row">'+numbers.map(([k,v])=>scalar(nameOf(k),v,pcolor(k))).join('')+'</div>'))}
- // Specific intermediate collections not shared by other algorithms still have
- // a named visual lane, rather than disappearing in a raw local-variable dump.
- for(const [k,v] of Object.entries(s)){
-  if(rendered.has(k)||!Array.isArray(v)||same(v,p[k])||Object.hasOwn(a,k)&&same(v,a[k])||v.length>50)continue;
-  if(['directions','graph','adj','adjacency','requirements','symbols','scales','small','tens'].includes(k))continue;
-  add(v.some(x=>x?.node)?linkRefList(v,nameOf(k)+' · references',p[k]):strip(v,nameOf(k),{prior:p[k]||[],compare:true,indices:!['candidate','choices','chosen','path','tokens','parts'].includes(k)}),k);
- }
- if(step.done)add('<div class="visual-result"><span>✓ Final answer</span><strong>'+esc(val(step.result))+'</strong></div>');
- return {html:out,rendered};
-}
-function historyView(trace,pos,data,mode){
- let start=Math.max(1,pos-7),rows=trace.slice(start,pos+1);if(!rows.length)return '<div class="empty-state">Advance to see the decisions and their results.</div>';
- if(data.meta.id===11){return '<div class="table-wrap"><table><thead><tr><th>Pair</th><th>L</th><th>R</th><th>Area</th><th>Best</th><th>Next move</th></tr></thead><tbody>'+rows.filter(x=>!x.done).map((step,i)=>{let s=step.state,l=s.left,r=s.right;return '<tr><td>'+(start+i)+'</td><td>'+l+'</td><td>'+r+'</td><td>'+s.area+'</td><td class="answer">'+s.max_area+'</td><td>'+(mode==='fast'?(data.args.height[l]<data.args.height[r]?'L →':'← R'):'Next pair')+'</td></tr>'}).join('')+'</tbody></table></div>';}
- return '<div class="history-list">'+rows.map((e,i)=>{let action=concreteAction(data,e,trace[start+i-1]?.state,mode);return '<div class="history-row"><span class="history-number">'+(start+i)+'</span><div><b>'+esc(action.title)+'</b>'+(action.formula?'<small>'+esc(action.formula)+'</small>':'')+'</div></div>'}).join('')+'</div>'+(start>1?'<small class="muted">Showing the latest eight actions. Use the slider to revisit earlier steps.</small>':'');
+function story(f,data,i){
+ const n=data.plan.length,facts=f.facts||[];
+ return (facts.length?'<div class="facts">'+facts.map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+'</div>':'')
+ +'<div class="say'+(f.tone?' t-'+f.tone:'')+'"><div class="now">'+(f.skipped?'<span class="skip">'+f.skipped+' similar steps skipped</span>':'')+'<b>'+esc(f.title)+'</b>'+(f.calc?'<div class="calc">'+esc(f.calc)+'</div>':'')+'<p>'+esc(f.say)+'</p></div>'
+ +'<ol class="plan" aria-label="Algorithm outline">'+data.plan.map((t,k)=>'<li value="'+(k+1)+'"'+(k===f.plan?' class="on" aria-current="step"':'')+'>'+esc(t)+'</li>').join('')+'</ol></div>';
 }
 function lesson(data){
- let mode='brute',pos=0,inspected=5;
- const stageTitle=()=>data.meta.id===206?'Reverse the linked list':data.meta.id===11?'Two-wall container':data.meta.id===42?'Trapped rain water':data.meta.title;
- function render(){
-  let trace=data[mode].events,step=trace[pos],previous=trace[pos-1],s=step.state,p=previous?.state||{};
-  $('brute').setAttribute('aria-pressed',mode==='brute');$('fast').setAttribute('aria-pressed',mode==='fast');
-  $('stageTitle').textContent=stageTitle();
-  $('iteration').textContent=step.done?'Complete':pos===0?'Ready':'Action '+pos+' of '+(trace.length-2);
-  $('step').textContent='Step '+(pos+1)+' of '+trace.length;
-  $('percent').textContent=Math.round(pos*100/Math.max(1,trace.length-1))+'% complete';
-  $('progress').max=trace.length-1;$('progress').value=pos;
-  $('prev').disabled=pos===0;$('next').disabled=pos===trace.length-1;
-  const scene=diagram(data,step,previous,mode);
-  let html=scene.html;
-  if(data.meta.id===42){let a=data.args.height;html+='<div class="water-inspect"><label for="waterIndex">Inspect an elevation</label> <select id="waterIndex">'+a.map((v,i)=>'<option value="'+i+'" '+(i===inspected?'selected':'')+'>Index '+i+'</option>').join('')+'</select><p id="waterDetail"></p></div>';}
-  $('visual').innerHTML=html;
-  if(data.meta.id===42){let report=()=>{let a=data.args.height,i=inspected,L=Math.max(...a.slice(0,i+1)),R=Math.max(...a.slice(i));$('waterDetail').textContent='Index '+i+': min('+L+', '+R+') − '+a[i]+' = '+(Math.min(L,R)-a[i])+' water unit(s).'};$('waterIndex').onchange=()=>{inspected=Number($('waterIndex').value);report()};report();}
-  let metrics=activeMetrics(data,s,p,step,mode);
-  $('state').innerHTML=metrics||'<div class="stat-tile"><small>Selected approach</small><strong>'+(mode==='fast'?'Optimized':'Brute force')+'</strong></div>';
-  const act=concreteAction(data,step,p,mode);
-  $('operation').innerHTML=step.done?'<b class="answer">Result: '+esc(val(step.result))+'</b><p>'+esc(act.reason)+'</p>':'<b>'+esc(act.title)+'</b>'+(act.formula?'<div class="formula">'+esc(act.formula)+'</div>':'')+'<p>'+esc(act.reason)+'</p>';
-  $('change').textContent=step.phase==='start'?'Use Next step to follow the first decision.':step.done?'Walkthrough complete.':step.decision!==undefined?'Decision: '+(step.decision?'condition met':'condition not met'):'';
-  $('history').innerHTML=historyView(trace,pos,data,mode);
-  const working=Object.entries(s).filter(([k,v])=>!Object.hasOwn(data.args,k)||!same(v,data.args[k])).filter(([k,v])=>v!==null);
-  $('working').innerHTML=working.map(([k,v])=>'<div class="working-item"><small>'+esc(nameOf(k))+'</small><span>'+esc(val(v))+'</span></div>').join('')||'<p class="muted">No working values yet.</p>';
+ let mode='brute',pos=0,width=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
+ const W=()=>Math.max(260,Math.floor(($('visual').clientWidth||900)));
+ function aim(){for(const s of $('visual').querySelectorAll('.scroll')){if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;const o=s.dataset.op&&s.querySelector('.now');if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}}}
+ /* One node size per panel for the whole walkthrough: the largest that fits every frame. */
+ function fit(fs,w){
+  const L={};fs.forEach(f=>f.view.forEach(p=>{if(p.t==='linked'&&p.ring===undefined)(L[p.label]??=[]).push(p)}));
+  for(const ps of Object.values(L)){const top=[];ps.forEach(p=>draw.linked({...p,probe:1},w).forEach((o,j)=>{top[j]??=[0,0,0];o.forEach((v,k)=>top[j][k]=Math.max(top[j][k],v))}));ps.forEach(p=>p.rise=top)}
+  const by={};fs.forEach(f=>f.view.forEach(p=>{if((p.t==='nary')&&p.nodes.length)(by[p.label]??=[]).push(p)}));
+  for(const ps of Object.values(by)){const inner=ps[0].side&&w>=820?240:w>=820&&fs.some(f=>f.view.some(p=>p.side))?w-268:w;let k=0;while(k<NARY.length-1&&!ps.every(p=>draw.nary({...p,size:k,probe:1},inner)))k++;ps.forEach(p=>p.size=k)}
  }
- $('brute').onclick=()=>{mode='brute';pos=0;render()};$('fast').onclick=()=>{mode='fast';pos=0;render()};
- $('prev').onclick=()=>{if(pos>0)pos--;render()};$('next').onclick=()=>{if(pos<data[mode].events.length-1)pos++;render()};
- $('reset').onclick=()=>{pos=0;render()};$('progress').oninput=()=>{pos=Math.max(0,Math.min(data[mode].events.length-1,Number($('progress').value)));render()};render();
-}
-function cycleGraph(nodes,s,data,step){
- const by=Object.fromEntries(nodes.map(n=>[n.id,n])),seq=[],seen=new Map();let n=by[s.head?.node||nodes[0]?.id];
- while(n&&!seen.has(n.id)){seen.set(n.id,seq.length);seq.push(n);n=by[n.next]}
- if(!n)return null;
- let entry=seen.get(n.id),lead=seq.slice(0,entry),ring=seq.slice(entry),w=Math.max(420,lead.length*74+330),h=265,cx=w-150,cy=135,rx=ring.length===1?0:96,ry=ring.length===1?0:77,coords={},body=defs();
- lead.forEach((n,i)=>coords[n.id]=[35+i*74,cy]);
- ring.forEach((n,i)=>{let angle=Math.PI+i*2*Math.PI/ring.length;coords[n.id]=[cx+rx*Math.cos(angle),cy+ry*Math.sin(angle)]});
- const found=new Set(Array.isArray(s.seen)?s.seen.map(v=>v?.node):[]);
- seq.forEach(n=>{let [x,y]=coords[n.id],q=coords[n.next];if(!q)return;let [u,v]=q,dx=u-x,dy=v-y,d=Math.hypot(dx,dy);if(d<1){body+=arrow('M'+(x-15)+' '+(y-18)+' C'+(x-55)+' '+(y-66)+' '+(x+55)+' '+(y-66)+' '+(x+15)+' '+(y-18),'blue');return}body+=arrow('M'+(x+dx/d*23)+' '+(y+dy/d*23)+' L'+(u-dx/d*25)+' '+(v-dy/d*25),'blue');});
- seq.forEach(n=>{let [x,y]=coords[n.id],slow=s.slow?.node===n.id,fast=s.fast?.node===n.id,cur=s.current?.node===n.id,c=slow?'green':fast||cur?'orange':found.has(n.id)?'green':'neutral';body+='<circle cx="'+x+'" cy="'+y+'" r="23" fill="'+(slow||found.has(n.id)?'var(--v-success-bg)':'var(--viz-cell)')+'" stroke="'+shade(c)+'" stroke-width="'+(slow||fast||cur?4:2)+'"/>'+txt(x,y+6,n.value,'var(--text)',18,750);if(slow)body+=txt(x,y-31,'slow',shade('green'),13,750);if(fast)body+=txt(x,y+43,'fast',shade('orange'),13,750);if(cur)body+=txt(x,y-31,'current',shade('orange'),13,750);if(n.id===seq[entry].id)body+=txt(x,y+60,'cycle entry','var(--v-purple)',11,650);});
- return block('Follow the cycle',svgWrap(w,h,body,'A list entering a directed cycle',Math.min(w,410))+legend([['green','Slow / visited'],['orange','Fast / current'],['blue','Next reference']]),'The tail points back to an earlier node, rather than None.');
+ /* Reserve the tallest frame's height once, so stepping never moves the page or the buttons. */
+ function reserve(){
+  const w=W(),fs=now(),gap=Math.ceil(fs.length/70);width=w;fit(fs,w);$('visual').style.minHeight=$('story').style.minHeight='';
+  const m=$('measure');m.style.width=$('visual').clientWidth+'px';let a=0,b=0;
+  const each=(make)=>{let h=0;for(let i=0;i<fs.length;i+=gap){m.innerHTML=make(fs[i],i);h=Math.max(h,m.offsetHeight)}m.innerHTML=make(fs.at(-1),fs.length-1);h=Math.max(h,m.offsetHeight);m.innerHTML='';return h};
+  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';$('story').style.minHeight=b+'px';
+ }
+ function render(){
+  const fs=now(),f=fs[pos],last=fs.length-1;
+  $('brute').setAttribute('aria-pressed',mode==='brute');$('fast').setAttribute('aria-pressed',mode==='fast');
+  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);aim();
+  $('step').textContent='Step '+(pos+1)+' of '+fs.length;$('progress').max=last;$('progress').value=pos;$('progress').style.setProperty('--at',last?pos/last*100+'%':'100%');
+  $('prev').disabled=pos===0;$('next').disabled=pos===last;$('reset').disabled=pos===0;
+  if($('historyBox').open)history();
+ }
+ function history(){$('history').innerHTML=now().slice(0,pos+1).map((f,i)=>'<li><button type="button" data-go="'+i+'"'+(i===pos?' aria-current="step"':'')+'><span>'+(i+1)+'</span><b>'+esc(f.title)+'</b>'+(f.calc?'<small>'+esc(f.calc)+'</small>':'')+'</button></li>').join('')}
+ const go=i=>{pos=clamp(0,i,now().length-1);render()},pick=m=>{mode=m;pos=0;reserve();render()};
+ $('brute').onclick=()=>pick('brute');$('fast').onclick=()=>pick('fast');
+ $('prev').onclick=()=>go(pos-1);$('next').onclick=()=>go(pos+1);$('reset').onclick=()=>go(0);$('progress').oninput=()=>go(+$('progress').value);
+ $('historyBox').ontoggle=()=>{if($('historyBox').open)history()};
+ $('history').onclick=e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)};
+ $('walk').onkeydown=e=>{if(e.target.id==='progress'||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight'){e.preventDefault();go(pos+1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(pos-1)}};
+ let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(W()!==width){reserve();render()}},120)});
+ pick('brute');
 }
 
-lesson({"meta": {"sheet": "B. Intermediate", "serial": 53, "type": "Linked List", "group": "Group C", "difficulty": "Medium", "id": 86, "url": "https://leetcode.com/problems/partition-list/", "title": "Partition List"}, "args": {"head": [1, 4, 3, 2, 5, 2], "x": 3}, "brute": {"events": [{"state": {"head": {"node": "n0", "value": 1}, "x": 3}, "title": "Start with the input", "logic": "Collect node references into two arrays by value, concatenate them and reconnect.", "phase": "start", "graph": [{"id": "n0", "value": 1, "next": "n1", "random": null, "prev": null}, {"id": "n1", "value": 4, "next": "n2", "random": null, "prev": null}, {"id": "n2", "value": 3, "next": "n3", "random": null, "prev": null}, {"id": "n3", "value": 2, "next": "n4", "random": null, "prev": null}, {"id": "n4", "value": 5, "next": "n5", "random": null, "prev": null}, {"id": "n5", "value": 2, "next": null, "random": null, "prev": null}]}, {"state": {"head": {"node": "n0", "value": 1}, "x": 3, "smaller": [{"node": "n0", "value": 1}], "larger": []}, "title": "Collect smaller node", "logic": "Keep its original order in the first partition.", "phase": "action", "graph": [{"id": "n0", "value": 1, "next": "n1", "random": null, "prev": null}, {"id": "n1", "value": 4, "next": "n2", "random": null, "prev": null}, {"id": "n2", "value": 3, "next": "n3", "random": null, "prev": null}, {"id": "n3", "value": 2, "next": "n4", "random": null, "prev": null}, {"id": "n4", "value": 5, "next": "n5", "random": null, "prev": null}, {"id": "n5", "value": 2, "next": null, "random": null, "prev": null}]}, {"state": {"head": {"node": "n1", "value": 4}, "x": 3, "smaller": [{"node": "n0", "value": 1}], "larger": [{"node": "n1", "value": 4}]}, "title": "Collect other node", "logic": "Keep its original order in the second partition.", "phase": "action", "graph": [{"id": "n0", "value": 1, "next": "n1", "random": null, "prev": null}, {"id": "n1", "value": 4, "next": "n2", "random": null, "prev": null}, {"id": "n2", "value": 3, "next": "n3", "random": null, "prev": null}, {"id": "n3", "value": 2, "next": "n4", "random": null, "prev": null}, {"id": "n4", "value": 5, "next": "n5", "random": null, "prev": null}, {"id": "n5", "value": 2, "next": null, "random": null, "prev": null}]}, {"state": {"head": {"node": "n2", "value": 3}, "x": 3, "smaller": [{"node": "n0", "value": 1}], "larger": [{"node": "n1", "value": 4}, {"node": "n2", "value": 3}]}, "title": "Collect other node", "logic": "Keep its original order in the second partition.", "phase": "action", "graph": [{"id": "n0", "value": 1, "next": "n1", "random": null, "prev": null}, {"id": "n1", "value": 4, "next": "n2", "random": null, "prev": null}, {"id": "n2", "value": 3, "next": "n3", "random": null, "prev": null}, {"id": "n3", "value": 2, "next": "n4", "random": null, "prev": null}, {"id": "n4", "value": 5, "next": "n5", "random": null, "prev": null}, {"id": "n5", "value": 2, "next": null, "random": null, "prev": null}]}, {"state": {"head": {"node": "n3", "value": 2}, "x": 3, "smaller": [{"node": "n0", "value": 1}, {"node": "n3", "value": 2}], "larger": [{"node": "n1", "value": 4}, {"node": "n2", "value": 3}]}, "title": "Collect smaller node", "logic": "Keep its original order in the first partition.", "phase": "action", "graph": [{"id": "n0", "value": 1, "next": "n1", "random": null, "prev": null}, {"id": "n1", "value": 4, "next": "n2", "random": null, "prev": null}, {"id": "n2", "value": 3, "next": "n3", "random": null, "prev": null}, {"id": "n3", "value": 2, "next": "n4", "random": null, "prev": null}, {"id": "n4", "value": 5, "next": "n5", "random": null, "prev": null}, {"id": "n5", "value": 2, "next": null, "random": null, "prev": null}]}, {"state": {"head": {"node": "n4", "value": 5}, "x": 3, "smaller": [{"node": "n0", "value": 1}, {"node": "n3", "value": 2}], "larger": [{"node": "n1", "value": 4}, {"node": "n2", "value": 3}, {"node": "n4", "value": 5}]}, "title": "Collect other node", "logic": "Keep its original order in the second partition.", "phase": "action", "graph": [{"id": "n0", "value": 1, "next": "n1", "random": null, "prev": null}, {"id": "n1", "value": 4, "next": "n2", "random": null, "prev": null}, {"id": "n2", "value": 3, "next": "n3", "random": null, "prev": null}, {"id": "n3", "value": 2, "next": "n4", "random": null, "prev": null}, {"id": "n4", "value": 5, "next": "n5", "random": null, "prev": null}, {"id": "n5", "value": 2, "next": null, "random": null, "prev": null}]}, {"state": {"head": {"node": "n5", "value": 2}, "x": 3, "smaller": [{"node": "n0", "value": 1}, {"node": "n3", "value": 2}, {"node": "n5", "value": 2}], "larger": [{"node": "n1", "value": 4}, {"node": "n2", "value": 3}, {"node": "n4", "value": 5}]}, "title": "Collect smaller node", "logic": "Keep its original order in the first partition.", "phase": "action", "graph": [{"id": "n0", "value": 1, "next": "n1", "random": null, "prev": null}, {"id": "n1", "value": 4, "next": "n2", "random": null, "prev": null}, {"id": "n2", "value": 3, "next": "n3", "random": null, "prev": null}, {"id": "n3", "value": 2, "next": "n4", "random": null, "prev": null}, {"id": "n4", "value": 5, "next": "n5", "random": null, "prev": null}, {"id": "n5", "value": 2, "next": null, "random": null, "prev": null}]}, {"state": {"head": null, "x": 3, "smaller": [{"node": "n0", "value": 1}, {"node": "n3", "value": 2}, {"node": "n5", "value": 2}], "larger": [{"node": "n1", "value": 4}, {"node": "n2", "value": 3}, {"node": "n4", "value": 5}], "nodes": [{"node": "n0", "value": 1}, {"node": "n3", "value": 2}, {"node": "n5", "value": 2}, {"node": "n1", "value": 4}, {"node": "n2", "value": 3}, {"node": "n4", "value": 5}], "index": 0}, "title": "Reconnect partitions", "logic": "Join nodes in stable partition order.", "phase": "action", "graph": [{"id": "n0", "value": 1, "next": "n3", "random": null, "prev": null}, {"id": "n1", "value": 4, "next": "n2", "random": null, "prev": null}, {"id": "n2", "value": 3, "next": "n3", "random": null, "prev": null}, {"id": "n3", "value": 2, "next": "n4", "random": null, "prev": null}, {"id": "n4", "value": 5, "next": "n5", "random": null, "prev": null}, {"id": "n5", "value": 2, "next": null, "random": null, "prev": null}]}, {"state": {"head": null, "x": 3, "smaller": [{"node": "n0", "value": 1}, {"node": "n3", "value": 2}, {"node": "n5", "value": 2}], "larger": [{"node": "n1", "value": 4}, {"node": "n2", "value": 3}, {"node": "n4", "value": 5}], "nodes": [{"node": "n0", "value": 1}, {"node": "n3", "value": 2}, {"node": "n5", "value": 2}, {"node": "n1", "value": 4}, {"node": "n2", "value": 3}, {"node": "n4", "value": 5}], "index": 1}, "title": "Reconnect partitions", "logic": "Join nodes in stable partition order.", "phase": "action", "graph": [{"id": "n0", "value": 1, "next": "n3", "random": null, "prev": null}, {"id": "n1", "value": 4, "next": "n2", "random": null, "prev": null}, {"id": "n2", "value": 3, "next": "n3", "random": null, "prev": null}, {"id": "n3", "value": 2, "next": "n5", "random": null, "prev": null}, {"id": "n4", "value": 5, "next": "n5", "random": null, "prev": null}, {"id": "n5", "value": 2, "next": null, "random": null, "prev": null}]}, {"state": {"head": null, "x": 3, "smaller": [{"node": "n0", "value": 1}, {"node": "n3", "value": 2}, {"node": "n5", "value": 2}], "larger": [{"node": "n1", "value": 4}, {"node": "n2", "value": 3}, {"node": "n4", "value": 5}], "nodes": [{"node": "n0", "value": 1}, {"node": "n3", "value": 2}, {"node": "n5", "value": 2}, {"node": "n1", "value": 4}, {"node": "n2", "value": 3}, {"node": "n4", "value": 5}], "index": 2}, "title": "Reconnect partitions", "logic": "Join nodes in stable partition order.", "phase": "action", "graph": [{"id": "n0", "value": 1, "next": "n3", "random": null, "prev": null}, {"id": "n1", "value": 4, "next": "n2", "random": null, "prev": null}, {"id": "n2", "value": 3, "next": "n3", "random": null, "prev": null}, {"id": "n3", "value": 2, "next": "n5", "random": null, "prev": null}, {"id": "n4", "value": 5, "next": "n5", "random": null, "prev": null}, {"id": "n5", "value": 2, "next": "n1", "random": null, "prev": null}]}, {"state": {"head": null, "x": 3, "smaller": [{"node": "n0", "value": 1}, {"node": "n3", "value": 2}, {"node": "n5", "value": 2}], "larger": [{"node": "n1", "value": 4}, {"node": "n2", "value": 3}, {"node": "n4", "value": 5}], "nodes": [{"node": "n0", "value": 1}, {"node": "n3", "value": 2}, {"node": "n5", "value": 2}, {"node": "n1", "value": 4}, {"node": "n2", "value": 3}, {"node": "n4", "value": 5}], "index": 3}, "title": "Reconnect partitions", "logic": "Join nodes in stable partition order.", "phase": "action", "graph": [{"id": "n0", "value": 1, "next": "n3", "random": null, "prev": null}, {"id": "n1", "value": 4, "next": "n2", "random": null, "prev": null}, {"id": "n2", "value": 3, "next": "n3", "random": null, "prev": null}, {"id": "n3", "value": 2, "next": "n5", "random": null, "prev": null}, {"id": "n4", "value": 5, "next": "n5", "random": null, "prev": null}, {"id": "n5", "value": 2, "next": "n1", "random": null, "prev": null}]}, {"state": {"head": null, "x": 3, "smaller": [{"node": "n0", "value": 1}, {"node": "n3", "value": 2}, {"node": "n5", "value": 2}], "larger": [{"node": "n1", "value": 4}, {"node": "n2", "value": 3}, {"node": "n4", "value": 5}], "nodes": [{"node": "n0", "value": 1}, {"node": "n3", "value": 2}, {"node": "n5", "value": 2}, {"node": "n1", "value": 4}, {"node": "n2", "value": 3}, {"node": "n4", "value": 5}], "index": 4}, "title": "Reconnect partitions", "logic": "Join nodes in stable partition order.", "phase": "action", "graph": [{"id": "n0", "value": 1, "next": "n3", "random": null, "prev": null}, {"id": "n1", "value": 4, "next": "n2", "random": null, "prev": null}, {"id": "n2", "value": 3, "next": "n4", "random": null, "prev": null}, {"id": "n3", "value": 2, "next": "n5", "random": null, "prev": null}, {"id": "n4", "value": 5, "next": "n5", "random": null, "prev": null}, {"id": "n5", "value": 2, "next": "n1", "random": null, "prev": null}]}, {"state": {"head": null, "x": 3, "smaller": [{"node": "n0", "value": 1}, {"node": "n3", "value": 2}, {"node": "n5", "value": 2}], "larger": [{"node": "n1", "value": 4}, {"node": "n2", "value": 3}, {"node": "n4", "value": 5}], "nodes": [{"node": "n0", "value": 1}, {"node": "n3", "value": 2}, {"node": "n5", "value": 2}, {"node": "n1", "value": 4}, {"node": "n2", "value": 3}, {"node": "n4", "value": 5}], "index": 4}, "phase": "finish", "title": "Result", "logic": "The search is complete; the best valid answer is shown.", "done": true, "result": [1, 2, 2, 4, 3, 5], "graph": [{"id": "n0", "value": 1, "next": "n3", "random": null, "prev": null}, {"id": "n1", "value": 4, "next": "n2", "random": null, "prev": null}, {"id": "n2", "value": 3, "next": "n4", "random": null, "prev": null}, {"id": "n3", "value": 2, "next": "n5", "random": null, "prev": null}, {"id": "n4", "value": 5, "next": null, "random": null, "prev": null}, {"id": "n5", "value": 2, "next": "n1", "random": null, "prev": null}]}]}, "fast": {"events": [{"state": {"head": {"node": "n0", "value": 1}, "x": 3}, "title": "Start with the input", "logic": "Maintain two dummy-headed chains. Detach each original node and append to the appropriate chain; connect the smaller chain to the larger chain at the end.", "phase": "start", "graph": [{"id": "n0", "value": 1, "next": "n1", "random": null, "prev": null}, {"id": "n1", "value": 4, "next": "n2", "random": null, "prev": null}, {"id": "n2", "value": 3, "next": "n3", "random": null, "prev": null}, {"id": "n3", "value": 2, "next": "n4", "random": null, "prev": null}, {"id": "n4", "value": 5, "next": "n5", "random": null, "prev": null}, {"id": "n5", "value": 2, "next": null, "random": null, "prev": null}]}, {"state": {"head": {"node": "n0", "value": 1}, "x": 3, "small_dummy": {"node": "n6", "value": 0}, "large_dummy": {"node": "n7", "value": 0}, "small_tail": {"node": "n6", "value": 0}, "large_tail": {"node": "n7", "value": 0}, "current": {"node": "n0", "value": 1}, "next_node": {"node": "n1", "value": 4}}, "title": "Append smaller node", "logic": "Add current to the end of the smaller chain.", "phase": "action", "graph": [{"id": "n0", "value": 1, "next": null, "random": null, "prev": null}, {"id": "n1", "value": 4, "next": "n2", "random": null, "prev": null}, {"id": "n2", "value": 3, "next": "n3", "random": null, "prev": null}, {"id": "n3", "value": 2, "next": "n4", "random": null, "prev": null}, {"id": "n4", "value": 5, "next": "n5", "random": null, "prev": null}, {"id": "n5", "value": 2, "next": null, "random": null, "prev": null}, {"id": "n6", "value": 0, "next": "n0", "random": null, "prev": null}, {"id": "n7", "value": 0, "next": null, "random": null, "prev": null}]}, {"state": {"head": {"node": "n0", "value": 1}, "x": 3, "small_dummy": {"node": "n6", "value": 0}, "large_dummy": {"node": "n7", "value": 0}, "small_tail": {"node": "n0", "value": 1}, "large_tail": {"node": "n7", "value": 0}, "current": {"node": "n1", "value": 4}, "next_node": {"node": "n2", "value": 3}}, "title": "Append other node", "logic": "Add current to the end of the equal-or-larger chain.", "phase": "action", "graph": [{"id": "n0", "value": 1, "next": null, "random": null, "prev": null}, {"id": "n1", "value": 4, "next": null, "random": null, "prev": null}, {"id": "n2", "value": 3, "next": "n3", "random": null, "prev": null}, {"id": "n3", "value": 2, "next": "n4", "random": null, "prev": null}, {"id": "n4", "value": 5, "next": "n5", "random": null, "prev": null}, {"id": "n5", "value": 2, "next": null, "random": null, "prev": null}, {"id": "n6", "value": 0, "next": "n0", "random": null, "prev": null}, {"id": "n7", "value": 0, "next": "n1", "random": null, "prev": null}]}, {"state": {"head": {"node": "n0", "value": 1}, "x": 3, "small_dummy": {"node": "n6", "value": 0}, "large_dummy": {"node": "n7", "value": 0}, "small_tail": {"node": "n0", "value": 1}, "large_tail": {"node": "n1", "value": 4}, "current": {"node": "n2", "value": 3}, "next_node": {"node": "n3", "value": 2}}, "title": "Append other node", "logic": "Add current to the end of the equal-or-larger chain.", "phase": "action", "graph": [{"id": "n0", "value": 1, "next": null, "random": null, "prev": null}, {"id": "n1", "value": 4, "next": "n2", "random": null, "prev": null}, {"id": "n2", "value": 3, "next": null, "random": null, "prev": null}, {"id": "n3", "value": 2, "next": "n4", "random": null, "prev": null}, {"id": "n4", "value": 5, "next": "n5", "random": null, "prev": null}, {"id": "n5", "value": 2, "next": null, "random": null, "prev": null}, {"id": "n6", "value": 0, "next": "n0", "random": null, "prev": null}, {"id": "n7", "value": 0, "next": "n1", "random": null, "prev": null}]}, {"state": {"head": {"node": "n0", "value": 1}, "x": 3, "small_dummy": {"node": "n6", "value": 0}, "large_dummy": {"node": "n7", "value": 0}, "small_tail": {"node": "n0", "value": 1}, "large_tail": {"node": "n2", "value": 3}, "current": {"node": "n3", "value": 2}, "next_node": {"node": "n4", "value": 5}}, "title": "Append smaller node", "logic": "Add current to the end of the smaller chain.", "phase": "action", "graph": [{"id": "n0", "value": 1, "next": "n3", "random": null, "prev": null}, {"id": "n1", "value": 4, "next": "n2", "random": null, "prev": null}, {"id": "n2", "value": 3, "next": null, "random": null, "prev": null}, {"id": "n3", "value": 2, "next": null, "random": null, "prev": null}, {"id": "n4", "value": 5, "next": "n5", "random": null, "prev": null}, {"id": "n5", "value": 2, "next": null, "random": null, "prev": null}, {"id": "n6", "value": 0, "next": "n0", "random": null, "prev": null}, {"id": "n7", "value": 0, "next": "n1", "random": null, "prev": null}]}, {"state": {"head": {"node": "n0", "value": 1}, "x": 3, "small_dummy": {"node": "n6", "value": 0}, "large_dummy": {"node": "n7", "value": 0}, "small_tail": {"node": "n3", "value": 2}, "large_tail": {"node": "n2", "value": 3}, "current": {"node": "n4", "value": 5}, "next_node": {"node": "n5", "value": 2}}, "title": "Append other node", "logic": "Add current to the end of the equal-or-larger chain.", "phase": "action", "graph": [{"id": "n0", "value": 1, "next": "n3", "random": null, "prev": null}, {"id": "n1", "value": 4, "next": "n2", "random": null, "prev": null}, {"id": "n2", "value": 3, "next": "n4", "random": null, "prev": null}, {"id": "n3", "value": 2, "next": null, "random": null, "prev": null}, {"id": "n4", "value": 5, "next": null, "random": null, "prev": null}, {"id": "n5", "value": 2, "next": null, "random": null, "prev": null}, {"id": "n6", "value": 0, "next": "n0", "random": null, "prev": null}, {"id": "n7", "value": 0, "next": "n1", "random": null, "prev": null}]}, {"state": {"head": {"node": "n0", "value": 1}, "x": 3, "small_dummy": {"node": "n6", "value": 0}, "large_dummy": {"node": "n7", "value": 0}, "small_tail": {"node": "n3", "value": 2}, "large_tail": {"node": "n4", "value": 5}, "current": {"node": "n5", "value": 2}, "next_node": null}, "title": "Append smaller node", "logic": "Add current to the end of the smaller chain.", "phase": "action", "graph": [{"id": "n0", "value": 1, "next": "n3", "random": null, "prev": null}, {"id": "n1", "value": 4, "next": "n2", "random": null, "prev": null}, {"id": "n2", "value": 3, "next": "n4", "random": null, "prev": null}, {"id": "n3", "value": 2, "next": "n5", "random": null, "prev": null}, {"id": "n4", "value": 5, "next": null, "random": null, "prev": null}, {"id": "n5", "value": 2, "next": null, "random": null, "prev": null}, {"id": "n6", "value": 0, "next": "n0", "random": null, "prev": null}, {"id": "n7", "value": 0, "next": "n1", "random": null, "prev": null}]}, {"state": {"head": {"node": "n0", "value": 1}, "x": 3, "small_dummy": {"node": "n6", "value": 0}, "large_dummy": {"node": "n7", "value": 0}, "small_tail": {"node": "n5", "value": 2}, "large_tail": {"node": "n4", "value": 5}, "current": null, "next_node": null}, "title": "Join partitions", "logic": "Connect the end of the smaller chain to the start of the larger chain.", "phase": "action", "graph": [{"id": "n0", "value": 1, "next": "n3", "random": null, "prev": null}, {"id": "n1", "value": 4, "next": "n2", "random": null, "prev": null}, {"id": "n2", "value": 3, "next": "n4", "random": null, "prev": null}, {"id": "n3", "value": 2, "next": "n5", "random": null, "prev": null}, {"id": "n4", "value": 5, "next": null, "random": null, "prev": null}, {"id": "n5", "value": 2, "next": "n1", "random": null, "prev": null}, {"id": "n6", "value": 0, "next": "n0", "random": null, "prev": null}, {"id": "n7", "value": 0, "next": "n1", "random": null, "prev": null}]}, {"state": {"head": {"node": "n0", "value": 1}, "x": 3, "small_dummy": {"node": "n6", "value": 0}, "large_dummy": {"node": "n7", "value": 0}, "small_tail": {"node": "n5", "value": 2}, "large_tail": {"node": "n4", "value": 5}, "current": null, "next_node": null}, "phase": "finish", "title": "Result", "logic": "The search is complete; the best valid answer is shown.", "done": true, "result": [1, 2, 2, 4, 3, 5], "graph": [{"id": "n0", "value": 1, "next": "n3", "random": null, "prev": null}, {"id": "n1", "value": 4, "next": "n2", "random": null, "prev": null}, {"id": "n2", "value": 3, "next": "n4", "random": null, "prev": null}, {"id": "n3", "value": 2, "next": "n5", "random": null, "prev": null}, {"id": "n4", "value": 5, "next": null, "random": null, "prev": null}, {"id": "n5", "value": 2, "next": "n1", "random": null, "prev": null}, {"id": "n6", "value": 0, "next": "n0", "random": null, "prev": null}, {"id": "n7", "value": 0, "next": "n1", "random": null, "prev": null}]}]}});</script></body></html>
+lesson({"brute": {"plan": ["Sort each node into one of two arrays", "Put the small array before the large one", "Relink in that order"], "frames": [{"title": "Start", "say": "All nodes below 3 must come first, and each group keeps its original order. So collect the two groups separately.", "view": [{"t": "linked", "label": "List", "side": false, "rows": [[{"id": "n0", "v": "1", "l": {"next": "n1", "random": null}}, {"id": "n1", "v": "4", "l": {"next": "n2", "random": null}}, {"id": "n2", "v": "3", "l": {"next": "n3", "random": null}}, {"id": "n3", "v": "2", "l": {"next": "n4", "random": null}}, {"id": "n4", "v": "5", "l": {"next": "n5", "random": null}}, {"id": "n5", "v": "2", "l": {"next": null, "random": null}}]]}, {"t": "chips", "label": "Below 3, in list order (blue)", "side": false, "v": [], "empty": "empty"}, {"t": "chips", "label": "3 or more, in list order (purple)", "side": false, "v": [], "empty": "empty"}]}, {"title": "1 goes to the small group", "say": "It is added at the end, so small values keep their order. 1 node there now.", "view": [{"t": "linked", "label": "List", "side": false, "rows": [[{"id": "n0", "v": "1", "l": {"next": "n1", "random": null}}, {"id": "n1", "v": "4", "l": {"next": "n2", "random": null}}, {"id": "n2", "v": "3", "l": {"next": "n3", "random": null}}, {"id": "n3", "v": "2", "l": {"next": "n4", "random": null}}, {"id": "n4", "v": "5", "l": {"next": "n5", "random": null}}, {"id": "n5", "v": "2", "l": {"next": null, "random": null}}]], "ptr": [["now", "n0", "active"]], "mark": {"n0": "info"}}, {"t": "chips", "label": "Below 3, in list order (blue)", "side": false, "v": ["1"], "empty": "empty"}, {"t": "chips", "label": "3 or more, in list order (purple)", "side": false, "v": [], "empty": "empty"}], "calc": "1 < 3", "tone": "info", "plan": 0}, {"title": "4 goes to the large group", "say": "4 is not below 3. It is the first of the large group.", "view": [{"t": "linked", "label": "List", "side": false, "rows": [[{"id": "n0", "v": "1", "l": {"next": "n1", "random": null}}, {"id": "n1", "v": "4", "l": {"next": "n2", "random": null}}, {"id": "n2", "v": "3", "l": {"next": "n3", "random": null}}, {"id": "n3", "v": "2", "l": {"next": "n4", "random": null}}, {"id": "n4", "v": "5", "l": {"next": "n5", "random": null}}, {"id": "n5", "v": "2", "l": {"next": null, "random": null}}]], "ptr": [["now", "n1", "active"]], "mark": {"n0": "info", "n1": "alt"}}, {"t": "chips", "label": "Below 3, in list order (blue)", "side": false, "v": ["1"], "empty": "empty"}, {"t": "chips", "label": "3 or more, in list order (purple)", "side": false, "v": ["4"], "empty": "empty"}], "calc": "4 ≥ 3", "tone": "info", "plan": 0}, {"title": "3 goes to the large group", "say": "3 is not below 3. It waits behind 1 earlier large node.", "view": [{"t": "linked", "label": "List", "side": false, "rows": [[{"id": "n0", "v": "1", "l": {"next": "n1", "random": null}}, {"id": "n1", "v": "4", "l": {"next": "n2", "random": null}}, {"id": "n2", "v": "3", "l": {"next": "n3", "random": null}}, {"id": "n3", "v": "2", "l": {"next": "n4", "random": null}}, {"id": "n4", "v": "5", "l": {"next": "n5", "random": null}}, {"id": "n5", "v": "2", "l": {"next": null, "random": null}}]], "ptr": [["now", "n2", "active"]], "mark": {"n0": "info", "n1": "alt", "n2": "alt"}}, {"t": "chips", "label": "Below 3, in list order (blue)", "side": false, "v": ["1"], "empty": "empty"}, {"t": "chips", "label": "3 or more, in list order (purple)", "side": false, "v": ["4", "3"], "empty": "empty"}], "calc": "3 ≥ 3", "tone": "info", "plan": 0}, {"title": "2 goes to the small group", "say": "It is added at the end, so small values keep their order. 2 nodes there now.", "view": [{"t": "linked", "label": "List", "side": false, "rows": [[{"id": "n0", "v": "1", "l": {"next": "n1", "random": null}}, {"id": "n1", "v": "4", "l": {"next": "n2", "random": null}}, {"id": "n2", "v": "3", "l": {"next": "n3", "random": null}}, {"id": "n3", "v": "2", "l": {"next": "n4", "random": null}}, {"id": "n4", "v": "5", "l": {"next": "n5", "random": null}}, {"id": "n5", "v": "2", "l": {"next": null, "random": null}}]], "ptr": [["now", "n3", "active"]], "mark": {"n0": "info", "n1": "alt", "n2": "alt", "n3": "info"}}, {"t": "chips", "label": "Below 3, in list order (blue)", "side": false, "v": ["1", "2"], "empty": "empty"}, {"t": "chips", "label": "3 or more, in list order (purple)", "side": false, "v": ["4", "3"], "empty": "empty"}], "calc": "2 < 3", "tone": "info", "plan": 0}, {"title": "5 goes to the large group", "say": "5 is not below 3. It waits behind 2 earlier large nodes.", "view": [{"t": "linked", "label": "List", "side": false, "rows": [[{"id": "n0", "v": "1", "l": {"next": "n1", "random": null}}, {"id": "n1", "v": "4", "l": {"next": "n2", "random": null}}, {"id": "n2", "v": "3", "l": {"next": "n3", "random": null}}, {"id": "n3", "v": "2", "l": {"next": "n4", "random": null}}, {"id": "n4", "v": "5", "l": {"next": "n5", "random": null}}, {"id": "n5", "v": "2", "l": {"next": null, "random": null}}]], "ptr": [["now", "n4", "active"]], "mark": {"n0": "info", "n1": "alt", "n2": "alt", "n3": "info", "n4": "alt"}}, {"t": "chips", "label": "Below 3, in list order (blue)", "side": false, "v": ["1", "2"], "empty": "empty"}, {"t": "chips", "label": "3 or more, in list order (purple)", "side": false, "v": ["4", "3", "5"], "empty": "empty"}], "calc": "5 ≥ 3", "tone": "info", "plan": 0}, {"title": "2 goes to the small group", "say": "It is added at the end, so small values keep their order. 3 nodes there now.", "view": [{"t": "linked", "label": "List", "side": false, "rows": [[{"id": "n0", "v": "1", "l": {"next": "n1", "random": null}}, {"id": "n1", "v": "4", "l": {"next": "n2", "random": null}}, {"id": "n2", "v": "3", "l": {"next": "n3", "random": null}}, {"id": "n3", "v": "2", "l": {"next": "n4", "random": null}}, {"id": "n4", "v": "5", "l": {"next": "n5", "random": null}}, {"id": "n5", "v": "2", "l": {"next": null, "random": null}}]], "ptr": [["now", "n5", "active"]], "mark": {"n0": "info", "n1": "alt", "n2": "alt", "n3": "info", "n4": "alt", "n5": "info"}}, {"t": "chips", "label": "Below 3, in list order (blue)", "side": false, "v": ["1", "2", "2"], "empty": "empty"}, {"t": "chips", "label": "3 or more, in list order (purple)", "side": false, "v": ["4", "3", "5"], "empty": "empty"}], "calc": "2 < 3", "tone": "info", "plan": 0}, {"title": "Small group first, then large", "say": "This is the final order. The arrows still follow the old one.", "view": [{"t": "linked", "label": "List", "side": false, "rows": [[{"id": "n0", "v": "1", "l": {"next": "n1", "random": null}}, {"id": "n1", "v": "4", "l": {"next": "n2", "random": null}}, {"id": "n2", "v": "3", "l": {"next": "n3", "random": null}}, {"id": "n3", "v": "2", "l": {"next": "n4", "random": null}}, {"id": "n4", "v": "5", "l": {"next": "n5", "random": null}}, {"id": "n5", "v": "2", "l": {"next": null, "random": null}}]], "mark": {"n0": "info", "n1": "alt", "n2": "alt", "n3": "info", "n4": "alt", "n5": "info"}}, {"t": "chips", "label": "Below 3, in list order (blue)", "side": false, "v": ["1", "2", "2"], "empty": "empty"}, {"t": "chips", "label": "3 or more, in list order (purple)", "side": false, "v": ["4", "3", "5"], "empty": "empty"}], "calc": "[1, 2, 2, 4, 3, 5]", "tone": "move", "plan": 1}, {"title": "Point 1 to 2", "say": "1 is relinked to its neighbour in the new order.", "view": [{"t": "linked", "label": "List", "side": false, "rows": [[{"id": "n0", "v": "1", "l": {"next": "n3", "random": null}, "chg": ["next"]}, {"id": "n1", "v": "4", "l": {"next": "n2", "random": null}}, {"id": "n2", "v": "3", "l": {"next": "n3", "random": null}}, {"id": "n3", "v": "2", "l": {"next": "n4", "random": null}}, {"id": "n4", "v": "5", "l": {"next": "n5", "random": null}}, {"id": "n5", "v": "2", "l": {"next": null, "random": null}}]], "ptr": [["rewired", "n0", "active"]], "mark": {"n0": "info", "n1": "alt", "n2": "alt", "n3": "info", "n4": "alt", "n5": "info"}}, {"t": "chips", "label": "Below 3, in list order (blue)", "side": false, "v": ["1", "2", "2"], "empty": "empty"}, {"t": "chips", "label": "3 or more, in list order (purple)", "side": false, "v": ["4", "3", "5"], "empty": "empty"}], "tone": "good", "plan": 2}, {"title": "Point 2 to the next 2", "say": "2 is relinked to its neighbour in the new order.", "view": [{"t": "linked", "label": "List", "side": false, "rows": [[{"id": "n0", "v": "1", "l": {"next": "n3", "random": null}}, {"id": "n1", "v": "4", "l": {"next": "n2", "random": null}}, {"id": "n2", "v": "3", "l": {"next": "n3", "random": null}}, {"id": "n3", "v": "2", "l": {"next": "n5", "random": null}, "chg": ["next"]}, {"id": "n4", "v": "5", "l": {"next": "n5", "random": null}}, {"id": "n5", "v": "2", "l": {"next": null, "random": null}}]], "ptr": [["rewired", "n3", "active"]], "mark": {"n0": "info", "n1": "alt", "n2": "alt", "n3": "info", "n4": "alt", "n5": "info"}}, {"t": "chips", "label": "Below 3, in list order (blue)", "side": false, "v": ["1", "2", "2"], "empty": "empty"}, {"t": "chips", "label": "3 or more, in list order (purple)", "side": false, "v": ["4", "3", "5"], "empty": "empty"}], "tone": "good", "plan": 2}, {"title": "Point 2 to 4", "say": "This is the join: the last small node leads to the first large one.", "view": [{"t": "linked", "label": "List", "side": false, "rows": [[{"id": "n0", "v": "1", "l": {"next": "n3", "random": null}}, {"id": "n1", "v": "4", "l": {"next": "n2", "random": null}}, {"id": "n2", "v": "3", "l": {"next": "n3", "random": null}}, {"id": "n3", "v": "2", "l": {"next": "n5", "random": null}}, {"id": "n4", "v": "5", "l": {"next": "n5", "random": null}}, {"id": "n5", "v": "2", "l": {"next": "n1", "random": null}, "chg": ["next"]}]], "ptr": [["rewired", "n5", "active"]], "mark": {"n0": "info", "n1": "alt", "n2": "alt", "n3": "info", "n4": "alt", "n5": "info"}}, {"t": "chips", "label": "Below 3, in list order (blue)", "side": false, "v": ["1", "2", "2"], "empty": "empty"}, {"t": "chips", "label": "3 or more, in list order (purple)", "side": false, "v": ["4", "3", "5"], "empty": "empty"}], "tone": "good", "plan": 2}, {"title": "Point 3 to 5", "say": "3 is relinked to its neighbour in the new order.", "view": [{"t": "linked", "label": "List", "side": false, "rows": [[{"id": "n0", "v": "1", "l": {"next": "n3", "random": null}}, {"id": "n1", "v": "4", "l": {"next": "n2", "random": null}}, {"id": "n2", "v": "3", "l": {"next": "n4", "random": null}, "chg": ["next"]}, {"id": "n3", "v": "2", "l": {"next": "n5", "random": null}}, {"id": "n4", "v": "5", "l": {"next": "n5", "random": null}}, {"id": "n5", "v": "2", "l": {"next": "n1", "random": null}}]], "ptr": [["rewired", "n2", "active"]], "mark": {"n0": "info", "n1": "alt", "n2": "alt", "n3": "info", "n4": "alt", "n5": "info"}}, {"t": "chips", "label": "Below 3, in list order (blue)", "side": false, "v": ["1", "2", "2"], "empty": "empty"}, {"t": "chips", "label": "3 or more, in list order (purple)", "side": false, "v": ["4", "3", "5"], "empty": "empty"}], "tone": "good", "plan": 2}, {"title": "End the list at 5", "say": "5 still pointed onward, which would create a loop. Clear it.", "view": [{"t": "linked", "label": "List", "side": false, "rows": [[{"id": "n0", "v": "1", "l": {"next": "n3", "random": null}}, {"id": "n1", "v": "4", "l": {"next": "n2", "random": null}}, {"id": "n2", "v": "3", "l": {"next": "n4", "random": null}}, {"id": "n3", "v": "2", "l": {"next": "n5", "random": null}}, {"id": "n4", "v": "5", "l": {"next": null, "random": null}, "chg": ["next"]}, {"id": "n5", "v": "2", "l": {"next": "n1", "random": null}}]], "ptr": [["rewired", "n2", "active"]], "mark": {"n0": "info", "n1": "alt", "n2": "alt", "n3": "info", "n4": "alt", "n5": "info"}}, {"t": "chips", "label": "Below 3, in list order (blue)", "side": false, "v": ["1", "2", "2"], "empty": "empty"}, {"t": "chips", "label": "3 or more, in list order (purple)", "side": false, "v": ["4", "3", "5"], "empty": "empty"}], "tone": "move", "plan": 2}, {"title": "Done", "say": "Two arrays of references did the job. The same two groups can be built as linked chains with no arrays at all.", "view": [{"t": "linked", "label": "List", "side": false, "rows": [[{"id": "n0", "v": "1", "l": {"next": "n3", "random": null}}, {"id": "n3", "v": "2", "l": {"next": "n5", "random": null}}, {"id": "n5", "v": "2", "l": {"next": "n1", "random": null}}, {"id": "n1", "v": "4", "l": {"next": "n2", "random": null}}, {"id": "n2", "v": "3", "l": {"next": "n4", "random": null}}, {"id": "n4", "v": "5", "l": {"next": null, "random": null}}]], "ptr": [["head", "n0", "good"]], "mark": {"n0": "info", "n1": "alt", "n2": "alt", "n3": "info", "n4": "alt", "n5": "info"}}, {"t": "chips", "label": "Below 3, in list order (blue)", "side": false, "v": ["1", "2", "2"], "empty": "empty"}, {"t": "chips", "label": "3 or more, in list order (purple)", "side": false, "v": ["4", "3", "5"], "empty": "empty"}], "tone": "good", "facts": [["Answer", "[1, 2, 2, 4, 3, 5]", "good"]]}]}, "fast": {"plan": ["Detach the next node", "Attach it to the small or large chain", "Join small chain to large chain"], "frames": [{"title": "Start", "say": "Build two chains as you walk: one for values below 3, one for the rest. Appending keeps the original order. A dummy at the start of each makes the first append ordinary.", "view": [{"t": "chips", "label": "Still to place, in original order", "side": false, "v": ["1", "4", "3", "2", "5", "2"], "mark": {"0": "active"}, "empty": "nothing left"}, {"t": "linked", "label": "Small chain: below 3", "side": false, "rows": [[{"id": "n6", "v": "dummy", "l": {"next": null}}]], "ptr": [["tail", "n6", "info"]]}, {"t": "linked", "label": "Large chain: 3 or more", "side": false, "rows": [[{"id": "n7", "v": "dummy", "l": {"next": null}}]], "ptr": [["tail", "n7", "alt"]]}]}, {"title": "1 joins the small chain", "say": "Hook it after the small tail and move that tail onto 1. It is the first small node.", "view": [{"t": "chips", "label": "Still to place, in original order", "side": false, "v": ["4", "3", "2", "5", "2"], "mark": {"0": "active"}, "empty": "nothing left"}, {"t": "linked", "label": "Small chain: below 3", "side": false, "rows": [[{"id": "n6", "v": "dummy", "l": {"next": "n0"}, "chg": ["next"]}, {"id": "n0", "v": "1", "l": {"next": null}, "chg": ["next"]}]], "ptr": [["tail", "n0", "info"]], "mark": {"n0": "info"}}, {"t": "linked", "label": "Large chain: 3 or more", "side": false, "rows": [[{"id": "n7", "v": "dummy", "l": {"next": null}}]], "ptr": [["tail", "n7", "alt"]]}], "calc": "1 < 3", "tone": "info", "plan": 1}, {"title": "4 joins the large chain", "say": "4 is the first of the large chain.", "view": [{"t": "chips", "label": "Still to place, in original order", "side": false, "v": ["3", "2", "5", "2"], "mark": {"0": "active"}, "empty": "nothing left"}, {"t": "linked", "label": "Small chain: below 3", "side": false, "rows": [[{"id": "n6", "v": "dummy", "l": {"next": "n0"}}, {"id": "n0", "v": "1", "l": {"next": null}}]], "ptr": [["tail", "n0", "info"]], "mark": {"n0": "info"}}, {"t": "linked", "label": "Large chain: 3 or more", "side": false, "rows": [[{"id": "n7", "v": "dummy", "l": {"next": "n1"}, "chg": ["next"]}, {"id": "n1", "v": "4", "l": {"next": null}, "chg": ["next"]}]], "ptr": [["tail", "n1", "alt"]], "mark": {"n1": "alt"}}], "calc": "4 ≥ 3", "tone": "info", "plan": 1}, {"title": "3 joins the large chain", "say": "It follows 4, so the large values stay in order.", "view": [{"t": "chips", "label": "Still to place, in original order", "side": false, "v": ["2", "5", "2"], "mark": {"0": "active"}, "empty": "nothing left"}, {"t": "linked", "label": "Small chain: below 3", "side": false, "rows": [[{"id": "n6", "v": "dummy", "l": {"next": "n0"}}, {"id": "n0", "v": "1", "l": {"next": null}}]], "ptr": [["tail", "n0", "info"]], "mark": {"n0": "info"}}, {"t": "linked", "label": "Large chain: 3 or more", "side": false, "rows": [[{"id": "n7", "v": "dummy", "l": {"next": "n1"}}, {"id": "n1", "v": "4", "l": {"next": "n2"}, "chg": ["next"]}, {"id": "n2", "v": "3", "l": {"next": null}, "chg": ["next"]}]], "ptr": [["tail", "n2", "alt"]], "mark": {"n1": "alt", "n2": "alt"}}], "calc": "3 ≥ 3", "tone": "info", "plan": 1}, {"title": "2 joins the small chain", "say": "Hook it after the small tail and move that tail onto 2. No node is copied.", "view": [{"t": "chips", "label": "Still to place, in original order", "side": false, "v": ["5", "2"], "mark": {"0": "active"}, "empty": "nothing left"}, {"t": "linked", "label": "Small chain: below 3", "side": false, "rows": [[{"id": "n6", "v": "dummy", "l": {"next": "n0"}}, {"id": "n0", "v": "1", "l": {"next": "n3"}, "chg": ["next"]}, {"id": "n3", "v": "2", "l": {"next": null}, "chg": ["next"]}]], "ptr": [["tail", "n3", "info"]], "mark": {"n0": "info", "n3": "info"}}, {"t": "linked", "label": "Large chain: 3 or more", "side": false, "rows": [[{"id": "n7", "v": "dummy", "l": {"next": "n1"}}, {"id": "n1", "v": "4", "l": {"next": "n2"}}, {"id": "n2", "v": "3", "l": {"next": null}}]], "ptr": [["tail", "n2", "alt"]], "mark": {"n1": "alt", "n2": "alt"}}], "calc": "2 < 3", "tone": "info", "plan": 1}, {"title": "5 joins the large chain", "say": "It follows 3, so the large values stay in order.", "view": [{"t": "chips", "label": "Still to place, in original order", "side": false, "v": ["2"], "mark": {"0": "active"}, "empty": "nothing left"}, {"t": "linked", "label": "Small chain: below 3", "side": false, "rows": [[{"id": "n6", "v": "dummy", "l": {"next": "n0"}}, {"id": "n0", "v": "1", "l": {"next": "n3"}}, {"id": "n3", "v": "2", "l": {"next": null}}]], "ptr": [["tail", "n3", "info"]], "mark": {"n0": "info", "n3": "info"}}, {"t": "linked", "label": "Large chain: 3 or more", "side": false, "rows": [[{"id": "n7", "v": "dummy", "l": {"next": "n1"}}, {"id": "n1", "v": "4", "l": {"next": "n2"}}, {"id": "n2", "v": "3", "l": {"next": "n4"}, "chg": ["next"]}, {"id": "n4", "v": "5", "l": {"next": null}, "chg": ["next"]}]], "ptr": [["tail", "n4", "alt"]], "mark": {"n1": "alt", "n2": "alt", "n4": "alt"}}], "calc": "5 ≥ 3", "tone": "info", "plan": 1}, {"title": "2 joins the small chain", "say": "Hook it after the small tail and move that tail onto 2. No node is copied.", "view": [{"t": "chips", "label": "Still to place, in original order", "side": false, "v": [], "empty": "nothing left"}, {"t": "linked", "label": "Small chain: below 3", "side": false, "rows": [[{"id": "n6", "v": "dummy", "l": {"next": "n0"}}, {"id": "n0", "v": "1", "l": {"next": "n3"}}, {"id": "n3", "v": "2", "l": {"next": "n5"}, "chg": ["next"]}, {"id": "n5", "v": "2", "l": {"next": null}}]], "ptr": [["tail", "n5", "info"]], "mark": {"n0": "info", "n3": "info", "n5": "info"}}, {"t": "linked", "label": "Large chain: 3 or more", "side": false, "rows": [[{"id": "n7", "v": "dummy", "l": {"next": "n1"}}, {"id": "n1", "v": "4", "l": {"next": "n2"}}, {"id": "n2", "v": "3", "l": {"next": "n4"}}, {"id": "n4", "v": "5", "l": {"next": null}}]], "ptr": [["tail", "n4", "alt"]], "mark": {"n1": "alt", "n2": "alt", "n4": "alt"}}], "calc": "2 < 3", "tone": "info", "plan": 1}, {"title": "Join 2 to 4", "say": "The end of the small chain leads into the first real large node. The large dummy is left out.", "view": [{"t": "chips", "label": "Still to place, in original order", "side": false, "v": [], "empty": "nothing left"}, {"t": "linked", "label": "Small chain: below 3", "side": false, "rows": [[{"id": "n6", "v": "dummy", "l": {"next": "n0"}}, {"id": "n0", "v": "1", "l": {"next": "n3"}}, {"id": "n3", "v": "2", "l": {"next": "n5"}}, {"id": "n5", "v": "2", "l": {"next": "n1"}, "chg": ["next"]}, {"id": "n1", "v": "4", "l": {"next": "n2"}}, {"id": "n2", "v": "3", "l": {"next": "n4"}}, {"id": "n4", "v": "5", "l": {"next": null}}]], "mark": {"n0": "info", "n1": "alt", "n2": "alt", "n3": "info", "n4": "alt", "n5": "info"}}, {"t": "linked", "label": "Large chain: 3 or more", "side": false, "rows": [[{"id": "n7", "v": "dummy", "l": {"next": "n1"}}, {"id": "n1", "v": "4", "l": {"next": "n2"}}, {"id": "n2", "v": "3", "l": {"next": "n4"}}, {"id": "n4", "v": "5", "l": {"next": null}}]], "mark": {"n1": "dim", "n2": "dim", "n4": "dim", "n7": "dim"}}], "tone": "good", "plan": 2}, {"title": "Done", "say": "One pass, and only arrows changed. The result starts after the small dummy.", "view": [{"t": "chips", "label": "Still to place, in original order", "side": false, "v": [], "empty": "nothing left"}, {"t": "linked", "label": "Small chain: below 3", "side": false, "rows": [[{"id": "n6", "v": "dummy", "l": {"next": "n0"}}, {"id": "n0", "v": "1", "l": {"next": "n3"}}, {"id": "n3", "v": "2", "l": {"next": "n5"}}, {"id": "n5", "v": "2", "l": {"next": "n1"}}, {"id": "n1", "v": "4", "l": {"next": "n2"}}, {"id": "n2", "v": "3", "l": {"next": "n4"}}, {"id": "n4", "v": "5", "l": {"next": null}}]], "mark": {"n0": "info", "n1": "alt", "n2": "alt", "n3": "info", "n4": "alt", "n5": "info"}}, {"t": "linked", "label": "Large chain: 3 or more", "side": false, "rows": [[{"id": "n7", "v": "dummy", "l": {"next": "n1"}}, {"id": "n1", "v": "4", "l": {"next": "n2"}}, {"id": "n2", "v": "3", "l": {"next": "n4"}}, {"id": "n4", "v": "5", "l": {"next": null}}]], "mark": {"n1": "dim", "n2": "dim", "n4": "dim", "n7": "dim"}}], "tone": "good", "facts": [["Answer", "[1, 2, 2, 4, 3, 5]", "good"]]}]}});</script></body></html>
