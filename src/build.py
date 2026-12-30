@@ -25,6 +25,9 @@ css=(ROOT/'page.css').read_text()
 base_js=(ROOT/'base.js').read_text();stage_js=base_js+(ROOT/'stage.js').read_text()
 OUT=pathlib.Path(cli.out) if cli.out else ROOT/'site'
 OUT.mkdir(exist_ok=True,parents=True)
+# Keep one canonical favicon at the repository root; copy it into build output.
+if OUT.resolve() != ROOT.parent.resolve():
+    (OUT/'favicon.svg').write_bytes((ROOT.parent/'favicon.svg').read_bytes())
 def e(v): return html.escape(str(v))
 def dump(v): return json.dumps(v,ensure_ascii=False)
 def steady(v):
@@ -71,8 +74,8 @@ def run(code,args,id):
     random.seed(0)
     return normalize(f(**inputs))
 def filename(row):return f"{row['sheet'][0].lower()}-{row['serial']:02d}-{row['id']}.html"
-def shell(title,body,script='',css=css,js=base_js,favicon=False):
-    icon = '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%2322324d%22%2F%3E%3Cpath%20d%3D%22M11%209%204%2016l7%207m10-14%207%207-7%207M18%207l-4%2018%22%20fill%3D%22none%22%20stroke%3D%22%238fbcff%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">' if favicon else ''
+def shell(title,body,script='',css=css,js=base_js,favicon_href='favicon.svg'):
+    icon = f'<link rel="icon" type="image/svg+xml" href="{e(favicon_href)}">'
     return f'<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} · DSA Study</title>{icon}<style>{css}</style></head><body><main>{body}</main><script>{js}\n{script}</script></body></html>'
 def header(eyebrow,title,sub):return f'<header><div class="eyebrow">{e(eyebrow)}</div><h1>{e(title)}</h1><p class="muted">{e(sub)}</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header>'
 def pycode(code):return '<pre><code>'+e(code)+'</code></pre>'
@@ -110,7 +113,7 @@ def lesson_page(row,lesson):
     question,answer=lesson['quiz']
     quiz=f'<section><h2>Interview check</h2><p>{e(question)}</p><details><summary>Reveal answer</summary><p>{e(answer)}</p></details></section>'
     body=nav+goal+'<p>'+e(lesson['goal'])+'</p>'+example+f'<p><a href="{e(row["url"])}">Practice on LeetCode</a></p>'+visual+edges+sections+tests+quiz+nav
-    return shell(row['title'],body,'lesson('+dump(data).replace('</','<\\/')+');',css,stage_js)
+    return shell(row['title'],body,'lesson('+dump(data).replace('</','<\\/')+');',css,stage_js,favicon_href='../favicon.svg')
 (OUT/'lessons').mkdir(exist_ok=True)
 only={int(x) for x in cli.only.split(',')} if cli.only else None
 built=0
@@ -166,5 +169,5 @@ $("studied").textContent=Object.values(studied).filter(Boolean).length;
 $("questions").querySelectorAll("input").forEach(c=>c.onchange=()=>{studied[c.dataset.id]=c.checked;try{localStorage.setItem("dsa-study-v1",JSON.stringify(studied))}catch{};update()})}
 $("filter").oninput=update;$("clearFilters").onclick=()=>{sheet=null;group=null;$("filter").value="";update()};update();
 '''.replace('DATA',dump(metadata))
-(OUT/'index.html').write_text(shell('Roadmap',body,home_js,favicon=True))
+(OUT/'index.html').write_text(shell('Roadmap',body,home_js))
 (OUT/'.nojekyll').touch()

@@ -24,4 +24,4 @@ node src/test_visual_quality.js      # every step in a browser, desktop and phon
 cd src && node test_roadmap.js site/index.html
 ```
 
-The browser checks need `npm install` in `src/` and a Playwright Chromium. To publish, copy `src/site/index.html` and `src/site/lessons/` to the repository root and push to `main`; GitHub Pages deploys from there.
+The browser checks need `npm install` in `src/` and a Playwright Chromium. To publish, copy `src/site/index.html`, `src/site/favicon.svg`, and `src/site/lessons/` to the repository root and push to `main`; GitHub Pages deploys from there.
