@@ -252,108 +252,93 @@ scene(19, 'fast', view=view, start='for index',
       outro='The target is removed in one pass. The fixed gap of n + 1 nodes replaces counting the length first.')
 
 # ---------------------------------------------------------------- 138 Copy List with Random Pointer
-def values138(nodes, tick=''):
-    return None if nodes is None else ', '.join(f'{fmt(n)}{tick}' for n in nodes) or 'empty'
-def lists138(s, orig, copies, at, ptr, done=()):
-    """Both lists. at = index of the copy being wired, or None. Arrows appear only once the code has set them."""
-    wiring = at is not None
-    hide = {} if s._sub == 'return' or s._phase == 'end' else {
-        c: [f for f in ('next', 'random') if not wiring or k > at or (k == at and f not in done)] for k, c in enumerate(copies)}
-    fresh = {copies[at]: s._sub} if wiring and s._sub in ('next', 'random') else {}
-    return linked('Originals (top), copies′ (bottom). Dashed: random', s, rows=[orig, copies] if copies else [orig], fields=('next', 'random'),
-                  ptr=ptr, mark={c: 'done' for c in copies}, text={c: f'{fmt(c)}′' for c in copies}, hide=hide, fresh=fresh,
-                  null_random=True, tight=True, sub={copies[0]: ''} if copies else None)
+def far138(n, tick='′'): return 'None' if n is None else f'{fmt(n)}{tick}'
+def pick138(s):
+    """The originals in list order, and the copies made so far in the same order."""
+    orig = chain(s._init.head); ids = {n.id for n in orig}
+    return orig, [n for i, n in s._nodes.items() if i not in ids]
+LABEL138 = 'Originals on top, each copy below its original'
 def view(s):
-    orig = chain(s._init.head); copies = s.copies or []; sub = s._sub
-    if s._phase == 'end': return [lists138(s, orig, copies, None, [('answer', copies[0], 'good')])]
-    if sub == 'return': return [lists138(s, orig, copies, None, [('return', copies[0], 'good')])]
-    if s._phase == 'start' or s.index is None: return [lists138(s, orig, copies, None, [('current', s.current, 'active')])]
-    done = {'next': ('next',), 'random': ('next', 'random')}.get(sub, ('next',))
-    ptr = [('original', s.original, 'active')] + ([('check', s.originals[sub[1]], 'info')] if isinstance(sub, tuple) else [(sub, copies[s.index], 'good')])
-    return [lists138(s, orig, copies, s.index, ptr, done)]
+    orig, copies = pick138(s); clones = s.clones or {}; sub = s._sub; c = s.current; hot = {}; mm = {}
+    if s._phase == 'end' or sub == 'return':
+        return [pairs(LABEL138, s, orig, copies, [('answer' if s._phase == 'end' else 'return', copies[0], 'good')], link=True), mapping('clones: original → its copy', clones, value=far138)]
+    hide = {n: ('next', 'random') for n in copies}
+    if s._phase == 'step' and s['clone'] is not None and c is not None:
+        at = orig.index(c)
+        for k, n in enumerate(copies):
+            if k < at: hide[n] = ()
+            elif k == at: hide[n] = ('random',) if sub == 'next' else ()
+        hot = {(c, sub): 'info', (copies[at], sub): 'good'}
+        if getattr(c, sub) is not None: mm = {getattr(c, sub): 'good'}
+    elif s._tag == 'make': mm = {c: 'good'}
+    ptr = [('current', c, 'active')] + ([('clone', s['clone'], 'good')] if sub in ('next', 'random') else [])
+    return [pairs(LABEL138, s, orig, copies, ptr, hot, hide, link=True, quiet=s._phase == 'step'), mapping('clones: original → its copy', clones, value=far138, mark=mm)]
+def make138(s):
+    k = len(s.clones)
+    if k == 1: return 'Make a copy with the same value and store the pair in the map. The key is the node itself, so equal values cannot clash.'
+    if s.current.next is None: return f'current moved to {fmt(s.current)}, the last node. Every original now has a copy.'
+    return f'current moved to {fmt(s.current)}. Make its copy and store the pair.'
 def next138(s):
-    i = s.index
-    if i == len(s.copies) - 1: return f'{fmt(s.original)} is the last node, so there is no copy after it. Its copy keeps next as None and ends the list.'
-    if i == 0: return 'Neighbours in the original must be neighbours among the copies, so link by position: the first copy to the second.'
-    return f'The original goes from {fmt(s.original)} to {fmt(s.originals[i + 1])}, so the copy at position {i} links to the copy at position {i + 1}.'
-def scan138(s):
-    k = s._sub[1]; t = s.original.random; now = s.originals[k]
-    if now == t: return f'This is the node that {fmt(s.original)} points to. Its position is {k}, so the scan stops here.'
-    if k == 0: return f'{fmt(s.original)} has its random arrow on {fmt(t)}. To learn the position of {fmt(t)}, search the originals from the front. {fmt(now)} is not it.'
-    return f'{fmt(now)} is not the target {fmt(t)} either. Check the next original.'
-def scans138(s): return [('scan', k) for k in range(s.originals.index(s.original.random) + 1)] + ['random']
-def advance138(s):
-    if s.current is None: return 'There are no more originals. Every one now has a bare copy at the same position.'
-    return f'Move to the next original, {fmt(s.current)}.'
+    c = s.current
+    if c.next is None: return f'{fmt(c)} is the last node, so its copy also ends with None.'
+    return f'{fmt(c)} points to {fmt(c.next)}. The map gives the copy of {fmt(c.next)}, so {fmt(c)}′ points to {fmt(c.next)}′.'
+def random138(s):
+    c, t = s.current, s.current.random
+    if t is None: return f'The random of {fmt(c)} is None, so the copy gets None too.'
+    return f'The random of {fmt(c)} is {fmt(t)}. The map gives {fmt(t)}′, so the copy points there and not at the original.'
 scene(138, 'brute', view=view, start='while current',
-      plan=['Save each original and make its bare copy', 'Set the next arrow of this copy', 'Find the random target, then set the arrow', 'Return the first copy'],
-      intro='Make all the copies first, without arrows. Then set the next and random arrows of each copy. The lists keep an original and its copy at the same position.',
-      steps=[step('originals.append(current)', plan=0, tone='info', title=lambda s: f'Save original {fmt(s.current)}',
-                  say=lambda s: f'Original {fmt(s.current)} is stored at position {len(s.originals) - 1}. Its copy will get the same position.'),
-             step('copies.append(Node', plan=0, tone='good', title=lambda s: f'Make copy {fmt(s.current)}′',
-                  say=lambda s: 'The copy has the same value. Its next and random are still None. The arrows are drawn when the code sets them.' if len(s.copies) == 1 else f'Copy {fmt(s.current)}′ goes to position {len(s.copies) - 1}. Its arrows are set later.'),
-             step('current=current.next', plan=0, tone='move', title=lambda s: 'current moves off the list' if s.current is None else f'current moves to {fmt(s.current)}', say=advance138),
-             step('if index+1<len(copies)', plan=1, tone='info', expand=lambda s: ['next'], where=lambda s: not s._branch,
-                  title=lambda s: f'{fmt(s.original)}′ next stays None', say=next138),
-             step('copies[index].next=copies[index+1]', plan=1, tone='move', expand=lambda s: ['next'], title=lambda s: f'{fmt(s.original)}′ next → {fmt(s.copies[s.index + 1])}′', say=next138),
-             step('if original.random', plan=2, tone='info', expand=lambda s: ['random'], where=lambda s: not s._branch,
-                  title=lambda s: f'{fmt(s.original)}′ random stays None',
-                  say=lambda s: f'The random of original {fmt(s.original)} is None, so its copy keeps None too.'),
-             step('copies[index].random=', plan=2, tone=lambda s: 'good' if s._sub == 'random' else 'info', expand=scans138,
-                  title=lambda s: f'{fmt(s.original)}′ random → {fmt(s.original.random)}′' if s._sub == 'random' else f'Is {fmt(s.originals[s._sub[1]])} at position {s._sub[1]} the target?',
-                  say=lambda s: f'The target was found at position {s.originals.index(s.original.random)}. The copy at that position is {fmt(s.original.random)}′, so point there and not at the original.' if s._sub == 'random' else scan138(s)),
-             step('return copies[0]', before=True, plan=3, tone='good', expand=lambda s: ['return'], title=lambda s: f'Return {fmt(s.copies[0])}′',
-                  say='The first copy is the head of the new list. From it, every other copy can be reached.')],
-      facts=lambda s: [('originals', values138(s.originals), 'alt'), ('copies', values138(s.copies, '′'), 'alt'),
-                       ('current', 'hidden' if s.index is not None else 'None' if s.current is None else fmt(s.current), 'active')],
-      outro=lambda s: 'The copied list is complete. ' + f'{fmt(s.copies[0])}′ has random None and {fmt(s.copies[-1])}′ has next None, just like their originals. Each random target needed a new search from the front.')
+      plan=['Pass 1: copy each node, store it in the map', 'Pass 2: connect next and random by lookup', 'Return the first copy'],
+      intro='A copied arrow must point to a copy, never to an original. So first make every copy and remember which original it belongs to. Then connect the arrows.',
+      steps=[step('clones[current]=Node', plan=0, tone='info', where=tag('make'), title=lambda s: f'Make {fmt(s.current)}′ and store {fmt(s.current)} → {fmt(s.current)}′', say=make138),
+             step('current=head', where=lambda s: bool(s.clones), plan=1, tone='move', title=lambda s: f'Go back to {fmt(s.current)} to connect the arrows', say='Every copy exists now, so any arrow has a copy to point to.'),
+             step('clone.next=clones.get', plan=1, tone='good', expand=lambda s: ['next'], title=lambda s: f'{fmt(s.current)}′ next → {far138(s.current.next)}', say=next138),
+             step('clone.random=clones.get', plan=1, tone='good', expand=lambda s: ['random'], title=lambda s: f'{fmt(s.current)}′ random → {far138(s.current.random)}', say=random138),
+             step('return clones.get(head)', before=True, plan=2, tone='good', expand=lambda s: ['return'], title=lambda s: f'Return {fmt(s._init.head)}′',
+                  say=lambda s: f'The map gives the copy of the original head. {fmt(s._init.head)}′ is the head of the new list.')],
+      facts=lambda s: [('current', far138(s.current, ''), 'active'), ('clone', far138(s['clone']) if s._sub in ('next', 'random') else 'hidden', 'good')],
+      outro='The copy has the same shape as the original, and no arrow crosses between them. The price is a map with one entry for every node.')
 
 def view(s):
-    orig = chain(s._init.head); clones = s.clones or {}; sub = s._sub
-    copies = [clones[n] for n in orig if n in clones]
-    if sub == 'return' or s._phase == 'end': ptr, at = [('answer' if s._phase == 'end' else 'return', copies[0], 'good')], None
-    else:
-        at = orig.index(s.current) if s['clone'] is not None and s.current is not None else None
-        if sub == 'advance': at = len(orig) - 1 if s.current is None else at - 1
-        ptr = [('current', s.current, 'active')] + ([('clone', s['clone'], 'good')] if sub in ('clone', 'next', 'random') else [])
-    done = {'clone': (), 'next': ('next',)}.get(sub, ('next', 'random'))
-    return [lists138(s, orig, copies, at, ptr, done),
-            mapping('Map: original node → its copy (key: the node, not its value)', clones, value=lambda c: f'{fmt(c)}′')]
-def next138f(s):
+    orig, copies = pick138(s); sub = s._sub; c = s.current; t = s._tag; hot = {}; at = len(orig)
+    if s._phase == 'end' or sub == 'return':
+        return [pairs(LABEL138, s, orig, copies, [('answer' if s._phase == 'end' else 'copied_head', copies[0], 'good')])]
+    ptr = [('current', c, 'active')]; mark = {}
+    if s.copied_head is None: at = orig.index(c) + (sub in ('set', 'none')) if sub in ('find', 'set', 'none') else 0
+    hide = {n: () if k < at else ('random',) for k, n in enumerate(copies)}
+    if sub == 'none': hot = {(c, 'random'): 'info', (copies[at - 1], 'random'): 'good'}
+    if sub == 'find': hot = {(c, 'random'): 'info', (c.random, 'next'): 'info'}; mark = {c.random: 'info', c.random.next: 'info'}
+    if sub == 'set': hot = {(copies[at - 1], 'random'): 'good'}
+    if t in ('weave', 'split'): hot = {(c, 'next'): 'good', (s['copy'], 'next'): 'good'}; ptr.append(('copy', s['copy'], 'good'))
+    if t == 'keep': ptr = [('copied_head', s.copied_head, 'good')]
+    return [pairs(LABEL138, s, orig, copies, ptr, hot, hide, quiet=s._phase == 'step', mark=mark)]
+def weave138(s):
+    c, after = s.current, s['copy'].next
+    if after is None: return f'{fmt(c)} is the last node. {fmt(c)} points to {fmt(c)}′, and {fmt(c)}′ ends the list.'
+    if c == s._init.head: return f'{fmt(c)} points to its copy, and the copy points on to {fmt(after)}. The copy of {fmt(c)} is now always the node right after it.'
+    return f'current moved to {fmt(c)}. {fmt(c)}′ goes between {fmt(c)} and {fmt(after)}.'
+def split138(s):
     c = s.current
-    if s['clone'].next is None: return f'{fmt(c)} is the last node. Looking up None in the map gives None, so its copy ends the list.'
-    if c == s._init.head: return f'The next node is {fmt(c.next)}. Look it up in the map to get its copy, and point there. No search is needed.'
-    return f'The original goes {fmt(c)} → {fmt(c.next)}. The map gives the copy of {fmt(c.next)}, so point there.'
-def rand138f(s):
-    row = chain(s._init.head); c, t = s.current, s.current.random
-    if t is None: return f'The random of original {fmt(c)} is None. Looking up None gives None.'
-    if row.index(t) > row.index(c) + 1: return f'{fmt(t)} is far ahead of {fmt(c)}, but its copy already exists. That is why every copy was made first.'
-    if row.index(c) == len(row) - 1: return f'The map gives {fmt(t)}′ again. Two copies may point to the same copy.'
-    return f'{fmt(t)} is behind {fmt(c)}. One lookup finds its copy, however far away it is.'
-def record138(s):
-    k = len(s.clones)
-    if k == 1: return 'The copy has no arrows yet. The map key is the node itself, not its value, so two nodes with equal values would stay separate.'
-    return f'The map now leads from this original to {fmt(s.current)}′. The arrows are set in the second pass.'
-def move138f(s):
-    second = s['clone'] is not None
-    if s.current is None: return 'All arrows are set, so the second pass is over.' if second else 'Every original now has a copy, so any arrow has a place to land.'
-    return f'{fmt(s._prev.current)}′ is finished. Move to the next original, {fmt(s.current)}.' if second else f'Move to the next original, {fmt(s.current)}.'
+    if c.next is None: return f'{fmt(c)} and {fmt(c)}′ both end with None. The two lists share no arrows now.'
+    lead = '' if c == s._init.head else f'current moved to {fmt(c)}. '
+    return f'{lead}{fmt(c)} points to {fmt(c.next)} again, as in the input. {fmt(c)}′ points to the next copy, {fmt(c.next)}′.'
 scene(138, 'fast', view=view, start='while current',
-      plan=['First pass: copy each node and save it in a map', 'Second pass: find this copy', 'Set its next arrow by lookup', 'Set its random arrow by lookup', 'Return the first copy'],
-      intro='The first pass makes a copy of every node and saves it in a map. The second pass sets the arrows. Each target is found with one map lookup.',
-      steps=[step('clones[current]=Node', plan=0, tone='info', title=lambda s: f'Make {fmt(s.current)}′ and save it', say=record138),
-             step('current=current.next', plan=lambda s: 1 if s['clone'] is not None else 0, tone='move', expand=lambda s: ['advance' if s['clone'] is not None else 'first'],
-                  title=lambda s: 'current moves off the list' if s.current is None else f'current moves to {fmt(s.current)}', say=move138f),
-             step('current=head', where=lambda s: bool(s.clones), plan=1, tone='move', title=lambda s: f'current goes back to {fmt(s.current)}', say='The second pass starts at the head again, this time to set the arrows.'),
-             step('clone=clones[current]', plan=1, tone='info', expand=lambda s: ['clone'], title=lambda s: f'Look up {fmt(s.current)}: its copy is {fmt(s.current)}′',
-                  say=lambda s: f'The map gives the copy of the current original. Next, set the two arrows of {fmt(s.current)}′.'),
-             step('clone.next=clones.get', plan=2, tone='good', expand=lambda s: ['next'], title=lambda s: f'{fmt(s.current)}′ next → ' + ('None' if s['clone'].next is None else f'{fmt(s["clone"].next)}′'), say=next138f),
-             step('clone.random=clones.get', plan=3, tone='good', expand=lambda s: ['random'],
-                  title=lambda s: f'{fmt(s.current)}′ random → ' + ('None' if s.current.random is None else f'{fmt(s["clone"].random)}′'), say=rand138f),
-             step('return clones.get(head)', before=True, plan=4, tone='good', expand=lambda s: ['return'], title=lambda s: f'Return {fmt(s._init.head)}′',
-                  say='Look up the original head. Its copy is the head of the new list.')],
-      facts=lambda s: [('current', 'None' if s.current is None else fmt(s.current), 'active'), ('clone', f'{fmt(s["clone"])}′' if s._sub in ('clone', 'next', 'random') else 'hidden', 'good')],
-      outro=lambda s: f'The copied list is complete. {fmt(s._init.head)}′ has random None, and the last copy has next None, just like their originals. The map replaced every search.')
+      plan=['Pass 1: put each copy after its original', 'Pass 2: set the random of each copy', 'Pass 3: separate the two lists', 'Return the first copy'],
+      intro='The map only told us where the copy of a node is. Put every copy right after its original, and that place is always known. No map is needed.',
+      steps=[step('current.next=copy', plan=0, tone='good', where=tag('weave', lambda s: s.copied_head is None), title=lambda s: f'Put {fmt(s.current)}′ right after {fmt(s.current)}', say=weave138),
+             step('current=head', plan=1, tone='move', where=lambda s: s['copy'] is not None and s.copied_head is None, title=lambda s: f'Go back to {fmt(s.current)} to set the randoms',
+                  say='Follow the solid arrows: original, copy, original, copy. Every copy is one step after its original.'),
+             step('if current.random', plan=1, tone='good', where=lambda s: not s._branch, expand=lambda s: ['none'], title=lambda s: f'{fmt(s.current)}′ random stays None',
+                  say=lambda s: f'The random of {fmt(s.current)} is None, so its copy keeps None too.'),
+             step('current.next.random=', plan=1, tone=lambda s: 'good' if s._sub == 'set' else 'info', expand=lambda s: ['find', 'set'],
+                  title=lambda s: f'{fmt(s.current)}′ random → {fmt(s.current.random)}′' if s._sub == 'set' else f'{fmt(s.current)} random leads to {fmt(s.current.random)}, then {fmt(s.current.random)}′',
+                  say=lambda s: f'{fmt(s.current)}′ is right after {fmt(s.current)}. Point its random to {fmt(s.current.random)}′, the copy we just found.' if s._sub == 'set'
+                  else f'Follow the two blue arrows. The random of {fmt(s.current)} is {fmt(s.current.random)}, and the node right after {fmt(s.current.random)} is its copy.'),
+             step('copied_head=head.next', plan=2, tone='info', where=tag('keep'), title=lambda s: f'Remember {fmt(s.copied_head)}′ as the new head', say='All randoms are set. Save the first copy before the lists are separated.'),
+             step('current=head', plan=2, tone='move', where=lambda s: s.copied_head is not None, title=lambda s: f'Go back to {fmt(s.current)} to separate the lists', say='Each original must point to an original again, and each copy to a copy.'),
+             step('copy.next=copy.next.next', plan=2, tone='good', where=tag('split'), title=lambda s: f'Separate {fmt(s.current)} and {fmt(s.current)}′', say=split138),
+             step('return copied_head', before=True, plan=3, tone='good', expand=lambda s: ['return'], title=lambda s: f'Return {fmt(s.copied_head)}′', say='The first copy is the head of the new list.')],
+      facts=lambda s: [('current', far138(s.current, ''), 'active'), ('copy', far138(s['copy']) if s._tag in ('weave', 'split') else 'hidden', 'good'), ('copied_head', far138(s.copied_head) if s.copied_head is not None else 'hidden', 'good')],
+      outro='The copy is complete and the original list is back as it was. Only a few node references were used, however long the list is.')
 
 # ---------------------------------------------------------------- 146 LRU Cache
 ops_items = lambda s: [f'put {o[1]}={o[2]}' if o[0] == 'put' else f'get {o[1]}' for o in s.operations or []]

@@ -405,6 +405,24 @@ def linked(label, s, rows=None, ptr=None, mark=None, none=None, left_none=False,
                   ln=1 if left_none else None, ring=ring, nr=1 if null_random else None, tight=1 if tight else None, sub={(k.id if isinstance(k, Node) else k): fmt(v) for k, v in (sub or {}).items()})
 
 
+def pairs(label, s, originals, copies, ptr=None, hot=None, hide=None, link=False, quiet=False, mark=None):
+    """Each original with its copy straight below it. Nodes stay put, so only arrows change.
+
+    hot    {(node, field): token} the arrows this step follows or sets
+    hide   {node: fields} references the code has not set yet
+    link   dotted line from an original to its copy, for a map that pairs them
+    quiet  fade the random arrows this step does not use
+    """
+    def row(nodes, tick):
+        out = []
+        for n in nodes:
+            n = s._nodes.get(n.id, n); far = lambda f: getattr(getattr(n, f), 'id', None)
+            out.append({'id': n.id, 'v': fmt(n.val) + tick, 'l': {f: far(f) for f in ('next', 'random') if f not in (hide or {}).get(n, ())}})
+        return out
+    return _panel('pairs', label, False, rows=[row(originals, ''), row(copies, '′')], ptr=[[name, n.id, t] for name, n, t in ptr or [] if n is not None],
+                  hot={f'{n.id}.{f}': t for (n, f), t in (hot or {}).items()}, link=1 if link else None, quiet=1 if quiet else None, mark={n.id: t for n, t in (mark or {}).items()})
+
+
 def tree(label, root, ptr=None, mark=None, sub=None, side=False, links=False, roots=None):
     """Binary tree from a root node (or roots=[...] for several).
     mark/sub are keyed by node; links=True also draws ``next`` references."""

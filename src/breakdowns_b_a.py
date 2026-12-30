@@ -2,18 +2,6 @@
 
 BREAKDOWNS = {
     (138, 'brute'): [
-        ('originals=[]', 'Two lists keep each original and its copy at the same position.'),
-        ('originals.append(current)', 'Save the original, so its position can be searched for later.'),
-        ('copies.append(Node(current.val))', 'Make a copy with the same value. Its next and random start as None.'),
-        ('current=current.next', 'Go to the next original.'),
-        ('for index,original in enumerate(originals)', 'All copies exist now, so every arrow has a target. Handle one copy at a time.'),
-        ('if index+1<len(copies)', 'The last copy has nothing after it, so its next stays None.'),
-        ('copies[index].next=copies[index+1]', 'Point to the next copy, never to an original.'),
-        ('if original.random', 'If the original has no random target, the copy keeps None.'),
-        ('copies[index].random=', 'index() searches the originals from the front. The copy at the same position is the target.'),
-        ('return copies[0]', 'The first copy is the new head. An empty input has no copies, so return None.'),
-    ],
-    (138, 'fast'): [
         ('clones={}', 'Maps each original node to its copy. The key is the node itself, so equal values do not clash.'),
         ('clones[current]=Node(current.val)', 'Make the copy and save it. Its arrows are set later.'),
         ('current=head', 'Go back to the start for a second pass. Every copy exists now.'),
@@ -21,6 +9,21 @@ BREAKDOWNS = {
         ('clone.next=clones.get(current.next)', 'Look up the copy of the next node. For None, get() returns None.'),
         ('clone.random=clones.get(current.random)', 'Do the same for the random target.'),
         ('return clones.get(head)', 'The copy of the head starts the new list. For an empty list this gives None.'),
+    ],
+    (138, 'fast'): [
+        ('copy=Node(current.val)', 'Make a copy with the same value.'),
+        ('copy.next=current.next', 'The copy points on to the next original, so the rest of the list is not lost.'),
+        ('current.next=copy', 'The original points to its copy. From now on, original.next is always its copy.'),
+        ('current=copy.next', 'Skip over the copy to reach the next original.'),
+        ('if current.random', 'If the original has no random target, the copy keeps None.'),
+        ('current.next.random=current.random.next', 'current.next is the copy of this node. current.random is the original target, and the node right after it is the copy of that target.'),
+        ('current=current.next.next', 'Two steps forward: over the copy, to the next original.'),
+        ('copied_head=head.next', 'Save the first copy before the lists are separated. An empty list has no copy, so this is None.'),
+        ('copy=current.next', 'The third pass takes one original and its copy at a time.'),
+        ('current.next=copy.next', 'The original points to the next original again, as in the input.'),
+        ('copy.next=copy.next.next', 'The copy points past the next original to the next copy. The last copy has nothing after it, so it gets None.'),
+        ('current=current.next', 'The original list is restored here, so one step reaches the next original.'),
+        ('return copied_head', 'The first copy is the head of the new list.'),
     ],
     (146, 'brute'): [
         ('values={}', 'Keep cached values in a dictionary and keys in a list from least to most recent. Process calls in order so each lookup sees the effects of earlier calls.'),

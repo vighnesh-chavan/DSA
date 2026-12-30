@@ -11,7 +11,7 @@ AUXILIARY_SPACE = {
     48: ('O(n²) matrix copy', 'O(1)'),
     380: ('O(n) values', 'O(n) list and index map'),
     76: ('O(n + u) slices and counts', 'O(u) letter counts'),
-    138: ('O(n) reference lists', 'O(n) clone map'),
+    138: ('O(n) clone map', 'O(1) node references'),
     146: ('O(capacity) order and map', 'O(capacity) nodes and map'),
     75: ('O(1) three counts', 'O(1) three pointers'),
     33: ('O(1)', 'O(1) search indices'),

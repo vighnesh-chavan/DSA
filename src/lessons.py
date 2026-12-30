@@ -3151,26 +3151,11 @@ def removeNthFromEnd(head,n):
 ''',[({"head":[1],"n":1},[]),({"head":[1,2],"n":2},[2]),({"head":[1,2],"n":1},[1])],["Why move fast n+1 links from the dummy?","It makes slow stop immediately before the node being deleted when fast reaches None."])
 
 add(138,"Create a deep copy of a linked list with next and random references. Each test pair is [value, random-node index].",{"head":[[7,None],[13,0],[11,4],[10,2],[1,0]]},[[7,None],[13,0],[11,4],[10,2],[1,0]],
-["Random references may be null, self-referential or point backward/forward.","Copied links must refer only to copied nodes."],
-"Collect original and copied nodes in parallel lists. For every random reference, locate the original referenced node by a linear search and use the corresponding copied node.",
-"Create a map from each original node identity to its clone. In a second pass, set copy.next and copy.random using that map.",
-"O(n²) time from random-pointer index search, O(n) auxiliary space excluding cloned nodes.","O(n) expected time and O(n) auxiliary map space excluding clones.",
+["Random references may be null, self-referential or point backward/forward.","Copied links must refer only to copied nodes.","The original list must have its own next references back at the end."],
+"A copy's arrow must point to a copy, so we need a way to get from any original to its copy. A hash map gives that. The first pass makes every copy and stores original → copy. The second pass looks up the copy of each next and random target.",
+"The map only answers one question: where is the copy of this node? Put each copy right after its original and the answer is always original.next, so no map is needed. Pass 1 weaves the copies in. Pass 2 sets each random. Pass 3 separates the two lists and restores the original.",
+"O(n) expected time and O(n) auxiliary map space excluding the copied nodes. Here n is the number of nodes.","O(n) time for three passes and O(1) auxiliary space excluding the copied nodes. Here n is the number of nodes.",
 '''
-def copyRandomList(head):
-    originals=[]
-    copies=[]
-    current=head
-    while current:
-        originals.append(current)
-        copies.append(Node(current.val))
-        current=current.next
-    for index,original in enumerate(originals):
-        if index+1<len(copies):
-            copies[index].next=copies[index+1]
-        if original.random:
-            copies[index].random=copies[originals.index(original.random)]
-    return copies[0] if copies else None
-''','''
 def copyRandomList(head):
     clones={}
     current=head
@@ -3184,7 +3169,29 @@ def copyRandomList(head):
         clone.random=clones.get(current.random)
         current=current.next
     return clones.get(head)
-''',[({"head":[]},[]),({"head":[[1,0]]},[[1,0]]),({"head":[[2,1],[2,0]]},[[2,1],[2,0]])],["Why map node identity rather than value?","Different nodes can contain the same value but have different references."])
+''','''
+def copyRandomList(head):
+    current=head
+    while current:
+        copy=Node(current.val)
+        copy.next=current.next
+        current.next=copy
+        current=copy.next
+    current=head
+    while current:
+        if current.random:
+            current.next.random=current.random.next
+        current=current.next.next
+    copied_head=head.next if head else None
+    current=head
+    while current:
+        copy=current.next
+        current.next=copy.next
+        copy.next=copy.next.next if copy.next else None
+        current=current.next
+    return copied_head
+''',[({"head":[]},[]),({"head":[[1,0]]},[[1,0]]),({"head":[[2,1],[2,0]]},[[2,1],[2,0]])],["Why must pass 2 finish before pass 3 starts?","Pass 2 finds the copy of a random target with target.next. Once a pair is separated, target.next is the next original again, so a later random that points back to it would get the wrong node."])
+LESSONS[138]['brute_name']='Hash map'
 
 add(146,"Simulate LRU cache get/put operations with a fixed positive capacity; return one response per operation.",{"capacity":2,"operations":[["put",1,1],["put",2,2],["get",1],["put",3,3],["get",2],["put",4,4],["get",1],["get",3],["get",4]]},[None,None,1,None,-1,None,-1,3,4],
 ["Getting an existing key makes it most recently used.","Updating an existing key must not evict another key.","A new key at full capacity evicts the least recently used key."],
