@@ -90,7 +90,7 @@ def view(s):
     if i is not None and i + 1 < len(text):
         t = 'bad' if text[i] == text[i + 1] else 'active'
         mark = {i: t, i + 1: t}
-    return [array('Current string', list(text), mark=mark)]
+    return [array('Current string', list(text), ptr=[('index', min(mark), mark[min(mark)])] if mark and s._phase == 'step' else [], mark=mark)]
 def round1047(s): return (len(s._init.s or s._args['s']) - len(s.s)) // 2 + 1
 def again1047(s):
     """The same two letters, at the same place, were already compared in an earlier round."""
@@ -330,8 +330,8 @@ scene(1046, 'fast', view=view, start='while len(heap)>1',
 
 # ---------------------------------------------------------------- 946 Validate Stack Sequences
 def arrays946(s, i, j):
-    return [array('Push order', s.pushed, mark={k: 'done' for k in range(i)}, ptr=[('next', i if i < len(s.pushed) else None, 'info')], side=True, small=True),
-            array('Pop order to reproduce', s.popped, mark={k: 'good' for k in range(j)}, ptr=[('next', j if j < len(s.popped) else None, 'alt')], side=True, small=True)]
+    return [array('Push order', s.pushed, mark={k: 'done' for k in range(i)}, ptr=[('push_index' if s.push_index is not None else 'next', i if i < len(s.pushed) else None, 'info')], side=True, small=True),
+            array('Pop order to reproduce', s.popped, mark={k: 'good' for k in range(j)}, ptr=[('pop_index', j if j < len(s.popped) else None, 'alt')], side=True, small=True)]
 def label946(s, c):
     if c.parent is None: return 'start'
     up = s._calls[c.parent]
@@ -522,7 +522,7 @@ def view(s):
     linked_view = linked('Linked list (arrows change only at the end)', s, rows=[order], fields=ARCS_D, mark={n: 'done' for n in order} if relinked else {},
                          ptr=[('head', s._ret, 'good')] if s._phase == 'end' else [('rewired', nodes[idx], 'active')] if linking else
                              [('now', s.head, 'active')] if s._phase == 'step' and s.head is not None and idx is None else [])
-    return [linked_view, array('Array of the nodes', [n.val for n in nodes] + [None] * (len(chain(s._init.head)) - len(nodes)), mark=mark)]
+    return [linked_view, array('Array of the nodes', [n.val for n in nodes] + [None] * (len(chain(s._init.head)) - len(nodes)), ptr=[('cursor', at, 'active') for at in mark if mark[at] == 'active'] if s.cursor is not None and not linking else [], mark=mark)]
 scene(147, 'brute', view=view, start='while head',
       plan=['Copy the nodes into an array', 'Insertion sort the array', 'Relink the list in the new order'],
       intro='A list can only be walked forwards, which makes moving a node back awkward. The simple way out: put the nodes in an array, sort there, then redo the arrows.',
@@ -688,7 +688,7 @@ def view(s):
     mark = {}
     if s._phase == 'step' and s.index is not None and s.count is not None and s.index < len(text):
         mark = {j: 'bad' if s.count == s.k else 'active' for j in range(s.index - s.count + 1, s.index + 1)}
-    return [array('Current string (highlighted: the run being counted)', list(text), mark=mark)]
+    return [array('Current string (highlighted: the run being counted)', list(text), ptr=[('index', s.index, mark[s.index])] if s.index in mark and s._phase == 'step' else [], mark=mark)]
 scene(1209, 'brute', view=view, start='while True',
       gap=lambda s: f'The scan of "{s._result}" reached the end without finding a run of {s.k}, so the search stops.',
       plan=['Count equal letters in a row', 'A run of k? Cut it out', 'Start scanning again from the beginning'],
@@ -782,7 +782,7 @@ def view(s):
         mark = {i: 'active' for i in range(s.left, s.right + 1)}
         if s._sub == 'back': mark[s.left] = 'info'
     mark.update({i: 'good' for i, t in enumerate(toks) if not isinstance(t, str) and i not in mark})
-    return [array('Brackets; solved parts are replaced by their score', toks, index=False, mark=mark)]
+    return [array('Brackets; solved parts are replaced by their score', toks, ptr=[('left', s.left, mark[s.left]), ('right', s.right, 'active')] if s._phase == 'step' and s.left in mark and s.right in mark and s.left is not None else [], mark=mark)]
 scene(856, 'brute', view=view, start='while',
       plan=['Find the first closing bracket', 'Walk back to its opening bracket', 'Replace the pair by its score', 'Add up what is left'],
       intro='The rules: "()" scores 1, brackets around something double its score, and neighbours add. The direct way: repeatedly solve an innermost pair.',
@@ -1016,7 +1016,7 @@ def view(s):
     srt = s._phase == 'end' or (s._phase == 'step' and s._prev is not None and s._prev.distances is not None and len(s._prev.distances) == len(done) and done)
     total = len(s.nums) * (len(s.nums) - 1) // 2
     pick = {s.left: 'active', s.right: 'active'} if s._phase == 'step' and not srt else {}
-    return [array('Numbers', s.nums, mark=pick),
+    return [array('Numbers', s.nums, ptr=[('left', s.left, 'active'), ('right', s.right, 'active')] if len(pick) == 2 and s._phase == 'step' else [], mark=pick),
             array('Pair distances (sorted in the last step)', done + [None] * (total - len(done)), heads=range(1, total + 1),
                   mark={s.k - 1: 'good'} if srt else {len(done) - 1: 'active'} if done else {})]
 scene(719, 'brute', view=view, start='for left',

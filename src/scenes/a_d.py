@@ -295,7 +295,7 @@ def view448b(s):
     if n: status[n - 1] = 'good' if at is not None else 'bad'
     look = {} if n is None else ({**{k: 'dim' for k in range(at)}, at: 'good'} if at is not None else {k: 'bad' for k in range(len(nums))})
     return [array('nums, searched left to right', nums, ptr=[('found', at, 'good')] if at is not None else [], mark=look),
-            array('Values that should appear', list(range(1, len(nums) + 1)), index=False, ptr=[('want', n - 1 if n else None, 'active')], mark=status),
+            array('Values that should appear', list(range(1, len(nums) + 1)), index=False, ptr=[('number', n - 1 if n else None, 'active')], mark=status),
             chips('Missing', ans, mark={len(ans) - 1: 'bad'} if s._sub == 'miss' else {})]
 def have448(s):
     n, at = s.number, s.nums.index(s.number)
@@ -328,25 +328,25 @@ def view448f(s):
     ans = list(s.answer or [])
     if s._sub == 'miss' and s.index + 1 not in ans: ans.append(s.index + 1)
     if end: ans = s._result
-    return [array('nums', nums, ptr=ptr, mark=mk, heads=[k + 1 for k in range(len(nums))]),
+    return [array('nums', nums, ptr=ptr, mark=mk),
             chips('Missing', ans, mark={len(ans) - 1: 'bad'} if s._sub == 'miss' else {})]
 def flag448(s):
     v, m = s.number, s.marker
-    if s.index == 0: return f'The value {v} has its own slot, the one labelled {v} underneath. Making that slot negative records "{v} exists" without extra memory.'
-    if s._prev.nums[m] < 0: return f'The slot labelled {v} is already negative, so {v} appeared before. Leave it negative; flipping again would erase the record.'
-    if s._prev.nums[s.index] < 0: return f'This slot is negative from an earlier flag, but its size is still {v}. So flag the slot labelled {v}.'
-    return f'{v} is present, so the slot labelled {v} turns negative.'
+    if s.index == 0: return f'The value {v} has its own slot, position {v} − 1 = {m}. Making the number there negative records "{v} exists" without extra memory.'
+    if s._prev.nums[m] < 0: return f'Position {m} is already negative, so {v} appeared before. Leave it negative; flipping again would erase the record.'
+    if s._prev.nums[s.index] < 0: return f'This slot is negative from an earlier flag, but its size is still {v}. So flag position {m}.'
+    return f'{v} is present, so the number at position {m} turns negative.'
 scene(448, 'fast', view=view448f, start='for index',
       plan=['Read a value, ignoring its sign', 'Make the slot for that value negative', 'A slot still positive was never named'],
-      intro=lambda s: f'Every value lies between 1 and {len(s.nums)}, so each has a matching position. The sign of that position can act as a "seen" mark.',
-      steps=[step('nums[marker]=-abs', plan=1, tone='move', expand=lambda s: ['flag'], title=lambda s: f'Read {s.number}: flag slot {s.number}',
-                  calc=lambda s: f'value {s.number} → slot labelled {s.number}', say=flag448),
+      intro=lambda s: f'Every value lies between 1 and {len(s.nums)}, so value v can own position v − 1. The sign of the number there can act as a "seen" mark.',
+      steps=[step('nums[marker]=-abs', plan=1, tone='move', expand=lambda s: ['flag'], title=lambda s: f'Read {s.number}: flag position {s.marker}',
+                  calc=lambda s: f'{s.number} − 1 = position {s.marker}', say=flag448),
              step('answer=[]', plan=2, tone='info', expand=lambda s: ['check'], title='All values read: check the signs',
-                  say=lambda s: f'Negative means "that value was seen". The slots labelled {" and ".join(str(k + 1) for k, v in enumerate(s.nums) if v > 0)} stayed positive.'),
-             step('if number>0', plan=2, tone='info', where=lambda s: not s._branch, expand=lambda s: ['seen'], title=lambda s: f'Slot {s.index + 1} is negative: {s.index + 1} was seen',
-                  say=lambda s: f'The slot labelled {s.index + 1} holds {fmt(s.number)}. The minus sign records that {s.index + 1} was read, so it is not missing. Flip it back to {abs(s.number)}.'),
+                  say=lambda s: f'Negative means "that value was seen". Positions {" and ".join(str(k) for k, v in enumerate(s.nums) if v > 0)} stayed positive.'),
+             step('if number>0', plan=2, tone='info', where=lambda s: not s._branch, expand=lambda s: ['seen'], title=lambda s: f'Position {s.index} is negative: {s.index + 1} was seen',
+                  say=lambda s: f'Position {s.index} belongs to the value {s.index + 1} and holds {fmt(s.number)}. The minus sign records that {s.index + 1} was read, so it is not missing. Flip it back to {abs(s.number)}.'),
              step('answer.append', plan=2, tone='bad', expand=lambda s: ['miss'], title=lambda s: f'{s.index + 1} was never seen',
-                  say=lambda s: f'The slot labelled {s.index + 1} is still positive, so no value ever pointed here: {s.index + 1} is missing. Earlier slots already have their signs restored.' if len(s.answer) == 1 else f'The next slot is positive as well, so {s.index + 1} is also missing.')],
+                  say=lambda s: f'Position {s.index} is still positive, so no value ever pointed here: {s.index + 1} is missing. Earlier slots already have their signs restored.' if len(s.answer) == 1 else f'The next slot is positive as well, so {s.index + 1} is also missing.')],
       outro=lambda s: f'The answer is {fmt(s._result)}. The check also flips every negative back, so the array ends as it began.')
 
 # ---------------------------------------------------------------- 27 Remove Element
@@ -544,6 +544,9 @@ def total67(s):
     for j in range(k):
         prev = (prev + (int(a[-1 - j]) if j < len(a) else 0) + (int(b[-1 - j]) if j < len(b) else 0)) // 2
     return parts, prev, sum(map(int, parts)) + prev
+def at67(s, text):
+    """The position read in this column, or −1 once the string is used up."""
+    return max(len(text) - cols67(s), -1)
 def calc67(s):
     parts, c, total = total67(s)
     return ' + '.join(parts + [f'carry {c}']) + f' = {total}'
@@ -558,6 +561,7 @@ scene(67, 'fast', view=view67f, start='while left',
       plan=['Start at the rightmost column', 'Add both bits and the carry', 'Write total mod 2, carry the rest'],
       intro='Add column by column, right to left, keeping only a carry. The loop runs while either string has bits left, or a carry is waiting.',
       steps=[step('carry=total//2', plan=2, tone='move', title=lambda s: f'Place {PLACES67[5 - cols67(s)]}: write {s.answer[-1]}, carry {s.carry}', calc=calc67, say=col67)],
+      facts=lambda s: [('left', at67(s, s.a), 'info'), ('right', at67(s, s.b), 'info')] if s._phase == 'step' else [],
       outro=lambda s: f'Reading the sum row gives "{s._result}". It works for strings of any length, since no big number is ever formed.')
 
 # ---------------------------------------------------------------- 2461 Maximum Sum of Distinct Subarrays With Length K
@@ -1289,20 +1293,20 @@ def view165b(s):
         tok = 'bad' if int(rows[0][i]) != int(rows[1][i]) else 'active'
         mk = {(r, c): 'done' for r in (0, 1) for c in range(i)}
         mk.update({(0, i): tok, (1, i): tok})
-    return [grid('Revisions, split at the dots', rows, mark=mk, rows_head=['version1', 'version2'], cols_head=list(range(1, n + 1)), axis=False)]
+    return [grid('Revisions, split at the dots', rows, mark=mk, rows_head=['version1', 'version2'], cols_head=list(range(n)), axis=False)]
 def cmp165(s):
     i, a, b = s.index, s.a, s.b
     x, y = s.first, s.second
-    if s._branch: return f'version1 has no fourth revision, so it counts as 0. {a} is below {b}: version1 is the older one.'
+    if s._branch: return f'version1 has nothing at index 3, so it counts as 0. {a} is below {b}: version1 is the older one.'
     if i == 0: return f'The leftmost revision matters most. Both are {a}, so look further.'
     if x[i] != y[i]: return f'"{x[i]}" and "{y[i]}" look different but are the same number, {a}. Leading zeros do not count.'
-    return f'Revision {i + 1} is {a} on both sides.'
+    return f'Both versions hold {a} at index {i}.'
 scene(165, 'brute', view=view165b, start='first=',
       plan=['Split both versions at the dots', 'Compare revisions as numbers, left to right', 'A missing revision counts as 0'],
       intro=lambda s: f'Which is newer, "{s.version1}" or "{s.version2}"? Compare revision by revision. The first difference decides.',
       steps=[step('second=', plan=0, tone='info', expand=lambda s: ['split'], title='Split into revisions', say=lambda s: f'version1 has {len(s.first)} pieces and version2 has {len(s.second)}.'),
              step('if a!=b', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'bad' if s._branch else 'info', expand=lambda s: ['cmp'],
-                  title=lambda s: f'Revision {s.index + 1}: {s.a} vs {s.b}', calc=lambda s: f'{s.a} {"<" if s.a < s.b else ">" if s.a > s.b else "="} {s.b}', say=cmp165)],
+                  title=lambda s: f'Index {s.index}: {s.a} vs {s.b}', calc=lambda s: f'{s.a} {"<" if s.a < s.b else ">" if s.a > s.b else "="} {s.b}', say=cmp165)],
       outro='The answer is −1. Splitting stores every revision, even those after the first difference.')
 
 def view165f(s):
@@ -1317,8 +1321,8 @@ def view165f(s):
             stop = min(i, len(text))
             mk = {k: 'done' for k in range(stop)}
             if reading: mk[i] = 'active'
-            if i < len(text): ptr = [('here', i, 'active' if reading else 'info')]
-            elif not reading: ptr = [('ran out', len(text), 'bad')]
+            if i < len(text): ptr = [('left' if tag == 'a' else 'right', i, 'active' if reading else 'info')]
+            elif not reading: ptr = [('left past the end' if tag == 'a' else 'right past the end', len(text), 'bad')]
         out.append(array(name, list(text), ptr=ptr, mark=mk, ends=True))
     return out
 def digit165(s, tag):
