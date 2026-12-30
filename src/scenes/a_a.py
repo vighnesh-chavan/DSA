@@ -45,6 +45,7 @@ scene(1, 'fast', view=view, start='for index',
       outro=lambda s: f'Positions {s._result[0]} and {s._result[1]}. Each number was visited once; the map replaced the whole inner search.')
 
 # ---------------------------------------------------------------- 11 Container With Most Water
+example(11, {'height': [2, 7, 4, 7, 3, 6]}, 24)
 def view(s):
     ok = s.has('left', 'right') and s.left < s.right
     l, r = (s.left, s.right) if ok else (None, None)
@@ -63,22 +64,19 @@ area_calc = lambda s: f'min({s.height[s.left]}, {s.height[s.right]}) × ({s.righ
 better = lambda s: s.area > (s._prev.max_area or 0)
 def pair11(s):
     a, b, w, area = s.height[s.left], s.height[s.right], s.right - s.left, s.area
-    h, last = min(a, b), s.right == len(s.height) - 1
+    h, n = min(a, b), len(s.height)
+    limit = 'Both walls are' if a == b else 'The left wall is' if a < b else 'The right wall is'
     if s.left == 0 and s.right == 1: return f'The shorter wall sets the level and the gap sets the width: level {h} over width {w} holds {area}.'
-    if s.left == 0: return f'The wall of height {a} at position 0 caps every pair with it, so only width helps. The widest one holds {area}.'
-    if better(s): return f'Level {h} over width {w} holds {area}, the most so far.'
-    if s.left > 1:
-        own = max((j - s.left) * min(a, s.height[j]) for j in range(s.left + 1, len(s.height)))
-        lead = 'From here, one frame per left wall. ' if s.left == 2 else ''
-        far = own == w * h
-        return lead + (f'Height {a} at position {s.left} does best with the far right wall: {own}, under {s.max_area}.' if far else
-                       f'Height {a} at position {s.left} never holds more than {own}, under {s.max_area}.')
-    return f'The right wall, {b} high, is the limit: width {w} gives {area}, under {s.max_area}.'
+    if s.right == s.left + 1:
+        return f'Left wall {s.left - 1} has met every partner. L moves to {s.left} and R starts again right next to it: {area}.' if s.right < n - 1 else f'The last pair, side by side: {area}. Nothing is left to try.'
+    if better(s): return f'R moves to {s.right}. Level {h} over width {w} holds {area}, the most so far.'
+    if area == s.max_area: return f'R moves to {s.right}. This only equals the best, so nothing changes.'
+    return f'R moves to {s.right}. {limit} {h} high, so width {w} gives {area}, under {s.max_area}.'
 scene(11, 'brute', view=view, start='for left',
       plan=['Fix a left wall', 'Try every right wall after it', 'Keep the largest area seen'],
       intro='Water between two walls rises only to the shorter one. The direct way is to measure every pair of walls.',
-      steps=[step('max_area = max', where=lambda s: not (s.left == 0 and 1 < s.right < len(s.height) - 1) and (s.left <= 1 or better(s) or s.right == len(s.height) - 1), plan=lambda s: 2 if better(s) else 1, tone=lambda s: 'good' if better(s) else 'bad', calc=area_calc,
-                  title=lambda s: 'New best container' if better(s) else f'Left position {s.left} finished' if s.left > 1 else 'Not better',
+      steps=[step('max_area = max', plan=lambda s: 2 if better(s) else 0 if s.right == s.left + 1 else 1, tone=lambda s: 'good' if better(s) else 'bad', calc=area_calc,
+                  title=lambda s: f'Walls {s.left} and {s.right}: ' + ('new best' if better(s) else 'not better'),
                   say=pair11)],
       facts=area_facts, outro=lambda s: f'All {len(s.height) * (len(s.height) - 1) // 2} pairs were measured. The largest holds {s._result}. Much of it was wasted: narrower pairs with the same short wall could never win.')
 def measure11(s):
