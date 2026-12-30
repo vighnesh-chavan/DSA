@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+
+# Build output (copied to index.html and lessons/ when published)
+src/site/
+
+# Local tooling
+node_modules/
+.DS_Store
+.venv/
+
+# Local agent configuration
+.claude/

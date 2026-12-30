@@ -1,21 +1,30 @@
-/* DOM-stub runtime check for every lesson, independent of browser layout. */
-const fs=require('fs'),vm=require('vm'),path=require('path');
-const root=process.argv[2]||'site/lessons';let total=0,frames=0,unchanged=[];
-for(const name of fs.readdirSync(root).filter(x=>x.endsWith('.html'))){
- const file=path.join(root,name),html=fs.readFileSync(file,'utf8'),code=html.match(/<script>([\s\S]*)<\/script>/)[1];const els={};
- function make(){return {innerHTML:"",textContent:"",disabled:false,style:{},setAttribute(){},querySelector(){return null},querySelectorAll(){return []},clientHeight:100}}
- let doc={documentElement:{dataset:{theme:"dark"}},getElementById(id){return els[id]??(els[id]=make())}};
- let c=vm.createContext({document:doc,console});vm.runInContext(code,c);
- for(const mode of ["brute","fast"]){
-  els[mode].onclick();if(!els.prev.disabled)throw Error(name+" reset");
-  let steps=0,prior=els.visual.innerHTML+els.state.innerHTML;
-  while(!els.next.disabled){els.next.onclick();if(++steps>40000)throw Error("stuck "+name);let current=els.visual.innerHTML+els.state.innerHTML;if(current===prior)unchanged.push([name,mode,steps+1]);prior=current}
-  if(!els.operation.innerHTML.includes("Result:"))throw Error("no result "+name);
-  els.prev.onclick();els.next.onclick();els.reset.onclick();
-  if(!els.step.textContent.startsWith("Step 1 of"))throw Error("reset failed "+name);
-  frames+=steps+1;
+/* Checks the teaching content embedded in every generated page (no browser needed).
+
+   node src/test_events.js [DIR]      default src/site/lessons
+
+   Every page needs both approaches; each step must change the picture or the facts, name a
+   step of the plan and give a reason; the picture keeps the same panels throughout; the
+   last frame states the answer; nothing in the walkthrough may read like source code.   */
+const fs=require('fs'),path=require('path'),dir=process.argv[2]||path.join(__dirname,'site/lessons');
+const CODE=/==|\+=|-=|!=|<=|>=|\blen\(|\brange\(|\bself\.|\w\[\w+\]|\b[a-z]+_[a-z_]+\b|\/\/|\*\*/;
+let pages=0,frames=0,old=[],bad=[];
+for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.html'))){
+ const html=fs.readFileSync(path.join(dir,f),'utf8');pages++;
+ if(!html.includes('id="walk"')){old.push(f);continue}
+ if(/<(script|link|img)[^>]+(src|href)=/.test(html))bad.push(f+': loads an external file');
+ const line=html.slice(html.lastIndexOf('\nlesson(')+8,html.lastIndexOf(');</script>')),data=JSON.parse(line.replace(/\\u003c/g,'<'));
+ for(const mode of ['brute','fast']){
+  const {frames:fs2,plan}=data[mode],say=(i,t)=>bad.push(f+' '+mode+' step '+i+': '+t),sig=v=>JSON.stringify(v.map(p=>[p.t,p.label,p.side])),first=sig(fs2[0].view);
+  if(fs2.length<3)say(0,'only '+fs2.length+' frames');
+  fs2.forEach((x,i)=>{frames++;
+   if(!x.title||!x.say)say(i,'missing headline or reason');
+   if(sig(x.view)!==first)say(i,'panels appear or disappear');
+   for(const t of [x.title,x.say,x.calc||'',...plan])if(CODE.test(t.replace(/"[^"]*"/g,'')))say(i,'reads like code: '+t);
+   if(i&&JSON.stringify([x.view,x.facts])===JSON.stringify([fs2[i-1].view,fs2[i-1].facts]))say(i,'nothing visible changed');
+   if(i&&i<fs2.length-1&&!(x.plan in plan))say(i,'no plan step highlighted')});
+  const end=fs2.at(-1);if(end.facts?.[0]?.[0]!=='Answer')say(fs2.length-1,'does not state the answer');
  }
- total++;
 }
-console.log("Checked both modes on "+total+" lessons, "+frames+" frames.");
-if(unchanged.length){console.error("No visual changes:",JSON.stringify(unchanged));process.exitCode=1}
+bad.slice(0,60).forEach(x=>console.log(x));
+console.log(pages+' pages, '+frames+' frames: '+(bad.length?bad.length+' problems':'no problems')+(old.length?'; '+old.length+' pages still on the old walkthrough':''));
+process.exitCode=bad.length||old.length?1:0;

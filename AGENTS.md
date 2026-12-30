@@ -6,6 +6,12 @@
 2. For big changes, use subagent-driven development to get them done fast: a stronger model orchestrates (e.g. Opus) and faster models run as subagents (e.g. Sonnet).
 3. Never forget rules 1 and 2.
 
+## Walkthrough layout
+
+Order is fixed: diagram, then current values, then the explanation, then the Previous / Next controls. **Controls always go below the diagram and explanation, never on top.** To make everything fit on screen, remove wasted space; do not move the controls or shrink the data.
+
+## General
+
 - Follow the exact order in src/roadmap.json: A. Basics groups A–E; B. Intermediate A–E; C. Trees & Graphs A–E; D. Advanced A–E. Keep original question serials and priorities.
 - Only mark a lesson ready when both approaches, real algorithm trace, examples, edge cases, test cases, correctness rationale, complexity with variable definitions, and an interview check are present.
 - Use readable Python, conventional signatures, snake_case variable names, concise explanatory comments and straightforward logic. For in-place mutations or design problems, test the actual mutation/operation contract.

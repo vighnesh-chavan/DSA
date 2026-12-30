@@ -74,8 +74,8 @@ EXAMPLES = {
  765: ({"row":[0,2,4,6,1,3,5,7]},2),
 }
 # Deliberately small but decision-rich Sudoku with multiple blanks in each region.
-def apply_examples(lessons):
-    for id,(args,expected) in EXAMPLES.items():
+def apply_examples(lessons,examples=None):
+    for id,(args,expected) in (EXAMPLES if examples is None else examples).items():
         lesson=lessons[id]
         old=(deepcopy(lesson["args"]),deepcopy(lesson["expected"]))
         if old not in lesson["tests"]: lesson["tests"].insert(0,old)

@@ -1,8 +1,21 @@
-import copy, html, json, pathlib, re, sys, random
+"""Build the study site into src/site.
+
+  python3 src/build.py                 every page
+  python3 src/build.py --group a_a     one priority group (sheet letter _ group letter)
+  python3 src/build.py --only 1,206    single lessons (loads every scene file)
+  --out DIR                            write somewhere other than src/site
+"""
+import argparse, copy, html, importlib, json, pathlib, re, sys, random
 from collections import deque
 from lessons import LESSONS
 from study_examples import apply_examples
+import scene as scene_engine
+cli=argparse.ArgumentParser();cli.add_argument('--group');cli.add_argument('--only');cli.add_argument('--out')
+cli=cli.parse_args()
 apply_examples(LESSONS)
+for file in sorted((pathlib.Path(__file__).parent/'scenes').glob('?_?.py')):
+    if not cli.group or file.stem==cli.group:importlib.import_module('scenes.'+file.stem)
+apply_examples(LESSONS,scene_engine.EXAMPLES)
 from explain import walkthrough
 from events import event_frames
 from structures import *
@@ -10,8 +23,10 @@ ROOT=pathlib.Path(__file__).parent
 roadmap=json.loads((ROOT/'roadmap.json').read_text())
 css=(ROOT/'style.css').read_text()
 js=(ROOT/'visual.js').read_text()+'\n'+(ROOT/'teaching.js').read_text()
-OUT=ROOT/'site'
-OUT.mkdir(exist_ok=True)
+new_css=(ROOT/'page.css').read_text()
+base_js=(ROOT/'base.js').read_text();stage_js=base_js+(ROOT/'stage.js').read_text()
+OUT=pathlib.Path(cli.out) if cli.out else ROOT/'site'
+OUT.mkdir(exist_ok=True,parents=True)
 def e(v): return html.escape(str(v))
 def dump(v): return json.dumps(v,ensure_ascii=False)
 def clean(v):
@@ -108,25 +123,31 @@ def run(code,args,id,trace=False):
     result=normalize(result)
     return result,steps
 def filename(row):return f"{row['sheet'][0].lower()}-{row['serial']:02d}-{row['id']}.html"
-def shell(title,body,script=''):
+def shell(title,body,script='',css=new_css,js=base_js):
     return f'<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} · DSA Study</title><style>{css}</style></head><body><main>{body}</main><script>{js}\n{script}</script></body></html>'
 def header(eyebrow,title,sub):return f'<header><div class="eyebrow">{e(eyebrow)}</div><h1>{e(title)}</h1><p class="muted">{e(sub)}</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header>'
 def pycode(code):return '<pre><code>'+e(code)+'</code></pre>'
 def lesson_page(row,lesson):
     id=row['id']; data={'meta':row,'args':lesson['args']}
+    staged=(id,'brute') in scene_engine.SCENES and (id,'fast') in scene_engine.SCENES
+    if staged:data={}
     for kind in ('brute','fast'):
         for args,expected in [(lesson['args'],lesson['expected'])]+lesson['tests']:
             result,_=run(lesson[kind],args,id)
             assert result==expected,(id,kind,args,result,expected)
+        if staged:
+            data[kind]=scene_engine.frames(id,kind,lesson[kind],lesson['args'],lesson['expected']);continue
         result,steps=run(lesson[kind],lesson['args'],id,True)
         assert steps[-1]['result']==clean(lesson['expected'])
         data[kind]={'events':event_frames(id,kind,lesson[kind],steps,lesson['args'],lesson)}
     lessons=[r for r in roadmap if r['id'] in LESSONS];i=lessons.index(row)
     nav='<nav class="nav"><a href="../index.html">← Roadmap</a>'+ (f'<a href="{filename(lessons[i+1])}">Next: {e(lessons[i+1]["title"])} →</a>' if i+1<len(lessons) else '')+'</nav>'
     goal=header(f'{row["sheet"]} · {row["group"]} · Sr no. {row["serial"]} · LC #{id}',row['title'],row['difficulty']+' · '+row['type'])
-    example='<div class="example"><b>Input</b><br><code>'+e(dump(lesson['args']))+'</code><br><b>Expected output</b><br><code>'+e(dump(lesson['expected']))+'</code></div>'
+    br='' if staged else '<br>'
+    example='<div class="example"><b>Input</b>'+br+'<code>'+e(dump(lesson['args']))+'</code>'+br+'<b>'+('Output' if staged else 'Expected output')+'</b>'+br+'<code>'+e(dump(lesson['expected']))+'</code></div>'
     if id in (26,27,443): example += "<p class=muted>Tests display [returned k, mutated array[:k]]. The function itself returns k.</p>"
     visual=f'''<section class="walkthrough"><h2>Interactive algorithm walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div><div class="walk-dock"><div class="stage-header"><h3 id="stageTitle">Algorithm visualization</h3><span id="iteration" class="stage-badge"></span></div><div class="walk-nav"><div class="walk-controls"><button id="reset" title="Restart walkthrough" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next →</button></div><div class="walk-seek"><div class="step-meta"><small id="step" aria-live="polite"></small><small id="percent"></small></div><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to algorithm step"></div></div></div><div class="focus-stage"><div id="visual" class="visual-stage" tabindex="0" aria-label="Current algorithm diagram"></div><div class="state" id="state"></div><div class="operation" id="operation" aria-live="polite"></div><p class="muted" id="change" hidden></p></div><details class="support-details" id="supportDetails" hidden><summary>Supporting structures</summary><div id="supporting" class="visual-stage"></div></details><details class="history"><summary>Execution history</summary><div id="history"></div></details><details class="work-details"><summary>Inspect working state</summary><div id="working"></div></details></section>'''
+    if staged:visual='''<section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section>'''
     edges='<section><h2>Edge cases</h2><ul>'+''.join('<li>'+e(x)+'</li>' for x in lesson['edges'])+'</ul></section>'
     sections=''
     for kind,title,reason,complexity in [('brute','Brute force','brute_reason','brute_complexity'),('fast','Optimized approach','fast_reason','fast_complexity')]:
@@ -135,11 +156,16 @@ def lesson_page(row,lesson):
     question,answer=lesson['quiz']
     quiz=f'<section><h2>Interview check</h2><p>{e(question)}</p><details><summary>Reveal answer</summary><p>{e(answer)}</p></details></section>'
     body=nav+goal+'<p>'+e(lesson['goal'])+'</p>'+example+f'<p><a href="{e(row["url"])}">Practice on LeetCode</a></p>'+visual+edges+sections+tests+quiz+nav
-    return shell(row['title'],body,'lesson('+dump(data).replace('</','<\\/')+');')
+    return shell(row['title'],body,'lesson('+dump(data).replace('</','<\\/')+');',new_css,stage_js) if staged else shell(row['title'],body,'lesson('+dump(data).replace('</','<\\/')+');',css,js)
 (OUT/'lessons').mkdir(exist_ok=True)
+only={int(x) for x in cli.only.split(',')} if cli.only else None
+built=0
 for row in roadmap:
-    if row['id'] in LESSONS:(OUT/'lessons'/filename(row)).write_text(lesson_page(row,LESSONS[row['id']]))
-print(f"Generated {len(LESSONS)} verified lessons")
+    if cli.group and f"{row['sheet'][0]}_{row['group'][-1]}".lower()!=cli.group:continue
+    if only and row['id'] not in only:continue
+    (OUT/'lessons'/filename(row)).write_text(lesson_page(row,LESSONS[row['id']]));built+=1
+print(f"Generated {built} verified lessons, {len({i for i,_ in scene_engine.SCENES})} with authored scenes")
+if cli.group or only:sys.exit()
 # Homepage shows every row, preserving sheet/priority/serial ordering.
 metadata=[dict(r,ready=r['id'] in LESSONS,path='lessons/'+filename(r)) for r in roadmap]
 body=header('Python · Interview preparation','DSA Study','Study in roadmap order: sheet → priority group → original serial number.')
