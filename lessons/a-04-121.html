@@ -62,7 +62,97 @@ summary{cursor:pointer;font-weight:650}
 .pill{font-size:.78rem;border:1px solid var(--border);border-radius:99px;padding:3px 10px}.pill.done{color:var(--green)}.check{width:22px;height:22px;min-height:0;accent-color:var(--green)}
 footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 @media(max-width:500px){.list li{gap:8px}.toolbar button,.tabs button{padding:8px 11px}}
-</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-05-49.html">Next: Group Anagrams →</a></nav><header><div class="eyebrow">A. Basics · Group A · Sr no. 4 · LC #121</div><h1>Best Time to Buy and Sell Stock</h1><p class="muted">Easy · Array / Greedy</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Find the maximum profit from buying once and selling on a later day, or return zero.</p><div class="example"><b>Input</b><code>{&quot;prices&quot;: [7, 1, 5, 3, 6, 4]}</code><b>Output</b><code>5</code></div><p><a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/">Practice on LeetCode</a></p><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section><h2>Edge cases</h2><ul><li>Descending prices yield zero.</li><li>A single day cannot produce a profit.</li></ul></section><section><h2>Brute force</h2><h3>Thought process</h3><p>Compare every possible buy day with each later sell day and retain the largest nonnegative profit.</p><h3>Python implementation</h3><pre><code>def maxProfit(prices):
+
+/* Group A: active study stages; all content remains in the offline lesson. */
+.study-stage{scroll-margin-top:12px}
+.study-flow-route{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.study-stage details{background:var(--bg);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:10px 14px}
+.study-stage summary{color:var(--text);padding:3px 0}
+.study-stage details[open]>summary{margin-bottom:10px}
+.study-stage ol,.study-stage ul{padding-left:22px;margin:6px 0 10px}
+.study-stage li+li{margin-top:4px}
+.study-stage textarea{display:block;width:100%;min-height:76px;resize:vertical;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;font:inherit}
+.study-stage textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.study-stage label{display:block;margin:12px 0 6px;font-weight:650}
+.study-case{display:block;padding:10px 12px;border-radius:10px;border:1px solid var(--border);overflow-wrap:anywhere;background:var(--bg)}
+.study-case code{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.study-why-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.study-reason{min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.study-reason h3{margin:4px 0 6px}
+.study-reason .eyebrow{color:var(--accent)}
+#study-source .code-part{background:var(--surface)}
+#study-source .code-part pre{background:var(--bg)}
+#study-predict{display:inline;font-weight:700;color:var(--accent)}
+@media(max-width:700px){.study-why-grid{grid-template-columns:1fr;gap:10px}.study-stage details{padding:10px 12px}}
+
+/* Group A: active recall practice */
+#study-practice .study-practice-card{border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:clamp(12px,2vw,20px);margin-top:14px;min-width:0}
+#study-practice .study-practice-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#study-practice .study-practice-header h3{margin:0}
+#study-practice .study-practice-header small{font-variant-numeric:tabular-nums}
+#study-practice .study-puzzle-view{display:grid;align-items:start;min-width:0;overflow:hidden}
+#study-practice #study-puzzle-current{border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:10px;margin:12px 0;min-width:0}
+#study-practice .study-puzzle-state{margin:10px 0 0;color:var(--muted);font-size:.95rem}
+#study-practice textarea{display:block;width:100%;resize:vertical;min-height:72px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:9px 12px;font:inherit;margin:4px 0 10px}
+#study-practice .study-practice-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#study-practice .study-practice-actions button{flex:1;min-width:max-content}
+#study-practice .study-practice-answer{background:var(--surface);border-left:3px solid var(--k-good);padding:12px;border-radius:8px;margin-top:12px;min-width:0;overflow-wrap:anywhere}
+#study-practice .study-practice-answer h4{margin:0 0 8px;color:var(--green)}
+#study-practice .study-practice-answer p:last-child{margin-bottom:0}
+#study-practice .study-practice-answer ol{margin:0;padding-left:1.4em}
+#study-practice .study-flashcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+#study-practice #study-flash-kind{color:var(--accent);font-weight:650}
+#study-practice #study-flash-question{font-size:1.05rem;font-weight:650;margin:6px 0}
+#study-practice #study-puzzle-reveal,#study-practice #study-flash-reveal{background:var(--active);border-color:var(--accent)}
+@media(max-width:500px){#study-practice .study-practice-actions button{flex-basis:100%;min-width:0}}
+</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-05-49.html">Next: Group Anagrams →</a></nav><header><div class="eyebrow">A. Basics · Group A · Sr no. 4 · LC #121</div><h1>Best Time to Buy and Sell Stock</h1><p class="muted">Easy · Array / Greedy</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Find the maximum profit from buying once and selling on a later day, or return zero.</p><div class="example"><b>Input</b><code>{&quot;prices&quot;: [7, 1, 5, 3, 6, 4]}</code><b>Output</b><code>5</code></div><p><a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/">Practice on LeetCode</a></p><section class="study-stage" id="study-attempt"><h2>Attempt before revealing</h2><p class="study-flow-route">Understand → Attempt → Intuition → Predict &amp; visualize → Dry-run → Explain → Code → Implement</p><p>Give yourself 15–20 minutes. Read the goal and example, then sketch a solution without looking at the explanations or code. Try a direct approach first.</p><p>If stuck, reveal the intuition below — not the Python.</p></section><section class="study-stage" id="study-intuition"><h2>Understand the intuition</h2><p>Reveal one approach at a time. Picture its operations in your head, then use the matching walkthrough to check your thinking.</p><details id="study-intuition-brute"><summary>Brute force — intuition</summary><p>You may buy on one day and sell on a later day. The direct way: try every buy day with every later sell day, and keep the best profit.</p><ol><li>Pick a day to buy</li><li>Measure selling on every later day</li><li>Keep the best profit</li></ol></details><details id="study-intuition-fast"><summary>Optimized approach — intuition</summary><p>Only one pass is needed. For any selling day, the best buy is the cheapest day before it, so carry that cheapest price forward as you go.</p><ol><li>Track the cheapest price seen so far</li><li>Sell today: measure the profit</li><li>New low today? Remember it</li></ol></details><p><strong>Predict first:</strong> Before each reveal in the diagram, say what will change next and why. Compare your prediction with the actual next state; use Previous to revisit a move.</p></section><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary" title="Reveal the next state after predicting">Reveal next →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section class="study-stage" id="study-dry-run"><h2>Dry-run a different input</h2><p>Without looking at the source or the expected result, manually run the optimized approach for this new input. Draw the relevant data structure, track the variables after each operation, and work out the final answer.</p><div class="study-case"><strong>Input</strong><code id="study-dry-run-input">{&quot;prices&quot;: [7, 6, 4, 3, 1]}</code></div><label for="study-dry-run-notes">Your dry-run notes (optional)</label><textarea id="study-dry-run-notes" rows="3" placeholder="Initial state → next move → updated values → answer"></textarea><details id="study-dry-run-answer"><summary>Reveal expected output</summary><div class="study-case"><code id="study-dry-run-expected">0</code></div><p class="muted">Compare with your result. If it differs, find the first state where your reasoning went wrong and revisit the walkthrough.</p></details></section>
+<section id="study-practice" aria-labelledby="study-practice-heading">
+  <h2 id="study-practice-heading">Prediction puzzles &amp; flashcards</h2>
+  <article class="study-practice-card" aria-labelledby="study-puzzle-heading">
+    <div class="study-practice-header">
+      <h3 id="study-puzzle-heading">Predict the next operation</h3>
+      <small id="study-puzzle-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Look at this real intermediate state. Predict exactly what changes next and why, then compare with the actual next step.</p>
+    <div id="study-puzzle-current">
+      <div id="study-puzzle-view" class="study-puzzle-view"></div>
+      <div id="study-puzzle-facts" class="facts"></div>
+      <p class="study-puzzle-state"><b>Current state:</b> <span id="study-puzzle-context"></span></p>
+    </div>
+    <label for="study-puzzle-prediction"><b>Your prediction</b> (think aloud or write it down)</label>
+    <textarea id="study-puzzle-prediction" rows="2" placeholder="What changes next? Why?"></textarea>
+    <div id="study-puzzle-answer" class="study-practice-answer" hidden>
+      <h4 id="study-puzzle-result-title"></h4>
+      <div id="study-puzzle-result" class="study-puzzle-view"></div>
+      <div id="study-puzzle-result-facts" class="facts"></div>
+      <p id="study-puzzle-result-calc" class="calc"></p>
+      <p id="study-puzzle-result-why"></p>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-puzzle-reveal" type="button" aria-controls="study-puzzle-answer" aria-expanded="false">Reveal next state</button>
+      <button id="study-puzzle-reset" type="button">Try again</button>
+      <button id="study-puzzle-switch" type="button">Try optimized puzzle →</button>
+    </div>
+  </article>
+  <article class="study-practice-card" aria-labelledby="study-flash-heading">
+    <div class="study-practice-header">
+      <h3 id="study-flash-heading">Active-recall flashcards</h3>
+      <small id="study-flash-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Say the answer in your own words before you reveal it. Revisit cards you find difficult.</p>
+    <div class="study-flashcard">
+      <small id="study-flash-kind"></small>
+      <p id="study-flash-question" tabindex="-1"></p>
+      <div id="study-flash-answer" class="study-practice-answer" hidden></div>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-flash-prev" type="button">← Previous</button>
+      <button id="study-flash-reveal" type="button" aria-controls="study-flash-answer" aria-expanded="false">Reveal answer</button>
+      <button id="study-flash-next" type="button">Next card →</button>
+    </div>
+  </article>
+</section>
+<section class="study-stage" id="study-why"><h2>Explain why the algorithm works</h2><p>Try explaining both approaches in your own words. What does each step guarantee, and what repeated work does the optimized approach avoid?</p><div class="study-why-grid"><div class="study-reason"><div class="eyebrow">Brute force</div><h3>Thought process</h3><p>Compare every possible buy day with each later sell day and retain the largest nonnegative profit.</p></div><div class="study-reason"><div class="eyebrow">Optimized approach</div><h3>Thought process</h3><p>Track the cheapest price seen so far. For each sell day the best purchase is the lowest earlier price. Update the maximum profit, then update the minimum price.</p></div></div></section><section><h2>Edge cases</h2><ul><li>Descending prices yield zero.</li><li>A single day cannot produce a profit.</li></ul></section><section class="study-stage" id="study-source"><h2>Connect the algorithm to Python</h2><p>Only reveal the implementation once you can predict the walkthrough and dry-run the different input. Match each part of the code to the state changes you just practiced.</p><details id="study-source-brute"><summary>Brute force — Python, breakdown &amp; complexity</summary><h3>Python implementation</h3><pre><code>def maxProfit(prices):
     max_profit = 0
     for buy in range(len(prices)):
         for sell in range(buy + 1, len(prices)):
@@ -70,7 +160,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
             max_profit = max(max_profit, profit)
     return max_profit</code></pre><h3>Code breakdown</h3><details class="code-part" open><summary>Part 1 · lines 1–2</summary><pre><code>def maxProfit(prices):
     max_profit = 0</code></pre><p>Not trading at all gives 0, so the answer is never negative.</p></details><details class="code-part" open><summary>Part 2 · lines 3–3</summary><pre><code>    for buy in range(len(prices)):</code></pre><p>Try every day as the buying day.</p></details><details class="code-part" open><summary>Part 3 · lines 4–4</summary><pre><code>        for sell in range(buy + 1, len(prices)):</code></pre><p>Selling must happen on a later day.</p></details><details class="code-part" open><summary>Part 4 · lines 5–5</summary><pre><code>            profit = prices[sell] - prices[buy]</code></pre><p>What this pair of days earns.</p></details><details class="code-part" open><summary>Part 5 · lines 6–7</summary><pre><code>            max_profit = max(max_profit, profit)
-    return max_profit</code></pre><p>Keep the best pair.</p></details><h3>Complexity</h3><p>O(n²) time and O(1) auxiliary space; n is the number of days.</p></section><section><h2>Optimized approach</h2><h3>Thought process</h3><p>Track the cheapest price seen so far. For each sell day the best purchase is the lowest earlier price. Update the maximum profit, then update the minimum price.</p><h3>Python implementation</h3><pre><code>def maxProfit(prices):
+    return max_profit</code></pre><p>Keep the best pair.</p></details><h3>Complexity</h3><p>O(n²) time and O(1) auxiliary space; n is the number of days.</p></details><details id="study-source-fast"><summary>Optimized approach — Python, breakdown &amp; complexity</summary><h3>Python implementation</h3><pre><code>def maxProfit(prices):
     min_price = prices[0]
     max_profit = 0
     for index, price in enumerate(prices):
@@ -80,7 +170,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
     return max_profit</code></pre><h3>Code breakdown</h3><details class="code-part" open><summary>Part 1 · lines 1–2</summary><pre><code>def maxProfit(prices):
     min_price = prices[0]</code></pre><p>The cheapest price seen so far.</p></details><details class="code-part" open><summary>Part 2 · lines 3–4</summary><pre><code>    max_profit = 0
     for index, price in enumerate(prices):</code></pre><p>Not trading gives 0.</p></details><details class="code-part" open><summary>Part 3 · lines 5–5</summary><pre><code>        profit = price - min_price</code></pre><p>If we sell today, the best buying day is the cheapest one so far.</p></details><details class="code-part" open><summary>Part 4 · lines 6–6</summary><pre><code>        max_profit = max(max_profit, profit)</code></pre><p>Keep the best selling day.</p></details><details class="code-part" open><summary>Part 5 · lines 7–8</summary><pre><code>        min_price = min(min_price, price)
-    return max_profit</code></pre><p>Later days may now buy at this price.</p></details><h3>Complexity</h3><p>O(n) time and O(1) auxiliary space.</p></section><section><h2>Test cases</h2><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;prices&quot;: [7, 1, 5, 3, 6, 4]}</code></td><td><code>5</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;prices&quot;: [7, 6, 4, 3, 1]}</code></td><td><code>0</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;prices&quot;: [5]}</code></td><td><code>0</code></td><td class="answer">Pass</td></tr></tbody></table></div></section><section><h2>Interview check</h2><p>Why do we need only the lowest earlier price?</p><details><summary>Reveal answer</summary><p>For a fixed sell price, subtracting the smallest earlier buy price maximizes profit.</p></details></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-05-49.html">Next: Group Anagrams →</a></nav></main><script>"use strict";
+    return max_profit</code></pre><p>Later days may now buy at this price.</p></details><h3>Complexity</h3><p>O(n) time and O(1) auxiliary space.</p></details></section><section class="study-stage"><h2>Test cases</h2><details id="study-tests"><summary>Reveal verified test cases</summary><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;prices&quot;: [7, 1, 5, 3, 6, 4]}</code></td><td><code>5</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;prices&quot;: [7, 6, 4, 3, 1]}</code></td><td><code>0</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;prices&quot;: [5]}</code></td><td><code>0</code></td><td class="answer">Pass</td></tr></tbody></table></div></details></section><section><h2>Interview check</h2><p>Why do we need only the lowest earlier price?</p><details><summary>Reveal answer</summary><p>For a fixed sell price, subtracting the smallest earlier buy price maximizes profit.</p></details></section><section class="study-stage" id="study-implement"><h2>Implement it independently</h2><ol><li>Close the Python reveals and reproduce both approaches from memory.</li><li>Explain the meaning of each variable and why each move is safe.</li><li>Test your code using edge cases and the independent dry-run input.</li></ol><p><a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/">Write and submit your own solution on LeetCode</a></p><p class="muted">If you get stuck, return to the visualization rather than copying the source.</p></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-05-49.html">Next: Group Anagrams →</a></nav></main><script>"use strict";
 const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function theme(){const root=document.documentElement,light=root.dataset.theme==="light";root.dataset.theme=light?"dark":"light";$("theme").textContent=light?"☀":"☾";$("theme").setAttribute("aria-label",light?"Switch to light theme":"Switch to dark theme")}
@@ -342,10 +432,26 @@ function stage(frame,W,prev){
  const one=(p,w,s)=>'<div class="panel panel-'+p.t+'"><div class="cap">'+esc(p.label)+'</div>'+draw[p.t](p,w,old(p),s)+'</div>';
  return '<div class="cols'+(split?' split':'')+'"><div class="main">'+main.map(p=>one(p,mw,false)).join('')+'</div>'+(side.length?'<div class="side">'+side.map(p=>one(p,sw,split)).join('')+'</div>':'')+'</div>';
 }
+
+/* Ask for a mental prediction from the currently visible state, never the
+   unseen next state. Next still advances the real authored frame. */
+function studyPrediction(f,data,i){
+ const last=data.frames.length-1;
+ if(i===last)return 'Can you explain the result?';
+ if(i===0)return 'What is your first move?';
+ const kinds=new Set(f.view.map(p=>p.t));
+ if(['linked','pairs'].some(t=>kinds.has(t)))return 'Next pointer or link change?';
+ if(['tree','nary','graph'].some(t=>kinds.has(t)))return 'Which node or value is next?';
+ if(['map','stack','heap','queue'].some(t=>kinds.has(t)))return 'What changes in storage next?';
+ if(['grid','matrix','table'].some(t=>kinds.has(t)))return 'What cell or value changes next?';
+ if(['array','bars','numline','lane'].some(t=>kinds.has(t)))return 'Which position or value is next?';
+ return 'What happens next, and why?';
+}
+
 function story(f,data,i){
  const n=data.plan.length,facts=f.facts||[];
  return (facts.length?'<div class="facts">'+facts.map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+'</div>':'')
- +'<div class="say'+(f.tone?' t-'+f.tone:'')+'"><div class="now">'+(f.skipped?'<span class="skip">'+f.skipped+' similar steps skipped</span>':'')+(f.gap?'<div class="gap"><b>In between, not drawn:</b> '+esc(f.gap)+'</div>':'')+'<b>'+esc(f.title)+'</b>'+(f.calc?'<div class="calc">'+esc(f.calc)+'</div>':'')+'<p>'+esc(f.say)+'</p></div>'
+ +'<div class="say'+(f.tone?' t-'+f.tone:'')+'"><div class="now">'+(f.skipped?'<span class="skip">'+f.skipped+' similar steps skipped</span>':'')+(f.gap?'<div class="gap"><b>In between, not drawn:</b> '+esc(f.gap)+'</div>':'')+'<b>'+esc(f.title)+'</b>'+(f.calc?'<div class="calc">'+esc(f.calc)+'</div>':'')+'<p>'+esc(f.say)+' <span id="study-predict">'+esc(studyPrediction(f,data,i))+'</span></p></div>'
  +'<ol class="plan" aria-label="Algorithm outline">'+data.plan.map((t,k)=>'<li value="'+(k+1)+'"'+(k===f.plan?' class="on" aria-current="step"':'')+'>'+esc(t)+'</li>').join('')+'</ol></div>';
 }
 function lesson(data){
@@ -384,5 +490,98 @@ function lesson(data){
  let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(W()!==width){reserve();render()}},120)});
  pick('brute');
 }
+
+/* Active recall uses authored adjacent scenes, never a parallel algorithm. */
+(function(){
+ const practice={"puzzles": [{"before": {"title": "Buy at 1, sell at 3: profit 2", "say": "A gain of 2 from buying at 1 does not beat 4.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["buy", 1, "info"], ["sell", 3, "active"]]}], "calc": "3 − 1 = 2", "tone": "info", "plan": 1, "facts": [["buy", "1", "info"], ["sell", "3", "info"], ["profit", "2", "info"], ["max_profit", "4", "good"]]}, "after": {"title": "Buy at 1, sell at 6: profit 5", "say": "5 beats 4, so it becomes the new best.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["buy", 1, "info"], ["sell", 4, "active"]]}], "calc": "6 − 1 = 5", "tone": "good", "plan": 2, "facts": [["buy", "1", "info"], ["sell", "4", "info"], ["profit", "5", "info"], ["max_profit", "5", "good"]]}, "step": 8, "total": 17, "label": "Brute force"}, {"before": {"title": "New low: 1", "say": "Cheaper than every earlier day, so later sales are measured from here.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["cheapest", 1, "info"], ["index", 1, "active"]], "level": [1, ""]}], "tone": "move", "plan": 2, "facts": [["index", "1", "info"], ["price", "1", "info"], ["min_price", "1", "info"], ["profit", "−6", "info"], ["max_profit", "0", "good"]]}, "after": {"title": "Sell today at 5: profit 4", "say": "Buying at 1, the cheapest price so far, and selling today gives 4: the first gain.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["cheapest", 1, "info"], ["index", 2, "active"]], "level": [1, ""]}], "calc": "5 − 1 = 4", "tone": "good", "plan": 1, "facts": [["index", "2", "info"], ["price", "5", "info"], ["min_price", "1", "info"], ["profit", "4", "info"], ["max_profit", "4", "good"]]}, "step": 4, "total": 9, "label": "Optimized"}], "flash": [{"kind": "Key idea", "question": "What is the key idea behind the optimized approach to Best Time to Buy and Sell Stock?", "answer": "Track the cheapest price seen so far. For each sell day the best purchase is the lowest earlier price. Update the maximum profit, then update the minimum price."}, {"kind": "Brute force", "question": "Can you explain the brute force algorithm for Best Time to Buy and Sell Stock, in order, without code?", "answer": ["Pick a day to buy", "Measure selling on every later day", "Keep the best profit"]}, {"kind": "Optimized", "question": "Can you explain the optimized algorithm for Best Time to Buy and Sell Stock, in order, without code?", "answer": ["Track the cheapest price seen so far", "Sell today: measure the profit", "New low today? Remember it"]}, {"kind": "Interview check", "question": "Why do we need only the lowest earlier price?", "answer": "For a fixed sell price, subtracting the smallest earlier buy price maximizes profit."}]};
+ const puzzleView=$('study-puzzle-view'),prediction=$('study-puzzle-prediction'),
+       puzzleAnswer=$('study-puzzle-answer'),puzzleReveal=$('study-puzzle-reveal'),
+       flashAnswer=$('study-flash-answer'),flashReveal=$('study-flash-reveal');
+ let puzzleIndex=0,cardIndex=0;
+ const current=()=>practice.puzzles[puzzleIndex];
+ function paint(el,frame,previous){
+   const w=Math.max(260,Math.floor(el.clientWidth||260));
+   // Fit N-ary scenes at native text size, as the walkthrough does.
+   for(const p of frame.view){
+     if(p.t==='nary'&&p.nodes.length){
+       const inner=p.side&&w>=820?240:w>=820&&frame.view.some(q=>q.side)?w-268:w;
+       let k=0;while(k<NARY.length-1&&!draw.nary({...p,size:k,probe:1},inner))k++;
+       p.size=k;
+     }
+   }
+   el.innerHTML=stage(frame,w,previous);
+   for(const s of el.querySelectorAll('.scroll')){
+     if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;
+     const o=s.dataset.op&&s.querySelector('.now');
+     if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}
+   }
+ }
+ function facts(el,frame){
+   el.innerHTML=(frame.facts||[]).map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
+ }
+ function paintPuzzle(){
+   const p=current();
+   paint(puzzleView,p.before);
+   facts($('study-puzzle-facts'),p.before);
+   $('study-puzzle-context').textContent=p.before.title;
+   if(!puzzleAnswer.hidden){
+     paint($('study-puzzle-result'),p.after,p.before);
+     facts($('study-puzzle-result-facts'),p.after);
+   }
+ }
+ function resetPuzzle(){
+   const p=current();
+   prediction.value='';
+   puzzleAnswer.hidden=true;puzzleReveal.disabled=false;
+   puzzleReveal.setAttribute('aria-expanded','false');
+   $('study-puzzle-result-title').textContent='';
+   $('study-puzzle-result').replaceChildren();$('study-puzzle-result-facts').replaceChildren();
+   $('study-puzzle-result-calc').textContent='';$('study-puzzle-result-why').textContent='';
+   $('study-puzzle-progress').textContent=p.label+' · State '+p.step+' of '+p.total;
+   $('study-puzzle-switch').textContent=puzzleIndex===0?'Try optimized puzzle →':'← Try '+practice.puzzles[0].label.toLowerCase()+' puzzle';
+   paintPuzzle();
+ }
+ puzzleReveal.onclick=()=>{
+   const p=current();
+   puzzleAnswer.hidden=false;puzzleReveal.disabled=true;puzzleReveal.setAttribute('aria-expanded','true');
+   $('study-puzzle-result-title').textContent='Actual next state: '+p.after.title;
+   $('study-puzzle-result-calc').textContent=p.after.calc||'';
+   $('study-puzzle-result-why').textContent=(p.after.gap?'In between, not drawn: '+p.after.gap+' ':'')+(p.after.skipped?p.after.skipped+' similar steps skipped. ':'')+p.after.say;
+   paintPuzzle();
+   $('study-puzzle-result-title').tabIndex=-1;
+   $('study-puzzle-result-title').focus({preventScroll:true});
+ };
+ $('study-puzzle-reset').onclick=()=>{resetPuzzle();prediction.focus({preventScroll:true})};
+ $('study-puzzle-switch').onclick=()=>{puzzleIndex=1-puzzleIndex;resetPuzzle()};
+ function showCard(){
+   const c=practice.flash[cardIndex];
+   $('study-flash-progress').textContent='Card '+(cardIndex+1)+' of '+practice.flash.length;
+   $('study-flash-kind').textContent=c.kind;
+   $('study-flash-question').textContent=c.question;
+   flashAnswer.hidden=true;flashAnswer.replaceChildren();
+   flashReveal.textContent='Reveal answer';flashReveal.setAttribute('aria-expanded','false');
+   $('study-flash-prev').disabled=cardIndex===0;
+   $('study-flash-next').disabled=cardIndex===practice.flash.length-1;
+ }
+ flashReveal.onclick=()=>{
+   const c=practice.flash[cardIndex],show=flashAnswer.hidden;
+   flashAnswer.hidden=!show;
+   flashReveal.textContent=show?'Hide answer':'Reveal answer';
+   flashReveal.setAttribute('aria-expanded',String(show));
+   flashAnswer.replaceChildren();
+   if(!show)return;
+   if(Array.isArray(c.answer)){
+     const ol=document.createElement('ol');
+     for(const step of c.answer){const li=document.createElement('li');li.textContent=step;ol.append(li)}
+     flashAnswer.append(ol);
+   }else{
+     const p=document.createElement('p');p.textContent=c.answer;flashAnswer.append(p);
+   }
+ };
+ $('study-flash-prev').onclick=()=>{if(cardIndex>0){cardIndex--;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ $('study-flash-next').onclick=()=>{if(cardIndex<practice.flash.length-1){cardIndex++;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(paintPuzzle,120)});
+ resetPuzzle();showCard();
+})();
 
 lesson({"brute": {"plan": ["Pick a day to buy", "Measure selling on every later day", "Keep the best profit"], "frames": [{"title": "Start", "say": "You may buy on one day and sell on a later day. The direct way: try every buy day with every later sell day, and keep the best profit.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4]}], "facts": []}, {"title": "Buy at 7, sell at 1: loses 6", "say": "Paying 7 and selling at 1 would lose money, so the record of 0 is untouched.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["buy", 0, "info"], ["sell", 1, "active"]]}], "calc": "1 − 7 = −6", "tone": "info", "plan": 1, "facts": [["buy", "0", "info"], ["sell", "1", "info"], ["profit", "−6", "info"], ["max_profit", "0", "good"]]}, {"title": "Buy at 7, sell at 5: loses 2", "say": "Paying 7 and selling at 5 would lose money, so the record of 0 is untouched.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["buy", 0, "info"], ["sell", 2, "active"]]}], "calc": "5 − 7 = −2", "tone": "info", "plan": 1, "facts": [["buy", "0", "info"], ["sell", "2", "info"], ["profit", "−2", "info"], ["max_profit", "0", "good"]]}, {"title": "Buy at 7, sell at 3: loses 4", "say": "Paying 7 and selling at 3 would lose money, so the record of 0 is untouched.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["buy", 0, "info"], ["sell", 3, "active"]]}], "calc": "3 − 7 = −4", "tone": "info", "plan": 1, "facts": [["buy", "0", "info"], ["sell", "3", "info"], ["profit", "−4", "info"], ["max_profit", "0", "good"]]}, {"title": "Buy at 7, sell at 6: loses 1", "say": "Paying 7 and selling at 6 would lose money, so the record of 0 is untouched.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["buy", 0, "info"], ["sell", 4, "active"]]}], "calc": "6 − 7 = −1", "tone": "info", "plan": 1, "facts": [["buy", "0", "info"], ["sell", "4", "info"], ["profit", "−1", "info"], ["max_profit", "0", "good"]]}, {"title": "Every sale after buying at 7 is checked", "say": "No later price rises above 7, so buying on this day can never make money.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["buy", 0, "info"], ["sell", 5, "active"]]}], "calc": "4 − 7 = −3", "tone": "info", "plan": 1, "facts": [["buy", "0", "info"], ["sell", "5", "info"], ["profit", "−3", "info"], ["max_profit", "0", "good"]]}, {"title": "Buy at 1, sell at 5: profit 4", "say": "The first trade that makes money: 4 is the new best.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["buy", 1, "info"], ["sell", 2, "active"]]}], "calc": "5 − 1 = 4", "tone": "good", "plan": 2, "facts": [["buy", "1", "info"], ["sell", "2", "info"], ["profit", "4", "info"], ["max_profit", "4", "good"]]}, {"title": "Buy at 1, sell at 3: profit 2", "say": "A gain of 2 from buying at 1 does not beat 4.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["buy", 1, "info"], ["sell", 3, "active"]]}], "calc": "3 − 1 = 2", "tone": "info", "plan": 1, "facts": [["buy", "1", "info"], ["sell", "3", "info"], ["profit", "2", "info"], ["max_profit", "4", "good"]]}, {"title": "Buy at 1, sell at 6: profit 5", "say": "5 beats 4, so it becomes the new best.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["buy", 1, "info"], ["sell", 4, "active"]]}], "calc": "6 − 1 = 5", "tone": "good", "plan": 2, "facts": [["buy", "1", "info"], ["sell", "4", "info"], ["profit", "5", "info"], ["max_profit", "5", "good"]]}, {"title": "Every sale after buying at 1 is checked", "say": "Buying at 1, the later days give 4, 2, 5, 3. The best stays 5.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["buy", 1, "info"], ["sell", 5, "active"]]}], "calc": "4 − 1 = 3", "tone": "info", "plan": 1, "facts": [["buy", "1", "info"], ["sell", "5", "info"], ["profit", "3", "info"], ["max_profit", "5", "good"]]}, {"title": "Buy at 5, sell at 3: loses 2", "say": "Paying 5 and selling at 3 would lose money, so the record of 5 is untouched.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["buy", 2, "info"], ["sell", 3, "active"]]}], "calc": "3 − 5 = −2", "tone": "info", "plan": 1, "facts": [["buy", "2", "info"], ["sell", "3", "info"], ["profit", "−2", "info"], ["max_profit", "5", "good"]]}, {"title": "Buy at 5, sell at 6: profit 1", "say": "A gain of 1 from buying at 5 does not beat 5.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["buy", 2, "info"], ["sell", 4, "active"]]}], "calc": "6 − 5 = 1", "tone": "info", "plan": 1, "facts": [["buy", "2", "info"], ["sell", "4", "info"], ["profit", "1", "info"], ["max_profit", "5", "good"]]}, {"title": "Every sale after buying at 5 is checked", "say": "Buying at 5, the later days give −2, 1, −1. The best stays 5.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["buy", 2, "info"], ["sell", 5, "active"]]}], "calc": "4 − 5 = −1", "tone": "info", "plan": 1, "facts": [["buy", "2", "info"], ["sell", "5", "info"], ["profit", "−1", "info"], ["max_profit", "5", "good"]]}, {"title": "Buy at 3, sell at 6: profit 3", "say": "A gain of 3 from buying at 3 does not beat 5.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["buy", 3, "info"], ["sell", 4, "active"]]}], "calc": "6 − 3 = 3", "tone": "info", "plan": 1, "facts": [["buy", "3", "info"], ["sell", "4", "info"], ["profit", "3", "info"], ["max_profit", "5", "good"]]}, {"title": "Every sale after buying at 3 is checked", "say": "Buying at 3, the later days give 3, 1. The best stays 5.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["buy", 3, "info"], ["sell", 5, "active"]]}], "calc": "4 − 3 = 1", "tone": "info", "plan": 1, "facts": [["buy", "3", "info"], ["sell", "5", "info"], ["profit", "1", "info"], ["max_profit", "5", "good"]]}, {"title": "Every sale after buying at 6 is checked", "say": "No later price rises above 6, so buying on this day can never make money.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["buy", 4, "info"], ["sell", 5, "active"]]}], "calc": "4 − 6 = −2", "tone": "info", "plan": 1, "facts": [["buy", "4", "info"], ["sell", "5", "info"], ["profit", "−2", "info"], ["max_profit", "5", "good"]]}, {"title": "Done", "say": "The best profit is 5. Every buy day was still tried against every later day, even days too expensive to ever pay off.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["buy", 1, "good"], ["sell", 4, "good"]], "mark": {"1": "good", "4": "good"}}], "tone": "good", "facts": [["Answer", "5", "good"]], "gap": "Buying on the last day leaves no later day to sell on, so there is no trade to measure."}]}, "fast": {"plan": ["Track the cheapest price seen so far", "Sell today: measure the profit", "New low today? Remember it"], "frames": [{"title": "Start", "say": "Only one pass is needed. For any selling day, the best buy is the cheapest day before it, so carry that cheapest price forward as you go.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["cheapest", 0, "info"]], "level": [7, ""]}], "facts": []}, {"title": "Sell today at 7: profit 0", "say": "On the first day there is nothing earlier to buy from, so nothing can be earned yet.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["cheapest", 0, "info"], ["index", 0, "active"]], "level": [7, ""]}], "calc": "7 − 7 = 0", "tone": "info", "plan": 1, "facts": [["index", "0", "info"], ["price", "7", "info"], ["min_price", "7", "info"], ["profit", "0", "info"], ["max_profit", "0", "good"]]}, {"title": "Sell today at 1: loses 6", "say": "1 is below the cheapest earlier price, 7, so selling today cannot pay.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["cheapest", 0, "info"], ["index", 1, "active"]], "level": [7, ""]}], "calc": "1 − 7 = −6", "tone": "info", "plan": 1, "facts": [["index", "1", "info"], ["price", "1", "info"], ["min_price", "7", "info"], ["profit", "−6", "info"], ["max_profit", "0", "good"]]}, {"title": "New low: 1", "say": "Cheaper than every earlier day, so later sales are measured from here.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["cheapest", 1, "info"], ["index", 1, "active"]], "level": [1, ""]}], "tone": "move", "plan": 2, "facts": [["index", "1", "info"], ["price", "1", "info"], ["min_price", "1", "info"], ["profit", "−6", "info"], ["max_profit", "0", "good"]]}, {"title": "Sell today at 5: profit 4", "say": "Buying at 1, the cheapest price so far, and selling today gives 4: the first gain.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["cheapest", 1, "info"], ["index", 2, "active"]], "level": [1, ""]}], "calc": "5 − 1 = 4", "tone": "good", "plan": 1, "facts": [["index", "2", "info"], ["price", "5", "info"], ["min_price", "1", "info"], ["profit", "4", "info"], ["max_profit", "4", "good"]]}, {"title": "Sell today at 3: profit 2", "say": "Even bought at 1, selling at 3 earns 2. The earlier 4 still stands.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["cheapest", 1, "info"], ["index", 3, "active"]], "level": [1, ""]}], "calc": "3 − 1 = 2", "tone": "info", "plan": 1, "facts": [["index", "3", "info"], ["price", "3", "info"], ["min_price", "1", "info"], ["profit", "2", "info"], ["max_profit", "4", "good"]]}, {"title": "Sell today at 6: profit 5", "say": "Same cheap purchase, a higher sale: 5 replaces 4.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["cheapest", 1, "info"], ["index", 4, "active"]], "level": [1, ""]}], "calc": "6 − 1 = 5", "tone": "good", "plan": 1, "facts": [["index", "4", "info"], ["price", "6", "info"], ["min_price", "1", "info"], ["profit", "5", "info"], ["max_profit", "5", "good"]]}, {"title": "Sell today at 4: profit 3", "say": "Even bought at 1, selling at 4 earns 3. The earlier 5 still stands.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["cheapest", 1, "info"], ["index", 5, "active"]], "level": [1, ""]}], "calc": "4 − 1 = 3", "tone": "info", "plan": 1, "facts": [["index", "5", "info"], ["price", "4", "info"], ["min_price", "1", "info"], ["profit", "3", "info"], ["max_profit", "5", "good"]]}, {"title": "Done", "say": "The best profit is 5. Each day was seen once, and the cheapest price was carried forward instead of searched again.", "view": [{"t": "bars", "label": "Price on each day", "side": false, "v": [7, 1, 5, 3, 6, 4], "ptr": [["buy", 1, "good"], ["sell", 4, "good"]], "mark": {"1": "good", "4": "good"}}], "tone": "good", "facts": [["Answer", "5", "good"]]}]}});</script></body></html>

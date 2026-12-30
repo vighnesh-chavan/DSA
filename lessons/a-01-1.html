@@ -62,14 +62,104 @@ summary{cursor:pointer;font-weight:650}
 .pill{font-size:.78rem;border:1px solid var(--border);border-radius:99px;padding:3px 10px}.pill.done{color:var(--green)}.check{width:22px;height:22px;min-height:0;accent-color:var(--green)}
 footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 @media(max-width:500px){.list li{gap:8px}.toolbar button,.tabs button{padding:8px 11px}}
-</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-02-242.html">Next: Valid Anagram →</a></nav><header><div class="eyebrow">A. Basics · Group A · Sr no. 1 · LC #1</div><h1>Two Sum</h1><p class="muted">Easy · Array / Hashing</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Find the indices of two distinct numbers whose sum equals target.</p><div class="example"><b>Input</b><code>{&quot;nums&quot;: [4, 1, 7, 9, 5], &quot;target&quot;: 12}</code><b>Output</b><code>[2, 4]</code></div><p><a href="https://leetcode.com/problems/two-sum/">Practice on LeetCode</a></p><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section><h2>Edge cases</h2><ul><li>Duplicates can form the answer: [3,3], target 6 → [0,1].</li><li>Do not reuse the same index. A valid pair is guaranteed.</li></ul></section><section><h2>Brute force</h2><h3>Thought process</h3><p>Try every distinct pair. The second index starts beyond the first so no pair is inspected twice.</p><h3>Python implementation</h3><pre><code>def twoSum(nums, target):
+
+/* Group A: active study stages; all content remains in the offline lesson. */
+.study-stage{scroll-margin-top:12px}
+.study-flow-route{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.study-stage details{background:var(--bg);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:10px 14px}
+.study-stage summary{color:var(--text);padding:3px 0}
+.study-stage details[open]>summary{margin-bottom:10px}
+.study-stage ol,.study-stage ul{padding-left:22px;margin:6px 0 10px}
+.study-stage li+li{margin-top:4px}
+.study-stage textarea{display:block;width:100%;min-height:76px;resize:vertical;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;font:inherit}
+.study-stage textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.study-stage label{display:block;margin:12px 0 6px;font-weight:650}
+.study-case{display:block;padding:10px 12px;border-radius:10px;border:1px solid var(--border);overflow-wrap:anywhere;background:var(--bg)}
+.study-case code{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.study-why-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.study-reason{min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.study-reason h3{margin:4px 0 6px}
+.study-reason .eyebrow{color:var(--accent)}
+#study-source .code-part{background:var(--surface)}
+#study-source .code-part pre{background:var(--bg)}
+#study-predict{display:inline;font-weight:700;color:var(--accent)}
+@media(max-width:700px){.study-why-grid{grid-template-columns:1fr;gap:10px}.study-stage details{padding:10px 12px}}
+
+/* Group A: active recall practice */
+#study-practice .study-practice-card{border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:clamp(12px,2vw,20px);margin-top:14px;min-width:0}
+#study-practice .study-practice-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#study-practice .study-practice-header h3{margin:0}
+#study-practice .study-practice-header small{font-variant-numeric:tabular-nums}
+#study-practice .study-puzzle-view{display:grid;align-items:start;min-width:0;overflow:hidden}
+#study-practice #study-puzzle-current{border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:10px;margin:12px 0;min-width:0}
+#study-practice .study-puzzle-state{margin:10px 0 0;color:var(--muted);font-size:.95rem}
+#study-practice textarea{display:block;width:100%;resize:vertical;min-height:72px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:9px 12px;font:inherit;margin:4px 0 10px}
+#study-practice .study-practice-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#study-practice .study-practice-actions button{flex:1;min-width:max-content}
+#study-practice .study-practice-answer{background:var(--surface);border-left:3px solid var(--k-good);padding:12px;border-radius:8px;margin-top:12px;min-width:0;overflow-wrap:anywhere}
+#study-practice .study-practice-answer h4{margin:0 0 8px;color:var(--green)}
+#study-practice .study-practice-answer p:last-child{margin-bottom:0}
+#study-practice .study-practice-answer ol{margin:0;padding-left:1.4em}
+#study-practice .study-flashcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+#study-practice #study-flash-kind{color:var(--accent);font-weight:650}
+#study-practice #study-flash-question{font-size:1.05rem;font-weight:650;margin:6px 0}
+#study-practice #study-puzzle-reveal,#study-practice #study-flash-reveal{background:var(--active);border-color:var(--accent)}
+@media(max-width:500px){#study-practice .study-practice-actions button{flex-basis:100%;min-width:0}}
+</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-02-242.html">Next: Valid Anagram →</a></nav><header><div class="eyebrow">A. Basics · Group A · Sr no. 1 · LC #1</div><h1>Two Sum</h1><p class="muted">Easy · Array / Hashing</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Find the indices of two distinct numbers whose sum equals target.</p><div class="example"><b>Input</b><code>{&quot;nums&quot;: [4, 1, 7, 9, 5], &quot;target&quot;: 12}</code><b>Output</b><code>[2, 4]</code></div><p><a href="https://leetcode.com/problems/two-sum/">Practice on LeetCode</a></p><section class="study-stage" id="study-attempt"><h2>Attempt before revealing</h2><p class="study-flow-route">Understand → Attempt → Intuition → Predict &amp; visualize → Dry-run → Explain → Code → Implement</p><p>Give yourself 15–20 minutes. Read the goal and example, then sketch a solution without looking at the explanations or code. Try a direct approach first.</p><p>If stuck, reveal the intuition below — not the Python.</p></section><section class="study-stage" id="study-intuition"><h2>Understand the intuition</h2><p>Reveal one approach at a time. Picture its operations in your head, then use the matching walkthrough to check your thinking.</p><details id="study-intuition-brute"><summary>Brute force — intuition</summary><p>Find two different positions whose values add up to 12. The direct way: try every pair, one at a time.</p><ol><li>Fix the first number</li><li>Pair it with every number after it</li><li>Stop when a pair adds up to the target</li></ol></details><details id="study-intuition-fast"><summary>Optimized approach — intuition</summary><p>Instead of testing pairs, ask one question per number: have I already seen the partner that brings it to 12?</p><ol><li>Take the next number</li><li>Work out the partner it needs</li><li>Partner already seen? Done</li><li>Otherwise remember this number</li></ol></details><p><strong>Predict first:</strong> Before each reveal in the diagram, say what will change next and why. Compare your prediction with the actual next state; use Previous to revisit a move.</p></section><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary" title="Reveal the next state after predicting">Reveal next →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section class="study-stage" id="study-dry-run"><h2>Dry-run a different input</h2><p>Without looking at the source or the expected result, manually run the optimized approach for this new input. Draw the relevant data structure, track the variables after each operation, and work out the final answer.</p><div class="study-case"><strong>Input</strong><code id="study-dry-run-input">{&quot;nums&quot;: [2, 7, 11, 15], &quot;target&quot;: 9}</code></div><label for="study-dry-run-notes">Your dry-run notes (optional)</label><textarea id="study-dry-run-notes" rows="3" placeholder="Initial state → next move → updated values → answer"></textarea><details id="study-dry-run-answer"><summary>Reveal expected output</summary><div class="study-case"><code id="study-dry-run-expected">[0, 1]</code></div><p class="muted">Compare with your result. If it differs, find the first state where your reasoning went wrong and revisit the walkthrough.</p></details></section>
+<section id="study-practice" aria-labelledby="study-practice-heading">
+  <h2 id="study-practice-heading">Prediction puzzles &amp; flashcards</h2>
+  <article class="study-practice-card" aria-labelledby="study-puzzle-heading">
+    <div class="study-practice-header">
+      <h3 id="study-puzzle-heading">Predict the next operation</h3>
+      <small id="study-puzzle-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Look at this real intermediate state. Predict exactly what changes next and why, then compare with the actual next step.</p>
+    <div id="study-puzzle-current">
+      <div id="study-puzzle-view" class="study-puzzle-view"></div>
+      <div id="study-puzzle-facts" class="facts"></div>
+      <p class="study-puzzle-state"><b>Current state:</b> <span id="study-puzzle-context"></span></p>
+    </div>
+    <label for="study-puzzle-prediction"><b>Your prediction</b> (think aloud or write it down)</label>
+    <textarea id="study-puzzle-prediction" rows="2" placeholder="What changes next? Why?"></textarea>
+    <div id="study-puzzle-answer" class="study-practice-answer" hidden>
+      <h4 id="study-puzzle-result-title"></h4>
+      <div id="study-puzzle-result" class="study-puzzle-view"></div>
+      <div id="study-puzzle-result-facts" class="facts"></div>
+      <p id="study-puzzle-result-calc" class="calc"></p>
+      <p id="study-puzzle-result-why"></p>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-puzzle-reveal" type="button" aria-controls="study-puzzle-answer" aria-expanded="false">Reveal next state</button>
+      <button id="study-puzzle-reset" type="button">Try again</button>
+      <button id="study-puzzle-switch" type="button">Try optimized puzzle →</button>
+    </div>
+  </article>
+  <article class="study-practice-card" aria-labelledby="study-flash-heading">
+    <div class="study-practice-header">
+      <h3 id="study-flash-heading">Active-recall flashcards</h3>
+      <small id="study-flash-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Say the answer in your own words before you reveal it. Revisit cards you find difficult.</p>
+    <div class="study-flashcard">
+      <small id="study-flash-kind"></small>
+      <p id="study-flash-question" tabindex="-1"></p>
+      <div id="study-flash-answer" class="study-practice-answer" hidden></div>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-flash-prev" type="button">← Previous</button>
+      <button id="study-flash-reveal" type="button" aria-controls="study-flash-answer" aria-expanded="false">Reveal answer</button>
+      <button id="study-flash-next" type="button">Next card →</button>
+    </div>
+  </article>
+</section>
+<section class="study-stage" id="study-why"><h2>Explain why the algorithm works</h2><p>Try explaining both approaches in your own words. What does each step guarantee, and what repeated work does the optimized approach avoid?</p><div class="study-why-grid"><div class="study-reason"><div class="eyebrow">Brute force</div><h3>Thought process</h3><p>Try every distinct pair. The second index starts beyond the first so no pair is inspected twice.</p></div><div class="study-reason"><div class="eyebrow">Optimized approach</div><h3>Thought process</h3><p>Store previously seen numbers and their indices. For each number, look for target minus that number before inserting it. This ensures two different positions.</p></div></div></section><section><h2>Edge cases</h2><ul><li>Duplicates can form the answer: [3,3], target 6 → [0,1].</li><li>Do not reuse the same index. A valid pair is guaranteed.</li></ul></section><section class="study-stage" id="study-source"><h2>Connect the algorithm to Python</h2><p>Only reveal the implementation once you can predict the walkthrough and dry-run the different input. Match each part of the code to the state changes you just practiced.</p><details id="study-source-brute"><summary>Brute force — Python, breakdown &amp; complexity</summary><h3>Python implementation</h3><pre><code>def twoSum(nums, target):
     for left in range(len(nums)):
         for right in range(left + 1, len(nums)):
             if nums[left] + nums[right] == target: # Test this distinct pair
                 return [left, right]</code></pre><h3>Code breakdown</h3><details class="code-part" open><summary>Part 1 · lines 1–3</summary><pre><code>def twoSum(nums, target):
     for left in range(len(nums)):
         for right in range(left + 1, len(nums)):</code></pre><p>Pair each index with later indices. The two elements come from different positions, and each unordered pair is tried at most once.</p></details><details class="code-part" open><summary>Part 2 · lines 4–5</summary><pre><code>            if nums[left] + nums[right] == target: # Test this distinct pair
-                return [left, right]</code></pre><p>Return the two indices as soon as their values sum to the target. The problem guarantees a unique pair.</p></details><h3>Complexity</h3><p>O(n²) time for pairs, O(1) auxiliary space. n is the number of values.</p></section><section><h2>Optimized approach</h2><h3>Thought process</h3><p>Store previously seen numbers and their indices. For each number, look for target minus that number before inserting it. This ensures two different positions.</p><h3>Python implementation</h3><pre><code>def twoSum(nums, target):
+                return [left, right]</code></pre><p>Return the two indices as soon as their values sum to the target. The problem guarantees a unique pair.</p></details><h3>Complexity</h3><p>O(n²) time for pairs, O(1) auxiliary space. n is the number of values.</p></details><details id="study-source-fast"><summary>Optimized approach — Python, breakdown &amp; complexity</summary><h3>Python implementation</h3><pre><code>def twoSum(nums, target):
     seen = {}
     for index, number in enumerate(nums):
         complement = target - number # Only this value completes the target
@@ -79,7 +169,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
     seen = {}
     for index, number in enumerate(nums):</code></pre><p>Store the index of each previously visited value so it can serve as a partner later.</p></details><details class="code-part" open><summary>Part 2 · lines 4–6</summary><pre><code>        complement = target - number # Only this value completes the target
         if complement in seen:
-            return [seen[complement], index]</code></pre><p>Subtract the current value from the target to find the only possible partner. If it is already stored, the two indices give the answer.</p></details><details class="code-part" open><summary>Part 3 · lines 7–7</summary><pre><code>        seen[number] = index # Remember this index for later numbers</code></pre><p>Save the current index after the lookup. That order prevents the current element from matching itself, while allowing two equal values at different indices.</p></details><h3>Complexity</h3><p>O(n) expected time and O(n) space for the hash map; worst-case hash collisions can degrade lookup.</p></section><section><h2>Test cases</h2><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;nums&quot;: [4, 1, 7, 9, 5], &quot;target&quot;: 12}</code></td><td><code>[2, 4]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [2, 7, 11, 15], &quot;target&quot;: 9}</code></td><td><code>[0, 1]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [3, 3], &quot;target&quot;: 6}</code></td><td><code>[0, 1]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [-3, 4, 3, 90], &quot;target&quot;: 0}</code></td><td><code>[0, 2]</code></td><td class="answer">Pass</td></tr></tbody></table></div></section><section><h2>Interview check</h2><p>Why check the map before inserting?</p><details><summary>Reveal answer</summary><p>To avoid pairing a number with its own index.</p></details></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-02-242.html">Next: Valid Anagram →</a></nav></main><script>"use strict";
+            return [seen[complement], index]</code></pre><p>Subtract the current value from the target to find the only possible partner. If it is already stored, the two indices give the answer.</p></details><details class="code-part" open><summary>Part 3 · lines 7–7</summary><pre><code>        seen[number] = index # Remember this index for later numbers</code></pre><p>Save the current index after the lookup. That order prevents the current element from matching itself, while allowing two equal values at different indices.</p></details><h3>Complexity</h3><p>O(n) expected time and O(n) space for the hash map; worst-case hash collisions can degrade lookup.</p></details></section><section class="study-stage"><h2>Test cases</h2><details id="study-tests"><summary>Reveal verified test cases</summary><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;nums&quot;: [4, 1, 7, 9, 5], &quot;target&quot;: 12}</code></td><td><code>[2, 4]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [2, 7, 11, 15], &quot;target&quot;: 9}</code></td><td><code>[0, 1]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [3, 3], &quot;target&quot;: 6}</code></td><td><code>[0, 1]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [-3, 4, 3, 90], &quot;target&quot;: 0}</code></td><td><code>[0, 2]</code></td><td class="answer">Pass</td></tr></tbody></table></div></details></section><section><h2>Interview check</h2><p>Why check the map before inserting?</p><details><summary>Reveal answer</summary><p>To avoid pairing a number with its own index.</p></details></section><section class="study-stage" id="study-implement"><h2>Implement it independently</h2><ol><li>Close the Python reveals and reproduce both approaches from memory.</li><li>Explain the meaning of each variable and why each move is safe.</li><li>Test your code using edge cases and the independent dry-run input.</li></ol><p><a href="https://leetcode.com/problems/two-sum/">Write and submit your own solution on LeetCode</a></p><p class="muted">If you get stuck, return to the visualization rather than copying the source.</p></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-02-242.html">Next: Valid Anagram →</a></nav></main><script>"use strict";
 const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function theme(){const root=document.documentElement,light=root.dataset.theme==="light";root.dataset.theme=light?"dark":"light";$("theme").textContent=light?"☀":"☾";$("theme").setAttribute("aria-label",light?"Switch to light theme":"Switch to dark theme")}
@@ -341,10 +431,26 @@ function stage(frame,W,prev){
  const one=(p,w,s)=>'<div class="panel panel-'+p.t+'"><div class="cap">'+esc(p.label)+'</div>'+draw[p.t](p,w,old(p),s)+'</div>';
  return '<div class="cols'+(split?' split':'')+'"><div class="main">'+main.map(p=>one(p,mw,false)).join('')+'</div>'+(side.length?'<div class="side">'+side.map(p=>one(p,sw,split)).join('')+'</div>':'')+'</div>';
 }
+
+/* Ask for a mental prediction from the currently visible state, never the
+   unseen next state. Next still advances the real authored frame. */
+function studyPrediction(f,data,i){
+ const last=data.frames.length-1;
+ if(i===last)return 'Can you explain the result?';
+ if(i===0)return 'What is your first move?';
+ const kinds=new Set(f.view.map(p=>p.t));
+ if(['linked','pairs'].some(t=>kinds.has(t)))return 'Next pointer or link change?';
+ if(['tree','nary','graph'].some(t=>kinds.has(t)))return 'Which node or value is next?';
+ if(['map','stack','heap','queue'].some(t=>kinds.has(t)))return 'What changes in storage next?';
+ if(['grid','matrix','table'].some(t=>kinds.has(t)))return 'What cell or value changes next?';
+ if(['array','bars','numline','lane'].some(t=>kinds.has(t)))return 'Which position or value is next?';
+ return 'What happens next, and why?';
+}
+
 function story(f,data,i){
  const n=data.plan.length,facts=f.facts||[];
  return (facts.length?'<div class="facts">'+facts.map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+'</div>':'')
- +'<div class="say'+(f.tone?' t-'+f.tone:'')+'"><div class="now">'+(f.skipped?'<span class="skip">'+f.skipped+' similar steps skipped</span>':'')+(f.gap?'<div class="gap"><b>In between, not drawn:</b> '+esc(f.gap)+'</div>':'')+'<b>'+esc(f.title)+'</b>'+(f.calc?'<div class="calc">'+esc(f.calc)+'</div>':'')+'<p>'+esc(f.say)+'</p></div>'
+ +'<div class="say'+(f.tone?' t-'+f.tone:'')+'"><div class="now">'+(f.skipped?'<span class="skip">'+f.skipped+' similar steps skipped</span>':'')+(f.gap?'<div class="gap"><b>In between, not drawn:</b> '+esc(f.gap)+'</div>':'')+'<b>'+esc(f.title)+'</b>'+(f.calc?'<div class="calc">'+esc(f.calc)+'</div>':'')+'<p>'+esc(f.say)+' <span id="study-predict">'+esc(studyPrediction(f,data,i))+'</span></p></div>'
  +'<ol class="plan" aria-label="Algorithm outline">'+data.plan.map((t,k)=>'<li value="'+(k+1)+'"'+(k===f.plan?' class="on" aria-current="step"':'')+'>'+esc(t)+'</li>').join('')+'</ol></div>';
 }
 function lesson(data){
@@ -383,5 +489,98 @@ function lesson(data){
  let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(W()!==width){reserve();render()}},120)});
  pick('brute');
 }
+
+/* Active recall uses authored adjacent scenes, never a parallel algorithm. */
+(function(){
+ const practice={"puzzles": [{"before": {"title": "Not this pair", "say": "4 over 12, so 7 with 9 is ruled out.", "view": [{"t": "array", "label": "nums", "side": false, "v": ["4", "1", "7", "9", "5"], "ptr": [["left", 2, "info"], ["right", 3, "active"]], "mark": {"0": "dim", "1": "dim"}}], "calc": "7 + 9 = 16  ≠  12", "tone": "bad", "plan": 1, "facts": [["target", "12", "alt"], ["left", "2", "info"], ["right", "3", "info"]]}, "after": {"title": "Match found", "say": "The two values reach the target, so these two positions are the answer.", "view": [{"t": "array", "label": "nums", "side": false, "v": ["4", "1", "7", "9", "5"], "ptr": [["left", 2, "good"], ["right", 4, "good"]], "mark": {"2": "good", "4": "good"}}], "calc": "7 + 5 = 12 ✓", "tone": "good", "plan": 2, "facts": [["target", "12", "alt"], ["left", "2", "info"], ["right", "4", "info"]]}, "step": 9, "total": 11, "label": "Brute force"}, {"before": {"title": "Remember 1", "say": "1 joins the map at position 1, ready for a later 11.", "view": [{"t": "array", "label": "nums", "side": false, "v": ["4", "1", "7", "9", "5"], "ptr": [["index", 1, "active"]], "mark": {"0": "done", "1": "active"}}, {"t": "map", "label": "Seen so far: value → position", "side": true, "v": [["4", "0"], ["1", "1"]], "mark": {"1": "info"}, "arrow": "→"}], "tone": "move", "plan": 3, "facts": [["target", "12", "alt"], ["seen", "2 entries", "alt"], ["index", "1", "info"], ["number", "1", "info"], ["complement", "11", "info"]]}, "after": {"title": "Need 5: not seen yet", "say": "No 5 came before position 2. If one comes later, it will find this 7.", "view": [{"t": "array", "label": "nums", "side": false, "v": ["4", "1", "7", "9", "5"], "ptr": [["index", 2, "active"]], "mark": {"0": "done", "1": "done", "2": "active"}}, {"t": "map", "label": "Seen so far: value → position", "side": true, "v": [["4", "0"], ["1", "1"]], "mark": {"7": "info"}, "arrow": "→"}], "calc": "12 − 7 = 5", "tone": "info", "plan": 2, "facts": [["target", "12", "alt"], ["seen", "2 entries", "alt"], ["index", "2", "info"], ["number", "7", "info"], ["complement", "5", "info"]]}, "step": 5, "total": 11, "label": "Optimized"}], "flash": [{"kind": "Key idea", "question": "What is the key idea behind the optimized approach to Two Sum?", "answer": "Store previously seen numbers and their indices. For each number, look for target minus that number before inserting it. This ensures two different positions."}, {"kind": "Brute force", "question": "Can you explain the brute force algorithm for Two Sum, in order, without code?", "answer": ["Fix the first number", "Pair it with every number after it", "Stop when a pair adds up to the target"]}, {"kind": "Optimized", "question": "Can you explain the optimized algorithm for Two Sum, in order, without code?", "answer": ["Take the next number", "Work out the partner it needs", "Partner already seen? Done", "Otherwise remember this number"]}, {"kind": "Interview check", "question": "Why check the map before inserting?", "answer": "To avoid pairing a number with its own index."}]};
+ const puzzleView=$('study-puzzle-view'),prediction=$('study-puzzle-prediction'),
+       puzzleAnswer=$('study-puzzle-answer'),puzzleReveal=$('study-puzzle-reveal'),
+       flashAnswer=$('study-flash-answer'),flashReveal=$('study-flash-reveal');
+ let puzzleIndex=0,cardIndex=0;
+ const current=()=>practice.puzzles[puzzleIndex];
+ function paint(el,frame,previous){
+   const w=Math.max(260,Math.floor(el.clientWidth||260));
+   // Fit N-ary scenes at native text size, as the walkthrough does.
+   for(const p of frame.view){
+     if(p.t==='nary'&&p.nodes.length){
+       const inner=p.side&&w>=820?240:w>=820&&frame.view.some(q=>q.side)?w-268:w;
+       let k=0;while(k<NARY.length-1&&!draw.nary({...p,size:k,probe:1},inner))k++;
+       p.size=k;
+     }
+   }
+   el.innerHTML=stage(frame,w,previous);
+   for(const s of el.querySelectorAll('.scroll')){
+     if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;
+     const o=s.dataset.op&&s.querySelector('.now');
+     if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}
+   }
+ }
+ function facts(el,frame){
+   el.innerHTML=(frame.facts||[]).map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
+ }
+ function paintPuzzle(){
+   const p=current();
+   paint(puzzleView,p.before);
+   facts($('study-puzzle-facts'),p.before);
+   $('study-puzzle-context').textContent=p.before.title;
+   if(!puzzleAnswer.hidden){
+     paint($('study-puzzle-result'),p.after,p.before);
+     facts($('study-puzzle-result-facts'),p.after);
+   }
+ }
+ function resetPuzzle(){
+   const p=current();
+   prediction.value='';
+   puzzleAnswer.hidden=true;puzzleReveal.disabled=false;
+   puzzleReveal.setAttribute('aria-expanded','false');
+   $('study-puzzle-result-title').textContent='';
+   $('study-puzzle-result').replaceChildren();$('study-puzzle-result-facts').replaceChildren();
+   $('study-puzzle-result-calc').textContent='';$('study-puzzle-result-why').textContent='';
+   $('study-puzzle-progress').textContent=p.label+' · State '+p.step+' of '+p.total;
+   $('study-puzzle-switch').textContent=puzzleIndex===0?'Try optimized puzzle →':'← Try '+practice.puzzles[0].label.toLowerCase()+' puzzle';
+   paintPuzzle();
+ }
+ puzzleReveal.onclick=()=>{
+   const p=current();
+   puzzleAnswer.hidden=false;puzzleReveal.disabled=true;puzzleReveal.setAttribute('aria-expanded','true');
+   $('study-puzzle-result-title').textContent='Actual next state: '+p.after.title;
+   $('study-puzzle-result-calc').textContent=p.after.calc||'';
+   $('study-puzzle-result-why').textContent=(p.after.gap?'In between, not drawn: '+p.after.gap+' ':'')+(p.after.skipped?p.after.skipped+' similar steps skipped. ':'')+p.after.say;
+   paintPuzzle();
+   $('study-puzzle-result-title').tabIndex=-1;
+   $('study-puzzle-result-title').focus({preventScroll:true});
+ };
+ $('study-puzzle-reset').onclick=()=>{resetPuzzle();prediction.focus({preventScroll:true})};
+ $('study-puzzle-switch').onclick=()=>{puzzleIndex=1-puzzleIndex;resetPuzzle()};
+ function showCard(){
+   const c=practice.flash[cardIndex];
+   $('study-flash-progress').textContent='Card '+(cardIndex+1)+' of '+practice.flash.length;
+   $('study-flash-kind').textContent=c.kind;
+   $('study-flash-question').textContent=c.question;
+   flashAnswer.hidden=true;flashAnswer.replaceChildren();
+   flashReveal.textContent='Reveal answer';flashReveal.setAttribute('aria-expanded','false');
+   $('study-flash-prev').disabled=cardIndex===0;
+   $('study-flash-next').disabled=cardIndex===practice.flash.length-1;
+ }
+ flashReveal.onclick=()=>{
+   const c=practice.flash[cardIndex],show=flashAnswer.hidden;
+   flashAnswer.hidden=!show;
+   flashReveal.textContent=show?'Hide answer':'Reveal answer';
+   flashReveal.setAttribute('aria-expanded',String(show));
+   flashAnswer.replaceChildren();
+   if(!show)return;
+   if(Array.isArray(c.answer)){
+     const ol=document.createElement('ol');
+     for(const step of c.answer){const li=document.createElement('li');li.textContent=step;ol.append(li)}
+     flashAnswer.append(ol);
+   }else{
+     const p=document.createElement('p');p.textContent=c.answer;flashAnswer.append(p);
+   }
+ };
+ $('study-flash-prev').onclick=()=>{if(cardIndex>0){cardIndex--;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ $('study-flash-next').onclick=()=>{if(cardIndex<practice.flash.length-1){cardIndex++;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(paintPuzzle,120)});
+ resetPuzzle();showCard();
+})();
 
 lesson({"brute": {"plan": ["Fix the first number", "Pair it with every number after it", "Stop when a pair adds up to the target"], "frames": [{"title": "Start", "say": "Find two different positions whose values add up to 12. The direct way: try every pair, one at a time.", "view": [{"t": "array", "label": "nums", "side": false, "v": ["4", "1", "7", "9", "5"]}], "facts": [["target", "12", "alt"]]}, {"title": "Not this pair", "say": "5 is 7 short of 12. Keep 4 fixed and try it with the next partner.", "view": [{"t": "array", "label": "nums", "side": false, "v": ["4", "1", "7", "9", "5"], "ptr": [["left", 0, "info"], ["right", 1, "active"]]}], "calc": "4 + 1 = 5  ≠  12", "tone": "bad", "plan": 1, "facts": [["target", "12", "alt"], ["left", "0", "info"], ["right", "1", "info"]]}, {"title": "Not this pair", "say": "1 short of 12, so 4 with 7 is ruled out.", "view": [{"t": "array", "label": "nums", "side": false, "v": ["4", "1", "7", "9", "5"], "ptr": [["left", 0, "info"], ["right", 2, "active"]]}], "calc": "4 + 7 = 11  ≠  12", "tone": "bad", "plan": 1, "facts": [["target", "12", "alt"], ["left", "0", "info"], ["right", "2", "info"]]}, {"title": "Not this pair", "say": "1 over 12, so 4 with 9 is ruled out.", "view": [{"t": "array", "label": "nums", "side": false, "v": ["4", "1", "7", "9", "5"], "ptr": [["left", 0, "info"], ["right", 3, "active"]]}], "calc": "4 + 9 = 13  ≠  12", "tone": "bad", "plan": 1, "facts": [["target", "12", "alt"], ["left", "0", "info"], ["right", "3", "info"]]}, {"title": "Not this pair", "say": "4 has now met every later value without reaching 12, so no pair uses it.", "view": [{"t": "array", "label": "nums", "side": false, "v": ["4", "1", "7", "9", "5"], "ptr": [["left", 0, "info"], ["right", 4, "active"]]}], "calc": "4 + 5 = 9  ≠  12", "tone": "bad", "plan": 1, "facts": [["target", "12", "alt"], ["left", "0", "info"], ["right", "4", "info"]]}, {"title": "Not this pair", "say": "4 short of 12, so 1 with 7 is ruled out.", "view": [{"t": "array", "label": "nums", "side": false, "v": ["4", "1", "7", "9", "5"], "ptr": [["left", 1, "info"], ["right", 2, "active"]], "mark": {"0": "dim"}}], "calc": "1 + 7 = 8  ≠  12", "tone": "bad", "plan": 1, "facts": [["target", "12", "alt"], ["left", "1", "info"], ["right", "2", "info"]]}, {"title": "Not this pair", "say": "2 short of 12, so 1 with 9 is ruled out.", "view": [{"t": "array", "label": "nums", "side": false, "v": ["4", "1", "7", "9", "5"], "ptr": [["left", 1, "info"], ["right", 3, "active"]], "mark": {"0": "dim"}}], "calc": "1 + 9 = 10  ≠  12", "tone": "bad", "plan": 1, "facts": [["target", "12", "alt"], ["left", "1", "info"], ["right", "3", "info"]]}, {"title": "Not this pair", "say": "1 has now met every later value without reaching 12, so no pair uses it.", "view": [{"t": "array", "label": "nums", "side": false, "v": ["4", "1", "7", "9", "5"], "ptr": [["left", 1, "info"], ["right", 4, "active"]], "mark": {"0": "dim"}}], "calc": "1 + 5 = 6  ≠  12", "tone": "bad", "plan": 1, "facts": [["target", "12", "alt"], ["left", "1", "info"], ["right", "4", "info"]]}, {"title": "Not this pair", "say": "4 over 12, so 7 with 9 is ruled out.", "view": [{"t": "array", "label": "nums", "side": false, "v": ["4", "1", "7", "9", "5"], "ptr": [["left", 2, "info"], ["right", 3, "active"]], "mark": {"0": "dim", "1": "dim"}}], "calc": "7 + 9 = 16  ≠  12", "tone": "bad", "plan": 1, "facts": [["target", "12", "alt"], ["left", "2", "info"], ["right", "3", "info"]]}, {"title": "Match found", "say": "The two values reach the target, so these two positions are the answer.", "view": [{"t": "array", "label": "nums", "side": false, "v": ["4", "1", "7", "9", "5"], "ptr": [["left", 2, "good"], ["right", 4, "good"]], "mark": {"2": "good", "4": "good"}}], "calc": "7 + 5 = 12 ✓", "tone": "good", "plan": 2, "facts": [["target", "12", "alt"], ["left", "2", "info"], ["right", "4", "info"]]}, {"title": "Done", "say": "Positions 2 and 4 work. Every earlier pair was added up one at a time: that repeated work is what the hash map removes.", "view": [{"t": "array", "label": "nums", "side": false, "v": ["4", "1", "7", "9", "5"], "ptr": [["index 2", 2, "good"], ["index 4", 4, "good"]], "mark": {"0": "dim", "1": "dim", "2": "good", "3": "dim", "4": "good"}}], "tone": "good", "facts": [["Answer", "[2, 4]", "good"]]}]}, "fast": {"plan": ["Take the next number", "Work out the partner it needs", "Partner already seen? Done", "Otherwise remember this number"], "frames": [{"title": "Start", "say": "Instead of testing pairs, ask one question per number: have I already seen the partner that brings it to 12?", "view": [{"t": "array", "label": "nums", "side": false, "v": ["4", "1", "7", "9", "5"]}, {"t": "map", "label": "Seen so far: value → position", "side": true, "v": [], "arrow": "→"}], "facts": [["target", "12", "alt"]]}, {"title": "Need 8: not seen yet", "say": "Nothing is stored yet, so 4 has no partner so far. A later 8 could still find it.", "view": [{"t": "array", "label": "nums", "side": false, "v": ["4", "1", "7", "9", "5"], "ptr": [["index", 0, "active"]], "mark": {"0": "active"}}, {"t": "map", "label": "Seen so far: value → position", "side": true, "v": [], "mark": {"4": "info"}, "arrow": "→"}], "calc": "12 − 4 = 8", "tone": "info", "plan": 2, "facts": [["target", "12", "alt"], ["seen", "0 entries", "alt"], ["index", "0", "info"], ["number", "4", "info"], ["complement", "8", "info"]]}, {"title": "Remember 4", "say": "Store 4 with position 0. Any later number can then find it in one lookup.", "view": [{"t": "array", "label": "nums", "side": false, "v": ["4", "1", "7", "9", "5"], "ptr": [["index", 0, "active"]], "mark": {"0": "active"}}, {"t": "map", "label": "Seen so far: value → position", "side": true, "v": [["4", "0"]], "mark": {"4": "info"}, "arrow": "→"}], "tone": "move", "plan": 3, "facts": [["target", "12", "alt"], ["seen", "1 entry", "alt"], ["index", "0", "info"], ["number", "4", "info"], ["complement", "8", "info"]]}, {"title": "Need 11: not seen yet", "say": "No 11 came before position 1. If one comes later, it will find this 1.", "view": [{"t": "array", "label": "nums", "side": false, "v": ["4", "1", "7", "9", "5"], "ptr": [["index", 1, "active"]], "mark": {"0": "done", "1": "active"}}, {"t": "map", "label": "Seen so far: value → position", "side": true, "v": [["4", "0"]], "mark": {"1": "info"}, "arrow": "→"}], "calc": "12 − 1 = 11", "tone": "info", "plan": 2, "facts": [["target", "12", "alt"], ["seen", "1 entry", "alt"], ["index", "1", "info"], ["number", "1", "info"], ["complement", "11", "info"]]}, {"title": "Remember 1", "say": "1 joins the map at position 1, ready for a later 11.", "view": [{"t": "array", "label": "nums", "side": false, "v": ["4", "1", "7", "9", "5"], "ptr": [["index", 1, "active"]], "mark": {"0": "done", "1": "active"}}, {"t": "map", "label": "Seen so far: value → position", "side": true, "v": [["4", "0"], ["1", "1"]], "mark": {"1": "info"}, "arrow": "→"}], "tone": "move", "plan": 3, "facts": [["target", "12", "alt"], ["seen", "2 entries", "alt"], ["index", "1", "info"], ["number", "1", "info"], ["complement", "11", "info"]]}, {"title": "Need 5: not seen yet", "say": "No 5 came before position 2. If one comes later, it will find this 7.", "view": [{"t": "array", "label": "nums", "side": false, "v": ["4", "1", "7", "9", "5"], "ptr": [["index", 2, "active"]], "mark": {"0": "done", "1": "done", "2": "active"}}, {"t": "map", "label": "Seen so far: value → position", "side": true, "v": [["4", "0"], ["1", "1"]], "mark": {"7": "info"}, "arrow": "→"}], "calc": "12 − 7 = 5", "tone": "info", "plan": 2, "facts": [["target", "12", "alt"], ["seen", "2 entries", "alt"], ["index", "2", "info"], ["number", "7", "info"], ["complement", "5", "info"]]}, {"title": "Remember 7", "say": "7 joins the map at position 2, ready for a later 5.", "view": [{"t": "array", "label": "nums", "side": false, "v": ["4", "1", "7", "9", "5"], "ptr": [["index", 2, "active"]], "mark": {"0": "done", "1": "done", "2": "active"}}, {"t": "map", "label": "Seen so far: value → position", "side": true, "v": [["4", "0"], ["1", "1"], ["7", "2"]], "mark": {"7": "info"}, "arrow": "→"}], "tone": "move", "plan": 3, "facts": [["target", "12", "alt"], ["seen", "3 entries", "alt"], ["index", "2", "info"], ["number", "7", "info"], ["complement", "5", "info"]]}, {"title": "Need 3: not seen yet", "say": "No 3 came before position 3. If one comes later, it will find this 9.", "view": [{"t": "array", "label": "nums", "side": false, "v": ["4", "1", "7", "9", "5"], "ptr": [["index", 3, "active"]], "mark": {"0": "done", "1": "done", "2": "done", "3": "active"}}, {"t": "map", "label": "Seen so far: value → position", "side": true, "v": [["4", "0"], ["1", "1"], ["7", "2"]], "mark": {"9": "info"}, "arrow": "→"}], "calc": "12 − 9 = 3", "tone": "info", "plan": 2, "facts": [["target", "12", "alt"], ["seen", "3 entries", "alt"], ["index", "3", "info"], ["number", "9", "info"], ["complement", "3", "info"]]}, {"title": "Remember 9", "say": "9 joins the map at position 3, ready for a later 3.", "view": [{"t": "array", "label": "nums", "side": false, "v": ["4", "1", "7", "9", "5"], "ptr": [["index", 3, "active"]], "mark": {"0": "done", "1": "done", "2": "done", "3": "active"}}, {"t": "map", "label": "Seen so far: value → position", "side": true, "v": [["4", "0"], ["1", "1"], ["7", "2"], ["9", "3"]], "mark": {"9": "info"}, "arrow": "→"}], "tone": "move", "plan": 3, "facts": [["target", "12", "alt"], ["seen", "4 entries", "alt"], ["index", "3", "info"], ["number", "9", "info"], ["complement", "3", "info"]]}, {"title": "Need 7: already seen", "say": "7 is stored at position 2. One lookup finds the pair.", "view": [{"t": "array", "label": "nums", "side": false, "v": ["4", "1", "7", "9", "5"], "ptr": [["index", 4, "good"], ["partner", 2, "good"]], "mark": {"0": "done", "1": "done", "2": "good", "3": "done", "4": "good"}}, {"t": "map", "label": "Seen so far: value → position", "side": true, "v": [["4", "0"], ["1", "1"], ["7", "2"], ["9", "3"]], "mark": {"7": "good"}, "arrow": "→"}], "calc": "12 − 5 = 7", "tone": "good", "plan": 2, "facts": [["target", "12", "alt"], ["seen", "4 entries", "alt"], ["index", "4", "info"], ["number", "5", "info"], ["complement", "7", "info"]]}, {"title": "Done", "say": "Positions 2 and 4. Each number was visited once; the map replaced the whole inner search.", "view": [{"t": "array", "label": "nums", "side": false, "v": ["4", "1", "7", "9", "5"], "ptr": [["index 2", 2, "good"], ["index 4", 4, "good"]], "mark": {"0": "dim", "1": "dim", "2": "good", "3": "dim", "4": "good"}}, {"t": "map", "label": "Seen so far: value → position", "side": true, "v": [["4", "0"], ["1", "1"], ["7", "2"], ["9", "3"]], "mark": {"7": "good"}, "arrow": "→"}], "tone": "good", "facts": [["Answer", "[2, 4]", "good"]]}]}});</script></body></html>

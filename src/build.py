@@ -9,6 +9,8 @@ import ast, argparse, copy, html, importlib, json, pathlib, re, sys, random
 from collections import deque
 from lessons import LESSONS
 from study_examples import apply_examples
+from study_flow import apply_study_flow
+from study_practice import apply_study_practice
 import scene as scene_engine
 cli=argparse.ArgumentParser();cli.add_argument('--group');cli.add_argument('--only');cli.add_argument('--out')
 cli=cli.parse_args()
@@ -129,7 +131,10 @@ def lesson_page(row,lesson):
     question,answer=lesson['quiz']
     quiz=f'<section><h2>Interview check</h2><p>{e(question)}</p><details><summary>Reveal answer</summary><p>{e(answer)}</p></details></section>'
     body=nav+goal+'<p>'+e(lesson['goal'])+'</p>'+example+f'<p><a href="{e(row["url"])}">Practice on LeetCode</a></p>'+visual+edges+sections+tests+quiz+nav
-    return shell(row['title'],body,'lesson('+dump(data).replace('</','<\\/')+');',css,stage_js,favicon_href='../favicon.svg')
+    page = shell(row['title'],body,'lesson('+dump(data).replace('</','<\\/')+');',css,stage_js,favicon_href='../favicon.svg')
+    if row['group'] == 'Group A':
+        page = apply_study_practice(apply_study_flow(page))
+    return page
 (OUT/'lessons').mkdir(exist_ok=True)
 only={int(x) for x in cli.only.split(',')} if cli.only else None
 built=0

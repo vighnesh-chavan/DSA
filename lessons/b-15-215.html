@@ -62,10 +62,100 @@ summary{cursor:pointer;font-weight:650}
 .pill{font-size:.78rem;border:1px solid var(--border);border-radius:99px;padding:3px 10px}.pill.done{color:var(--green)}.check{width:22px;height:22px;min-height:0;accent-color:var(--green)}
 footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 @media(max-width:500px){.list li{gap:8px}.toolbar button,.tabs button{padding:8px 11px}}
-</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="b-16-981.html">Next: Time Based Key-Value Store →</a></nav><header><div class="eyebrow">B. Intermediate · Group A · Sr no. 15 · LC #215</div><h1>Kth Largest Element in an Array</h1><p class="muted">Medium · Heap / Quickselect</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Find the kth largest element in an unsorted array, counting duplicates.</p><div class="example"><b>Input</b><code>{&quot;nums&quot;: [3, 2, 7, 5, 6, 4], &quot;k&quot;: 3}</code><b>Output</b><code>5</code></div><p><a href="https://leetcode.com/problems/kth-largest-element-in-an-array/">Practice on LeetCode</a></p><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section><h2>Edge cases</h2><ul><li>k=1 means maximum.</li><li>Duplicates are counted individually.</li></ul></section><section><h2>Brute force</h2><h3>Thought process</h3><p>Sort in descending order and select index k−1.</p><h3>Python implementation</h3><pre><code>def findKthLargest(nums,k):
+
+/* Group A: active study stages; all content remains in the offline lesson. */
+.study-stage{scroll-margin-top:12px}
+.study-flow-route{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.study-stage details{background:var(--bg);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:10px 14px}
+.study-stage summary{color:var(--text);padding:3px 0}
+.study-stage details[open]>summary{margin-bottom:10px}
+.study-stage ol,.study-stage ul{padding-left:22px;margin:6px 0 10px}
+.study-stage li+li{margin-top:4px}
+.study-stage textarea{display:block;width:100%;min-height:76px;resize:vertical;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;font:inherit}
+.study-stage textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.study-stage label{display:block;margin:12px 0 6px;font-weight:650}
+.study-case{display:block;padding:10px 12px;border-radius:10px;border:1px solid var(--border);overflow-wrap:anywhere;background:var(--bg)}
+.study-case code{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.study-why-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.study-reason{min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.study-reason h3{margin:4px 0 6px}
+.study-reason .eyebrow{color:var(--accent)}
+#study-source .code-part{background:var(--surface)}
+#study-source .code-part pre{background:var(--bg)}
+#study-predict{display:inline;font-weight:700;color:var(--accent)}
+@media(max-width:700px){.study-why-grid{grid-template-columns:1fr;gap:10px}.study-stage details{padding:10px 12px}}
+
+/* Group A: active recall practice */
+#study-practice .study-practice-card{border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:clamp(12px,2vw,20px);margin-top:14px;min-width:0}
+#study-practice .study-practice-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#study-practice .study-practice-header h3{margin:0}
+#study-practice .study-practice-header small{font-variant-numeric:tabular-nums}
+#study-practice .study-puzzle-view{display:grid;align-items:start;min-width:0;overflow:hidden}
+#study-practice #study-puzzle-current{border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:10px;margin:12px 0;min-width:0}
+#study-practice .study-puzzle-state{margin:10px 0 0;color:var(--muted);font-size:.95rem}
+#study-practice textarea{display:block;width:100%;resize:vertical;min-height:72px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:9px 12px;font:inherit;margin:4px 0 10px}
+#study-practice .study-practice-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#study-practice .study-practice-actions button{flex:1;min-width:max-content}
+#study-practice .study-practice-answer{background:var(--surface);border-left:3px solid var(--k-good);padding:12px;border-radius:8px;margin-top:12px;min-width:0;overflow-wrap:anywhere}
+#study-practice .study-practice-answer h4{margin:0 0 8px;color:var(--green)}
+#study-practice .study-practice-answer p:last-child{margin-bottom:0}
+#study-practice .study-practice-answer ol{margin:0;padding-left:1.4em}
+#study-practice .study-flashcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+#study-practice #study-flash-kind{color:var(--accent);font-weight:650}
+#study-practice #study-flash-question{font-size:1.05rem;font-weight:650;margin:6px 0}
+#study-practice #study-puzzle-reveal,#study-practice #study-flash-reveal{background:var(--active);border-color:var(--accent)}
+@media(max-width:500px){#study-practice .study-practice-actions button{flex-basis:100%;min-width:0}}
+</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="b-16-981.html">Next: Time Based Key-Value Store →</a></nav><header><div class="eyebrow">B. Intermediate · Group A · Sr no. 15 · LC #215</div><h1>Kth Largest Element in an Array</h1><p class="muted">Medium · Heap / Quickselect</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Find the kth largest element in an unsorted array, counting duplicates.</p><div class="example"><b>Input</b><code>{&quot;nums&quot;: [3, 2, 7, 5, 6, 4], &quot;k&quot;: 3}</code><b>Output</b><code>5</code></div><p><a href="https://leetcode.com/problems/kth-largest-element-in-an-array/">Practice on LeetCode</a></p><section class="study-stage" id="study-attempt"><h2>Attempt before revealing</h2><p class="study-flow-route">Understand → Attempt → Intuition → Predict &amp; visualize → Dry-run → Explain → Code → Implement</p><p>Give yourself 15–20 minutes. Read the goal and example, then sketch a solution without looking at the explanations or code. Try a direct approach first.</p><p>If stuck, reveal the intuition below — not the Python.</p></section><section class="study-stage" id="study-intuition"><h2>Understand the intuition</h2><p>Reveal one approach at a time. Picture its operations in your head, then use the matching walkthrough to check your thinking.</p><details id="study-intuition-brute"><summary>Brute force — intuition</summary><p>We want the number with rank 3 from the top. Sorting puts every number at its rank.</p><ol><li>Sort everything, largest first</li><li>Count down to rank k</li></ol></details><details id="study-intuition-fast"><summary>Optimized approach — intuition</summary><p>Keep only the 3 largest numbers seen so far. A heap keeps the smallest of them on top, ready to be replaced.</p><ol><li>Add the next number</li><li>Too many? Remove the smallest</li><li>The top is the kth largest</li></ol></details><p><strong>Predict first:</strong> Before each reveal in the diagram, say what will change next and why. Compare your prediction with the actual next state; use Previous to revisit a move.</p></section><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary" title="Reveal the next state after predicting">Reveal next →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section class="study-stage" id="study-dry-run"><h2>Dry-run a different input</h2><p>Without looking at the source or the expected result, manually run the optimized approach for this new input. Draw the relevant data structure, track the variables after each operation, and work out the final answer.</p><div class="study-case"><strong>Input</strong><code id="study-dry-run-input">{&quot;nums&quot;: [3, 2, 3, 1, 2, 4, 5, 5, 6], &quot;k&quot;: 4}</code></div><label for="study-dry-run-notes">Your dry-run notes (optional)</label><textarea id="study-dry-run-notes" rows="3" placeholder="Initial state → next move → updated values → answer"></textarea><details id="study-dry-run-answer"><summary>Reveal expected output</summary><div class="study-case"><code id="study-dry-run-expected">4</code></div><p class="muted">Compare with your result. If it differs, find the first state where your reasoning went wrong and revisit the walkthrough.</p></details></section>
+<section id="study-practice" aria-labelledby="study-practice-heading">
+  <h2 id="study-practice-heading">Prediction puzzles &amp; flashcards</h2>
+  <article class="study-practice-card" aria-labelledby="study-puzzle-heading">
+    <div class="study-practice-header">
+      <h3 id="study-puzzle-heading">Predict the next operation</h3>
+      <small id="study-puzzle-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Look at this real intermediate state. Predict exactly what changes next and why, then compare with the actual next step.</p>
+    <div id="study-puzzle-current">
+      <div id="study-puzzle-view" class="study-puzzle-view"></div>
+      <div id="study-puzzle-facts" class="facts"></div>
+      <p class="study-puzzle-state"><b>Current state:</b> <span id="study-puzzle-context"></span></p>
+    </div>
+    <label for="study-puzzle-prediction"><b>Your prediction</b> (think aloud or write it down)</label>
+    <textarea id="study-puzzle-prediction" rows="2" placeholder="What changes next? Why?"></textarea>
+    <div id="study-puzzle-answer" class="study-practice-answer" hidden>
+      <h4 id="study-puzzle-result-title"></h4>
+      <div id="study-puzzle-result" class="study-puzzle-view"></div>
+      <div id="study-puzzle-result-facts" class="facts"></div>
+      <p id="study-puzzle-result-calc" class="calc"></p>
+      <p id="study-puzzle-result-why"></p>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-puzzle-reveal" type="button" aria-controls="study-puzzle-answer" aria-expanded="false">Reveal next state</button>
+      <button id="study-puzzle-reset" type="button">Try again</button>
+      <button id="study-puzzle-switch" type="button">Try optimized puzzle →</button>
+    </div>
+  </article>
+  <article class="study-practice-card" aria-labelledby="study-flash-heading">
+    <div class="study-practice-header">
+      <h3 id="study-flash-heading">Active-recall flashcards</h3>
+      <small id="study-flash-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Say the answer in your own words before you reveal it. Revisit cards you find difficult.</p>
+    <div class="study-flashcard">
+      <small id="study-flash-kind"></small>
+      <p id="study-flash-question" tabindex="-1"></p>
+      <div id="study-flash-answer" class="study-practice-answer" hidden></div>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-flash-prev" type="button">← Previous</button>
+      <button id="study-flash-reveal" type="button" aria-controls="study-flash-answer" aria-expanded="false">Reveal answer</button>
+      <button id="study-flash-next" type="button">Next card →</button>
+    </div>
+  </article>
+</section>
+<section class="study-stage" id="study-why"><h2>Explain why the algorithm works</h2><p>Try explaining both approaches in your own words. What does each step guarantee, and what repeated work does the optimized approach avoid?</p><div class="study-why-grid"><div class="study-reason"><div class="eyebrow">Brute force</div><h3>Thought process</h3><p>Sort in descending order and select index k−1.</p></div><div class="study-reason"><div class="eyebrow">Optimized approach</div><h3>Thought process</h3><p>Maintain a min-heap of at most k largest values seen. Push each element; if the heap grows beyond k, remove its smallest value. The root is the kth largest.</p></div></div></section><section><h2>Edge cases</h2><ul><li>k=1 means maximum.</li><li>Duplicates are counted individually.</li></ul></section><section class="study-stage" id="study-source"><h2>Connect the algorithm to Python</h2><p>Only reveal the implementation once you can predict the walkthrough and dry-run the different input. Match each part of the code to the state changes you just practiced.</p><details id="study-source-brute"><summary>Brute force — Python, breakdown &amp; complexity</summary><h3>Python implementation</h3><pre><code>def findKthLargest(nums,k):
     ranked=sorted(nums,reverse=True)
     return ranked[k-1]</code></pre><h3>Code breakdown</h3><details class="code-part" open><summary>Part 1 · lines 1–2</summary><pre><code>def findKthLargest(nums,k):
-    ranked=sorted(nums,reverse=True)</code></pre><p>Sort a copy in descending order, keeping duplicate occurrences. The first position has rank one.</p></details><details class="code-part" open><summary>Part 2 · lines 3–3</summary><pre><code>    return ranked[k-1]</code></pre><p>Read index k−1 because ranks start at one and indices start at zero.</p></details><h3>Complexity</h3><p>O(n log(n+1)) time and O(n) auxiliary space for the sorted copy, where n is the number of values.</p></section><section><h2>Optimized approach</h2><h3>Thought process</h3><p>Maintain a min-heap of at most k largest values seen. Push each element; if the heap grows beyond k, remove its smallest value. The root is the kth largest.</p><h3>Python implementation</h3><pre><code>def findKthLargest(nums,k):
+    ranked=sorted(nums,reverse=True)</code></pre><p>Sort a copy in descending order, keeping duplicate occurrences. The first position has rank one.</p></details><details class="code-part" open><summary>Part 2 · lines 3–3</summary><pre><code>    return ranked[k-1]</code></pre><p>Read index k−1 because ranks start at one and indices start at zero.</p></details><h3>Complexity</h3><p>O(n log(n+1)) time and O(n) auxiliary space for the sorted copy, where n is the number of values.</p></details><details id="study-source-fast"><summary>Optimized approach — Python, breakdown &amp; complexity</summary><h3>Python implementation</h3><pre><code>def findKthLargest(nums,k):
     import heapq
     heap=[]
     for index,number in enumerate(nums):
@@ -78,7 +168,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
     for index,number in enumerate(nums):
         heapq.heappush(heap,number)</code></pre><p>Use a min-heap to track the k largest occurrences seen so far. Its smallest retained value is always at the root.</p></details><details class="code-part" open><summary>Part 2 · lines 6–8</summary><pre><code>        if len(heap)&gt;k:
             heapq.heappop(heap)
-    return heap[0]</code></pre><p>A push can make the heap briefly hold k+1 values. Remove the minimum because the remaining k are at least as large. The final root is the kth largest occurrence.</p></details><h3>Complexity</h3><p>O(n log(k+1)) time and O(k) auxiliary space, where n is the number of values and k is the requested rank.</p></section><section><h2>Test cases</h2><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;nums&quot;: [3, 2, 7, 5, 6, 4], &quot;k&quot;: 3}</code></td><td><code>5</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [3, 2, 1, 5, 6, 4], &quot;k&quot;: 2}</code></td><td><code>5</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [3, 2, 3, 1, 2, 4, 5, 5, 6], &quot;k&quot;: 4}</code></td><td><code>4</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [1], &quot;k&quot;: 1}</code></td><td><code>1</code></td><td class="answer">Pass</td></tr></tbody></table></div></section><section><h2>Interview check</h2><p>Why the min-heap root?</p><details><summary>Reveal answer</summary><p>After retaining the k largest values, the smallest of them is precisely the kth largest.</p></details></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="b-16-981.html">Next: Time Based Key-Value Store →</a></nav></main><script>"use strict";
+    return heap[0]</code></pre><p>A push can make the heap briefly hold k+1 values. Remove the minimum because the remaining k are at least as large. The final root is the kth largest occurrence.</p></details><h3>Complexity</h3><p>O(n log(k+1)) time and O(k) auxiliary space, where n is the number of values and k is the requested rank.</p></details></section><section class="study-stage"><h2>Test cases</h2><details id="study-tests"><summary>Reveal verified test cases</summary><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;nums&quot;: [3, 2, 7, 5, 6, 4], &quot;k&quot;: 3}</code></td><td><code>5</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [3, 2, 1, 5, 6, 4], &quot;k&quot;: 2}</code></td><td><code>5</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [3, 2, 3, 1, 2, 4, 5, 5, 6], &quot;k&quot;: 4}</code></td><td><code>4</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [1], &quot;k&quot;: 1}</code></td><td><code>1</code></td><td class="answer">Pass</td></tr></tbody></table></div></details></section><section><h2>Interview check</h2><p>Why the min-heap root?</p><details><summary>Reveal answer</summary><p>After retaining the k largest values, the smallest of them is precisely the kth largest.</p></details></section><section class="study-stage" id="study-implement"><h2>Implement it independently</h2><ol><li>Close the Python reveals and reproduce both approaches from memory.</li><li>Explain the meaning of each variable and why each move is safe.</li><li>Test your code using edge cases and the independent dry-run input.</li></ol><p><a href="https://leetcode.com/problems/kth-largest-element-in-an-array/">Write and submit your own solution on LeetCode</a></p><p class="muted">If you get stuck, return to the visualization rather than copying the source.</p></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="b-16-981.html">Next: Time Based Key-Value Store →</a></nav></main><script>"use strict";
 const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function theme(){const root=document.documentElement,light=root.dataset.theme==="light";root.dataset.theme=light?"dark":"light";$("theme").textContent=light?"☀":"☾";$("theme").setAttribute("aria-label",light?"Switch to light theme":"Switch to dark theme")}
@@ -340,10 +430,26 @@ function stage(frame,W,prev){
  const one=(p,w,s)=>'<div class="panel panel-'+p.t+'"><div class="cap">'+esc(p.label)+'</div>'+draw[p.t](p,w,old(p),s)+'</div>';
  return '<div class="cols'+(split?' split':'')+'"><div class="main">'+main.map(p=>one(p,mw,false)).join('')+'</div>'+(side.length?'<div class="side">'+side.map(p=>one(p,sw,split)).join('')+'</div>':'')+'</div>';
 }
+
+/* Ask for a mental prediction from the currently visible state, never the
+   unseen next state. Next still advances the real authored frame. */
+function studyPrediction(f,data,i){
+ const last=data.frames.length-1;
+ if(i===last)return 'Can you explain the result?';
+ if(i===0)return 'What is your first move?';
+ const kinds=new Set(f.view.map(p=>p.t));
+ if(['linked','pairs'].some(t=>kinds.has(t)))return 'Next pointer or link change?';
+ if(['tree','nary','graph'].some(t=>kinds.has(t)))return 'Which node or value is next?';
+ if(['map','stack','heap','queue'].some(t=>kinds.has(t)))return 'What changes in storage next?';
+ if(['grid','matrix','table'].some(t=>kinds.has(t)))return 'What cell or value changes next?';
+ if(['array','bars','numline','lane'].some(t=>kinds.has(t)))return 'Which position or value is next?';
+ return 'What happens next, and why?';
+}
+
 function story(f,data,i){
  const n=data.plan.length,facts=f.facts||[];
  return (facts.length?'<div class="facts">'+facts.map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+'</div>':'')
- +'<div class="say'+(f.tone?' t-'+f.tone:'')+'"><div class="now">'+(f.skipped?'<span class="skip">'+f.skipped+' similar steps skipped</span>':'')+(f.gap?'<div class="gap"><b>In between, not drawn:</b> '+esc(f.gap)+'</div>':'')+'<b>'+esc(f.title)+'</b>'+(f.calc?'<div class="calc">'+esc(f.calc)+'</div>':'')+'<p>'+esc(f.say)+'</p></div>'
+ +'<div class="say'+(f.tone?' t-'+f.tone:'')+'"><div class="now">'+(f.skipped?'<span class="skip">'+f.skipped+' similar steps skipped</span>':'')+(f.gap?'<div class="gap"><b>In between, not drawn:</b> '+esc(f.gap)+'</div>':'')+'<b>'+esc(f.title)+'</b>'+(f.calc?'<div class="calc">'+esc(f.calc)+'</div>':'')+'<p>'+esc(f.say)+' <span id="study-predict">'+esc(studyPrediction(f,data,i))+'</span></p></div>'
  +'<ol class="plan" aria-label="Algorithm outline">'+data.plan.map((t,k)=>'<li value="'+(k+1)+'"'+(k===f.plan?' class="on" aria-current="step"':'')+'>'+esc(t)+'</li>').join('')+'</ol></div>';
 }
 function lesson(data){
@@ -382,5 +488,98 @@ function lesson(data){
  let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(W()!==width){reserve();render()}},120)});
  pick('brute');
 }
+
+/* Active recall uses authored adjacent scenes, never a parallel algorithm. */
+(function(){
+ const practice={"puzzles": [{"before": {"title": "Rank 1 is 7", "say": "The largest of all. Rank 3 is 2 places further along.", "view": [{"t": "array", "label": "Input", "side": false, "v": ["3", "2", "7", "5", "6", "4"], "idx": 0, "small": 1}, {"t": "array", "label": "Sorted, largest first", "side": false, "v": ["7", "6", "5", "4", "3", "2"], "ptr": [["rank 1", 0, "active"]]}], "tone": "info", "plan": 1, "facts": [["k", "3", "alt"], ["ranked", "6 entries", "alt"]]}, "after": {"title": "Rank 2 is 6", "say": "Still short of rank 3, so step past it.", "view": [{"t": "array", "label": "Input", "side": false, "v": ["3", "2", "7", "5", "6", "4"], "idx": 0, "small": 1}, {"t": "array", "label": "Sorted, largest first", "side": false, "v": ["7", "6", "5", "4", "3", "2"], "ptr": [["rank 2", 1, "active"]], "mark": {"0": "dim"}}], "tone": "info", "plan": 1, "facts": [["k", "3", "alt"], ["ranked", "6 entries", "alt"]]}, "step": 3, "total": 6, "label": "Brute force"}, {"before": {"title": "Remove 2", "say": "3, 5 and 7 are all larger than 2, so 2 can never be the answer.", "view": [{"t": "array", "label": "Numbers, read left to right", "side": false, "v": ["3", "2", "7", "5", "6", "4"], "ptr": [["index", 3, "active"]], "mark": {"0": "dim", "1": "dim", "2": "dim"}}, {"t": "nary", "label": "The 3 largest so far (smallest on top)", "side": false, "nodes": [["0", null, "3", "info", ""], ["1", "0", "5", "plain", ""], ["2", "0", "7", "plain", ""]]}], "tone": "bad", "plan": 1, "facts": [["k", "3", "alt"], ["index", "3", "info"], ["number", "5", "info"], ["heap", "3 entries", "alt"]]}, "after": {"title": "Add 6", "say": "6 joins, which makes 4. That is one too many, so the smallest, on top, must leave.", "view": [{"t": "array", "label": "Numbers, read left to right", "side": false, "v": ["3", "2", "7", "5", "6", "4"], "ptr": [["index", 4, "active"]], "mark": {"0": "dim", "1": "dim", "2": "dim", "3": "dim"}}, {"t": "nary", "label": "The 3 largest so far (smallest on top)", "side": false, "nodes": [["0", null, "3", "info", ""], ["1", "0", "5", "plain", ""], ["2", "0", "7", "plain", ""], ["3", "1", "6", "plain", ""]]}], "tone": "info", "plan": 0, "facts": [["k", "3", "alt"], ["index", "4", "info"], ["number", "6", "info"], ["heap", "4 entries", "alt"]]}, "step": 6, "total": 11, "label": "Optimized"}], "flash": [{"kind": "Key idea", "question": "What is the key idea behind the optimized approach to Kth Largest Element in an Array?", "answer": "Maintain a min-heap of at most k largest values seen. Push each element; if the heap grows beyond k, remove its smallest value. The root is the kth largest."}, {"kind": "Brute force", "question": "Can you explain the brute force algorithm for Kth Largest Element in an Array, in order, without code?", "answer": ["Sort everything, largest first", "Count down to rank k"]}, {"kind": "Optimized", "question": "Can you explain the optimized algorithm for Kth Largest Element in an Array, in order, without code?", "answer": ["Add the next number", "Too many? Remove the smallest", "The top is the kth largest"]}, {"kind": "Interview check", "question": "Why the min-heap root?", "answer": "After retaining the k largest values, the smallest of them is precisely the kth largest."}]};
+ const puzzleView=$('study-puzzle-view'),prediction=$('study-puzzle-prediction'),
+       puzzleAnswer=$('study-puzzle-answer'),puzzleReveal=$('study-puzzle-reveal'),
+       flashAnswer=$('study-flash-answer'),flashReveal=$('study-flash-reveal');
+ let puzzleIndex=0,cardIndex=0;
+ const current=()=>practice.puzzles[puzzleIndex];
+ function paint(el,frame,previous){
+   const w=Math.max(260,Math.floor(el.clientWidth||260));
+   // Fit N-ary scenes at native text size, as the walkthrough does.
+   for(const p of frame.view){
+     if(p.t==='nary'&&p.nodes.length){
+       const inner=p.side&&w>=820?240:w>=820&&frame.view.some(q=>q.side)?w-268:w;
+       let k=0;while(k<NARY.length-1&&!draw.nary({...p,size:k,probe:1},inner))k++;
+       p.size=k;
+     }
+   }
+   el.innerHTML=stage(frame,w,previous);
+   for(const s of el.querySelectorAll('.scroll')){
+     if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;
+     const o=s.dataset.op&&s.querySelector('.now');
+     if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}
+   }
+ }
+ function facts(el,frame){
+   el.innerHTML=(frame.facts||[]).map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
+ }
+ function paintPuzzle(){
+   const p=current();
+   paint(puzzleView,p.before);
+   facts($('study-puzzle-facts'),p.before);
+   $('study-puzzle-context').textContent=p.before.title;
+   if(!puzzleAnswer.hidden){
+     paint($('study-puzzle-result'),p.after,p.before);
+     facts($('study-puzzle-result-facts'),p.after);
+   }
+ }
+ function resetPuzzle(){
+   const p=current();
+   prediction.value='';
+   puzzleAnswer.hidden=true;puzzleReveal.disabled=false;
+   puzzleReveal.setAttribute('aria-expanded','false');
+   $('study-puzzle-result-title').textContent='';
+   $('study-puzzle-result').replaceChildren();$('study-puzzle-result-facts').replaceChildren();
+   $('study-puzzle-result-calc').textContent='';$('study-puzzle-result-why').textContent='';
+   $('study-puzzle-progress').textContent=p.label+' · State '+p.step+' of '+p.total;
+   $('study-puzzle-switch').textContent=puzzleIndex===0?'Try optimized puzzle →':'← Try '+practice.puzzles[0].label.toLowerCase()+' puzzle';
+   paintPuzzle();
+ }
+ puzzleReveal.onclick=()=>{
+   const p=current();
+   puzzleAnswer.hidden=false;puzzleReveal.disabled=true;puzzleReveal.setAttribute('aria-expanded','true');
+   $('study-puzzle-result-title').textContent='Actual next state: '+p.after.title;
+   $('study-puzzle-result-calc').textContent=p.after.calc||'';
+   $('study-puzzle-result-why').textContent=(p.after.gap?'In between, not drawn: '+p.after.gap+' ':'')+(p.after.skipped?p.after.skipped+' similar steps skipped. ':'')+p.after.say;
+   paintPuzzle();
+   $('study-puzzle-result-title').tabIndex=-1;
+   $('study-puzzle-result-title').focus({preventScroll:true});
+ };
+ $('study-puzzle-reset').onclick=()=>{resetPuzzle();prediction.focus({preventScroll:true})};
+ $('study-puzzle-switch').onclick=()=>{puzzleIndex=1-puzzleIndex;resetPuzzle()};
+ function showCard(){
+   const c=practice.flash[cardIndex];
+   $('study-flash-progress').textContent='Card '+(cardIndex+1)+' of '+practice.flash.length;
+   $('study-flash-kind').textContent=c.kind;
+   $('study-flash-question').textContent=c.question;
+   flashAnswer.hidden=true;flashAnswer.replaceChildren();
+   flashReveal.textContent='Reveal answer';flashReveal.setAttribute('aria-expanded','false');
+   $('study-flash-prev').disabled=cardIndex===0;
+   $('study-flash-next').disabled=cardIndex===practice.flash.length-1;
+ }
+ flashReveal.onclick=()=>{
+   const c=practice.flash[cardIndex],show=flashAnswer.hidden;
+   flashAnswer.hidden=!show;
+   flashReveal.textContent=show?'Hide answer':'Reveal answer';
+   flashReveal.setAttribute('aria-expanded',String(show));
+   flashAnswer.replaceChildren();
+   if(!show)return;
+   if(Array.isArray(c.answer)){
+     const ol=document.createElement('ol');
+     for(const step of c.answer){const li=document.createElement('li');li.textContent=step;ol.append(li)}
+     flashAnswer.append(ol);
+   }else{
+     const p=document.createElement('p');p.textContent=c.answer;flashAnswer.append(p);
+   }
+ };
+ $('study-flash-prev').onclick=()=>{if(cardIndex>0){cardIndex--;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ $('study-flash-next').onclick=()=>{if(cardIndex<practice.flash.length-1){cardIndex++;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(paintPuzzle,120)});
+ resetPuzzle();showCard();
+})();
 
 lesson({"brute": {"plan": ["Sort everything, largest first", "Count down to rank k"], "frames": [{"title": "Start", "say": "We want the number with rank 3 from the top. Sorting puts every number at its rank.", "view": [{"t": "array", "label": "Input", "side": false, "v": ["3", "2", "7", "5", "6", "4"], "idx": 0, "small": 1}, {"t": "array", "label": "Sorted, largest first", "side": false, "v": ["", "", "", "", "", ""]}], "facts": [["k", "3", "alt"]]}, {"title": "Sort the whole array", "say": "Every number is now at its rank. This also orders numbers we never needed.", "view": [{"t": "array", "label": "Input", "side": false, "v": ["3", "2", "7", "5", "6", "4"], "idx": 0, "small": 1}, {"t": "array", "label": "Sorted, largest first", "side": false, "v": ["7", "6", "5", "4", "3", "2"]}], "tone": "move", "plan": 0, "facts": [["k", "3", "alt"], ["ranked", "6 entries", "alt"]]}, {"title": "Rank 1 is 7", "say": "The largest of all. Rank 3 is 2 places further along.", "view": [{"t": "array", "label": "Input", "side": false, "v": ["3", "2", "7", "5", "6", "4"], "idx": 0, "small": 1}, {"t": "array", "label": "Sorted, largest first", "side": false, "v": ["7", "6", "5", "4", "3", "2"], "ptr": [["rank 1", 0, "active"]]}], "tone": "info", "plan": 1, "facts": [["k", "3", "alt"], ["ranked", "6 entries", "alt"]]}, {"title": "Rank 2 is 6", "say": "Still short of rank 3, so step past it.", "view": [{"t": "array", "label": "Input", "side": false, "v": ["3", "2", "7", "5", "6", "4"], "idx": 0, "small": 1}, {"t": "array", "label": "Sorted, largest first", "side": false, "v": ["7", "6", "5", "4", "3", "2"], "ptr": [["rank 2", 1, "active"]], "mark": {"0": "dim"}}], "tone": "info", "plan": 1, "facts": [["k", "3", "alt"], ["ranked", "6 entries", "alt"]]}, {"title": "Rank 3 is 5", "say": "This is the rank we want.", "view": [{"t": "array", "label": "Input", "side": false, "v": ["3", "2", "7", "5", "6", "4"], "idx": 0, "small": 1}, {"t": "array", "label": "Sorted, largest first", "side": false, "v": ["7", "6", "5", "4", "3", "2"], "ptr": [["rank 3", 2, "good"]], "mark": {"0": "dim", "1": "dim"}}], "tone": "good", "plan": 1, "facts": [["k", "3", "alt"], ["ranked", "6 entries", "alt"]]}, {"title": "Done", "say": "5 has rank 3. Only one position mattered, yet all of them were sorted.", "view": [{"t": "array", "label": "Input", "side": false, "v": ["3", "2", "7", "5", "6", "4"], "idx": 0, "small": 1}, {"t": "array", "label": "Sorted, largest first", "side": false, "v": ["7", "6", "5", "4", "3", "2"], "ptr": [["rank 3", 2, "good"]], "mark": {"2": "good"}}], "tone": "good", "facts": [["Answer", "5", "good"]]}]}, "fast": {"plan": ["Add the next number", "Too many? Remove the smallest", "The top is the kth largest"], "frames": [{"title": "Start", "say": "Keep only the 3 largest numbers seen so far. A heap keeps the smallest of them on top, ready to be replaced.", "view": [{"t": "array", "label": "Numbers, read left to right", "side": false, "v": ["3", "2", "7", "5", "6", "4"]}, {"t": "nary", "label": "The 3 largest so far (smallest on top)", "side": false, "nodes": []}], "facts": [["k", "3", "alt"]]}, {"title": "Add 3", "say": "There is room for 3 numbers, so every one is kept for now.", "view": [{"t": "array", "label": "Numbers, read left to right", "side": false, "v": ["3", "2", "7", "5", "6", "4"], "ptr": [["index", 0, "active"]]}, {"t": "nary", "label": "The 3 largest so far (smallest on top)", "side": false, "nodes": [["0", null, "3", "info", ""]]}], "tone": "info", "plan": 0, "facts": [["k", "3", "alt"], ["index", "0", "info"], ["number", "3", "info"], ["heap", "1 entry", "alt"]]}, {"title": "Add 2", "say": "2 is kept too. Being smaller, it moves to the top.", "view": [{"t": "array", "label": "Numbers, read left to right", "side": false, "v": ["3", "2", "7", "5", "6", "4"], "ptr": [["index", 1, "active"]], "mark": {"0": "dim"}}, {"t": "nary", "label": "The 3 largest so far (smallest on top)", "side": false, "nodes": [["0", null, "2", "info", ""], ["1", "0", "3", "plain", ""]]}], "tone": "info", "plan": 0, "facts": [["k", "3", "alt"], ["index", "1", "info"], ["number", "2", "info"], ["heap", "2 entries", "alt"]]}, {"title": "Add 7", "say": "7 fills the last place. From now on each newcomer pushes someone out.", "view": [{"t": "array", "label": "Numbers, read left to right", "side": false, "v": ["3", "2", "7", "5", "6", "4"], "ptr": [["index", 2, "active"]], "mark": {"0": "dim", "1": "dim"}}, {"t": "nary", "label": "The 3 largest so far (smallest on top)", "side": false, "nodes": [["0", null, "2", "info", ""], ["1", "0", "3", "plain", ""], ["2", "0", "7", "plain", ""]]}], "tone": "info", "plan": 0, "facts": [["k", "3", "alt"], ["index", "2", "info"], ["number", "7", "info"], ["heap", "3 entries", "alt"]]}, {"title": "Add 5", "say": "5 joins, which makes 4. That is one too many, so the smallest, on top, must leave.", "view": [{"t": "array", "label": "Numbers, read left to right", "side": false, "v": ["3", "2", "7", "5", "6", "4"], "ptr": [["index", 3, "active"]], "mark": {"0": "dim", "1": "dim", "2": "dim"}}, {"t": "nary", "label": "The 3 largest so far (smallest on top)", "side": false, "nodes": [["0", null, "2", "info", ""], ["1", "0", "3", "plain", ""], ["2", "0", "7", "plain", ""], ["3", "1", "5", "plain", ""]]}], "tone": "info", "plan": 0, "facts": [["k", "3", "alt"], ["index", "3", "info"], ["number", "5", "info"], ["heap", "4 entries", "alt"]]}, {"title": "Remove 2", "say": "3, 5 and 7 are all larger than 2, so 2 can never be the answer.", "view": [{"t": "array", "label": "Numbers, read left to right", "side": false, "v": ["3", "2", "7", "5", "6", "4"], "ptr": [["index", 3, "active"]], "mark": {"0": "dim", "1": "dim", "2": "dim"}}, {"t": "nary", "label": "The 3 largest so far (smallest on top)", "side": false, "nodes": [["0", null, "3", "info", ""], ["1", "0", "5", "plain", ""], ["2", "0", "7", "plain", ""]]}], "tone": "bad", "plan": 1, "facts": [["k", "3", "alt"], ["index", "3", "info"], ["number", "5", "info"], ["heap", "3 entries", "alt"]]}, {"title": "Add 6", "say": "6 joins, which makes 4. That is one too many, so the smallest, on top, must leave.", "view": [{"t": "array", "label": "Numbers, read left to right", "side": false, "v": ["3", "2", "7", "5", "6", "4"], "ptr": [["index", 4, "active"]], "mark": {"0": "dim", "1": "dim", "2": "dim", "3": "dim"}}, {"t": "nary", "label": "The 3 largest so far (smallest on top)", "side": false, "nodes": [["0", null, "3", "info", ""], ["1", "0", "5", "plain", ""], ["2", "0", "7", "plain", ""], ["3", "1", "6", "plain", ""]]}], "tone": "info", "plan": 0, "facts": [["k", "3", "alt"], ["index", "4", "info"], ["number", "6", "info"], ["heap", "4 entries", "alt"]]}, {"title": "Remove 3", "say": "5, 6 and 7 are all larger than 3, so 3 can never be the answer.", "view": [{"t": "array", "label": "Numbers, read left to right", "side": false, "v": ["3", "2", "7", "5", "6", "4"], "ptr": [["index", 4, "active"]], "mark": {"0": "dim", "1": "dim", "2": "dim", "3": "dim"}}, {"t": "nary", "label": "The 3 largest so far (smallest on top)", "side": false, "nodes": [["0", null, "5", "info", ""], ["1", "0", "6", "plain", ""], ["2", "0", "7", "plain", ""]]}], "tone": "bad", "plan": 1, "facts": [["k", "3", "alt"], ["index", "4", "info"], ["number", "6", "info"], ["heap", "3 entries", "alt"]]}, {"title": "Add 4", "say": "4 is the smallest of these 4, so it is about to go straight back out.", "view": [{"t": "array", "label": "Numbers, read left to right", "side": false, "v": ["3", "2", "7", "5", "6", "4"], "ptr": [["index", 5, "active"]], "mark": {"0": "dim", "1": "dim", "2": "dim", "3": "dim", "4": "dim"}}, {"t": "nary", "label": "The 3 largest so far (smallest on top)", "side": false, "nodes": [["0", null, "4", "info", ""], ["1", "0", "5", "plain", ""], ["2", "0", "7", "plain", ""], ["3", "1", "6", "plain", ""]]}], "tone": "info", "plan": 0, "facts": [["k", "3", "alt"], ["index", "5", "info"], ["number", "4", "info"], ["heap", "4 entries", "alt"]]}, {"title": "Remove 4", "say": "5, 6 and 7 are all larger than 4, so 4 can never be the answer.", "view": [{"t": "array", "label": "Numbers, read left to right", "side": false, "v": ["3", "2", "7", "5", "6", "4"], "ptr": [["index", 5, "active"]], "mark": {"0": "dim", "1": "dim", "2": "dim", "3": "dim", "4": "dim"}}, {"t": "nary", "label": "The 3 largest so far (smallest on top)", "side": false, "nodes": [["0", null, "5", "info", ""], ["1", "0", "6", "plain", ""], ["2", "0", "7", "plain", ""]]}], "tone": "bad", "plan": 1, "facts": [["k", "3", "alt"], ["index", "5", "info"], ["number", "4", "info"], ["heap", "3 entries", "alt"]]}, {"title": "Done", "say": "The top of the heap, 5, is the smallest of the 3 largest: exactly rank 3.", "view": [{"t": "array", "label": "Numbers, read left to right", "side": false, "v": ["3", "2", "7", "5", "6", "4"], "mark": {"0": "dim", "1": "dim", "2": "dim", "3": "dim", "4": "dim", "5": "dim"}}, {"t": "nary", "label": "The 3 largest so far (smallest on top)", "side": false, "nodes": [["0", null, "5", "good", ""], ["1", "0", "6", "plain", ""], ["2", "0", "7", "plain", ""]]}], "tone": "good", "facts": [["Answer", "5", "good"]]}]}});</script></body></html>

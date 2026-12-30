@@ -62,7 +62,97 @@ summary{cursor:pointer;font-weight:650}
 .pill{font-size:.78rem;border:1px solid var(--border);border-radius:99px;padding:3px 10px}.pill.done{color:var(--green)}.check{width:22px;height:22px;min-height:0;accent-color:var(--green)}
 footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 @media(max-width:500px){.list li{gap:8px}.toolbar button,.tabs button{padding:8px 11px}}
-</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="d-13-122.html">Next: Best Time to Buy and Sell Stock II →</a></nav><header><div class="eyebrow">D. Advanced · Group A · Sr no. 12 · LC #55</div><h1>Jump Game</h1><p class="muted">Medium · Greedy</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Determine whether the last index is reachable using each value as maximum jump length.</p><div class="example"><b>Input</b><code>{&quot;nums&quot;: [2, 2, 1, 0, 3, 1]}</code><b>Output</b><code>false</code></div><p><a href="https://leetcode.com/problems/jump-game/">Practice on LeetCode</a></p><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section><h2>Edge cases</h2><ul><li>A zero may block further movement.</li><li>A one-element array is already at the goal.</li></ul></section><section><h2>Brute force</h2><h3>Thought process</h3><p>Recursively try every possible forward jump.</p><h3>Python implementation</h3><pre><code>def canJump(nums):
+
+/* Group A: active study stages; all content remains in the offline lesson. */
+.study-stage{scroll-margin-top:12px}
+.study-flow-route{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.study-stage details{background:var(--bg);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:10px 14px}
+.study-stage summary{color:var(--text);padding:3px 0}
+.study-stage details[open]>summary{margin-bottom:10px}
+.study-stage ol,.study-stage ul{padding-left:22px;margin:6px 0 10px}
+.study-stage li+li{margin-top:4px}
+.study-stage textarea{display:block;width:100%;min-height:76px;resize:vertical;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;font:inherit}
+.study-stage textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.study-stage label{display:block;margin:12px 0 6px;font-weight:650}
+.study-case{display:block;padding:10px 12px;border-radius:10px;border:1px solid var(--border);overflow-wrap:anywhere;background:var(--bg)}
+.study-case code{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.study-why-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.study-reason{min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.study-reason h3{margin:4px 0 6px}
+.study-reason .eyebrow{color:var(--accent)}
+#study-source .code-part{background:var(--surface)}
+#study-source .code-part pre{background:var(--bg)}
+#study-predict{display:inline;font-weight:700;color:var(--accent)}
+@media(max-width:700px){.study-why-grid{grid-template-columns:1fr;gap:10px}.study-stage details{padding:10px 12px}}
+
+/* Group A: active recall practice */
+#study-practice .study-practice-card{border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:clamp(12px,2vw,20px);margin-top:14px;min-width:0}
+#study-practice .study-practice-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#study-practice .study-practice-header h3{margin:0}
+#study-practice .study-practice-header small{font-variant-numeric:tabular-nums}
+#study-practice .study-puzzle-view{display:grid;align-items:start;min-width:0;overflow:hidden}
+#study-practice #study-puzzle-current{border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:10px;margin:12px 0;min-width:0}
+#study-practice .study-puzzle-state{margin:10px 0 0;color:var(--muted);font-size:.95rem}
+#study-practice textarea{display:block;width:100%;resize:vertical;min-height:72px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:9px 12px;font:inherit;margin:4px 0 10px}
+#study-practice .study-practice-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#study-practice .study-practice-actions button{flex:1;min-width:max-content}
+#study-practice .study-practice-answer{background:var(--surface);border-left:3px solid var(--k-good);padding:12px;border-radius:8px;margin-top:12px;min-width:0;overflow-wrap:anywhere}
+#study-practice .study-practice-answer h4{margin:0 0 8px;color:var(--green)}
+#study-practice .study-practice-answer p:last-child{margin-bottom:0}
+#study-practice .study-practice-answer ol{margin:0;padding-left:1.4em}
+#study-practice .study-flashcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+#study-practice #study-flash-kind{color:var(--accent);font-weight:650}
+#study-practice #study-flash-question{font-size:1.05rem;font-weight:650;margin:6px 0}
+#study-practice #study-puzzle-reveal,#study-practice #study-flash-reveal{background:var(--active);border-color:var(--accent)}
+@media(max-width:500px){#study-practice .study-practice-actions button{flex-basis:100%;min-width:0}}
+</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="d-13-122.html">Next: Best Time to Buy and Sell Stock II →</a></nav><header><div class="eyebrow">D. Advanced · Group A · Sr no. 12 · LC #55</div><h1>Jump Game</h1><p class="muted">Medium · Greedy</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Determine whether the last index is reachable using each value as maximum jump length.</p><div class="example"><b>Input</b><code>{&quot;nums&quot;: [2, 2, 1, 0, 3, 1]}</code><b>Output</b><code>false</code></div><p><a href="https://leetcode.com/problems/jump-game/">Practice on LeetCode</a></p><section class="study-stage" id="study-attempt"><h2>Attempt before revealing</h2><p class="study-flow-route">Understand → Attempt → Intuition → Predict &amp; visualize → Dry-run → Explain → Code → Implement</p><p>Give yourself 15–20 minutes. Read the goal and example, then sketch a solution without looking at the explanations or code. Try a direct approach first.</p><p>If stuck, reveal the intuition below — not the Python.</p></section><section class="study-stage" id="study-intuition"><h2>Understand the intuition</h2><p>Reveal one approach at a time. Picture its operations in your head, then use the matching walkthrough to check your thinking.</p><details id="study-intuition-brute"><summary>Brute force — intuition</summary><p>A number says how far one jump may go. Try every jump length from position 0, then again from each landing spot.</p><ol><li>At or past the last position: success</li><li>Try every jump length from here</li><li>All of them fail: dead end</li></ol></details><details id="study-intuition-fast"><summary>Optimized approach — intuition</summary><p>Every position up to the farthest one reached so far can also be reached, by jumping shorter. So one number, the farthest reach, is enough.</p><ol><li>Walk forward while the position is reachable</li><li>Stretch the farthest reachable position</li><li>A position beyond it cannot be reached</li></ol></details><p><strong>Predict first:</strong> Before each reveal in the diagram, say what will change next and why. Compare your prediction with the actual next state; use Previous to revisit a move.</p></section><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary" title="Reveal the next state after predicting">Reveal next →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section class="study-stage" id="study-dry-run"><h2>Dry-run a different input</h2><p>Without looking at the source or the expected result, manually run the optimized approach for this new input. Draw the relevant data structure, track the variables after each operation, and work out the final answer.</p><div class="study-case"><strong>Input</strong><code id="study-dry-run-input">{&quot;nums&quot;: [2, 3, 1, 1, 4]}</code></div><label for="study-dry-run-notes">Your dry-run notes (optional)</label><textarea id="study-dry-run-notes" rows="3" placeholder="Initial state → next move → updated values → answer"></textarea><details id="study-dry-run-answer"><summary>Reveal expected output</summary><div class="study-case"><code id="study-dry-run-expected">true</code></div><p class="muted">Compare with your result. If it differs, find the first state where your reasoning went wrong and revisit the walkthrough.</p></details></section>
+<section id="study-practice" aria-labelledby="study-practice-heading">
+  <h2 id="study-practice-heading">Prediction puzzles &amp; flashcards</h2>
+  <article class="study-practice-card" aria-labelledby="study-puzzle-heading">
+    <div class="study-practice-header">
+      <h3 id="study-puzzle-heading">Predict the next operation</h3>
+      <small id="study-puzzle-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Look at this real intermediate state. Predict exactly what changes next and why, then compare with the actual next step.</p>
+    <div id="study-puzzle-current">
+      <div id="study-puzzle-view" class="study-puzzle-view"></div>
+      <div id="study-puzzle-facts" class="facts"></div>
+      <p class="study-puzzle-state"><b>Current state:</b> <span id="study-puzzle-context"></span></p>
+    </div>
+    <label for="study-puzzle-prediction"><b>Your prediction</b> (think aloud or write it down)</label>
+    <textarea id="study-puzzle-prediction" rows="2" placeholder="What changes next? Why?"></textarea>
+    <div id="study-puzzle-answer" class="study-practice-answer" hidden>
+      <h4 id="study-puzzle-result-title"></h4>
+      <div id="study-puzzle-result" class="study-puzzle-view"></div>
+      <div id="study-puzzle-result-facts" class="facts"></div>
+      <p id="study-puzzle-result-calc" class="calc"></p>
+      <p id="study-puzzle-result-why"></p>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-puzzle-reveal" type="button" aria-controls="study-puzzle-answer" aria-expanded="false">Reveal next state</button>
+      <button id="study-puzzle-reset" type="button">Try again</button>
+      <button id="study-puzzle-switch" type="button">Try optimized puzzle →</button>
+    </div>
+  </article>
+  <article class="study-practice-card" aria-labelledby="study-flash-heading">
+    <div class="study-practice-header">
+      <h3 id="study-flash-heading">Active-recall flashcards</h3>
+      <small id="study-flash-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Say the answer in your own words before you reveal it. Revisit cards you find difficult.</p>
+    <div class="study-flashcard">
+      <small id="study-flash-kind"></small>
+      <p id="study-flash-question" tabindex="-1"></p>
+      <div id="study-flash-answer" class="study-practice-answer" hidden></div>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-flash-prev" type="button">← Previous</button>
+      <button id="study-flash-reveal" type="button" aria-controls="study-flash-answer" aria-expanded="false">Reveal answer</button>
+      <button id="study-flash-next" type="button">Next card →</button>
+    </div>
+  </article>
+</section>
+<section class="study-stage" id="study-why"><h2>Explain why the algorithm works</h2><p>Try explaining both approaches in your own words. What does each step guarantee, and what repeated work does the optimized approach avoid?</p><div class="study-why-grid"><div class="study-reason"><div class="eyebrow">Brute force</div><h3>Thought process</h3><p>Recursively try every possible forward jump.</p></div><div class="study-reason"><div class="eyebrow">Optimized approach</div><h3>Thought process</h3><p>Scan indices in order, tracking farthest reachable index; never process a position beyond that frontier.</p></div></div></section><section><h2>Edge cases</h2><ul><li>A zero may block further movement.</li><li>A one-element array is already at the goal.</li></ul></section><section class="study-stage" id="study-source"><h2>Connect the algorithm to Python</h2><p>Only reveal the implementation once you can predict the walkthrough and dry-run the different input. Match each part of the code to the state changes you just practiced.</p><details id="study-source-brute"><summary>Brute force — Python, breakdown &amp; complexity</summary><h3>Python implementation</h3><pre><code>def canJump(nums):
     def visit(index):
         if index&gt;=len(nums)-1:return True
         for jump in range(1,nums[index]+1):
@@ -71,7 +161,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
     return visit(0)</code></pre><h3>Code breakdown</h3><details class="code-part" open><summary>Part 1 · lines 1–3</summary><pre><code>def canJump(nums):
     def visit(index):
         if index&gt;=len(nums)-1:return True</code></pre><p>The last position has been reached or passed.</p></details><details class="code-part" open><summary>Part 2 · lines 4–4</summary><pre><code>        for jump in range(1,nums[index]+1):</code></pre><p>Try every jump length allowed here.</p></details><details class="code-part" open><summary>Part 3 · lines 5–5</summary><pre><code>            if visit(index+jump):return True</code></pre><p>If one landing spot reaches the end, this position does too.</p></details><details class="code-part" open><summary>Part 4 · lines 6–7</summary><pre><code>        return False
-    return visit(0)</code></pre><p>Every jump failed. A value of 0 allows no jump, so it ends here at once.</p></details><h3>Complexity</h3><p>O(2^n) time, O(n) recursion.</p></section><section><h2>Optimized approach</h2><h3>Thought process</h3><p>Scan indices in order, tracking farthest reachable index; never process a position beyond that frontier.</p><h3>Python implementation</h3><pre><code>def canJump(nums):
+    return visit(0)</code></pre><p>Every jump failed. A value of 0 allows no jump, so it ends here at once.</p></details><h3>Complexity</h3><p>O(2^n) time, O(n) recursion.</p></details><details id="study-source-fast"><summary>Optimized approach — Python, breakdown &amp; complexity</summary><h3>Python implementation</h3><pre><code>def canJump(nums):
     farthest=0
     for index,number in enumerate(nums):
         if index&gt;farthest:return False
@@ -80,7 +170,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
     return True</code></pre><h3>Code breakdown</h3><details class="code-part" open><summary>Part 1 · lines 1–3</summary><pre><code>def canJump(nums):
     farthest=0
     for index,number in enumerate(nums):</code></pre><p>The farthest position that can be reached so far.</p></details><details class="code-part" open><summary>Part 2 · lines 4–4</summary><pre><code>        if index&gt;farthest:return False</code></pre><p>No earlier position can reach this one, so the end is out of reach too.</p></details><details class="code-part" open><summary>Part 3 · lines 5–5</summary><pre><code>        farthest=max(farthest,index+number)</code></pre><p>Jump as far as possible from here, and keep the larger reach.</p></details><details class="code-part" open><summary>Part 4 · lines 6–7</summary><pre><code>        if farthest&gt;=len(nums)-1:return True
-    return True</code></pre><p>The reach covers the last position, so stop early.</p></details><h3>Complexity</h3><p>O(n) time, O(1) space.</p></section><section><h2>Test cases</h2><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;nums&quot;: [2, 2, 1, 0, 3, 1]}</code></td><td><code>false</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [2, 3, 1, 1, 4]}</code></td><td><code>true</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [3, 2, 1, 0, 4]}</code></td><td><code>false</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [0]}</code></td><td><code>true</code></td><td class="answer">Pass</td></tr></tbody></table></div></section><section><h2>Interview check</h2><p>Why only track farthest?</p><details><summary>Reveal answer</summary><p>From a reachable index, every position up to its maximum jump is also reachable.</p></details></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="d-13-122.html">Next: Best Time to Buy and Sell Stock II →</a></nav></main><script>"use strict";
+    return True</code></pre><p>The reach covers the last position, so stop early.</p></details><h3>Complexity</h3><p>O(n) time, O(1) space.</p></details></section><section class="study-stage"><h2>Test cases</h2><details id="study-tests"><summary>Reveal verified test cases</summary><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;nums&quot;: [2, 2, 1, 0, 3, 1]}</code></td><td><code>false</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [2, 3, 1, 1, 4]}</code></td><td><code>true</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [3, 2, 1, 0, 4]}</code></td><td><code>false</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [0]}</code></td><td><code>true</code></td><td class="answer">Pass</td></tr></tbody></table></div></details></section><section><h2>Interview check</h2><p>Why only track farthest?</p><details><summary>Reveal answer</summary><p>From a reachable index, every position up to its maximum jump is also reachable.</p></details></section><section class="study-stage" id="study-implement"><h2>Implement it independently</h2><ol><li>Close the Python reveals and reproduce both approaches from memory.</li><li>Explain the meaning of each variable and why each move is safe.</li><li>Test your code using edge cases and the independent dry-run input.</li></ol><p><a href="https://leetcode.com/problems/jump-game/">Write and submit your own solution on LeetCode</a></p><p class="muted">If you get stuck, return to the visualization rather than copying the source.</p></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="d-13-122.html">Next: Best Time to Buy and Sell Stock II →</a></nav></main><script>"use strict";
 const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function theme(){const root=document.documentElement,light=root.dataset.theme==="light";root.dataset.theme=light?"dark":"light";$("theme").textContent=light?"☀":"☾";$("theme").setAttribute("aria-label",light?"Switch to light theme":"Switch to dark theme")}
@@ -342,10 +432,26 @@ function stage(frame,W,prev){
  const one=(p,w,s)=>'<div class="panel panel-'+p.t+'"><div class="cap">'+esc(p.label)+'</div>'+draw[p.t](p,w,old(p),s)+'</div>';
  return '<div class="cols'+(split?' split':'')+'"><div class="main">'+main.map(p=>one(p,mw,false)).join('')+'</div>'+(side.length?'<div class="side">'+side.map(p=>one(p,sw,split)).join('')+'</div>':'')+'</div>';
 }
+
+/* Ask for a mental prediction from the currently visible state, never the
+   unseen next state. Next still advances the real authored frame. */
+function studyPrediction(f,data,i){
+ const last=data.frames.length-1;
+ if(i===last)return 'Can you explain the result?';
+ if(i===0)return 'What is your first move?';
+ const kinds=new Set(f.view.map(p=>p.t));
+ if(['linked','pairs'].some(t=>kinds.has(t)))return 'Next pointer or link change?';
+ if(['tree','nary','graph'].some(t=>kinds.has(t)))return 'Which node or value is next?';
+ if(['map','stack','heap','queue'].some(t=>kinds.has(t)))return 'What changes in storage next?';
+ if(['grid','matrix','table'].some(t=>kinds.has(t)))return 'What cell or value changes next?';
+ if(['array','bars','numline','lane'].some(t=>kinds.has(t)))return 'Which position or value is next?';
+ return 'What happens next, and why?';
+}
+
 function story(f,data,i){
  const n=data.plan.length,facts=f.facts||[];
  return (facts.length?'<div class="facts">'+facts.map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+'</div>':'')
- +'<div class="say'+(f.tone?' t-'+f.tone:'')+'"><div class="now">'+(f.skipped?'<span class="skip">'+f.skipped+' similar steps skipped</span>':'')+(f.gap?'<div class="gap"><b>In between, not drawn:</b> '+esc(f.gap)+'</div>':'')+'<b>'+esc(f.title)+'</b>'+(f.calc?'<div class="calc">'+esc(f.calc)+'</div>':'')+'<p>'+esc(f.say)+'</p></div>'
+ +'<div class="say'+(f.tone?' t-'+f.tone:'')+'"><div class="now">'+(f.skipped?'<span class="skip">'+f.skipped+' similar steps skipped</span>':'')+(f.gap?'<div class="gap"><b>In between, not drawn:</b> '+esc(f.gap)+'</div>':'')+'<b>'+esc(f.title)+'</b>'+(f.calc?'<div class="calc">'+esc(f.calc)+'</div>':'')+'<p>'+esc(f.say)+' <span id="study-predict">'+esc(studyPrediction(f,data,i))+'</span></p></div>'
  +'<ol class="plan" aria-label="Algorithm outline">'+data.plan.map((t,k)=>'<li value="'+(k+1)+'"'+(k===f.plan?' class="on" aria-current="step"':'')+'>'+esc(t)+'</li>').join('')+'</ol></div>';
 }
 function lesson(data){
@@ -384,5 +490,98 @@ function lesson(data){
  let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(W()!==width){reserve();render()}},120)});
  pick('brute');
 }
+
+/* Active recall uses authored adjacent scenes, never a parallel algorithm. */
+(function(){
+ const practice={"puzzles": [{"before": {"title": "Position 3 is a dead end", "say": "The number here is 0, so no jump can leave it.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 3, "active"]], "mark": {"3": "bad"}}, {"t": "nary", "label": "Each box: a position → can the end be reached from it?", "side": false, "nodes": [["1", null, "at 0", "info", ""], ["2", "1", "at 1", "info", ""], ["3", "2", "at 2", "info", ""], ["4", "3", "at 3 → no", "active", ""]]}], "tone": "bad", "plan": 2, "facts": [["index", "3", "info"]]}, "after": {"title": "Position 2 is a dead end", "say": "Its only jump, one step ahead, led to a dead end.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 2, "active"]], "mark": {"2": "bad", "3": "bad"}}, {"t": "nary", "label": "Each box: a position → can the end be reached from it?", "side": false, "nodes": [["1", null, "at 0", "info", ""], ["2", "1", "at 1", "info", ""], ["3", "2", "at 2 → no", "active", ""], ["4", "3", "at 3 → no", "done", ""]]}], "tone": "bad", "plan": 2, "facts": [["index", "2", "info"]]}, "step": 5, "total": 15, "label": "Brute force"}, {"before": {"title": "From 2: reach stays 3", "say": "From here a jump can get to position 3 at most.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 2, "active"], ["farthest", 3, "good"]], "win": [0, 3, "good"], "arcs": [[2, 3, "info", "+1"]]}], "calc": "max(3, 2 + 1) = 3", "tone": "info", "plan": 1, "facts": [["farthest", "3", "info"], ["index", "2", "info"], ["number", "1", "info"]]}, "after": {"title": "From 3: reach stays 3", "say": "This position allows no jump at all, so it cannot push the reach any further.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 3, "active"], ["farthest", 3, "good"]], "win": [0, 3, "good"]}], "calc": "max(3, 3 + 0) = 3", "tone": "info", "plan": 1, "facts": [["farthest", "3", "info"], ["index", "3", "info"], ["number", "0", "info"]]}, "step": 4, "total": 7, "label": "Optimized"}], "flash": [{"kind": "Key idea", "question": "What is the key idea behind the optimized approach to Jump Game?", "answer": "Scan indices in order, tracking farthest reachable index; never process a position beyond that frontier."}, {"kind": "Brute force", "question": "Can you explain the brute force algorithm for Jump Game, in order, without code?", "answer": ["At or past the last position: success", "Try every jump length from here", "All of them fail: dead end"]}, {"kind": "Optimized", "question": "Can you explain the optimized algorithm for Jump Game, in order, without code?", "answer": ["Walk forward while the position is reachable", "Stretch the farthest reachable position", "A position beyond it cannot be reached"]}, {"kind": "Interview check", "question": "Why only track farthest?", "answer": "From a reachable index, every position up to its maximum jump is also reachable."}]};
+ const puzzleView=$('study-puzzle-view'),prediction=$('study-puzzle-prediction'),
+       puzzleAnswer=$('study-puzzle-answer'),puzzleReveal=$('study-puzzle-reveal'),
+       flashAnswer=$('study-flash-answer'),flashReveal=$('study-flash-reveal');
+ let puzzleIndex=0,cardIndex=0;
+ const current=()=>practice.puzzles[puzzleIndex];
+ function paint(el,frame,previous){
+   const w=Math.max(260,Math.floor(el.clientWidth||260));
+   // Fit N-ary scenes at native text size, as the walkthrough does.
+   for(const p of frame.view){
+     if(p.t==='nary'&&p.nodes.length){
+       const inner=p.side&&w>=820?240:w>=820&&frame.view.some(q=>q.side)?w-268:w;
+       let k=0;while(k<NARY.length-1&&!draw.nary({...p,size:k,probe:1},inner))k++;
+       p.size=k;
+     }
+   }
+   el.innerHTML=stage(frame,w,previous);
+   for(const s of el.querySelectorAll('.scroll')){
+     if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;
+     const o=s.dataset.op&&s.querySelector('.now');
+     if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}
+   }
+ }
+ function facts(el,frame){
+   el.innerHTML=(frame.facts||[]).map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
+ }
+ function paintPuzzle(){
+   const p=current();
+   paint(puzzleView,p.before);
+   facts($('study-puzzle-facts'),p.before);
+   $('study-puzzle-context').textContent=p.before.title;
+   if(!puzzleAnswer.hidden){
+     paint($('study-puzzle-result'),p.after,p.before);
+     facts($('study-puzzle-result-facts'),p.after);
+   }
+ }
+ function resetPuzzle(){
+   const p=current();
+   prediction.value='';
+   puzzleAnswer.hidden=true;puzzleReveal.disabled=false;
+   puzzleReveal.setAttribute('aria-expanded','false');
+   $('study-puzzle-result-title').textContent='';
+   $('study-puzzle-result').replaceChildren();$('study-puzzle-result-facts').replaceChildren();
+   $('study-puzzle-result-calc').textContent='';$('study-puzzle-result-why').textContent='';
+   $('study-puzzle-progress').textContent=p.label+' · State '+p.step+' of '+p.total;
+   $('study-puzzle-switch').textContent=puzzleIndex===0?'Try optimized puzzle →':'← Try '+practice.puzzles[0].label.toLowerCase()+' puzzle';
+   paintPuzzle();
+ }
+ puzzleReveal.onclick=()=>{
+   const p=current();
+   puzzleAnswer.hidden=false;puzzleReveal.disabled=true;puzzleReveal.setAttribute('aria-expanded','true');
+   $('study-puzzle-result-title').textContent='Actual next state: '+p.after.title;
+   $('study-puzzle-result-calc').textContent=p.after.calc||'';
+   $('study-puzzle-result-why').textContent=(p.after.gap?'In between, not drawn: '+p.after.gap+' ':'')+(p.after.skipped?p.after.skipped+' similar steps skipped. ':'')+p.after.say;
+   paintPuzzle();
+   $('study-puzzle-result-title').tabIndex=-1;
+   $('study-puzzle-result-title').focus({preventScroll:true});
+ };
+ $('study-puzzle-reset').onclick=()=>{resetPuzzle();prediction.focus({preventScroll:true})};
+ $('study-puzzle-switch').onclick=()=>{puzzleIndex=1-puzzleIndex;resetPuzzle()};
+ function showCard(){
+   const c=practice.flash[cardIndex];
+   $('study-flash-progress').textContent='Card '+(cardIndex+1)+' of '+practice.flash.length;
+   $('study-flash-kind').textContent=c.kind;
+   $('study-flash-question').textContent=c.question;
+   flashAnswer.hidden=true;flashAnswer.replaceChildren();
+   flashReveal.textContent='Reveal answer';flashReveal.setAttribute('aria-expanded','false');
+   $('study-flash-prev').disabled=cardIndex===0;
+   $('study-flash-next').disabled=cardIndex===practice.flash.length-1;
+ }
+ flashReveal.onclick=()=>{
+   const c=practice.flash[cardIndex],show=flashAnswer.hidden;
+   flashAnswer.hidden=!show;
+   flashReveal.textContent=show?'Hide answer':'Reveal answer';
+   flashReveal.setAttribute('aria-expanded',String(show));
+   flashAnswer.replaceChildren();
+   if(!show)return;
+   if(Array.isArray(c.answer)){
+     const ol=document.createElement('ol');
+     for(const step of c.answer){const li=document.createElement('li');li.textContent=step;ol.append(li)}
+     flashAnswer.append(ol);
+   }else{
+     const p=document.createElement('p');p.textContent=c.answer;flashAnswer.append(p);
+   }
+ };
+ $('study-flash-prev').onclick=()=>{if(cardIndex>0){cardIndex--;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ $('study-flash-next').onclick=()=>{if(cardIndex<practice.flash.length-1){cardIndex++;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(paintPuzzle,120)});
+ resetPuzzle();showCard();
+})();
 
 lesson({"brute": {"plan": ["At or past the last position: success", "Try every jump length from here", "All of them fail: dead end"], "frames": [{"title": "Start", "say": "A number says how far one jump may go. Try every jump length from position 0, then again from each landing spot.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"]}, {"t": "nary", "label": "Each box: a position → can the end be reached from it?", "side": false, "nodes": [["0", null, "at 0", "info", ""]]}], "facts": []}, {"title": "From position 0: jump 1", "say": "Jump 1 from position 0 lands on 1. Ask again from there.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 0, "active"], ["to", 1, "info"]], "mark": {"1": "info"}}, {"t": "nary", "label": "Each box: a position → can the end be reached from it?", "side": false, "nodes": [["1", null, "at 0", "active", ""]]}], "tone": "info", "plan": 1, "facts": [["index", "0", "info"], ["jump", "1", "info"]]}, {"title": "From position 1: jump 1", "say": "Jump 1 from position 1 lands on 2. Ask again from there.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 1, "active"], ["to", 2, "info"]], "mark": {"2": "info"}}, {"t": "nary", "label": "Each box: a position → can the end be reached from it?", "side": false, "nodes": [["1", null, "at 0", "info", ""], ["2", "1", "at 1", "active", ""]]}], "tone": "info", "plan": 1, "facts": [["index", "1", "info"], ["jump", "1", "info"]]}, {"title": "From position 2: jump 1", "say": "Jump 1 from position 2 lands on 3. Ask again from there.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 2, "active"], ["to", 3, "info"]], "mark": {"3": "info"}}, {"t": "nary", "label": "Each box: a position → can the end be reached from it?", "side": false, "nodes": [["1", null, "at 0", "info", ""], ["2", "1", "at 1", "info", ""], ["3", "2", "at 2", "active", ""]]}], "tone": "info", "plan": 1, "facts": [["index", "2", "info"], ["jump", "1", "info"]]}, {"title": "Position 3 is a dead end", "say": "The number here is 0, so no jump can leave it.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 3, "active"]], "mark": {"3": "bad"}}, {"t": "nary", "label": "Each box: a position → can the end be reached from it?", "side": false, "nodes": [["1", null, "at 0", "info", ""], ["2", "1", "at 1", "info", ""], ["3", "2", "at 2", "info", ""], ["4", "3", "at 3 → no", "active", ""]]}], "tone": "bad", "plan": 2, "facts": [["index", "3", "info"]]}, {"title": "Position 2 is a dead end", "say": "Its only jump, one step ahead, led to a dead end.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 2, "active"]], "mark": {"2": "bad", "3": "bad"}}, {"t": "nary", "label": "Each box: a position → can the end be reached from it?", "side": false, "nodes": [["1", null, "at 0", "info", ""], ["2", "1", "at 1", "info", ""], ["3", "2", "at 2 → no", "active", ""], ["4", "3", "at 3 → no", "done", ""]]}], "tone": "bad", "plan": 2, "facts": [["index", "2", "info"]]}, {"title": "From position 1: jump 2", "say": "Jump 2 from position 1 lands on 3, which already failed once, but nothing remembers that.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 1, "active"], ["to", 3, "info"]], "mark": {"2": "bad", "3": "bad"}}, {"t": "nary", "label": "Each box: a position → can the end be reached from it?", "side": false, "nodes": [["1", null, "at 0", "info", ""], ["2", "1", "at 1", "active", ""], ["3", "2", "at 2 → no", "done", ""], ["4", "3", "at 3 → no", "done", ""]]}], "tone": "info", "plan": 1, "facts": [["index", "1", "info"], ["jump", "2", "info"]]}, {"title": "Position 3 is a dead end", "say": "Position 3 again, a second visit. It failed before, but that was not remembered.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 3, "active"]], "mark": {"2": "bad", "3": "bad"}}, {"t": "nary", "label": "Each box: a position → can the end be reached from it?", "side": false, "nodes": [["1", null, "at 0", "info", ""], ["2", "1", "at 1", "info", ""], ["3", "2", "at 2 → no", "done", ""], ["4", "3", "at 3 → no", "done", ""], ["5", "2", "at 3 → no", "active", ""]]}], "tone": "bad", "plan": 2, "facts": [["index", "3", "info"]]}, {"title": "Position 1 is a dead end", "say": "Every jump of length 1 to 2 from here led to a dead end.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 1, "active"]], "mark": {"1": "bad", "2": "bad", "3": "bad"}}, {"t": "nary", "label": "Each box: a position → can the end be reached from it?", "side": false, "nodes": [["1", null, "at 0", "info", ""], ["2", "1", "at 1 → no", "active", ""], ["3", "2", "at 2 → no", "done", ""], ["4", "3", "at 3 → no", "done", ""], ["5", "2", "at 3 → no", "done", ""]]}], "tone": "bad", "plan": 2, "facts": [["index", "1", "info"]]}, {"title": "From position 0: jump 2", "say": "Jump 2 from position 0 lands on 2, which already failed once, but nothing remembers that.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 0, "active"], ["to", 2, "info"]], "mark": {"1": "bad", "2": "bad", "3": "bad"}}, {"t": "nary", "label": "Each box: a position → can the end be reached from it?", "side": false, "nodes": [["1", null, "at 0", "active", ""], ["2", "1", "at 1 → no", "done", ""], ["3", "2", "at 2 → no", "done", ""], ["4", "3", "at 3 → no", "done", ""], ["5", "2", "at 3 → no", "done", ""]]}], "tone": "info", "plan": 1, "facts": [["index", "0", "info"], ["jump", "2", "info"]]}, {"title": "From position 2: jump 1", "say": "Jump 1 from position 2 lands on 3, which already failed once, but nothing remembers that.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 2, "active"], ["to", 3, "info"]], "mark": {"1": "bad", "2": "bad", "3": "bad"}}, {"t": "nary", "label": "Each box: a position → can the end be reached from it?", "side": false, "nodes": [["1", null, "at 0", "info", ""], ["2", "1", "at 1 → no", "done", ""], ["3", "2", "at 2 → no", "done", ""], ["4", "3", "at 3 → no", "done", ""], ["5", "2", "at 3 → no", "done", ""], ["6", "1", "at 2", "active", ""]]}], "tone": "info", "plan": 1, "facts": [["index", "2", "info"], ["jump", "1", "info"]]}, {"title": "Position 3 is a dead end", "say": "Position 3 again, a third visit. It failed before, but that was not remembered.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 3, "active"]], "mark": {"1": "bad", "2": "bad", "3": "bad"}}, {"t": "nary", "label": "Each box: a position → can the end be reached from it?", "side": false, "nodes": [["1", null, "at 0", "info", ""], ["2", "1", "at 1 → no", "done", ""], ["3", "2", "at 2 → no", "done", ""], ["4", "3", "at 3 → no", "done", ""], ["5", "2", "at 3 → no", "done", ""], ["6", "1", "at 2", "info", ""], ["7", "6", "at 3 → no", "active", ""]]}], "tone": "bad", "plan": 2, "facts": [["index", "3", "info"]]}, {"title": "Position 2 is a dead end", "say": "Position 2 again, a second visit. It failed before, but that was not remembered.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 2, "active"]], "mark": {"1": "bad", "2": "bad", "3": "bad"}}, {"t": "nary", "label": "Each box: a position → can the end be reached from it?", "side": false, "nodes": [["1", null, "at 0", "info", ""], ["2", "1", "at 1 → no", "done", ""], ["3", "2", "at 2 → no", "done", ""], ["4", "3", "at 3 → no", "done", ""], ["5", "2", "at 3 → no", "done", ""], ["6", "1", "at 2 → no", "active", ""], ["7", "6", "at 3 → no", "done", ""]]}], "tone": "bad", "plan": 2, "facts": [["index", "2", "info"]]}, {"title": "Position 0 is a dead end", "say": "Every jump of length 1 to 2 from here led to a dead end.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 0, "active"]], "mark": {"0": "bad", "1": "bad", "2": "bad", "3": "bad"}}, {"t": "nary", "label": "Each box: a position → can the end be reached from it?", "side": false, "nodes": [["1", null, "at 0 → no", "active", ""], ["2", "1", "at 1 → no", "done", ""], ["3", "2", "at 2 → no", "done", ""], ["4", "3", "at 3 → no", "done", ""], ["5", "2", "at 3 → no", "done", ""], ["6", "1", "at 2 → no", "done", ""], ["7", "6", "at 3 → no", "done", ""]]}], "tone": "bad", "plan": 2, "facts": [["index", "0", "info"]]}, {"title": "Done", "say": "The end cannot be reached. Position 3 was explored again on several routes, though it failed the first time.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "mark": {"0": "bad", "1": "bad", "2": "bad", "3": "bad"}}, {"t": "nary", "label": "Each box: a position → can the end be reached from it?", "side": false, "nodes": [["1", null, "at 0 → no", "done", ""], ["2", "1", "at 1 → no", "done", ""], ["3", "2", "at 2 → no", "done", ""], ["4", "3", "at 3 → no", "done", ""], ["5", "2", "at 3 → no", "done", ""], ["6", "1", "at 2 → no", "done", ""], ["7", "6", "at 3 → no", "done", ""]]}], "tone": "good", "facts": [["Answer", "False", "good"]]}]}, "fast": {"plan": ["Walk forward while the position is reachable", "Stretch the farthest reachable position", "A position beyond it cannot be reached"], "frames": [{"title": "Start", "say": "Every position up to the farthest one reached so far can also be reached, by jumping shorter. So one number, the farthest reach, is enough.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["farthest", 0, "good"]], "win": [0, 0, "good"]}], "facts": []}, {"title": "From 0: reach grows to 2", "say": "From here a jump can get to position 2 at most.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 0, "active"], ["farthest", 2, "good"]], "win": [0, 2, "good"], "arcs": [[0, 2, "info", "+2"]]}], "calc": "max(0, 0 + 2) = 2", "tone": "good", "plan": 1, "facts": [["farthest", "2", "info"], ["index", "0", "info"], ["number", "2", "info"]]}, {"title": "From 1: reach grows to 3", "say": "From here a jump can get to position 3 at most.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 1, "active"], ["farthest", 3, "good"]], "win": [0, 3, "good"], "arcs": [[1, 3, "info", "+2"]]}], "calc": "max(2, 1 + 2) = 3", "tone": "good", "plan": 1, "facts": [["farthest", "3", "info"], ["index", "1", "info"], ["number", "2", "info"]]}, {"title": "From 2: reach stays 3", "say": "From here a jump can get to position 3 at most.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 2, "active"], ["farthest", 3, "good"]], "win": [0, 3, "good"], "arcs": [[2, 3, "info", "+1"]]}], "calc": "max(3, 2 + 1) = 3", "tone": "info", "plan": 1, "facts": [["farthest", "3", "info"], ["index", "2", "info"], ["number", "1", "info"]]}, {"title": "From 3: reach stays 3", "say": "This position allows no jump at all, so it cannot push the reach any further.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 3, "active"], ["farthest", 3, "good"]], "win": [0, 3, "good"]}], "calc": "max(3, 3 + 0) = 3", "tone": "info", "plan": 1, "facts": [["farthest", "3", "info"], ["index", "3", "info"], ["number", "0", "info"]]}, {"title": "Position 4 is out of reach", "say": "Nothing before it jumps past position 3, so the walk cannot continue.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 4, "active"], ["farthest", 3, "good"]], "win": [0, 3, "good"]}], "tone": "bad", "plan": 2, "facts": [["farthest", "3", "info"], ["index", "4", "info"], ["number", "3", "info"]]}, {"title": "Done", "say": "False. One pass settled it, without trying any route twice.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["farthest", 3, "good"]], "win": [0, 3, "good"]}], "tone": "good", "facts": [["Answer", "False", "good"]]}]}});</script></body></html>

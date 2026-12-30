@@ -62,7 +62,97 @@ summary{cursor:pointer;font-weight:650}
 .pill{font-size:.78rem;border:1px solid var(--border);border-radius:99px;padding:3px 10px}.pill.done{color:var(--green)}.check{width:22px;height:22px;min-height:0;accent-color:var(--green)}
 footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 @media(max-width:500px){.list li{gap:8px}.toolbar button,.tabs button{padding:8px 11px}}
-</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-16-5.html">Next: Longest Palindromic Substring →</a></nav><header><div class="eyebrow">A. Basics · Group A · Sr no. 15 · LC #48</div><h1>Rotate Image</h1><p class="muted">Medium · Matrix</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Rotate a square matrix clockwise by 90 degrees in place.</p><div class="example"><b>Input</b><code>{&quot;matrix&quot;: [[1, 2, 3], [4, 5, 6], [7, 8, 9]]}</code><b>Output</b><code>[[7, 4, 1], [8, 5, 2], [9, 6, 3]]</code></div><p><a href="https://leetcode.com/problems/rotate-image/">Practice on LeetCode</a></p><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section><h2>Edge cases</h2><ul><li>A 1×1 matrix stays unchanged.</li><li>Transpose across the main diagonal, not the anti-diagonal.</li></ul></section><section><h2>Brute force</h2><h3>Thought process</h3><p>Copy the matrix and place every old cell (row,col) at (col,n-1-row). This uses extra storage and is not the required constant-space solution.</p><h3>Python implementation</h3><pre><code>def rotate(matrix):
+
+/* Group A: active study stages; all content remains in the offline lesson. */
+.study-stage{scroll-margin-top:12px}
+.study-flow-route{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.study-stage details{background:var(--bg);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:10px 14px}
+.study-stage summary{color:var(--text);padding:3px 0}
+.study-stage details[open]>summary{margin-bottom:10px}
+.study-stage ol,.study-stage ul{padding-left:22px;margin:6px 0 10px}
+.study-stage li+li{margin-top:4px}
+.study-stage textarea{display:block;width:100%;min-height:76px;resize:vertical;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;font:inherit}
+.study-stage textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.study-stage label{display:block;margin:12px 0 6px;font-weight:650}
+.study-case{display:block;padding:10px 12px;border-radius:10px;border:1px solid var(--border);overflow-wrap:anywhere;background:var(--bg)}
+.study-case code{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.study-why-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.study-reason{min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.study-reason h3{margin:4px 0 6px}
+.study-reason .eyebrow{color:var(--accent)}
+#study-source .code-part{background:var(--surface)}
+#study-source .code-part pre{background:var(--bg)}
+#study-predict{display:inline;font-weight:700;color:var(--accent)}
+@media(max-width:700px){.study-why-grid{grid-template-columns:1fr;gap:10px}.study-stage details{padding:10px 12px}}
+
+/* Group A: active recall practice */
+#study-practice .study-practice-card{border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:clamp(12px,2vw,20px);margin-top:14px;min-width:0}
+#study-practice .study-practice-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#study-practice .study-practice-header h3{margin:0}
+#study-practice .study-practice-header small{font-variant-numeric:tabular-nums}
+#study-practice .study-puzzle-view{display:grid;align-items:start;min-width:0;overflow:hidden}
+#study-practice #study-puzzle-current{border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:10px;margin:12px 0;min-width:0}
+#study-practice .study-puzzle-state{margin:10px 0 0;color:var(--muted);font-size:.95rem}
+#study-practice textarea{display:block;width:100%;resize:vertical;min-height:72px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:9px 12px;font:inherit;margin:4px 0 10px}
+#study-practice .study-practice-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#study-practice .study-practice-actions button{flex:1;min-width:max-content}
+#study-practice .study-practice-answer{background:var(--surface);border-left:3px solid var(--k-good);padding:12px;border-radius:8px;margin-top:12px;min-width:0;overflow-wrap:anywhere}
+#study-practice .study-practice-answer h4{margin:0 0 8px;color:var(--green)}
+#study-practice .study-practice-answer p:last-child{margin-bottom:0}
+#study-practice .study-practice-answer ol{margin:0;padding-left:1.4em}
+#study-practice .study-flashcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+#study-practice #study-flash-kind{color:var(--accent);font-weight:650}
+#study-practice #study-flash-question{font-size:1.05rem;font-weight:650;margin:6px 0}
+#study-practice #study-puzzle-reveal,#study-practice #study-flash-reveal{background:var(--active);border-color:var(--accent)}
+@media(max-width:500px){#study-practice .study-practice-actions button{flex-basis:100%;min-width:0}}
+</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-16-5.html">Next: Longest Palindromic Substring →</a></nav><header><div class="eyebrow">A. Basics · Group A · Sr no. 15 · LC #48</div><h1>Rotate Image</h1><p class="muted">Medium · Matrix</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Rotate a square matrix clockwise by 90 degrees in place.</p><div class="example"><b>Input</b><code>{&quot;matrix&quot;: [[1, 2, 3], [4, 5, 6], [7, 8, 9]]}</code><b>Output</b><code>[[7, 4, 1], [8, 5, 2], [9, 6, 3]]</code></div><p><a href="https://leetcode.com/problems/rotate-image/">Practice on LeetCode</a></p><section class="study-stage" id="study-attempt"><h2>Attempt before revealing</h2><p class="study-flow-route">Understand → Attempt → Intuition → Predict &amp; visualize → Dry-run → Explain → Code → Implement</p><p>Give yourself 15–20 minutes. Read the goal and example, then sketch a solution without looking at the explanations or code. Try a direct approach first.</p><p>If stuck, reveal the intuition below — not the Python.</p></section><section class="study-stage" id="study-intuition"><h2>Understand the intuition</h2><p>Reveal one approach at a time. Picture its operations in your head, then use the matching walkthrough to check your thinking.</p><details id="study-intuition-brute"><summary>Brute force — intuition</summary><p>Turn the square a quarter turn clockwise, changing the matrix itself. Writing straight into it would destroy values not yet moved, so the direct way reads from a copy.</p><ol><li>Save a copy of the matrix</li><li>Send each value to its rotated cell</li><li>Row r becomes column n − 1 − r</li></ol></details><details id="study-intuition-fast"><summary>Optimized approach — intuition</summary><p>A quarter turn clockwise equals two simple moves: mirror across the diagonal from top left to bottom right, then mirror left to right. Both only swap pairs.</p><ol><li>Swap across the main diagonal</li><li>Then reverse every row</li><li>Together that is a quarter turn</li></ol></details><p><strong>Predict first:</strong> Before each reveal in the diagram, say what will change next and why. Compare your prediction with the actual next state; use Previous to revisit a move.</p></section><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary" title="Reveal the next state after predicting">Reveal next →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section class="study-stage" id="study-dry-run"><h2>Dry-run a different input</h2><p>Without looking at the source or the expected result, manually run the optimized approach for this new input. Draw the relevant data structure, track the variables after each operation, and work out the final answer.</p><div class="study-case"><strong>Input</strong><code id="study-dry-run-input">{&quot;matrix&quot;: [[1, 2], [3, 4]]}</code></div><label for="study-dry-run-notes">Your dry-run notes (optional)</label><textarea id="study-dry-run-notes" rows="3" placeholder="Initial state → next move → updated values → answer"></textarea><details id="study-dry-run-answer"><summary>Reveal expected output</summary><div class="study-case"><code id="study-dry-run-expected">[[3, 1], [4, 2]]</code></div><p class="muted">Compare with your result. If it differs, find the first state where your reasoning went wrong and revisit the walkthrough.</p></details></section>
+<section id="study-practice" aria-labelledby="study-practice-heading">
+  <h2 id="study-practice-heading">Prediction puzzles &amp; flashcards</h2>
+  <article class="study-practice-card" aria-labelledby="study-puzzle-heading">
+    <div class="study-practice-header">
+      <h3 id="study-puzzle-heading">Predict the next operation</h3>
+      <small id="study-puzzle-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Look at this real intermediate state. Predict exactly what changes next and why, then compare with the actual next step.</p>
+    <div id="study-puzzle-current">
+      <div id="study-puzzle-view" class="study-puzzle-view"></div>
+      <div id="study-puzzle-facts" class="facts"></div>
+      <p class="study-puzzle-state"><b>Current state:</b> <span id="study-puzzle-context"></span></p>
+    </div>
+    <label for="study-puzzle-prediction"><b>Your prediction</b> (think aloud or write it down)</label>
+    <textarea id="study-puzzle-prediction" rows="2" placeholder="What changes next? Why?"></textarea>
+    <div id="study-puzzle-answer" class="study-practice-answer" hidden>
+      <h4 id="study-puzzle-result-title"></h4>
+      <div id="study-puzzle-result" class="study-puzzle-view"></div>
+      <div id="study-puzzle-result-facts" class="facts"></div>
+      <p id="study-puzzle-result-calc" class="calc"></p>
+      <p id="study-puzzle-result-why"></p>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-puzzle-reveal" type="button" aria-controls="study-puzzle-answer" aria-expanded="false">Reveal next state</button>
+      <button id="study-puzzle-reset" type="button">Try again</button>
+      <button id="study-puzzle-switch" type="button">Try optimized puzzle →</button>
+    </div>
+  </article>
+  <article class="study-practice-card" aria-labelledby="study-flash-heading">
+    <div class="study-practice-header">
+      <h3 id="study-flash-heading">Active-recall flashcards</h3>
+      <small id="study-flash-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Say the answer in your own words before you reveal it. Revisit cards you find difficult.</p>
+    <div class="study-flashcard">
+      <small id="study-flash-kind"></small>
+      <p id="study-flash-question" tabindex="-1"></p>
+      <div id="study-flash-answer" class="study-practice-answer" hidden></div>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-flash-prev" type="button">← Previous</button>
+      <button id="study-flash-reveal" type="button" aria-controls="study-flash-answer" aria-expanded="false">Reveal answer</button>
+      <button id="study-flash-next" type="button">Next card →</button>
+    </div>
+  </article>
+</section>
+<section class="study-stage" id="study-why"><h2>Explain why the algorithm works</h2><p>Try explaining both approaches in your own words. What does each step guarantee, and what repeated work does the optimized approach avoid?</p><div class="study-why-grid"><div class="study-reason"><div class="eyebrow">Brute force</div><h3>Thought process</h3><p>Copy the matrix and place every old cell (row,col) at (col,n-1-row). This uses extra storage and is not the required constant-space solution.</p></div><div class="study-reason"><div class="eyebrow">Optimized approach</div><h3>Thought process</h3><p>Transpose the matrix by swapping cells above the main diagonal with their mirrors, then reverse every row. This maps (r,c) → (c,r) → (c,n-1-r). Both operations mutate the input.</p></div></div></section><section><h2>Edge cases</h2><ul><li>A 1×1 matrix stays unchanged.</li><li>Transpose across the main diagonal, not the anti-diagonal.</li></ul></section><section class="study-stage" id="study-source"><h2>Connect the algorithm to Python</h2><p>Only reveal the implementation once you can predict the walkthrough and dry-run the different input. Match each part of the code to the state changes you just practiced.</p><details id="study-source-brute"><summary>Brute force — Python, breakdown &amp; complexity</summary><h3>Python implementation</h3><pre><code>def rotate(matrix):
     n = len(matrix)
     original = [row[:] for row in matrix]
     for row in range(n):
@@ -71,7 +161,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
     n = len(matrix)
     original = [row[:] for row in matrix]</code></pre><p>Copy every row so future writes cannot destroy source values that still need to move.</p></details><details class="code-part" open><summary>Part 2 · lines 4–6</summary><pre><code>    for row in range(n):
         for col in range(n):
-            matrix[col][n - 1 - row] = original[row][col]</code></pre><p>A clockwise turn maps original row r and column c to row c and column n − 1 − r. The two loops cover every source cell, including the center.</p></details><h3>Complexity</h3><p>O(n²) time and O(n²) auxiliary space; n is matrix side length.</p></section><section><h2>Optimized approach</h2><h3>Thought process</h3><p>Transpose the matrix by swapping cells above the main diagonal with their mirrors, then reverse every row. This maps (r,c) → (c,r) → (c,n-1-r). Both operations mutate the input.</p><h3>Python implementation</h3><pre><code>def rotate(matrix):
+            matrix[col][n - 1 - row] = original[row][col]</code></pre><p>A clockwise turn maps original row r and column c to row c and column n − 1 − r. The two loops cover every source cell, including the center.</p></details><h3>Complexity</h3><p>O(n²) time and O(n²) auxiliary space; n is matrix side length.</p></details><details id="study-source-fast"><summary>Optimized approach — Python, breakdown &amp; complexity</summary><h3>Python implementation</h3><pre><code>def rotate(matrix):
     n = len(matrix)
     for row in range(n):
         for col in range(row + 1, n):
@@ -81,7 +171,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
     n = len(matrix)
     for row in range(n):</code></pre><p>The matrix is square. A transpose followed by reversing each row makes a clockwise quarter turn.</p></details><details class="code-part" open><summary>Part 2 · lines 4–6</summary><pre><code>        for col in range(row + 1, n):
             matrix[row][col], matrix[col][row] = matrix[col][row], matrix[row][col]
-    for row in range(n):</code></pre><p>Visit only cells above the main diagonal so each reflected pair swaps exactly once. The diagonal stays put during the transpose.</p></details><details class="code-part" open><summary>Part 3 · lines 7–7</summary><pre><code>        matrix[row].reverse()</code></pre><p>Reverse every transposed row in place. The combined destination is row c and column n − 1 − r, with no second grid.</p></details><h3>Complexity</h3><p>O(n²) time and O(1) auxiliary space.</p></section><section><h2>Test cases</h2><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;matrix&quot;: [[1, 2, 3], [4, 5, 6], [7, 8, 9]]}</code></td><td><code>[[7, 4, 1], [8, 5, 2], [9, 6, 3]]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;matrix&quot;: [[1]]}</code></td><td><code>[[1]]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;matrix&quot;: [[1, 2], [3, 4]]}</code></td><td><code>[[3, 1], [4, 2]]</code></td><td class="answer">Pass</td></tr></tbody></table></div></section><section><h2>Interview check</h2><p>Why only swap cells above the diagonal?</p><details><summary>Reveal answer</summary><p>Swapping both triangles would undo each swap.</p></details></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-16-5.html">Next: Longest Palindromic Substring →</a></nav></main><script>"use strict";
+    for row in range(n):</code></pre><p>Visit only cells above the main diagonal so each reflected pair swaps exactly once. The diagonal stays put during the transpose.</p></details><details class="code-part" open><summary>Part 3 · lines 7–7</summary><pre><code>        matrix[row].reverse()</code></pre><p>Reverse every transposed row in place. The combined destination is row c and column n − 1 − r, with no second grid.</p></details><h3>Complexity</h3><p>O(n²) time and O(1) auxiliary space.</p></details></section><section class="study-stage"><h2>Test cases</h2><details id="study-tests"><summary>Reveal verified test cases</summary><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;matrix&quot;: [[1, 2, 3], [4, 5, 6], [7, 8, 9]]}</code></td><td><code>[[7, 4, 1], [8, 5, 2], [9, 6, 3]]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;matrix&quot;: [[1]]}</code></td><td><code>[[1]]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;matrix&quot;: [[1, 2], [3, 4]]}</code></td><td><code>[[3, 1], [4, 2]]</code></td><td class="answer">Pass</td></tr></tbody></table></div></details></section><section><h2>Interview check</h2><p>Why only swap cells above the diagonal?</p><details><summary>Reveal answer</summary><p>Swapping both triangles would undo each swap.</p></details></section><section class="study-stage" id="study-implement"><h2>Implement it independently</h2><ol><li>Close the Python reveals and reproduce both approaches from memory.</li><li>Explain the meaning of each variable and why each move is safe.</li><li>Test your code using edge cases and the independent dry-run input.</li></ol><p><a href="https://leetcode.com/problems/rotate-image/">Write and submit your own solution on LeetCode</a></p><p class="muted">If you get stuck, return to the visualization rather than copying the source.</p></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-16-5.html">Next: Longest Palindromic Substring →</a></nav></main><script>"use strict";
 const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function theme(){const root=document.documentElement,light=root.dataset.theme==="light";root.dataset.theme=light?"dark":"light";$("theme").textContent=light?"☀":"☾";$("theme").setAttribute("aria-label",light?"Switch to light theme":"Switch to dark theme")}
@@ -343,10 +433,26 @@ function stage(frame,W,prev){
  const one=(p,w,s)=>'<div class="panel panel-'+p.t+'"><div class="cap">'+esc(p.label)+'</div>'+draw[p.t](p,w,old(p),s)+'</div>';
  return '<div class="cols'+(split?' split':'')+'"><div class="main">'+main.map(p=>one(p,mw,false)).join('')+'</div>'+(side.length?'<div class="side">'+side.map(p=>one(p,sw,split)).join('')+'</div>':'')+'</div>';
 }
+
+/* Ask for a mental prediction from the currently visible state, never the
+   unseen next state. Next still advances the real authored frame. */
+function studyPrediction(f,data,i){
+ const last=data.frames.length-1;
+ if(i===last)return 'Can you explain the result?';
+ if(i===0)return 'What is your first move?';
+ const kinds=new Set(f.view.map(p=>p.t));
+ if(['linked','pairs'].some(t=>kinds.has(t)))return 'Next pointer or link change?';
+ if(['tree','nary','graph'].some(t=>kinds.has(t)))return 'Which node or value is next?';
+ if(['map','stack','heap','queue'].some(t=>kinds.has(t)))return 'What changes in storage next?';
+ if(['grid','matrix','table'].some(t=>kinds.has(t)))return 'What cell or value changes next?';
+ if(['array','bars','numline','lane'].some(t=>kinds.has(t)))return 'Which position or value is next?';
+ return 'What happens next, and why?';
+}
+
 function story(f,data,i){
  const n=data.plan.length,facts=f.facts||[];
  return (facts.length?'<div class="facts">'+facts.map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+'</div>':'')
- +'<div class="say'+(f.tone?' t-'+f.tone:'')+'"><div class="now">'+(f.skipped?'<span class="skip">'+f.skipped+' similar steps skipped</span>':'')+(f.gap?'<div class="gap"><b>In between, not drawn:</b> '+esc(f.gap)+'</div>':'')+'<b>'+esc(f.title)+'</b>'+(f.calc?'<div class="calc">'+esc(f.calc)+'</div>':'')+'<p>'+esc(f.say)+'</p></div>'
+ +'<div class="say'+(f.tone?' t-'+f.tone:'')+'"><div class="now">'+(f.skipped?'<span class="skip">'+f.skipped+' similar steps skipped</span>':'')+(f.gap?'<div class="gap"><b>In between, not drawn:</b> '+esc(f.gap)+'</div>':'')+'<b>'+esc(f.title)+'</b>'+(f.calc?'<div class="calc">'+esc(f.calc)+'</div>':'')+'<p>'+esc(f.say)+' <span id="study-predict">'+esc(studyPrediction(f,data,i))+'</span></p></div>'
  +'<ol class="plan" aria-label="Algorithm outline">'+data.plan.map((t,k)=>'<li value="'+(k+1)+'"'+(k===f.plan?' class="on" aria-current="step"':'')+'>'+esc(t)+'</li>').join('')+'</ol></div>';
 }
 function lesson(data){
@@ -385,5 +491,98 @@ function lesson(data){
  let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(W()!==width){reserve();render()}},120)});
  pick('brute');
 }
+
+/* Active recall uses authored adjacent scenes, never a parallel algorithm. */
+(function(){
+ const practice={"puzzles": [{"before": {"title": "Move 4 to its new place", "say": "Old row 1 becomes column 1. Its first value, 4, goes to the top.", "view": [{"t": "grid", "label": "Read source (copied before writes)", "side": false, "v": [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]], "mark": {"1,0": "active"}}, {"t": "grid", "label": "The matrix being rewritten", "side": false, "v": [["1", "4", "1"], ["4", "5", "2"], ["7", "8", "3"]], "mark": {"0,1": "active", "0,2": "done", "1,2": "done", "2,2": "done"}}], "calc": "row 1, column 0 → row 0, column 1", "tone": "info", "plan": 2, "facts": [["n", "3", "alt"], ["row", "1", "info"], ["col", "0", "info"], ["original", "3 lists, 9 values", "alt"]]}, "after": {"title": "Move 5 to its new place", "say": "The centre stays put: 5 is written back where it was.", "view": [{"t": "grid", "label": "Read source (copied before writes)", "side": false, "v": [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]], "mark": {"1,1": "active"}}, {"t": "grid", "label": "The matrix being rewritten", "side": false, "v": [["1", "4", "1"], ["4", "5", "2"], ["7", "8", "3"]], "mark": {"0,1": "done", "0,2": "done", "1,1": "active", "1,2": "done", "2,2": "done"}}], "calc": "row 1, column 1 → row 1, column 1", "tone": "info", "plan": 2, "facts": [["n", "3", "alt"], ["row", "1", "info"], ["col", "1", "info"], ["original", "3 lists, 9 values", "alt"]]}, "step": 6, "total": 12, "label": "Brute force"}, {"before": {"title": "Last row: no pair to mirror", "say": "No cell in this row lies above the diagonal. All mirror pairs are now done, so reverse the rows next.", "view": [{"t": "grid", "label": "The matrix, changed in place", "side": false, "v": [["1", "4", "7"], ["2", "5", "8"], ["3", "6", "9"]], "mark": {"0,0": "dim", "1,1": "dim", "2,2": "info"}}], "tone": "info", "plan": 0, "facts": [["n", "3", "alt"], ["row", "2", "info"]]}, "after": {"title": "Reverse row 0", "say": "Row 0 holds the old first column, read from top to bottom. Clockwise needs it bottom up, so reverse it.", "view": [{"t": "grid", "label": "The matrix, changed in place", "side": false, "v": [["7", "4", "1"], ["2", "5", "8"], ["3", "6", "9"]], "mark": {"0,0": "active", "0,1": "active", "0,2": "active"}}], "calc": "[1, 4, 7] → [7, 4, 1]", "tone": "move", "plan": 1, "facts": [["n", "3", "alt"], ["row", "0", "info"]]}, "step": 5, "total": 9, "label": "Optimized"}], "flash": [{"kind": "Key idea", "question": "What is the key idea behind the optimized approach to Rotate Image?", "answer": "Transpose the matrix by swapping cells above the main diagonal with their mirrors, then reverse every row. This maps (r,c) → (c,r) → (c,n-1-r). Both operations mutate the input."}, {"kind": "Brute force", "question": "Can you explain the brute force algorithm for Rotate Image, in order, without code?", "answer": ["Save a copy of the matrix", "Send each value to its rotated cell", "Row r becomes column n − 1 − r"]}, {"kind": "Optimized", "question": "Can you explain the optimized algorithm for Rotate Image, in order, without code?", "answer": ["Swap across the main diagonal", "Then reverse every row", "Together that is a quarter turn"]}, {"kind": "Interview check", "question": "Why only swap cells above the diagonal?", "answer": "Swapping both triangles would undo each swap."}]};
+ const puzzleView=$('study-puzzle-view'),prediction=$('study-puzzle-prediction'),
+       puzzleAnswer=$('study-puzzle-answer'),puzzleReveal=$('study-puzzle-reveal'),
+       flashAnswer=$('study-flash-answer'),flashReveal=$('study-flash-reveal');
+ let puzzleIndex=0,cardIndex=0;
+ const current=()=>practice.puzzles[puzzleIndex];
+ function paint(el,frame,previous){
+   const w=Math.max(260,Math.floor(el.clientWidth||260));
+   // Fit N-ary scenes at native text size, as the walkthrough does.
+   for(const p of frame.view){
+     if(p.t==='nary'&&p.nodes.length){
+       const inner=p.side&&w>=820?240:w>=820&&frame.view.some(q=>q.side)?w-268:w;
+       let k=0;while(k<NARY.length-1&&!draw.nary({...p,size:k,probe:1},inner))k++;
+       p.size=k;
+     }
+   }
+   el.innerHTML=stage(frame,w,previous);
+   for(const s of el.querySelectorAll('.scroll')){
+     if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;
+     const o=s.dataset.op&&s.querySelector('.now');
+     if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}
+   }
+ }
+ function facts(el,frame){
+   el.innerHTML=(frame.facts||[]).map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
+ }
+ function paintPuzzle(){
+   const p=current();
+   paint(puzzleView,p.before);
+   facts($('study-puzzle-facts'),p.before);
+   $('study-puzzle-context').textContent=p.before.title;
+   if(!puzzleAnswer.hidden){
+     paint($('study-puzzle-result'),p.after,p.before);
+     facts($('study-puzzle-result-facts'),p.after);
+   }
+ }
+ function resetPuzzle(){
+   const p=current();
+   prediction.value='';
+   puzzleAnswer.hidden=true;puzzleReveal.disabled=false;
+   puzzleReveal.setAttribute('aria-expanded','false');
+   $('study-puzzle-result-title').textContent='';
+   $('study-puzzle-result').replaceChildren();$('study-puzzle-result-facts').replaceChildren();
+   $('study-puzzle-result-calc').textContent='';$('study-puzzle-result-why').textContent='';
+   $('study-puzzle-progress').textContent=p.label+' · State '+p.step+' of '+p.total;
+   $('study-puzzle-switch').textContent=puzzleIndex===0?'Try optimized puzzle →':'← Try '+practice.puzzles[0].label.toLowerCase()+' puzzle';
+   paintPuzzle();
+ }
+ puzzleReveal.onclick=()=>{
+   const p=current();
+   puzzleAnswer.hidden=false;puzzleReveal.disabled=true;puzzleReveal.setAttribute('aria-expanded','true');
+   $('study-puzzle-result-title').textContent='Actual next state: '+p.after.title;
+   $('study-puzzle-result-calc').textContent=p.after.calc||'';
+   $('study-puzzle-result-why').textContent=(p.after.gap?'In between, not drawn: '+p.after.gap+' ':'')+(p.after.skipped?p.after.skipped+' similar steps skipped. ':'')+p.after.say;
+   paintPuzzle();
+   $('study-puzzle-result-title').tabIndex=-1;
+   $('study-puzzle-result-title').focus({preventScroll:true});
+ };
+ $('study-puzzle-reset').onclick=()=>{resetPuzzle();prediction.focus({preventScroll:true})};
+ $('study-puzzle-switch').onclick=()=>{puzzleIndex=1-puzzleIndex;resetPuzzle()};
+ function showCard(){
+   const c=practice.flash[cardIndex];
+   $('study-flash-progress').textContent='Card '+(cardIndex+1)+' of '+practice.flash.length;
+   $('study-flash-kind').textContent=c.kind;
+   $('study-flash-question').textContent=c.question;
+   flashAnswer.hidden=true;flashAnswer.replaceChildren();
+   flashReveal.textContent='Reveal answer';flashReveal.setAttribute('aria-expanded','false');
+   $('study-flash-prev').disabled=cardIndex===0;
+   $('study-flash-next').disabled=cardIndex===practice.flash.length-1;
+ }
+ flashReveal.onclick=()=>{
+   const c=practice.flash[cardIndex],show=flashAnswer.hidden;
+   flashAnswer.hidden=!show;
+   flashReveal.textContent=show?'Hide answer':'Reveal answer';
+   flashReveal.setAttribute('aria-expanded',String(show));
+   flashAnswer.replaceChildren();
+   if(!show)return;
+   if(Array.isArray(c.answer)){
+     const ol=document.createElement('ol');
+     for(const step of c.answer){const li=document.createElement('li');li.textContent=step;ol.append(li)}
+     flashAnswer.append(ol);
+   }else{
+     const p=document.createElement('p');p.textContent=c.answer;flashAnswer.append(p);
+   }
+ };
+ $('study-flash-prev').onclick=()=>{if(cardIndex>0){cardIndex--;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ $('study-flash-next').onclick=()=>{if(cardIndex<practice.flash.length-1){cardIndex++;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(paintPuzzle,120)});
+ resetPuzzle();showCard();
+})();
 
 lesson({"brute": {"plan": ["Save a copy of the matrix", "Send each value to its rotated cell", "Row r becomes column n − 1 − r"], "frames": [{"title": "Start", "say": "Turn the square a quarter turn clockwise, changing the matrix itself. Writing straight into it would destroy values not yet moved, so the direct way reads from a copy.", "view": [{"t": "grid", "label": "Read source (copied before writes)", "side": false, "v": [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]]}, {"t": "grid", "label": "The matrix being rewritten", "side": false, "v": [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]]}], "facts": []}, {"title": "Copy the whole matrix", "say": "Every value can now be read safely from the copy, at the cost of a second n × n grid.", "view": [{"t": "grid", "label": "Read source (copied before writes)", "side": false, "v": [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]], "mark": {"0,0": "info", "0,1": "info", "0,2": "info", "1,0": "info", "1,1": "info", "1,2": "info", "2,0": "info", "2,1": "info", "2,2": "info"}}, {"t": "grid", "label": "The matrix being rewritten", "side": false, "v": [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]]}], "tone": "move", "plan": 0, "facts": [["n", "3", "alt"], ["original", "3 lists, 9 values", "alt"]]}, {"title": "Move 1 to its new place", "say": "Old row 0 becomes column 2. Its first value, 1, goes to the top.", "view": [{"t": "grid", "label": "Read source (copied before writes)", "side": false, "v": [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]], "mark": {"0,0": "active"}}, {"t": "grid", "label": "The matrix being rewritten", "side": false, "v": [["1", "2", "1"], ["4", "5", "6"], ["7", "8", "9"]], "mark": {"0,2": "active"}}], "calc": "row 0, column 0 → row 0, column 2", "tone": "info", "plan": 2, "facts": [["n", "3", "alt"], ["row", "0", "info"], ["col", "0", "info"], ["original", "3 lists, 9 values", "alt"]]}, {"title": "Move 2 to its new place", "say": "2 goes just below 1 in column 2.", "view": [{"t": "grid", "label": "Read source (copied before writes)", "side": false, "v": [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]], "mark": {"0,1": "active"}}, {"t": "grid", "label": "The matrix being rewritten", "side": false, "v": [["1", "2", "1"], ["4", "5", "2"], ["7", "8", "9"]], "mark": {"0,2": "done", "1,2": "active"}}], "calc": "row 0, column 1 → row 1, column 2", "tone": "info", "plan": 2, "facts": [["n", "3", "alt"], ["row", "0", "info"], ["col", "1", "info"], ["original", "3 lists, 9 values", "alt"]]}, {"title": "Move 3 to its new place", "say": "3 completes column 2: old row 0 is now in its new place.", "view": [{"t": "grid", "label": "Read source (copied before writes)", "side": false, "v": [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]], "mark": {"0,2": "active"}}, {"t": "grid", "label": "The matrix being rewritten", "side": false, "v": [["1", "2", "1"], ["4", "5", "2"], ["7", "8", "3"]], "mark": {"0,2": "done", "1,2": "done", "2,2": "active"}}], "calc": "row 0, column 2 → row 2, column 2", "tone": "info", "plan": 2, "facts": [["n", "3", "alt"], ["row", "0", "info"], ["col", "2", "info"], ["original", "3 lists, 9 values", "alt"]]}, {"title": "Move 4 to its new place", "say": "Old row 1 becomes column 1. Its first value, 4, goes to the top.", "view": [{"t": "grid", "label": "Read source (copied before writes)", "side": false, "v": [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]], "mark": {"1,0": "active"}}, {"t": "grid", "label": "The matrix being rewritten", "side": false, "v": [["1", "4", "1"], ["4", "5", "2"], ["7", "8", "3"]], "mark": {"0,1": "active", "0,2": "done", "1,2": "done", "2,2": "done"}}], "calc": "row 1, column 0 → row 0, column 1", "tone": "info", "plan": 2, "facts": [["n", "3", "alt"], ["row", "1", "info"], ["col", "0", "info"], ["original", "3 lists, 9 values", "alt"]]}, {"title": "Move 5 to its new place", "say": "The centre stays put: 5 is written back where it was.", "view": [{"t": "grid", "label": "Read source (copied before writes)", "side": false, "v": [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]], "mark": {"1,1": "active"}}, {"t": "grid", "label": "The matrix being rewritten", "side": false, "v": [["1", "4", "1"], ["4", "5", "2"], ["7", "8", "3"]], "mark": {"0,1": "done", "0,2": "done", "1,1": "active", "1,2": "done", "2,2": "done"}}], "calc": "row 1, column 1 → row 1, column 1", "tone": "info", "plan": 2, "facts": [["n", "3", "alt"], ["row", "1", "info"], ["col", "1", "info"], ["original", "3 lists, 9 values", "alt"]]}, {"title": "Move 6 to its new place", "say": "6 completes column 1: old row 1 is now in its new place.", "view": [{"t": "grid", "label": "Read source (copied before writes)", "side": false, "v": [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]], "mark": {"1,2": "active"}}, {"t": "grid", "label": "The matrix being rewritten", "side": false, "v": [["1", "4", "1"], ["4", "5", "2"], ["7", "6", "3"]], "mark": {"0,1": "done", "0,2": "done", "1,1": "done", "1,2": "done", "2,1": "active", "2,2": "done"}}], "calc": "row 1, column 2 → row 2, column 1", "tone": "info", "plan": 2, "facts": [["n", "3", "alt"], ["row", "1", "info"], ["col", "2", "info"], ["original", "3 lists, 9 values", "alt"]]}, {"title": "Move 7 to its new place", "say": "Old row 2 becomes column 0. Its first value, 7, goes to the top.", "view": [{"t": "grid", "label": "Read source (copied before writes)", "side": false, "v": [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]], "mark": {"2,0": "active"}}, {"t": "grid", "label": "The matrix being rewritten", "side": false, "v": [["7", "4", "1"], ["4", "5", "2"], ["7", "6", "3"]], "mark": {"0,0": "active", "0,1": "done", "0,2": "done", "1,1": "done", "1,2": "done", "2,1": "done", "2,2": "done"}}], "calc": "row 2, column 0 → row 0, column 0", "tone": "info", "plan": 2, "facts": [["n", "3", "alt"], ["row", "2", "info"], ["col", "0", "info"], ["original", "3 lists, 9 values", "alt"]]}, {"title": "Move 8 to its new place", "say": "8 goes just below 7 in column 0.", "view": [{"t": "grid", "label": "Read source (copied before writes)", "side": false, "v": [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]], "mark": {"2,1": "active"}}, {"t": "grid", "label": "The matrix being rewritten", "side": false, "v": [["7", "4", "1"], ["8", "5", "2"], ["7", "6", "3"]], "mark": {"0,0": "done", "0,1": "done", "0,2": "done", "1,0": "active", "1,1": "done", "1,2": "done", "2,1": "done", "2,2": "done"}}], "calc": "row 2, column 1 → row 1, column 0", "tone": "info", "plan": 2, "facts": [["n", "3", "alt"], ["row", "2", "info"], ["col", "1", "info"], ["original", "3 lists, 9 values", "alt"]]}, {"title": "Move 9 to its new place", "say": "9 completes column 0: old row 2 is now in its new place.", "view": [{"t": "grid", "label": "Read source (copied before writes)", "side": false, "v": [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]], "mark": {"2,2": "active"}}, {"t": "grid", "label": "The matrix being rewritten", "side": false, "v": [["7", "4", "1"], ["8", "5", "2"], ["9", "6", "3"]], "mark": {"0,0": "done", "0,1": "done", "0,2": "done", "1,0": "done", "1,1": "done", "1,2": "done", "2,0": "active", "2,1": "done", "2,2": "done"}}], "calc": "row 2, column 2 → row 2, column 0", "tone": "info", "plan": 2, "facts": [["n", "3", "alt"], ["row", "2", "info"], ["col", "2", "info"], ["original", "3 lists, 9 values", "alt"]]}, {"title": "Done", "say": "Every value sits a quarter turn clockwise from where it began. The read source still holds the full second copy.", "view": [{"t": "grid", "label": "Read source (copied before writes)", "side": false, "v": [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]]}, {"t": "grid", "label": "The matrix being rewritten", "side": false, "v": [["7", "4", "1"], ["8", "5", "2"], ["9", "6", "3"]], "mark": {"0,0": "good", "0,1": "good", "0,2": "good", "1,0": "good", "1,1": "good", "1,2": "good", "2,0": "good", "2,1": "good", "2,2": "good"}}], "tone": "good", "facts": [["Answer", "[[7, 4, 1], [8, 5, 2], [9, 6, 3]]", "good"]]}]}, "fast": {"plan": ["Swap across the main diagonal", "Then reverse every row", "Together that is a quarter turn"], "frames": [{"title": "Start", "say": "A quarter turn clockwise equals two simple moves: mirror across the diagonal from top left to bottom right, then mirror left to right. Both only swap pairs.", "view": [{"t": "grid", "label": "The matrix, changed in place", "side": false, "v": [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]]}], "facts": []}, {"title": "Swap 2 and 4", "say": "Cells on opposite sides of the diagonal trade places. Only cells above it are visited, so no pair is swapped back.", "view": [{"t": "grid", "label": "The matrix, changed in place", "side": false, "v": [["1", "4", "3"], ["2", "5", "6"], ["7", "8", "9"]], "mark": {"0,0": "dim", "0,1": "active", "1,0": "alt", "1,1": "dim", "2,2": "dim"}, "arrows": [[[0, 1], [1, 0], "info"], [[1, 0], [0, 1], "info"]]}], "calc": "row 0, column 1 ↔ row 1, column 0", "tone": "move", "plan": 0, "facts": [["n", "3", "alt"], ["row", "0", "info"], ["col", "1", "info"]]}, {"title": "Swap 3 and 7", "say": "7 moves up and 3 moves down: mirror cells of the diagonal again.", "view": [{"t": "grid", "label": "The matrix, changed in place", "side": false, "v": [["1", "4", "7"], ["2", "5", "6"], ["3", "8", "9"]], "mark": {"0,0": "dim", "0,2": "active", "1,1": "dim", "2,0": "alt", "2,2": "dim"}, "arrows": [[[0, 2], [2, 0], "info"], [[2, 0], [0, 2], "info"]]}], "calc": "row 0, column 2 ↔ row 2, column 0", "tone": "move", "plan": 0, "facts": [["n", "3", "alt"], ["row", "0", "info"], ["col", "2", "info"]]}, {"title": "Swap 6 and 8", "say": "That was the last pair above the diagonal. Each row now holds what used to be a column.", "view": [{"t": "grid", "label": "The matrix, changed in place", "side": false, "v": [["1", "4", "7"], ["2", "5", "8"], ["3", "6", "9"]], "mark": {"0,0": "dim", "1,1": "dim", "1,2": "active", "2,1": "alt", "2,2": "dim"}, "arrows": [[[1, 2], [2, 1], "info"], [[2, 1], [1, 2], "info"]]}], "calc": "row 1, column 2 ↔ row 2, column 1", "tone": "move", "plan": 0, "facts": [["n", "3", "alt"], ["row", "1", "info"], ["col", "2", "info"]]}, {"title": "Last row: no pair to mirror", "say": "No cell in this row lies above the diagonal. All mirror pairs are now done, so reverse the rows next.", "view": [{"t": "grid", "label": "The matrix, changed in place", "side": false, "v": [["1", "4", "7"], ["2", "5", "8"], ["3", "6", "9"]], "mark": {"0,0": "dim", "1,1": "dim", "2,2": "info"}}], "tone": "info", "plan": 0, "facts": [["n", "3", "alt"], ["row", "2", "info"]]}, {"title": "Reverse row 0", "say": "Row 0 holds the old first column, read from top to bottom. Clockwise needs it bottom up, so reverse it.", "view": [{"t": "grid", "label": "The matrix, changed in place", "side": false, "v": [["7", "4", "1"], ["2", "5", "8"], ["3", "6", "9"]], "mark": {"0,0": "active", "0,1": "active", "0,2": "active"}}], "calc": "[1, 4, 7] → [7, 4, 1]", "tone": "move", "plan": 1, "facts": [["n", "3", "alt"], ["row", "0", "info"]]}, {"title": "Reverse row 1", "say": "Row 1 is flipped the same way. Its middle value does not move.", "view": [{"t": "grid", "label": "The matrix, changed in place", "side": false, "v": [["7", "4", "1"], ["8", "5", "2"], ["3", "6", "9"]], "mark": {"1,0": "active", "1,1": "active", "1,2": "active"}}], "calc": "[2, 5, 8] → [8, 5, 2]", "tone": "move", "plan": 1, "facts": [["n", "3", "alt"], ["row", "1", "info"]]}, {"title": "Reverse row 2", "say": "The last row is flipped, and every value is now in its rotated cell.", "view": [{"t": "grid", "label": "The matrix, changed in place", "side": false, "v": [["7", "4", "1"], ["8", "5", "2"], ["9", "6", "3"]], "mark": {"2,0": "active", "2,1": "active", "2,2": "active"}}], "calc": "[3, 6, 9] → [9, 6, 3]", "tone": "move", "plan": 1, "facts": [["n", "3", "alt"], ["row", "2", "info"]]}, {"title": "Done", "say": "Mirror, then mirror again: the matrix is rotated clockwise using no second grid.", "view": [{"t": "grid", "label": "The matrix, changed in place", "side": false, "v": [["7", "4", "1"], ["8", "5", "2"], ["9", "6", "3"]], "mark": {"0,0": "good", "0,1": "good", "0,2": "good", "1,0": "good", "1,1": "good", "1,2": "good", "2,0": "good", "2,1": "good", "2,2": "good"}}], "tone": "good", "facts": [["Answer", "[[7, 4, 1], [8, 5, 2], [9, 6, 3]]", "good"]]}]}});</script></body></html>
