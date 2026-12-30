@@ -2128,3 +2128,556 @@ def reversePairs(nums):
         return count,merged+left[i:]+right[j:]
     return visit(nums)[0]
 ''',[({"nums":[-5,-5]},1),({"nums":[2,4,3,5,1]},3)],["Why count before merging?","Membership in the original adjacent halves preserves the required index ordering."])
+
+add(1475,"Apply the first later price at most the current price as its discount.",{"prices":[8,4,6,2,3]},[4,2,4,2,3],["Equal prices qualify.","No later qualifying item means no discount."],"Scan later prices from each position until first qualifying price.","Store unresolved indices in an increasing stack from bottom to top; current price resolves all greater or equal tops.","O(n²) time, O(n) output.","O(n) time, O(n) stack and output.",
+'''
+def finalPrices(prices):
+    answer=prices[:]
+    for left in range(len(prices)):
+        for right in range(left+1,len(prices)):
+            if prices[right]<=prices[left]:
+                answer[left]-=prices[right]
+                break
+    return answer
+''','''
+def finalPrices(prices):
+    answer=prices[:]
+    stack=[]
+    for index,price in enumerate(prices):
+        while stack and prices[stack[-1]]>=price:
+            previous=stack.pop()
+            answer[previous]-=price
+        stack.append(index)
+    return answer
+''',[({"prices":[1,2,3]},[1,2,3]),({"prices":[5,5]},[0,5])],["Why pop equal prices?","The rule permits a discount equal to the original price."])
+
+add(820,"Return minimum length of a reference string encoding each word as a suffix ending in #.",{"words":["time","me","bell"]},10,["Duplicate words count once.","A word that is a suffix of another needs no separate encoding."],"Deduplicate and test each word against every longer word's suffix.","Insert reversed words into a trie; only root-to-leaf paths contribute length plus separator.","O(N²L) time, O(NL) storage.","O(NL) time and space, N words of maximum length L.",
+'''
+def minimumLengthEncoding(words):
+    words=list(set(words))
+    total=0
+    for word in words:
+        if not any(other!=word and other.endswith(word) for other in words):
+            total+=len(word)+1
+    return total
+''','''
+def minimumLengthEncoding(words):
+    root={}
+    for word in words:
+        node=root
+        for char in reversed(word):
+            node=node.setdefault(char,{})
+    def visit(node,depth):
+        if not node:return depth+1
+        total=0
+        for child in node.values():
+            total+=visit(child,depth+1)
+        return total
+    return visit(root,0)
+''',[({"words":["t"]},2),({"words":["me","me","time"]},5)],["Why reverse the words?","A suffix of an original word becomes a shared prefix in the trie."])
+
+add(1124,"Find the longest interval containing more days over eight working hours than other days.",{"hours":[9,9,6,0,6,6,9]},3,["Exactly eight hours is not tiring.","Strict majority is required."],"Check each interval with running tiring-minus-other balance.","Map tiring days to +1 and other days to −1. Save earliest prefix balance; if current balance is not positive, look up balance−1.","O(n²) time, O(1) extra.","O(n) expected time and O(n) space.",
+'''
+def longestWPI(hours):
+    best=0
+    for left in range(len(hours)):
+        balance=0
+        for right in range(left,len(hours)):
+            balance+=1 if hours[right]>8 else -1
+            if balance>0:best=max(best,right-left+1)
+    return best
+''','''
+def longestWPI(hours):
+    first={}
+    balance=0
+    best=0
+    for index,hours_today in enumerate(hours):
+        balance+=1 if hours_today>8 else -1
+        if balance>0:
+            best=index+1
+        else:
+            if balance-1 in first:
+                best=max(best,index-first[balance-1])
+            first.setdefault(balance,index)
+    return best
+''',[({"hours":[6,6,6]},0),({"hours":[9,9]},2)],["Why look for balance−1 rather than every smaller balance?","With ±1 increments, reaching any smaller balance from zero must first pass balance−1, so its earliest index is no later."])
+
+add(264,"Return the nth positive integer whose only prime factors are 2, 3 and 5.",{"n":10},12,["One is the first ugly number.","Repeated generation of the same number counts once."],"Test each positive integer by dividing out 2, 3 and 5.","Maintain sorted ugly list and three indices generating next multiples; advance every index tied at minimum.","O(U log U) loose time for scanning to answer U, O(1) auxiliary.","O(n) time and O(n) sequence space.",
+'''
+def nthUglyNumber(n):
+    candidate=0
+    count=0
+    while count<n:
+        candidate+=1
+        remaining=candidate
+        for prime in (2,3,5):
+            while remaining%prime==0:remaining//=prime
+        if remaining==1:count+=1
+    return candidate
+''','''
+def nthUglyNumber(n):
+    values=[1]
+    i=j=k=0
+    while len(values)<n:
+        a,b,c=2*values[i],3*values[j],5*values[k]
+        next_value=min(a,b,c)
+        values.append(next_value)
+        if next_value==a:i+=1
+        if next_value==b:j+=1
+        if next_value==c:k+=1
+    return values[-1]
+''',[({"n":1},1),({"n":7},8)],["Why advance every tied pointer?","A number such as 6 is generated from both 2×3 and 3×2 but must appear only once."])
+
+add(649,"Determine which party wins the circular senate voting game with optimal bans.",{"senate":"RDD"},"Dire",["Banned senators cannot act.","Survivors act again next round."],"Maintain active circular list; each senator removes the next opposing senator.","Keep queues of original turn indices for each party; earlier index bans later opponent and reschedules itself at index+n.","O(n²) time, O(n) space.","O(n) time, O(n) queues.",
+'''
+def predictPartyVictory(senate):
+    active=list(senate)
+    index=0
+    while len(set(active))>1:
+        opponent=next((index+offset)%len(active) for offset in range(1,len(active)) if active[(index+offset)%len(active)]!=active[index])
+        active.pop(opponent)
+        if opponent<index:index-=1
+        index=(index+1)%len(active)
+    return "Radiant" if active[0]=="R" else "Dire"
+''','''
+def predictPartyVictory(senate):
+    from collections import deque
+    radiant=deque(i for i,c in enumerate(senate) if c=="R")
+    dire=deque(i for i,c in enumerate(senate) if c=="D")
+    size=len(senate)
+    while radiant and dire:
+        r,d=radiant.popleft(),dire.popleft()
+        if r<d:
+            radiant.append(r+size)
+        else:
+            dire.append(d+size)
+    return "Radiant" if radiant else "Dire"
+''',[({"senate":"RD"},"Radiant"),({"senate":"DDD"},"Dire")],["Why ban the earliest opponent?","Removing the opponent who would act next prevents the earliest possible retaliation."])
+
+add(720,"Find the longest word that can be built one letter at a time using dictionary prefixes, breaking ties lexicographically.",{"words":["a","banana","app","appl","ap","apply","apple"]},"apple",["Every nonempty prefix must exist.","Return empty string if no valid word."],"For every word test all prefixes in a set.","Sort words lexically and store only buildable prefixes; a word is buildable if its immediate shorter prefix is already buildable.","O(NL²) slicing time, O(NL) storage.","O(NL log N) worst-case sorting, O(NL) storage; O(L) per prefix check.",
+'''
+def longestWord(words):
+    dictionary=set(words)
+    best=""
+    for word in words:
+        if all(word[:length] in dictionary for length in range(1,len(word)+1)):
+            if len(word)>len(best) or len(word)==len(best) and word<best:
+                best=word
+    return best
+''','''
+def longestWord(words):
+    buildable={""}
+    best=""
+    for word in sorted(words):
+        if word[:-1] in buildable:
+            buildable.add(word)
+            if len(word)>len(best):best=word
+    return best
+''',[({"words":["w","wo","wor","worl","world"]},"world"),({"words":["abc"]},"")],["Why check only immediate prefix?","A buildable prefix has already passed the checks for all its own prefixes."])
+
+add(1673,"Select the lexicographically smallest length-k subsequence.",{"nums":[3,5,2,6],"k":2},[2,6],["Preserve relative order.","Must retain exactly k values."],"Enumerate every combination of k positions.","Use a monotonic stack and a deletion budget n−k; remove larger preceding values while budget allows.","O(k·C(n,k)) time, O(k) space.","O(n) time and O(n) stack.",
+'''
+def mostCompetitive(nums,k):
+    from itertools import combinations
+    best=None
+    for candidate in combinations(nums,k):
+        if best is None or candidate<best:best=candidate
+    return list(best)
+''','''
+def mostCompetitive(nums,k):
+    stack=[]
+    remaining=len(nums)-k
+    for number in nums:
+        while remaining and stack and stack[-1]>number:
+            stack.pop()
+            remaining-=1
+        stack.append(number)
+    return stack[:k]
+''',[({"nums":[2,4,3,3,5,4,9,6],"k":4},[2,3,3,4])],["Why use a deletion budget?","Removing more than n−k values would leave too few positions to form length k."])
+
+add(2289,"Count simultaneous rounds removing every element strictly smaller than its immediate left neighbor until nondecreasing.",{"nums":[5,3,4,4,7,3,6,11,8,5,11]},3,["All deletions in a round use previous-round neighbors.","Equal neighbors remain."],"Simulate rounds by filtering all descending adjacent pairs simultaneously.","Use monotonic stack of values and removal rounds. Pop values no greater than current; inherit the longest delay before current can be exposed.","O(n²) worst-case time, O(n) arrays.","O(n) time and O(n) stack.",
+'''
+def totalSteps(nums):
+    work=nums[:]
+    rounds=0
+    while True:
+        following=[value for index,value in enumerate(work) if index==0 or work[index-1]<=value]
+        if len(following)==len(work):return rounds
+        work=following
+        rounds+=1
+''','''
+def totalSteps(nums):
+    stack=[]
+    best=0
+    for number in nums:
+        wait=0
+        while stack and stack[-1][0]<=number:
+            wait=max(wait,stack.pop()[1])
+        wait=wait+1 if stack else 0
+        stack.append((number,wait))
+        best=max(best,wait)
+    return best
+''',[({"nums":[4,5,7,7,13]},0),({"nums":[10,1,2,3]},3)],["Why add one only when a greater left value remains?","Without a greater surviving blocker the current value never needs removal."])
+
+add(2866,"Choose positive tower heights bounded by maxHeights that rise then fall around one peak, maximizing their sum.",{"maxHeights":[5,3,4,1,1]},13,["Equal adjacent heights allowed.","Peak may be at either endpoint."],"For every peak, greedily clip heights outward by preceding height.","Compute optimal monotone sums ending at each peak from left and right using compressed monotonic stacks; subtract peak counted twice.","O(n²) time, O(1) auxiliary.","O(n) time and O(n) arrays and stacks.",
+'''
+def maximumSumOfHeights(maxHeights):
+    best=0
+    for peak,height in enumerate(maxHeights):
+        total=height
+        limit=height
+        for index in range(peak-1,-1,-1):
+            limit=min(limit,maxHeights[index])
+            total+=limit
+        limit=height
+        for index in range(peak+1,len(maxHeights)):
+            limit=min(limit,maxHeights[index])
+            total+=limit
+        best=max(best,total)
+    return best
+''','''
+def maximumSumOfHeights(maxHeights):
+    def sums(values):
+        stack=[]
+        total=0
+        answer=[]
+        for height in values:
+            count=1
+            while stack and stack[-1][0]>height:
+                old,width=stack.pop()
+                total-=old*width
+                count+=width
+            stack.append((height,count))
+            total+=height*count
+            answer.append(total)
+        return answer
+    left=sums(maxHeights)
+    right=sums(maxHeights[::-1])[::-1]
+    return max(a+b-h for a,b,h in zip(left,right,maxHeights))
+''',[({"maxHeights":[3,2,5,5,2,3]},18),({"maxHeights":[7]},7)],["Why compress equal-height spans?","All popped higher towers must be clipped to the newer lower bound, so their combined width can be processed once."])
+
+add(732,"After each half-open calendar booking, return maximum simultaneous bookings so far.",{"operations":[[10,20],[50,60],[10,40],[5,15],[5,10],[25,55]]},[1,1,2,3,3,3],["Endpoints touching do not overlap.","All bookings are accepted."],"At every start endpoint count all bookings covering that point.","Maintain sweep-line endpoint deltas; scan sorted endpoints and compute peak prefix count.","O(n³) total time, O(n) bookings.","O(n² log n) total using sorted Python keys, O(n) endpoints.",
+'''
+def simulate(operations):
+    booked=[]
+    answer=[]
+    for start,end in operations:
+        booked.append((start,end))
+        best=0
+        for point,_ in booked:
+            active=sum(a<=point<b for a,b in booked)
+            best=max(best,active)
+        answer.append(best)
+    return answer
+''','''
+def simulate(operations):
+    from collections import defaultdict
+    changes=defaultdict(int)
+    answer=[]
+    for start,end in operations:
+        changes[start]+=1
+        changes[end]-=1
+        active=best=0
+        for point in sorted(changes):
+            active+=changes[point]
+            best=max(best,active)
+        answer.append(best)
+    return answer
+''',[({"operations":[[1,2],[2,3],[1,3]]},[1,1,2])],["Why aggregate starts and ends at identical coordinates?","A half-open interval ends exactly when a new one may start, so net change gives the correct active count."])
+
+add(330,"Given sorted positive nums, add the fewest numbers so every sum from one through n is constructible.",{"nums":[1,3],"n":6},1,["Each input number can be used once per subset.","New numbers may repeat input values."],"Maintain all reachable subset sums, adding the smallest missing positive value when existing values cannot cover it.","Track first missing sum x: covered interval is 1 through x−1; consume an input ≤x or patch with x to double coverage.","O(n·(m+log n)) loose time and O(n) reachable sums, m input length.","O(m+log n) time, O(1) space.",
+'''
+def minPatches(nums,n):
+    reachable={0}
+    patches=0
+    for number in nums:
+        reachable.update(value+number for value in list(reachable) if value+number<=n)
+    for missing in range(1,n+1):
+        if missing not in reachable:
+            patches+=1
+            reachable.update(value+missing for value in list(reachable) if value+missing<=n)
+    return patches
+''','''
+def minPatches(nums,n):
+    missing=1
+    index=patches=0
+    while missing<=n:
+        if index<len(nums) and nums[index]<=missing:
+            missing+=nums[index]
+            index+=1
+        else:
+            missing+=missing
+            patches+=1
+    return patches
+''',[({"nums":[1,5,10],"n":20},2),({"nums":[],"n":7},3)],["Why add exactly the first missing sum?","A larger value cannot fill its gap; that value maximizes newly covered continuous range."])
+
+add(765,"Find minimum swaps to seat each couple adjacent in fixed seat pairs; partners have IDs differing only in the low bit.",{"row":[0,2,1,3]},1,["Any two seats can be swapped.","Seats (0,1), (2,3), etc. form pairs."],"Search swap choices recursively, fixing the first mismatched pair by moving either occupant's partner.","Maintain person-to-position map and directly swap the first occupant's partner into the adjacent seat.","O(2^(n/2)·n) loose time, O(n²) recursion storage.","O(n) time and O(n) positions.",
+'''
+def minSwapsCouples(row):
+    def visit(seats,index):
+        if index==len(seats):return 0
+        a,b=seats[index:index+2]
+        if a^1==b:return visit(seats,index+2)
+        best=len(seats)
+        for position,partner in [(index+1,a^1),(index,b^1)]:
+            candidate=seats[:]
+            other=candidate.index(partner)
+            candidate[position],candidate[other]=candidate[other],candidate[position]
+            best=min(best,1+visit(candidate,index+2))
+        return best
+    return visit(row,0)
+''','''
+def minSwapsCouples(row):
+    positions={person:index for index,person in enumerate(row)}
+    swaps=0
+    for index in range(0,len(row),2):
+        partner=row[index]^1
+        if row[index+1]!=partner:
+            other=positions[partner]
+            displaced=row[index+1]
+            row[index+1],row[other]=row[other],row[index+1]
+            positions[partner]=index+1
+            positions[displaced]=other
+            swaps+=1
+    return swaps
+''',[({"row":[3,2,0,1]},0),({"row":[0,2,4,1,3,5]},2)],["Why fix each mismatched seat pair immediately?","A mismatched component of couples requires a swap; fixing one pair reduces that component without disturbing earlier correct pairs."])
+
+add(857,"Choose k workers minimizing total pay when pay is proportional to quality and meets each minimum wage.",{"quality":[10,20,5],"wage":[70,50,30],"k":2},105.0,["All selected workers share one wage-to-quality ratio.","Must meet individual minimum wages."],"Enumerate k-worker groups and multiply total quality by maximum required ratio.","Sort workers by wage/quality ratio. Maintain k smallest qualities among workers eligible at each ratio with a max heap.","O(k·C(n,k)) time, O(k) space.","O(n log n + n log k) time, O(n+k) storage.",
+'''
+def mincostToHireWorkers(quality,wage,k):
+    from itertools import combinations
+    best=float("inf")
+    for group in combinations(range(len(quality)),k):
+        ratio=max(wage[i]/quality[i] for i in group)
+        cost=ratio*sum(quality[i] for i in group)
+        best=min(best,cost)
+    return best
+''','''
+def mincostToHireWorkers(quality,wage,k):
+    import heapq
+    workers=sorted((w/q,q) for q,w in zip(quality,wage))
+    heap=[]
+    total=0
+    best=float("inf")
+    for ratio,q in workers:
+        heapq.heappush(heap,-q)
+        total+=q
+        if len(heap)>k:
+            total+=heapq.heappop(heap)
+        if len(heap)==k:
+            best=min(best,total*ratio)
+    return best
+''',[({"quality":[3,5],"wage":[6,15],"k":1},6.0)],["Why evaluate at worker ratios?","Every group's minimum feasible common ratio is the maximum of its members' required ratios."])
+
+add(745,"Answer prefix-and-suffix queries with the highest index of a matching word, or −1.",{"words":["apple","apply","apple"],"queries":[["a","e"],["app","ly"],["b","e"]]},[2,1,-1],["Duplicates prefer latest index.","Prefix and suffix may overlap."],"Scan words backwards for every query.","Precompute every prefix/suffix pair for each word; later indices overwrite earlier ones.","O(QNL) time, O(1) extra excluding output.","O(NL³) preprocessing with Python substring copies, O(NL³) worst-case key storage, expected O(L) query hashing.",
+'''
+def simulate(words,queries):
+    answer=[]
+    for prefix,suffix in queries:
+        index=len(words)-1
+        while index>=0 and not (words[index].startswith(prefix) and words[index].endswith(suffix)):
+            index-=1
+        answer.append(index)
+    return answer
+''','''
+def simulate(words,queries):
+    lookup={}
+    for index,word in enumerate(words):
+        for p in range(len(word)+1):
+            for s in range(len(word)+1):
+                lookup[(word[:p],word[len(word)-s:])]=index
+    answer=[]
+    for prefix,suffix in queries:
+        answer.append(lookup.get((prefix,suffix),-1))
+    return answer
+''',[({"words":["a","a"],"queries":[["a","a"],["b","a"]]},[1,-1])],["Why overwrite matching pair entries?","Words are processed in increasing index order, so the latest match is always the requested largest index."])
+
+add(715,"Support adding, removing and querying coverage of half-open ranges.",{"operations":[["addRange",10,20],["removeRange",14,16],["queryRange",10,14],["queryRange",13,15],["queryRange",16,17]]},[None,None,True,False,True],["Queries require full coverage.","Adjacent intervals can merge; endpoints are integer."],"Track each covered unit interval in a set (useful only for small integer domains).","Maintain sorted disjoint covered ranges; merge on add, split on remove, and binary-search predecessor on query.","O(U) per range operation, O(U) covered units; U width or domain size.","O(t) add/remove and O(log t) query, O(t) interval storage for t ranges.",
+'''
+def simulate(operations):
+    covered=set()
+    answer=[]
+    for action,left,right in operations:
+        if action=="addRange":
+            covered.update(range(left,right))
+            answer.append(None)
+        elif action=="removeRange":
+            covered.difference_update(range(left,right))
+            answer.append(None)
+        else:
+            answer.append(all(x in covered for x in range(left,right)))
+    return answer
+''','''
+def simulate(operations):
+    from bisect import bisect_right
+    intervals=[]
+    answer=[]
+    for action,left,right in operations:
+        if action=="addRange":
+            following=[]
+            for a,b in intervals:
+                if b<left:following.append((a,b))
+                elif right<a:
+                    following.append((left,right))
+                    left,right=a,b
+                else:
+                    left,right=min(left,a),max(right,b)
+            following.append((left,right))
+            intervals=following
+            answer.append(None)
+        elif action=="removeRange":
+            following=[]
+            for a,b in intervals:
+                if b<=left or right<=a:following.append((a,b))
+                else:
+                    if a<left:following.append((a,left))
+                    if right<b:following.append((right,b))
+            intervals=following
+            answer.append(None)
+        else:
+            index=bisect_right(intervals,(left,float("inf")))-1
+            answer.append(index>=0 and intervals[index][1]>=right)
+    return answer
+''',[({"operations":[["addRange",1,3],["addRange",3,5],["queryRange",1,5],["removeRange",2,4],["queryRange",1,5]]},[None,None,True,None,False])],["Why merge adjacent intervals?","Their union contains every point between their combined boundaries, so one interval suffices."])
+
+add(1944,"For each person, count visible people to their right when every intermediate height is below both endpoints.",{"heights":[10,6,8,5,11,9]},[3,1,2,1,1,0],["Heights are distinct.","A taller person blocks every person behind them."],"Scan rightward, tracking tallest intermediate until a taller person blocks further visibility.","Scan right to left with decreasing stack, counting all popped shorter visible people and the first remaining taller blocker.","O(n²) time, O(n) output.","O(n) time and O(n) stack.",
+'''
+def canSeePersonsCount(heights):
+    answer=[0]*len(heights)
+    for left,height in enumerate(heights):
+        highest=0
+        for right in range(left+1,len(heights)):
+            if heights[right]>highest:
+                answer[left]+=1
+                highest=heights[right]
+            if highest>height:break
+    return answer
+''','''
+def canSeePersonsCount(heights):
+    stack=[]
+    answer=[0]*len(heights)
+    for index in range(len(heights)-1,-1,-1):
+        height=heights[index]
+        while stack and stack[-1]<height:
+            stack.pop()
+            answer[index]+=1
+        if stack:answer[index]+=1
+        stack.append(height)
+    return answer
+''',[({"heights":[5,1,2,3,10]},[4,1,1,1,0])],["Why count exactly one remaining taller person?","The nearest taller person is visible but blocks all people beyond it."])
+
+add(2281,"Sum minimum value times sum of every contiguous subarray, modulo 1,000,000,007.",{"strength":[1,3,1,2]},44,["Duplicate minima require consistent ownership.","All subarrays, including singletons, contribute."],"Extend every subarray while updating sum and minimum.","Give each minimum a unique interval using monotonic boundaries. Prefix-of-prefix sums aggregate all interval sums containing that owner.","O(n²) time, O(1) extra.","O(n) time and O(n) prefix arrays and stack.",
+'''
+def totalStrength(strength):
+    total=0
+    mod=10**9+7
+    for left in range(len(strength)):
+        minimum=strength[left]
+        running=0
+        for right in range(left,len(strength)):
+            minimum=min(minimum,strength[right])
+            running+=strength[right]
+            total=(total+minimum*running)%mod
+    return total
+''','''
+def totalStrength(strength):
+    mod=10**9+7
+    n=len(strength)
+    prefix=[0]
+    for value in strength:
+        prefix.append((prefix[-1]+value)%mod)
+    double=[0]
+    for value in prefix:
+        double.append((double[-1]+value)%mod)
+    stack=[]
+    total=0
+    for right in range(n+1):
+        while stack and (right==n or strength[stack[-1]]>=strength[right]):
+            index=stack.pop()
+            left=stack[-1] if stack else -1
+            right_sum=double[right+1]-double[index+1]
+            left_sum=double[index+1]-double[left+1]
+            ranges=right_sum*(index-left)-left_sum*(right-index)
+            total=(total+strength[index]*ranges)%mod
+        stack.append(right)
+    return total
+''',[({"strength":[5,4,6]},213),({"strength":[2,2]},16)],["Why use a second prefix array?","A minimum owns many possible starts and ends; sums of their prefix sums aggregate all subarray totals without enumerating them."])
+
+add(2355,"Take books from a contiguous shelf range with strictly increasing picked counts, never exceeding available books; maximize total.",{"books":[8,5,2,7,9]},19,["Each selected shelf contributes positive books.","Picked counts may differ from availability."],"For every right endpoint, greedily take as many as possible while walking left and decreasing count by at least one.","Stack of increasing books[i]−i finds the prior shelf constraining a maximal consecutive-count suffix; DP combines that suffix with previous optimum.","O(n²) time, O(1) extra.","O(n) time and O(n) stack and DP.",
+'''
+def maximumBooks(books):
+    best=0
+    for right,value in enumerate(books):
+        total=0
+        limit=value
+        for left in range(right,-1,-1):
+            limit=min(limit,books[left])
+            if limit<=0:break
+            total+=limit
+            limit-=1
+        best=max(best,total)
+    return best
+''','''
+def maximumBooks(books):
+    stack=[]
+    dp=[0]*len(books)
+    for index,value in enumerate(books):
+        while stack and books[stack[-1]]-stack[-1]>=value-index:
+            stack.pop()
+        previous=stack[-1] if stack else -1
+        count=min(value,index-previous)
+        segment=count*(2*value-count+1)//2
+        dp[index]=segment+(dp[previous] if previous>=0 else 0)
+        stack.append(index)
+    return max(dp,default=0)
+''',[({"books":[7,0,3,4,5]},12),({"books":[0]},0)],["Why compare transformed values books[i]−i?","A suffix decreasing by exactly one per step has constant transformed height; a smaller value constrains extension."])
+
+add(1425,"Find maximum nonempty subsequence sum where consecutive selected indices differ by at most k.",{"nums":[10,2,-10,5,20],"k":2},37,["May skip negative numbers.","All-negative input returns its largest value."],"DP checks every eligible predecessor within distance k.","Maintain deque of indices with decreasing positive DP values; discard expired indices and use front as best predecessor.","O(nk) time, O(n) DP.","O(n) time, O(n) DP and O(k) deque.",
+'''
+def constrainedSubsetSum(nums,k):
+    dp=nums[:]
+    for index,number in enumerate(nums):
+        for previous in range(max(0,index-k),index):
+            dp[index]=max(dp[index],number+dp[previous])
+    return max(dp)
+''','''
+def constrainedSubsetSum(nums,k):
+    from collections import deque
+    dp=nums[:]
+    queue=deque()
+    for index,number in enumerate(nums):
+        while queue and queue[0]<index-k:queue.popleft()
+        dp[index]=number+max(0,dp[queue[0]] if queue else 0)
+        while queue and dp[queue[-1]]<=dp[index]:queue.pop()
+        if dp[index]>0:queue.append(index)
+    return max(dp)
+''',[({"nums":[-1,-2,-3],"k":1},-1),({"nums":[10,-2,-10,-5,20],"k":2},23)],["Why omit nonpositive DP values?","Starting a new subsequence is always at least as good as extending a nonpositive predecessor."])
+
+add(2454,"For each element, find the second later element strictly greater than it, or −1.",{"nums":[2,4,0,9,6]},[9,6,6,-1,-1],["Greater elements need not be consecutive.","Equal values do not count."],"Scan suffix until seeing two strictly greater values.","Use first and second waiting stacks. Resolve second-waiters first, then transfer first-waiters in reverse popped order to preserve monotonic ordering.","O(n²) time, O(n) output.","O(n) time and O(n) stacks.",
+'''
+def secondGreaterElement(nums):
+    answer=[-1]*len(nums)
+    for left,value in enumerate(nums):
+        count=0
+        for right in range(left+1,len(nums)):
+            if nums[right]>value:
+                count+=1
+                if count==2:
+                    answer[left]=nums[right]
+                    break
+    return answer
+''','''
+def secondGreaterElement(nums):
+    first=[]
+    second=[]
+    answer=[-1]*len(nums)
+    for index,value in enumerate(nums):
+        while second and nums[second[-1]]<value:
+            answer[second.pop()]=value
+        transfer=[]
+        while first and nums[first[-1]]<value:
+            transfer.append(first.pop())
+        second.extend(reversed(transfer))
+        first.append(index)
+    return answer
+''',[({"nums":[3,3]},[-1,-1]),({"nums":[1,2,3]},[3,-1,-1])],["Why process second-waiters before transferring first-waiters?","The same current value cannot count as both first and second greater occurrence."])

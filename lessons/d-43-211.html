@@ -58,8 +58,8 @@ function pointerNames(state,n,i){return Object.keys(state).filter(k=>/^(left|rig
 function cells(value,state,label,windowed){
  let a=typeof value==="string"?Array.from(value):value;
  if(!Array.isArray(a))return "";
- if(a.some(Array.isArray)&&(label==="matrix"||label==="board"||label==="grid"||label==="image"||label==="heights"||label==="isConnected"||label==="obstacleGrid")){
- let width=a[0].length;return '<div class="muted">'+esc(label)+'</div><div class="scroller"><div class="matrix" style="grid-template-columns:repeat('+width+',minmax(44px,1fr))">'+a.flatMap((row,r)=>row.map((v,c)=>'<span class="value '+((r===state.row&&(c===state.col||state.col===undefined))||(state.visited||state.used||state.seen||state.selected||state.component||[]).some?.(v=>Array.isArray(v)&&v[0]===r&&v[1]===c)?'selected':'')+'" title="row '+r+', column '+c+'">'+esc(show(v))+'</span>')).join('')+'</div></div>';
+ if(a.some(Array.isArray)&&(label==="matrix"||label==="board"||label==="grid"||label==="image"||label==="heights"||label==="isConnected"||label==="obstacleGrid"||label==="dungeon"||label==="triangle")){
+ let width=Math.max(...a.map(row=>row.length));return '<div class="muted">'+esc(label)+'</div><div class="scroller"><div class="matrix" style="grid-template-columns:repeat('+width+',minmax(44px,1fr))">'+a.flatMap((row,r)=>Array.from({length:width},(_,c)=>c<row.length?row[c]:null).map((v,c)=>'<span class="value '+((r===state.row&&(c===state.col||state.col===undefined))||(state.visited||state.used||state.seen||state.selected||state.component||[]).some?.(v=>Array.isArray(v)&&v[0]===r&&v[1]===c)?'selected':'')+'" title="row '+r+', column '+c+'">'+esc(v===null?'·':show(v))+'</span>')).join('')+'</div></div>';
  }
  return '<div class="muted">'+esc(label)+'</div><div class="scroller"><div class="cells">'+a.map((v,i)=>{let p=pointerNames(state,a.length,i);let win=windowed&&Number.isInteger(state.left)&&Number.isInteger(state.right)&&i>=state.left&&i<=state.right;return '<div class="cell '+(p.length?'selected ':'')+(win?'window':'')+'"><span class="marker">'+esc(p.join(' · '))+'</span><span class="value">'+esc(typeof v==='string'?(v===' '?'␠':v):show(v))+'</span><span class="index">'+i+'</span></div>'}).join('')+'</div></div>';
 }
@@ -169,13 +169,13 @@ function graphLesson(data,state){
  for(let n of labels){let [x,y]=pos[n],color=state.color?.[n],done=(state.completed||state.order||state.seen||[]).includes?.(n);let fill=color===0?'var(--counted)':color===1?'var(--water)':'var(--raised)';out+='<circle cx="'+x+'" cy="'+y+'" r="23" fill="'+fill+'" stroke="'+(current.includes(n)?'var(--accent)':done?'var(--green)':'var(--border)')+'" stroke-width="3"/><text x="'+x+'" y="'+(y+5)+'" font-size="12" text-anchor="middle">'+esc(n)+'</text>';let label=state.distance?.[n]??state.indegree?.[n]??(id===1514?state.best?.[n]:undefined);if(label!==undefined)out+='<text x="'+x+'" y="'+(y+37)+'" text-anchor="middle" font-size="11">'+esc(label)+'</text>'}
  return '<div class="muted">'+(directed?'Directed graph':'Undirected graph')+'</div><div class="scroller"><svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+out+'</svg></div>';
 }
-function trieView(root){
+function trieView(root,kind){
  const nodes=[],links=[];let next=0,maxDepth=0;
- function walk(obj,depth,char,parent){let id=next++;const node={id,depth,char,end:!!obj["#"],x:0};nodes.push(node);maxDepth=Math.max(maxDepth,depth);if(parent!==null)links.push([parent,id]);const children=Object.keys(obj).filter(k=>k!=="#");if(!children.length)node.x=next*45;else{let ids=children.map(k=>walk(obj[k],depth+1,k,id));node.x=ids.reduce((sum,id)=>sum+nodes[id].x,0)/ids.length}return id;}
+ function walk(obj,depth,char,parent){let id=next++;const node={id,depth,char,end:!!obj["#"]||(kind===820&&Object.keys(obj).length===0),total:obj.total,x:0};nodes.push(node);maxDepth=Math.max(maxDepth,depth);if(parent!==null)links.push([parent,id]);const children=Object.keys(obj).filter(k=>k!=="#"&&obj[k]&&typeof obj[k]==="object");if(!children.length)node.x=next*45;else{let ids=children.map(k=>walk(obj[k],depth+1,k,id));node.x=ids.reduce((sum,id)=>sum+nodes[id].x,0)/ids.length}return id;}
  walk(root,0,"root",null);let w=Math.max(320,...nodes.map(n=>n.x+35)),h=(maxDepth+1)*65+20,out="";
  for(let [a,b] of links){let p=nodes[a],q=nodes[b];out+='<path d="M'+p.x+' '+(30+p.depth*65)+' L'+q.x+' '+(30+q.depth*65)+'" stroke="var(--border)" stroke-width="2"/>'}
- for(let n of nodes)out+='<circle cx="'+n.x+'" cy="'+(30+n.depth*65)+'" r="19" fill="var(--raised)" stroke="'+(n.end?'var(--green)':'var(--border)')+'" stroke-width="2"/><text x="'+n.x+'" y="'+(35+n.depth*65)+'" text-anchor="middle" font-size="12">'+esc(n.char)+'</text>';
- return '<div class="muted">Trie · green outline marks complete words</div><div class="scroller"><svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+out+'</svg></div>';
+ for(let n of nodes)out+='<circle cx="'+n.x+'" cy="'+(30+n.depth*65)+'" r="19" fill="var(--raised)" stroke="'+(n.end?'var(--green)':'var(--border)')+'" stroke-width="2"/><text x="'+n.x+'" y="'+(35+n.depth*65)+'" text-anchor="middle" font-size="12">'+esc(n.char)+(n.total!==undefined?" · "+n.total:"")+'</text>';
+ return '<div class="muted">Trie · '+(kind===677?'node labels include aggregate prefix totals':'green outline marks complete words or encoded suffix leaves')+'</div><div class="scroller"><svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+out+'</svg></div>';
 }
 function lesson(data){
  let mode="brute",pos=0,trace;let inspected=5;const windowed=/Sliding Window/.test(data.meta.type)||[3,424,209,76,239].includes(data.meta.id);
@@ -210,7 +210,19 @@ function lesson(data){
  if(Array.isArray(state.raster))visual+=cells(state.raster,state,"matrix",false);
  if(Array.isArray(state.reach)&&state.reach.some(Array.isArray))visual+=cells(state.reach,state,"matrix",false);
  if(Array.isArray(state.dp))visual+=cells(state.dp,{...state,row:state.row??state.left??state.i,col:state.col??state.right??state.j},"matrix",false);
- if([208,212].includes(data.meta.id)&&state.root)visual+=trieView(state.root);
+ if([208,211,212,648,677,720,745,820].includes(data.meta.id)&&state.root)visual+=trieView(state.root,data.meta.id);
+ if([307,315].includes(data.meta.id)&&Array.isArray(state.bit))visual+=cells(state.bit,state,"Fenwick partial sums · index 0 unused",false);
+ if(data.meta.id===85&&Array.isArray(state.heights)){
+  let h=state.heights,w=Math.max(280,h.length*47+20),gap=(w-20)/h.length,scale=110/Math.max(1,...h),bars="";
+  h.forEach((x,i)=>{let px=10+i*gap;bars+='<rect x="'+px+'" y="'+(125-x*scale)+'" width="'+(gap-5)+'" height="'+Math.max(2,x*scale)+'" rx="3" fill="var(--water)"/><text x="'+(px+(gap-5)/2)+'" y="'+(120-x*scale)+'" text-anchor="middle">'+x+'</text><text x="'+(px+(gap-5)/2)+'" y="145" text-anchor="middle">'+i+'</text>'});
+  visual+='<div class="muted">Histogram · consecutive ones ending at this row</div><svg viewBox="0 0 '+w+' 155" role="img" aria-label="Current row histogram">'+bars+'</svg>';
+ }
+ if([729,731,732,715,452].includes(data.meta.id)){
+  let segments=state.intervals||state.booked||state.remaining||[],twice=state.doubles||[],all=segments.concat(twice).filter(x=>Array.isArray(x)&&x.length===2&&x.every(Number.isFinite));
+  if(all.length){let min=Math.min(...all.map(x=>x[0]),Number.isFinite(state.start)?state.start:Infinity),max=Math.max(...all.map(x=>x[1]),Number.isFinite(state.end)?state.end:-Infinity),w=340,scale=x=>20+(x-min)*300/Math.max(1,max-min),rows=all.map((x,i)=>'<line x1="'+scale(x[0])+'" x2="'+scale(x[1])+'" y1="'+(20+i*26)+'" y2="'+(20+i*26)+'" stroke="'+(i>=segments.length?'var(--accent)':'var(--water)')+'" stroke-width="8" stroke-linecap="round"/><text x="'+scale(x[0])+'" y="'+(13+i*26)+'" font-size="10">'+x[0]+'</text><text x="'+scale(x[1])+'" y="'+(13+i*26)+'" text-anchor="end" font-size="10">'+x[1]+'</text>').join("");
+   visual+='<div class="muted">Current intervals'+(twice.length?' · double-booked ranges highlighted':'')+'</div><svg viewBox="0 0 '+w+' '+(30+all.length*26)+'" role="img" aria-label="Current interval coverage">'+rows+'</svg>';
+  }
+ }
  if(step.call_path)visual+=recursionView(step.call_path);
  if(Array.isArray(state.heap))visual+=heapView(state.heap,data.meta.id===973?"Max-heap of squared distances":[1046,2208].includes(data.meta.id)?"Max-heap":"Min-heap",[973,1046,2208].includes(data.meta.id));
  if(Array.isArray(state.lower))visual+=heapView(state.lower,"Lower half · max-heap",true);

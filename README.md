@@ -24,7 +24,8 @@ An interactive, offline-friendly Python interview study project based on the Pro
 - **D. Advanced → Group B:** all 20 lessons authored and test-checked.
 - **D. Advanced → Group C:** all 20 lessons authored and test-checked.
 - **D. Advanced → Group D:** all 20 lessons authored and test-checked.
-- **Next:** D. Advanced → Group E.
+- **D. Advanced → Group E:** all 20 lessons authored and test-checked.
+- **Complete:** 400/400 roadmap problems, 20/20 priority groups. Both implementations pass 2,324 example and edge-case executions; all 10,871 interactive frames pass the automated runtime checks.
 - Pending problems are listed, not labeled as completed. Personal studied status is stored in the browser, not synced to a spreadsheet.
 
 ## Study
