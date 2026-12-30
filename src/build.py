@@ -86,6 +86,10 @@ def check_cards(id,kind,code,frames):
     unknown=set().union(*shown,{card[0] for card in frames[0].get('facts',[])})-known
     assert not unknown,f'{id} {kind}: value cards that are not variables in the code: {sorted(unknown)}'
     assert any(shown),f'{id} {kind}: no value card in any step'
+    # An arrow must use the name in the code. These words would leave a beginner guessing which variable is meant.
+    vague={'now','start','end','L','R','curr','prev','first','second'}-known
+    arrows={str(p[0]).split()[0] for frame in frames[1:-1] for panel in frame['view'] if panel['t']!='grid' for p in panel.get('ptr',[])+panel.get('nptr',[])}
+    assert not arrows&vague,f'{id} {kind}: arrows must use names from the code, not {sorted(arrows&vague)}'
 def lesson_page(row,lesson):
     id=row['id'];data={}
     for kind in ('brute','fast'):

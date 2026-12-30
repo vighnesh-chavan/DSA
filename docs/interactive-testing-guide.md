@@ -9,6 +9,12 @@ Follow this exactly so test reports are consistent week to week.
 Testing = verifying the **logic/flow shown in the interactive is correct**,
 for **both** the brute-force and the optimized approach.
 
+**Correct is not enough: it must also teach.** This site is for its owner and
+for any beginner who wants to understand a DSA problem just by looking at the
+interactive. A lesson that is correct, passes every script and is still hard to
+learn from has FAILED. Do the learner test (4.0) first, before the correctness
+checks.
+
 It is **not** mainly about whether buttons work. Only mention a control/button
 issue if it prevents following the logic.
 
@@ -46,6 +52,36 @@ finish and check every step. Do not sample a few steps and assume the rest.
 
 Run this checklist twice per lesson: once for brute force, once for optimized.
 
+### 4.0 Learner test (do this first)
+Look at the rendered steps as someone who has never seen this problem. Do not
+rely on knowing the algorithm or the code. Scripts cannot answer these
+questions; only looking at the pictures can.
+
+- [ ] **Right method.** The optimized approach is the one an interviewer
+      expects, and the first approach is a natural first idea. If a better
+      known method exists, teach that one.
+- [ ] **The picture carries the idea.** Cover the text: the key idea is still
+      visible in the diagram. The layout itself should explain it (e.g. in 138
+      each copy sits below its original, so weaving is only arrows changing).
+- [ ] **Eyes know where to look.** At each step the arrow, cell, pointer or
+      value that matters stands out, and everything else is quiet.
+- [ ] **One meaning per colour**, the same through the whole walkthrough, with
+      a legend or label when it is not obvious.
+- [ ] **The goal is clear at the start.** The opening says what we want and
+      why the approach should work, in plain words.
+- [ ] **Phases are named** when the algorithm has them (Pass 1, Pass 2, ...).
+- [ ] **Every step teaches something.** Merge pure bookkeeping into the
+      operation it belongs to and say so in the text. Never skip it silently.
+- [ ] **Why, not only what.** Each decision gives its reason in simple words.
+- [ ] **The two approaches show the gain.** After both, a beginner can say what
+      the optimized one avoids.
+- [ ] After the last step, a beginner could explain the method in their own
+      words. If not, name what is missing and redesign that part. Fixing only
+      the reported sentence is not enough.
+
+When a tester or the owner reports one problem in a lesson, repeat this whole
+test for that lesson, not only the reported point.
+
 ### 4.1 Algorithm correctness
 - [ ] The algorithm shown is actually the correct algorithm for the problem.
 - [ ] It computes the correct final answer for the example input.
@@ -61,7 +97,8 @@ Run this checklist twice per lesson: once for brute force, once for optimized.
       (e.g. not "right half in order: 8 > 1" when the code compared left vs mid).
 - [ ] Variable value cards/labels match the diagram at every step
       (counts, window contents, stack/heap contents, visited sets, DP table).
-- [ ] **One operation per step.** Flag steps that combine operations
+- [ ] **One logical operation per step.** Inserting a node or separating a
+      pair is one operation even if it changes two arrows. Flag steps that combine operations
       (e.g. record answer + move both pointers + skip duplicates in one
       narration) and operations that are silently omitted
       (e.g. duplicate-skipping, neighbour mismatch checks, null-pointer
@@ -139,6 +176,10 @@ roles clean:
       structure in the shown code (e.g. a hash map, a stack, left/right
       pointers, a running best). If it is not in the code, it should not be
       a card.
+- [ ] Arrows in the diagram use the same names as the cards and the code
+      (`left`, not "start"; `index`, not "now"). Role words such as "cheapest"
+      are fine when they explain something. `src/pointer_names.py` holds the
+      mapping, and the build refuses the vague names.
 - [ ] The build refuses a page whose card name is not a variable or argument in
       the code shown on it, or that has no cards. Values still need checking.
 - [ ] Cards show variables and their current values, never a complexity label

@@ -1,6 +1,6 @@
 /* Contact sheet of walkthrough frames, for reviewing how lessons really look.
 
-   node src/shots.js OUT.png WxH ID:MODE:STEP ...     STEP is a number, "mid" or "end"
+   node src/shots.js OUT.png WxH ID:MODE:STEP ...     STEP is a number, a share such as 30%, "mid" or "end"
    --dir DIR   lessons folder (default src/site/lessons)     --cols N   sheet columns
    Needs playwright-core (NODE_PATH may point to it) and a Chromium build (CHROMIUM). */
 const path=require('path'),fs=require('fs');
@@ -13,7 +13,7 @@ const {launch}=require('./browser.js');
   const p=await b.newPage({viewport:{width:w,height:h}});p.on('pageerror',e=>console.log('PAGE ERROR',p.url().split('/').pop(),e.message));
   while(next<items.length){const k=next++,[id,mode,step]=items[k].split(':'),f=files.find(x=>x.endsWith('-'+id+'.html'));
    await p.goto('file://'+path.join(dir,f));
-   await p.evaluate(([m,s,t])=>{document.documentElement.dataset.theme=t;document.getElementById(m).click();const r=document.getElementById('progress');r.value=s==='end'?r.max:s==='mid'?Math.round(r.max/2):s;r.oninput?.();document.getElementById('walk').scrollIntoView();document.getElementById('historyBox').hidden=true},[mode,step,theme]);
+   await p.evaluate(([m,s,t])=>{document.documentElement.dataset.theme=t;document.getElementById(m).click();const r=document.getElementById('progress');r.value=s==='end'?r.max:s==='mid'?Math.round(r.max/2):s.endsWith('%')?Math.round(r.max*parseFloat(s)/100):s;r.oninput?.();document.getElementById('walk').scrollIntoView();document.getElementById('historyBox').hidden=true},[mode,step,theme]);
    shots[k]=(await p.screenshot({animations:'disabled',clip:{x:0,y:0,width:w,height:Math.min(h,await p.evaluate(()=>Math.ceil(document.getElementById('walk').getBoundingClientRect().bottom)+6))}})).toString('base64')}
  }));
  const sheet=await b.newPage({viewport:{width:w*cols+10*(cols+1),height:400}});

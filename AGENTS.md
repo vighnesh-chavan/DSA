@@ -10,6 +10,10 @@
 
 Order is fixed: diagram, then current values, then the explanation, then the Previous / Next controls. **Controls always go below the diagram and explanation, never on top.** To make everything fit on screen, remove wasted space; do not move the controls or shrink the data.
 
+## Who this is for
+
+This project is for its owner and for any beginner who wants to understand DSA just by looking at the interactive. A lesson that is correct and passes every script but is hard to learn from has failed. Judge each lesson by looking at the rendered steps as a beginner, using the learner test (4.0) in `docs/interactive-testing-guide.md`, before calling it tested. When one problem is reported in a lesson, recheck the whole lesson.
+
 ## General
 
 - Value cards under the diagram show the code's variables and the values they hold now (sizes for lists, maps and heaps), so the learner sees whether space stays constant or grows with n. Never show a complexity label such as O(1) or a work counter such as "pairs tried" in the interactive; complexity is stated only below, with the code.

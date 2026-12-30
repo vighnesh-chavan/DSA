@@ -871,8 +871,8 @@ def why16(s):
     old, new = s.nums[s.left if low else s.right], s.nums[s.left + 1 if low else s.right - 1]
     lead = f'{fmt(t)} is {abs(t - goal)} ' + ('under' if low else 'over') + '. '
     if s.left + 1 == s.right: return lead + f'No pair is left to try with {fmt(s.nums[s.first])} as the first value.'
-    if low: return lead + f'With c already the largest left, {fmt(old)} cannot do better. Move b up to {fmt(new)} to raise the sum.'
-    return lead + f'With b the smallest left, {fmt(old)} can only overshoot more. Move c down to {fmt(new)}.'
+    if low: return lead + f'c is already on its largest possible value, so {fmt(old)} cannot do better. Move b up to {fmt(new)} to raise the sum.'
+    return lead + f'b is already on its smallest possible value, so {fmt(old)} can only overshoot more. Move c down to {fmt(new)}.'
 scene(16, 'fast', view=view, start='for first',
       plan=['Sort, then fix the first value', 'Add the values at both ends of the rest', 'Too small: raise b. Too big: lower c'],
       intro=lambda s: f'The values are sorted first. That gives a direction: moving b right raises the sum and moving c left lowers it, so most triples never need testing.',
@@ -1009,21 +1009,21 @@ def used18(s):
 def why18(s):
     v = four18(s); t = sum(v)
     if s.left > s.second + 1 and s.nums[s.left] == s.nums[s.left - 1] and s._prev.total == t: return f'The new c is another {fmt(v[2])}, so the sum stays {fmt(t)}. Still too small: move c once more.'
-    if t < s.target: return f'{fmt(t)} is too small. d is already the largest value left, so only a bigger c can help: move c right.'
-    return f'{fmt(t)} is too big. c is the smallest value left, so d must come down.'
+    if t < s.target: return f'{fmt(t)} is too small. d is already on the largest value available, so only a bigger c can help: move c right.'
+    return f'{fmt(t)} is too big. c is already on the smallest value available, so d must come down.'
 def hit18(s):
     q = s.answer[-1]
     if len(s.answer) == 1: return f'Exactly {s.target}. Record it, then move both c and d inward, stepping over equal values so it is not found twice.'
     if len(s.answer) == 2: return f'With b now {fmt(q[1])}, the very first c and d already fit. Record it.'
     return f'After lowering d, the values {", ".join(map(fmt, q))} reach {s.target}. That is the third different quadruple.'
 scene(18, 'fast', view=vfast18, start='for first',
-      plan=['Sort the values', 'Fix a and b, skipping repeats', 'Move c and d toward each other', 'Record a match and step past copies'],
+      plan=['Sort the values', 'Fix first and second, skipping repeats', 'Move c and d toward each other', 'Record a match and step past copies'],
       intro='Sort first. Then fix two values and let two pointers look for the other pair: a small sum moves one up, a big sum moves the other down.',
       steps=[step('total=nums', plan=2, tone='move', where=lambda s: s.total != s.target,
                   title=lambda s: f'Sum {fmt(s.total)}: ' + ('raise c' if s.total < s.target else 'lower d'), calc=lambda s: f'{signed(four18(s))} = {fmt(s.total)}', say=why18),
              step('answer.append', plan=3, tone='good', title=lambda s: f'Found {fmt(s.answer[-1])}', calc=lambda s: f'{signed(s.answer[-1])} = {s.target}', say=hit18),
              step('continue', before=True, plan=1, tone='bad', title=lambda s: f'Skip the repeated {fmt(s.nums[s.second])}',
-                  say=lambda s: f'b would be {fmt(s.nums[s.second])} again while a is still {fmt(s.nums[s.first])}. It could only rebuild quadruples already handled.')],
+                  say=lambda s: f'b would be {fmt(s.nums[s.second])} again while first is still {fmt(s.nums[s.first])}. It could only rebuild quadruples already handled.')],
       facts=lambda s: [('target', s.target, 'alt')],
       outro=lambda s: f'{len(s._result)} quadruples, no set needed. Sorting lets one pointer pass replace two of the four nested choices.')
 

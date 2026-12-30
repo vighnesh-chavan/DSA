@@ -9,6 +9,8 @@ The Python solution is executed for real; every callback receives a read-only
 snapshot ``s`` of its live state, so the picture can never disagree with the code.
 Nothing about source lines is ever sent to the page. See SCENES.md for the guide.
 """
+import re
+from pointer_names import POINTER_NAMES
 import ast, copy, dis, math, random, sys
 from collections import deque, defaultdict
 from fractions import Fraction
@@ -815,6 +817,24 @@ def trace(id, code, args, sc):
     return boot, events
 
 
+def _spoken(text, names):
+    """Use the variable names in sentences too, for scenes written with short pointer names such as L and R."""
+    short = [l for l in names if l != 'a' and (len(l) == 1 or l in ('curr', 'prev'))]
+    if not text or not short: return text
+    edge = r'(?<![\w"′’\'])(' + '|'.join(short) + r')(?![\w"′’\'])'
+    text = re.sub(edge + r' (right|left)\b', lambda m: names[m[1]] + (' forward' if m[2] == 'right' else ' back'), text)
+    return re.sub(edge, lambda m: names[m[1]], text)
+
+def _named(panel, names):
+    """Label arrows with the variable they stand for. A value written after the name is kept: "L 4" -> "left 4"."""
+    def name(text):
+        head, _, tail = text.rpartition(' ') if text.rsplit(' ', 1)[-1].lstrip('-').isdigit() else (text, '', '')
+        return names.get(head, head) + (' ' + tail if tail else '')
+    for key in ('ptr', 'nptr'):
+        if panel.get(key): panel[key] = [[name(str(p[0])), *p[1:]] for p in panel[key]]
+    return panel
+
+
 def frames(id, kind, code, args, result, audit=None):
     """Build the serialisable frames for one approach."""
     sc = SCENES[id, kind]; boot, events = trace(id, code, args, sc)
@@ -825,7 +845,7 @@ def frames(id, kind, code, args, result, audit=None):
     def emit(s, title, say, calc, plan, tone):
         nonlocal prev
         s.__dict__.update(_init=init, _prev=prev, _n=len(out))
-        view = [p for p in sc['view'](s) if p]
+        view = [_named(p, POINTER_NAMES.get((id, kind), {})) for p in sc['view'](s) if p]
         fr = {'title': call(title, s), 'say': call(say, s) or '', 'view': view}
         c = call(calc, s); t = call(tone, s); pl = call(plan, s)
         if c: fr['calc'] = fmt(c)
@@ -878,7 +898,11 @@ def frames(id, kind, code, args, result, audit=None):
                 out[head]['gap'] = ' '.join(filter(None, (text, out[head].get('gap'))))
             else:
                 out[head]['skipped'] = len(omitted)
-    return {'plan': sc['plan'], 'frames': out}
+    names = POINTER_NAMES.get((id, kind), {})
+    for fr in out:
+        for key in ('title', 'say', 'calc', 'gap'):
+            if key in fr: fr[key] = _spoken(fr[key], names)
+    return {'plan': [_spoken(item, names) for item in sc['plan']], 'frames': out}
 
 
 # ---------------------------------------------------------------- authoring checks

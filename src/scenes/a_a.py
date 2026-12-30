@@ -278,8 +278,9 @@ def block242(s):
     return f'Position {a} holds "{c}" in both lists.' if k == 1 else f'Positions {a} to {b - 1} hold "{c}" in both lists.'
 def view(s):
     mark = {i: 'info' for i in range(*s._sub)} if s._sub is not None else {}
-    return [chips('first word, sorted', s.sorted_s, mark=mark, empty='not sorted yet'),
-            chips('second word, sorted', s.sorted_t, mark=mark, empty='not sorted yet')]
+    # Before a word is sorted, its own letters stand in the same place, so sorting is seen as a change of order.
+    return [array('first word (letters move when sorted)', s.sorted_s or list(s.s), index=False, mark=mark),
+            array('second word (letters move when sorted)', s.sorted_t or list(s.t), index=False, mark=mark)]
 scene(242, 'brute', view=view, start='sorted_s = sorted(s)',
       plan=['Sort the letters of the first word', 'Sort the letters of the second word', 'Compare the sorted lists position by position'],
       intro='Two words are anagrams when they use the same letters the same number of times. Sorting both words puts the letters in a fixed order, so the two lists can be compared directly.',
@@ -456,7 +457,7 @@ def view(s):
         i, j = best121(p)
         return [bars('Price on each day', p, ptr=[('buy', i, 'good'), ('sell', j, 'good')], mark={i: 'good', j: 'good'})]
     cheap = p.index(s.min_price) if s.min_price is not None else None
-    return [bars('Price on each day', p, ptr=[('cheapest', cheap, 'info'), ('today', s.index, 'active')])]
+    return [bars('Price on each day', p, ptr=[('cheapest', cheap, 'info'), ('today', s.index, 'active')], level=(s.min_price, ''))]
 scene(121, 'fast', view=view, start='for index',
       plan=['Track the cheapest price seen so far', 'Sell today: measure the profit', 'New low today? Remember it'],
       intro='Only one pass is needed. For any selling day, the best buy is the cheapest day before it, so carry that cheapest price forward as you go.',
@@ -577,7 +578,12 @@ def view(s):
     i, ended = s.index, s._phase == 'end'
     ptr = [('now', i, 'active')] if i is not None and not ended else []
     done = {k: 'done' for k in range(len(s.nums))} if ended else {}
-    return [array('nums', s.nums, ptr=ptr),
+    t = s._tag if not ended else None; mark = {}
+    if i is not None and t:
+        # Colour exactly the values whose product is being used, so "everything to the left" can be seen.
+        if t in ('left', 'grow', 'both'): mark.update({k: 'info' for k in range(i + (t == 'grow'))})
+        if t in ('both', 'fold'): mark.update({k: 'alt' for k in range(i + (t == 'both'), len(s.nums))})
+    return [array('nums (blue: product on the left, purple: product on the right)', s.nums, ptr=ptr, mark=mark),
             array('answer', s.answer, ptr=ptr, mark=done)]
 def left238(s):
     i = s.index
@@ -602,19 +608,19 @@ def fold238(s):
 scene(238, 'fast', view=view, start='answer = [1] * len(nums)',
       plan=['Left pass: store the product of everything before each position', 'Right pass: multiply in the product of everything after', 'Each position is left × right'],
       intro='Dividing the total product by each value fails when a value is zero. Instead, build the answer in two passes: first the product on the left, then the product on the right.',
-      steps=[step('answer[index] = prefix', plan=0, tone='move', title=lambda s: f'Position {s.index}: store the left product',
+      steps=[step('answer[index] = prefix', where=tag('left'), plan=0, tone='move', title=lambda s: f'Position {s.index}: store the left product',
                   calc=lambda s: f'{" × ".join(["1"] + [fmt(x) for x in s.nums[:s.index]])} = {fmt(s.answer[s.index])}' if s.index else 'nothing on the left → 1',
                   say=left238),
-             step('prefix *= nums[index]', plan=0, tone='info', title=lambda s: f'Multiply {fmt(s.nums[s.index])} into the left product',
+             step('prefix *= nums[index]', where=tag('grow'), plan=0, tone='info', title=lambda s: f'Multiply {fmt(s.nums[s.index])} into the left product',
                   calc=lambda s: f'left product → {fmt(s.prefix)}',
                   say=grow238),
-             step('answer[index] *= suffix', plan=2, tone='good', title=lambda s: f'Position {s.index}: left × right',
+             step('answer[index] *= suffix', where=tag('both'), plan=2, tone='good', title=lambda s: f'Position {s.index}: left × right',
                   calc=lambda s: f'{fmt(prod(s.nums[:s.index]))} × {fmt(s.suffix)} = {fmt(s.answer[s.index])}',
                   say=both238),
-             step('suffix *= nums[index]', plan=1, tone='info', title=lambda s: f'Right product now includes {fmt(s.nums[s.index])}',
+             step('suffix *= nums[index]', where=tag('fold'), plan=1, tone='info', title=lambda s: f'Right product now includes {fmt(s.nums[s.index])}',
                   calc=lambda s: f'right product → {fmt(s.suffix)}',
                   say=fold238)],
-      facts=lambda s: cards(s, 'index prefix suffix answer'),
+      facts=lambda s: cards(s, 'index prefix suffix answer', **(dict(prefix=None) if s._tag in ('both', 'fold') else {})),
       outro=lambda s: f'The answer is {fmt(s._result)}. Two passes and no division, so zeros in the input are handled. Extra space is only the output list.')
 
 # Shorter palindrome with punctuation and spaces, so each skip is visible in a small number of frames.
@@ -811,7 +817,7 @@ def move15(s):
     return f'Even with R at {s.right} ({fmt(y)}), L at {s.left} ({fmt(x)}) leaves {fmt(abs(s.total))} short of zero. Move L right.'
 def moved15(s):
     if s.right <= s.left:
-        return f'L is at {s.left} and R at {s.right}, so no distinct pair remains for a at {s.first}.'
+        return f'L is at {s.left} and R at {s.right}, so no distinct pair remains for first at {s.first}.'
     return 'The saved values fixed each other as partners for this anchor. Move past the matched positions, then skip any repeated values.'
 scene(15, 'fast', view=view, start='nums = sorted(nums)',
       plan=['Sort the values', 'Fix the smallest value of the triplet', 'Move L up if too small, R down if too big', 'Skip values that would repeat a triplet'],
