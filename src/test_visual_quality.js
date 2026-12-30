@@ -25,6 +25,7 @@ function inspect(vh){
    const need=Math.round($('visual').offsetHeight+$('story').offsetHeight+dock.height+($('visual').getBoundingClientRect().top-box.top));
    if(!i&&!($('visual').getBoundingClientRect().bottom<=$('story').getBoundingClientRect().top+1&&$('visual').compareDocumentPosition($('story'))&4&&$('story').compareDocumentPosition(document.querySelector('.dock'))&4))say(mode,i,'controls must come below the diagram and explanation');
    if(need>vh)say(mode,i,'needs '+need+'px but the screen is '+vh+'px');
+   walk.scrollIntoView();const over=Math.round($('story').lastElementChild.getBoundingClientRect().bottom-document.querySelector('.dock').getBoundingClientRect().top);if(over>0)say(mode,i,'explanation hidden behind the controls by '+over+'px');
    if(document.documentElement.scrollWidth>innerWidth)say(mode,i,'page scrolls sideways');
    for(const b of $('visual').querySelectorAll('.kv b,.op b')){const r=document.createRange();r.selectNodeContents(b);if(r.getClientRects().length>1)say(mode,i,'label broken over lines: "'+b.textContent+'"')}
    for(const s of $('visual').querySelectorAll('[data-op]')){const o=s.querySelector('.now');if(o){const a=o.getBoundingClientRect(),c=s.getBoundingClientRect();if(a.left<c.left-1||a.right>c.right+1)say(mode,i,'current call is cut off')}}

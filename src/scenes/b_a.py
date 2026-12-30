@@ -13,13 +13,21 @@ def view(s):
     if s._phase == 'end': return [linked('List', s, rows=[row], left_none=True, ptr=[('new head', s._ret, 'good')], mark={n: 'done' for n in row})]
     return [linked('List', s, rows=[row], left_none=True, ptr=[('current', s.current if i is None and s.current else None, 'active')] if i is None and s.current else [('rewire', s.nodes[i], 'active')] if i is not None else [],
                    mark={**saved, **done}, sub={n: 'saved' for n in saved if n not in done})]
+def flip206(s):
+    n, i = s.nodes, s.index
+    a, b = fmt(n[i]), fmt(n[i - 1])
+    if i == len(n) - 1: return f'Start at the old tail. {a} had no arrow; now it points to {b}, and it will be the new head.'
+    if i == 1: return f'{b} still points to {a} too, so these two form a loop for now. The old head is fixed next.'
+    return f'{a} used to point to {fmt(n[i + 1])}. Overwriting that loses nothing: {fmt(n[i + 1])} is already rewired and still saved.'
 scene(206, 'brute', view=view, start='while current',
       plan=['Walk the list and save every node', 'Point each node back to the one before it', 'The old first node becomes the tail'],
       intro='Once an arrow is flipped, the rest of the list would be lost. The simple fix: save every node first, then rewire them.',
-      steps=[step('nodes.append', plan=0, tone='info', title=lambda s: f'Save node {fmt(s.current)}', say='Keep a reference to this node so it can be reached even after its arrow changes.'),
-             step('nodes[index].next', plan=1, tone='move', title=lambda s: f'Point {fmt(s.nodes[s.index])} back to {fmt(s.nodes[s.index - 1])}', calc=lambda s: f'{fmt(s.nodes[s.index])} → {fmt(s.nodes[s.index - 1])}',
-                  say='The saved references make this safe: no node can get lost.'),
-             step('nodes[0].next', plan=2, tone='move', title=lambda s: f'{fmt(s.nodes[0])} now ends the list', calc=lambda s: f'{fmt(s.nodes[0])} → None', say='The old first node has nothing after it any more, so its arrow must be cleared.')],
+      steps=[step('nodes.append', plan=0, tone='info', where=lambda s: len(s.nodes) == 1 or s.current.next is None,
+                  title=lambda s: f'Save node {fmt(s.current)}' if len(s.nodes) == 1 else f'Save every node up to {fmt(s.current)}',
+                  say=lambda s: 'Flipping an arrow destroys the way forward, so first keep a reference to every node, starting with this one.' if len(s.nodes) == 1 else f'The walk saved the rest the same way. All {len(s.nodes)} can now be reached by position, whatever happens to their arrows.'),
+             step('nodes[index].next', plan=1, tone='move', title=lambda s: f'Point {fmt(s.nodes[s.index])} back to {fmt(s.nodes[s.index - 1])}', calc=lambda s: f'{fmt(s.nodes[s.index])} → {fmt(s.nodes[s.index - 1])}', say=flip206),
+             step('nodes[0].next', plan=2, tone='move', title=lambda s: f'{fmt(s.nodes[0])} now ends the list', calc=lambda s: f'{fmt(s.nodes[0])} → None',
+                  say=lambda s: f'{fmt(s.nodes[0])} still pointed to {fmt(s.nodes[1])}. Clearing that arrow breaks the loop and gives the list a proper end.')],
       facts=lambda s: [('nodes saved', len(s.nodes or []), 'info')],
       outro=lambda s: f'Reading from {fmt(s._ret)} gives the reversed list. It cost one saved reference per node; three pointers can do the same job.')
 
@@ -31,15 +39,24 @@ def view(s):
     show_next = s.next_node is not None and s.next_node != cur
     return [linked('List', s, rows=[row], left_none=True, mark=flipped, none={'prev': 'left'},
                    ptr=[('prev', prev, 'good'), ('curr', cur, 'active')] + ([('next', s.next_node, 'info')] if show_next else []))]
+names = lambda nodes: ', '.join(fmt(n) for n in nodes)
+def flip206f(s):
+    if s.previous is None: return 'Nothing comes before the first node, so it now points to None: it will be the tail.'
+    return f'{fmt(s.current)} now leads the reversed run, which reads {names(chain(s.current))}.' + ('' if s.next_node else ' That was the last arrow to flip.')
+def left206(s):
+    if s.current is None: return 'Nothing is left to reverse, so the walk is over.'
+    rest = chain(s.current)
+    return f'{len(rest)} nodes are still unreversed: {names(rest)}.' if len(rest) > 1 else f'Only {fmt(s.current)} is still unreversed.'
 scene(206, 'fast', view=view, start='while current',
       plan=['Save the next node', 'Flip the current arrow backwards', 'Move prev forward', 'Move curr forward'],
       intro='Three pointers are enough. prev starts at None because nothing has been reversed yet; curr starts at the first node.',
       steps=[step('next_node=current.next', plan=0, tone='info', title=lambda s: f'Save what comes after {fmt(s.current)}', calc=lambda s: f'next is {fmt(s.next_node)}',
-                  where=lambda s: s.next_node is not None, say=lambda s: f'Flipping the arrow of {fmt(s.current)} would cut off the rest of the list, so hold on to it first.'),
-             step('current.next=previous', plan=1, tone='move', title=lambda s: f'Flip the arrow of {fmt(s.current)}', calc=lambda s: f'{fmt(s.current)} → {fmt(s.previous)}',
-                  say=lambda s: 'Nothing comes before the first node, so it now points to None: it will be the tail.' if s.previous is None else f'It joins the front of the part that is already reversed. ' + (f'The rest is still reachable through next.' if s.next_node else 'This was the last node.')),
-             step('previous=current', plan=2, tone='move', title=lambda s: f'prev moves to {fmt(s.previous)}', say=lambda s: f'{fmt(s.previous)} is now the front of the reversed part.'),
-             step('current=next_node', plan=3, tone='move', title=lambda s: f'curr moves to {fmt(s.current)}', say=lambda s: 'Continue with the first node that is not reversed yet.' if s.current else 'Nothing is left to reverse, so the walk is over.')],
+                  where=lambda s: s.next_node is not None,
+                  say=lambda s: 'Flipping this arrow would cut off everything after it, so hold on to the next node first.' if s.previous is None else f'Still hanging after {fmt(s.current)}: {names(chain(s.next_node))}. Holding {fmt(s.next_node)} keeps that reachable.'),
+             step('current.next=previous', plan=1, tone='move', title=lambda s: f'Flip the arrow of {fmt(s.current)}', calc=lambda s: f'{fmt(s.current)} → {fmt(s.previous)}', say=flip206f),
+             step('previous=current', plan=2, tone='move', title=lambda s: f'prev moves to {fmt(s.previous)}',
+                  say=lambda s: 'prev always marks the front of the reversed part, which so far is one node.' if len(chain(s.previous)) == 1 else f'The reversed part has grown to {len(chain(s.previous))} nodes, and {fmt(s.previous)} is its front.'),
+             step('current=next_node', plan=3, tone='move', title=lambda s: f'curr moves to {fmt(s.current)}', say=left206)],
       facts=lambda s: [('prev', fmt(s.previous), 'good'), ('curr', fmt(s.current), 'active'), ('next', fmt(s.next_node) if s.next_node and s.next_node != s.current else '–', 'info')] if s._phase != 'end' else [],
       outro=lambda s: f'curr ran off the end, and prev stands on {fmt(s._ret)}: the new head. No extra storage was needed.')
 
@@ -49,21 +66,43 @@ def view(s):
     end = s._phase == 'end'
     return [linked('List', s, ptr=[('current', s.current, 'good' if hit or end else 'active')] if s.current else [], mark={**{n: 'done' for n in s.seen or []}, **({s.current: 'good'} if hit or end else {})}),
             chips('Nodes visited', s.seen or [], side=True)]
+def keep141(s):
+    k, c = len(s.seen), fmt(s.current)
+    if k == 1: return 'Not seen before. Store the node itself, not its value: two different nodes may hold equal values.'
+    if k == len(chain(s._init.head)): return f'{c} is new as well. It is the last node in line: without a cycle its arrow would lead to None.'
+    return f'{c} is new, so the arrows have not come back on themselves yet.' if k == 2 else f'{c} has not been met either. {k} different nodes are now remembered.'
+def follow141(s):
+    c = fmt(s.current)
+    if len(s.seen) == 1: return f'Move on to {c}, then ask whether that node has been visited.'
+    if s.current in s.seen: return f'The arrow does not lead to None. It goes back to {c}, a node already passed.'
+    return f'The arrow leads forward to {c}. Check it against the nodes remembered so far.'
 scene(141, 'brute', view=view, start='while current',
       plan=['Look at the current node', 'Seen it before? There is a cycle', 'Otherwise remember it and follow its arrow'],
       intro='In a list without a cycle the arrows run out. With a cycle, they eventually lead back to a node we have already visited.',
-      steps=[step('if current in seen', plan=1, tone='good', where=lambda s: s._branch, title=lambda s: f'Node {fmt(s.current)} again', say='This exact node was already visited, so following the arrows can never end.'),
-             step('seen.add', plan=2, tone='info', title=lambda s: f'Remember node {fmt(s.current)}', say='First visit. Store the node itself, not its value, because different nodes may hold equal values.'),
-             step('current=current.next', plan=0, tone='move', title=lambda s: f'Follow the arrow to {fmt(s.current)}', say='Move on and check whether this node is new.')],
+      steps=[step('if current in seen', plan=1, tone='good', where=lambda s: s._branch, title=lambda s: f'Node {fmt(s.current)} again', say='The set already holds this very node, so following the arrows would go round forever.'),
+             step('seen.add', plan=2, tone='info', title=lambda s: f'Remember node {fmt(s.current)}', say=keep141),
+             step('current=current.next', plan=0, tone='move', title=lambda s: f'Follow the arrow to {fmt(s.current)}', say=follow141)],
       outro='A node repeated, so the list contains a cycle. The cost is remembering every node on the way.')
 def view(s):
     met = s._phase == 'end' or bool(s._branch)
     return [linked('List', s, ptr=[('slow', s.slow, 'good'), ('fast', s.fast, 'good' if met else 'active')], mark={s.slow: 'good'} if met else {})]
+def gap141(s):
+    node, k = s.fast, 0
+    while node != s.slow and k < 10: node, k = node.next, k + 1
+    return k
+def slow141(s):
+    if s.fast == s.slow: return f'slow reaches {fmt(s.slow)}, where fast still stands. This is mid-round: the two are only compared after fast has moved too.'
+    if s.fast == s._init.head: return 'slow takes one arrow. fast will take two, so it pulls ahead by one node each round.'
+    return f'slow takes one arrow to {fmt(s.slow)}. Now fast takes its two.'
+def fast141(s):
+    if s.fast == s.slow: return f'The last gap closed: both runners stand on {fmt(s.slow)}.'
+    k = gap141(s)
+    return f'fast is {k} arrows behind slow, going round the loop. Each round closes that gap by one.' if k > 1 else f'fast is now only {k} arrow behind slow, so one more round will close it.'
 scene(141, 'fast', view=view, start='while fast',
       plan=['Move slow by one', 'Move fast by two', 'Same node? There is a cycle'],
       intro='Send two runners from the first node: one takes single steps, the other double steps. On a loop, the fast one must catch the slow one.',
-      steps=[step('slow=slow.next', plan=0, tone='move', title=lambda s: f'slow steps to {fmt(s.slow)}', say='One arrow forward.'),
-             step('fast=fast.next.next', plan=1, tone='move', title=lambda s: f'fast jumps to {fmt(s.fast)}', say=lambda s: 'Two arrows forward. ' + ('They landed on the same node.' if s.fast == s.slow else 'Inside the loop, the gap between them shrinks by one each round.')),
+      steps=[step('slow=slow.next', plan=0, tone='move', title=lambda s: f'slow steps to {fmt(s.slow)}', say=slow141),
+             step('fast=fast.next.next', plan=1, tone='move', title=lambda s: f'fast jumps to {fmt(s.fast)}', say=fast141),
              step('if slow is fast', plan=2, tone=lambda s: 'good' if s._branch else 'info', where=lambda s: s._branch, title='The runners meet', say='Without a loop, fast would have reached None. Meeting is only possible on a cycle.')],
       facts=lambda s: [('slow', s.slow, 'good'), ('fast', s.fast, 'active')],
       outro='There is a cycle. Two pointers were enough: no memory of visited nodes.')
@@ -84,14 +123,18 @@ def view(s):
         hit = {j: 'active' for i in range(len(text) - 1) if text[i:i + 2] == pair for j in (i, i + 1)}
         return [array(label, list(text), index=False, mark=hit)]
     return [array(label, list(s.s or ''), index=False)]
+def cancel20(s):
+    pair = PAIRS20[s._sub]
+    if pass20(s.s, s._sub) == s._init.s: return 'Nothing sits between the highlighted brackets, so they match. Removing them can bring other partners together.'
+    if pair == '{}': return '"{" and "}" had brackets between them. With those gone they touch, so they match as well.'
+    return f'The highlighted "{pair}" also touch, so they are another matched pair and can go.'
 scene(20, 'brute', view=view, start='while s',
       plan=['Delete every adjacent matching pair', 'No change? The text is stuck', 'Empty text means every bracket was matched'],
       intro='A pair that sits side by side, such as "()", is matched and can be cancelled. Keep cancelling until nothing is left, or until there is no such pair.',
       steps=[step('shortened=s.replace', plan=0, tone='move', expand=lambda s: range(3),
                   where=lambda s: PAIRS20[s._sub] in pass20(s.s, s._sub),
                   title=lambda s: f'Cancel each "{PAIRS20[s._sub]}" side by side',
-                  calc=lambda s: f'"{pass20(s.s, s._sub)}" → "{pass20(s.s, s._sub + 1)}"',
-                  say=lambda s: 'The highlighted brackets have nothing between them, so they match. Removing them can bring other partners together.'),
+                  calc=lambda s: f'"{pass20(s.s, s._sub)}" → "{pass20(s.s, s._sub + 1)}"', say=cancel20),
              step('if shortened==s', plan=1, tone='bad', where=lambda s: s._branch,
                   title='No pair is left to cancel: stuck',
                   say=lambda s: f'No two neighbours in "{s.s}" form a pair, yet brackets remain. They can never be matched.')],
@@ -109,14 +152,23 @@ def view(s):
     top = {len(s.stack) - 1: 'bad' if fail or failed_at is not None else 'info'} if s.stack else {}
     return [array('Brackets, read left to right', list(s.s or ''), ptr=[('now', i, 'bad' if fail else 'active')] if i is not None else [], mark=done),
             stack('Waiting openers (newest is on top)', s.stack or [], mark=top)]
+def push20(s):
+    st, c = s.stack, s.char
+    if s.index == 0: return 'Its closer must appear later, so remember it until then.'
+    if len(st) == 1: return f'The earlier brackets are all settled. This "{c}" starts a fresh group.'
+    if s.index == 1: return f'It sits above "{st[-2]}", so it has to be closed before "{st[-2]}" can be.'
+    if st[-2] == '{': return f'"{c}" now waits inside the same "{st[-2]}", where the closed pair used to be.'
+    return f'"{c}" is newer than "{st[-2]}", so its closer must come before the closer of "{st[-2]}".'
+def pop20(s):
+    if not s.stack: return f'This closes the outer "{ {")": "(", "]": "[", "}": "{"}[s.char] }". Nothing is waiting now.'
+    if s.index == 2: return f'The newest opener is closed, so it leaves the stack and "{s.stack[-1]}" is on top again.'
+    return f'Closed in the right order too. Only the outer "{s.stack[-1]}" is still waiting.'
 scene(20, 'fast', view=view, start='for index',
       plan=['Read the next bracket', 'Opener? Push it on the stack', 'Closer? It must match the top'],
       intro='Each closing bracket must match the most recent opener that is still waiting. A stack keeps those openers in order, so the newest one is always on top.',
-      steps=[step('stack.append(char)', plan=1, tone='move', title=lambda s: f'Opener "{s.char}": push it',
-                  say=lambda s: 'Nothing else is waiting. Its closer must appear later.' if len(s.stack) == 1 else f'It sits above "{s.stack[-2]}", so it has to be closed before "{s.stack[-2]}" can be.'),
+      steps=[step('stack.append(char)', plan=1, tone='move', title=lambda s: f'Opener "{s.char}": push it', say=push20),
              step('stack.pop()', plan=2, tone='good', title=lambda s: f'"{s.char}" matches the top opener',
-                  calc=lambda s: f'"{ {")": "(", "]": "[", "}": "{"}[s.char] }" + "{s.char}" is a pair',
-                  say=lambda s: 'The newest opener is closed, so it leaves the stack. ' + ('Nothing is waiting now.' if not s.stack else f'"{s.stack[-1]}" is on top again.')),
+                  calc=lambda s: f'"{ {")": "(", "]": "[", "}": "{"}[s.char] }" + "{s.char}" is a pair', say=pop20),
              step('return False', plan=2, tone='bad', title=lambda s: f'"{s.char}" does not match the top',
                   say=lambda s: f'The newest opener is "{s.stack[-1]}", which "{s.char}" cannot close. Brackets may not cross, so the answer is False.' if s.stack else f'No opener is waiting for "{s.char}", so the answer is False.')],
       facts=lambda s: [('waiting', len(s.stack or []), 'info')],
@@ -132,14 +184,19 @@ def view(s):
     removed = s._prev.previous.next if s._prev and s._prev.previous is not None and s.previous == s._prev.previous and s.previous.next != s._prev.previous.next else None
     ptr = [('removed', removed, 'bad'), ('before', s.previous, 'good')] if removed else [('before', s.previous, 'good')]
     return [linked('List', s, rows=[row], fields=ARCS, ptr=ptr, mark={removed: 'bad'} if removed else {})]
+def walk19(s):
+    goal = s.length - s.n
+    if s.index == goal - 1: return f'The target is {s.n} from the end, so it is {goal + 1} from the front. After {goal} moves we stand on the node before it.'
+    if s.index == 0: return 'The walk starts at a dummy node placed before the head, so even the head has a node before it.'
+    return f'The goal is the node at position {goal}, just before the target. This is only position {s.index + 1}.'
 scene(19, 'brute', view=view, start='while current',
       plan=['Count every node', 'Walk from the front to the node before the target', 'Skip over the target'],
       intro='Counting from the back is awkward in a one-way list. First count the nodes, then the target is a fixed distance from the front.',
-      steps=[step('length+=1', plan=0, tone='info', title=lambda s: f'Count node {fmt(s.current)}: {s.length} so far',
-                  say='Only the count matters here. Walking the whole list is the first of two passes.'),
+      steps=[step('length+=1', plan=0, tone='info', where=lambda s: s.length == 1 or s.current.next is None,
+                  title=lambda s: f'Count node {fmt(s.current)}: {s.length} so far' if s.length == 1 else f'Count to the end: {s.length} nodes',
+                  say=lambda s: 'A one-way list does not know its own size, so a first pass counts the nodes one by one.' if s.length == 1 else f'The other nodes were counted the same way. With a length of {s.length}, a position from the back can be turned into one from the front.'),
              step('previous=previous.next', plan=1, tone='move', title=lambda s: f'Walk forward to node {fmt(s.previous)}',
-                  calc=lambda s: f'{s.length} − {s.n} = {s.length - s.n} moves',
-                  say=lambda s: f'The target is {s.n} from the end, so it is {s.length - s.n + 1} from the front. After {s.length - s.n} moves we stand on the node before it.' if s.index == s.length - s.n - 1 else f'Move {s.index + 1} of {s.length - s.n}. The walk starts at a dummy node placed before the head.'),
+                  calc=lambda s: f'{s.length} − {s.n} = {s.length - s.n} moves', say=walk19),
              step('previous.next=previous.next.next', plan=2, tone='bad', title=lambda s: f'Skip over node {fmt(s._prev.previous.next)}',
                   say='The node before the target now points past it. Nothing else changes, so the rest of the list stays intact.')],
       facts=lambda s: [('length', s.length, 'info'), ('n from the end', s.n, 'alt')],
@@ -156,15 +213,21 @@ def place(s, node):
     row = chain(s._init.head)
     return len(row) + 1 if node is None else 0 if node == s.dummy else row.index(node) + 1
 name19 = lambda s, node: 'None' if node is None else 'dummy' if node == s.dummy else fmt(node)
+def lead19(s):
+    k = place(s, s.fast)
+    if k == s.n + 1: return f'The gap is now {s.n + 1}. Slow still waits on the dummy.'
+    return 'Only fast moves at first, to open a fixed gap between the two pointers.' if k == 1 else f'The gap is {k}, still short of {s.n + 1}, so slow keeps waiting.'
+def both19(s):
+    if s.fast is None: return f'Slow is {s.n + 1} steps behind the end, so it is just before the target, which is {s.n} from the end.'
+    if s.fast.next is None: return f'fast is on the last node, with slow {s.n + 1} behind it. One more step takes fast off the list and puts slow on node {fmt(s.slow.next)}, just before the target.'
+    return f'Moving together keeps them {s.n + 1} apart, so slow tracks a fixed distance behind.'
 scene(19, 'fast', view=view, start='for index',
       plan=['Move fast n + 1 nodes ahead', 'Move both until fast falls off the end', 'Skip the node after slow'],
       intro='Give one pointer a head start of n + 1 nodes. Then move both one step at a time. When the fast one falls off the end, the slow one sits just before the target.',
       steps=[step('fast=fast.next', plan=0, tone='move', where=lambda s: s.fast is not None and place(s, s.fast) <= s.n + 1,
                   title=lambda s: f'Head start: fast to node {fmt(s.fast)}',
-                  calc=lambda s: f'gap {place(s, s.fast)} of {s.n + 1}',
-                  say=lambda s: f'The gap is now {s.n + 1}. Slow still waits on the dummy.' if place(s, s.fast) == s.n + 1 else 'Only fast moves until the gap is big enough.'),
-             step('slow=slow.next', plan=1, tone='move', title=lambda s: 'Both step: fast falls off the end' if s.fast is None else f'Both step: slow {fmt(s.slow)}, fast {fmt(s.fast)}',
-                  say=lambda s: f'Slow is {s.n + 1} steps behind the end, so it is just before the {s.n}nd node from the end.' if s.fast is None and s.n == 2 else 'Moving together keeps the gap the same. Fast has not reached the end yet.'),
+                  calc=lambda s: f'gap {place(s, s.fast)} of {s.n + 1}', say=lead19),
+             step('slow=slow.next', plan=1, tone='move', title=lambda s: 'Both step: fast falls off the end' if s.fast is None else f'Both step: slow {fmt(s.slow)}, fast {fmt(s.fast)}', say=both19),
              step('slow.next=slow.next.next', plan=2, tone='bad', title=lambda s: f'Skip over node {fmt(s._prev.slow.next)}',
                   say=lambda s: f'Slow points past the target to what follows it. Node {fmt(s._prev.slow.next)} is no longer part of the list.')],
       facts=lambda s: [('slow', name19(s, s.slow), 'good'), ('fast', name19(s, s.fast), 'active'), ('n', s.n, 'alt')] if s._phase != 'end' else [],
@@ -177,16 +240,26 @@ def view(s):
     return [linked('Original list (top) and copies (bottom)', s, rows=[orig, copies] if copies else [orig], fields=('next', 'random'),
                    ptr=[('copying', s.current, 'active')] if s.current is not None and s._phase != 'end' else [],
                    mark={n: 'done' for n in copies}, sub={copies[0]: ''} if copies else None)]
+def next138(s):
+    i = s.index
+    if i == 0: return 'Neighbours in the original must be neighbours among the copies, so link by position: the first copy to the second.'
+    if i == len(s.copies) - 2: return 'The last two copies are joined, so the next chain of the copy is complete.'
+    return f'The original goes from {fmt(s.original)} to {fmt(s.originals[i + 1])}, so position {i} of the copies links to position {i + 1}.'
+def rand138(s):
+    t = s.original.random; p = s.originals.index(t)
+    if s.index == 1: return f'{fmt(t)} is behind {fmt(s.original)}. Scan the originals to find its position, then use the copy at that position. Node {fmt(s.originals[0])} has no random arrow.'
+    if p == len(s.originals) - 1: return f'{fmt(t)} is the last node, far ahead, so the scan walks all {p + 1} originals before finding it.'
+    if p == 0: return f'{fmt(t)} is found at the very first check. Two copies now point to the same copy.'
+    return f'A fresh scan from the front: {p + 1} originals are checked before {fmt(t)} turns up.'
 scene(138, 'brute', view=view, start='while current',
       plan=['Copy every node, with no arrows yet', 'Link each copy to the next copy', 'Find each random target in the originals and copy its position'],
       intro='A copy must keep every next arrow and every random arrow, but a random arrow can point anywhere. The direct way is to copy all nodes first and then wire them up by position.',
-      steps=[step('copies.append(Node', plan=0, tone='info', title=lambda s: f'Copy node {fmt(s.current)}',
-                  say='The new node has the same value and no arrows yet. Originals are kept in a list, so a copy can later be matched by its position.'),
-             step('copies[index].next=copies[index+1]', plan=1, tone='move', title=lambda s: f'Copy of {fmt(s.original)} → copy of {fmt(s.copies[s.index + 1])}',
-                  say='The next arrow is copied by position: the copy at this position points at the copy at the next position.'),
+      steps=[step('copies.append(Node', plan=0, tone='info', where=lambda s: len(s.copies) == 1 or s.current.next is None,
+                  title=lambda s: f'Copy node {fmt(s.current)}' if len(s.copies) == 1 else f'Copy every node up to {fmt(s.current)}',
+                  say=lambda s: 'Make a bare node with the same value. Its arrows must wait, because their targets may not exist yet.' if len(s.copies) == 1 else f'The other copies were made the same way. All {len(s.copies)} exist, each at the same position as its original.'),
+             step('copies[index].next=copies[index+1]', plan=1, tone='move', title=lambda s: f'Copy of {fmt(s.original)} → copy of {fmt(s.copies[s.index + 1])}', say=next138),
              step('copies[index].random=', plan=2, tone='good', title=lambda s: f'Random of {fmt(s.original)} is {fmt(s.original.random)}',
-                  calc=lambda s: f'{fmt(s.original.random)} sits at position {s.originals.index(s.original.random)}',
-                  say='Find the random target by scanning the originals, then point this copy at the copy in the same position. The scan repeats for every node that has a random arrow.')],
+                  calc=lambda s: f'{fmt(s.original.random)} sits at position {s.originals.index(s.original.random)}', say=rand138)],
       facts=lambda s: [('copies made', len(s.copies or []), 'good')],
       outro='Every copy now has its next and random arrows. Each random target was found by scanning the list again, so the work grows with the square of the list length.')
 
@@ -198,16 +271,27 @@ def view(s):
     return [linked('Original list (top) and copies (bottom)', s, rows=[orig, copies] if copies else [orig], fields=('next', 'random'),
                    ptr=[('copying', s.current, 'active')] if s.current is not None and s._phase != 'end' else [], mark={clones[n]: 'done' for n in orig if n in clones}, sub={copies[0]: ''} if copies else None),
             mapping('Map: original → copy′', {k: v for k, v in clones.items()}, value=lambda c: f'{fmt(c)}′')]
+def next138f(s):
+    c = s.current
+    if s['clone'].next is None: return f'{fmt(c)} is the last node. Looking up None gives None, so its copy ends the list.'
+    if c == s._init.head: return f'Look up the copy of {fmt(c.next)} in the map and point at it. No scanning is needed.'
+    return f'The original goes {fmt(c)} → {fmt(c.next)}, so the copy of {fmt(c)} points to the mapped copy of {fmt(c.next)}.'
+def rand138f(s):
+    row = chain(s._init.head); c, t = s.current, s.current.random
+    i, p = row.index(c), row.index(t)
+    if p == len(row) - 1: return f'{fmt(t)} is far ahead of {fmt(c)}, but its copy already exists. That is why every copy was made first.'
+    if i == 1: return f'{fmt(t)} is behind {fmt(c)}. One lookup finds its copy. Node {fmt(row[0])} itself has no random arrow.'
+    if i == len(row) - 1: return f'The copy of {fmt(t)} is already a random target. Two copies may point to the same one.'
+    return f'{fmt(t)} is just behind {fmt(c)}. The lookup costs the same as for a distant node.'
 scene(138, 'fast', view=view, start='while current',
       plan=['Make one copy per original and record it in a map', 'Use the map to link next arrows', 'Use the map to link random arrows'],
       intro='Keep a map from each original node to its copy. Once the map exists, any arrow can be copied by looking up the copy of its target, with no searching.',
-      steps=[step('clones[current]=Node', plan=0, tone='info', title=lambda s: f'Record the copy of {fmt(s.current)}',
-                  say='The map now says which copy belongs to this original. Arrows are not set yet: they wait until every copy exists.'),
-             step('clone.next=clones.get', plan=1, tone='move', title=lambda s: f'Copy of {fmt(s.current)} → {fmt(s['clone'].next)}',
-                  say='The copy of the next node is found by one map lookup. If there is no next node, the copy stays at None.'),
+      steps=[step('clones[current]=Node', plan=0, tone='info', where=lambda s: len(s.clones) == 1 or s.current.next is None,
+                  title=lambda s: f'Record the copy of {fmt(s.current)}' if len(s.clones) == 1 else f'Record every copy up to {fmt(s.current)}',
+                  say=lambda s: 'Make a bare copy and write down which original it belongs to. Arrows come later.' if len(s.clones) == 1 else 'The rest were recorded the same way. Every original has a copy now, so any arrow, forward or back, has a place to land.'),
+             step('clone.next=clones.get', plan=1, tone='move', title=lambda s: f'Copy of {fmt(s.current)} → {fmt(s['clone'].next)}', say=next138f),
              step('clone.random=clones.get', plan=2, tone='good', where=lambda s: s.current.random is not None,
-                  title=lambda s: f'Copy of {fmt(s.current)} → random {fmt(s['clone'].random)}',
-                  say='The random target is also a single map lookup, even if it appears later in the list or earlier.')],
+                  title=lambda s: f'Copy of {fmt(s.current)} → random {fmt(s['clone'].random)}', say=rand138f)],
       outro='Two passes: one creates every copy and records it, the other wires the arrows by lookup. Each node is visited a fixed number of times.')
 
 # ---------------------------------------------------------------- 146 LRU Cache
@@ -217,17 +301,21 @@ def view(s):
     return [ops('Calls, one at a time', ops_items(s), current=cur, results=s.results or [], side=False),
             array('Order: least recent (left) → most recent (right)', s.order or [], index=False, mark={len(s.order) - 1: 'info'} if s.order else {}),
             mapping('Stored key → value', s.values or {}, side=True)]
+def get146(s):
+    if len(s.results) == 2: return f'The map gives the value. Moving {s.key} to the recent end means searching the order list for it, and now {s.order[0]} is first in line to go.'
+    return f'Reading {s.key} makes it the most recent, so {s.order[0]} is now the one that would be evicted.'
+def put146(s):
+    if len(s.order) == 1: return 'There is room, so the value is stored. As the only key, it is both the newest and the oldest.'
+    return f'{s.key} joins at the recent end of the order, so {s.order[0]} is first in line to be evicted.'
 scene(146, 'brute', view=view, start='for operation',
       plan=['Look the key up', 'Full? Evict the least recent key', 'Record the key as most recent'],
-      intro='A cache keeps the most recently used keys, and drops the one used longest ago when space runs out. The simple way is a list of keys in use order, searched every time.',
+      intro='A cache keeps recently used keys, and drops the one used longest ago when space runs out. The simple way: a map for the values, plus a list of keys in use order that is searched to reorder it.',
       steps=[step('results.append(-1)', plan=0, tone='bad', before=True, title=lambda s: f'get {s.key}: not stored, answer −1',
-                  say='Nothing is stored under this key, so there is no value to return and the order does not change.'),
-             step('results.append(values[key])', plan=0, tone='good', before=True, title=lambda s: f'get {s.key} → {fmt(s.values[s.key])}',
-                  say='Finding the key meant scanning the order list. Now it has moved to the most recent end, since it was just used.'),
+                  say=lambda s: f'{s.key} was evicted to make room, so there is nothing to return. A miss leaves the order unchanged.'),
+             step('results.append(values[key])', plan=0, tone='good', before=True, title=lambda s: f'get {s.key} → {fmt(s.values[s.key])}', say=get146),
              step('del values[oldest]', plan=1, tone='bad', title=lambda s: f'Full: evict {fmt(s.oldest)}',
-                  say='The cache is full. The key at the front of the order was used longest ago, so it is dropped to make room.'),
-             step('results.append(None)', plan=2, tone='move', before=True, title=lambda s: f'put {s.key}={s.value}',
-                  say='The key is stored and placed at the most recent end. A put returns nothing, so its answer is None.')],
+                  say=lambda s: f'No space is left. {s.oldest} is at the front of the order, used longest ago, so it goes. Key 1 survives because it was just read.' if s.oldest == 2 else f'{s.oldest} was last read before 3 arrived, so it is now the older of the two, and it goes.'),
+             step('results.append(None)', plan=2, tone='move', before=True, title=lambda s: f'put {s.key}={s.value}', say=put146)],
       facts=lambda s: [('stored', len(s.values or {}), 'info'), ('capacity', s.capacity, 'alt')],
       outro='Each successful get scanned the order list and each eviction shifted it. Those scans are what the linked list with a map avoids.')
 
@@ -239,17 +327,21 @@ def view(s):
             linked('LRU end (left) to MRU end (right)', s, rows=[row] if row else [], fields=('next', 'prev', 'random'),
                    ptr=[('evicted', evicted, 'bad')] if evicted else []),
             mapping('Stored key → node', s.nodes or {}, side=True)]
+def get146f(s):
+    if len(s.results) == 2: return f'The map leads straight to node {s.key}. Unlink it and reattach it at the MRU end: no searching.'
+    return f'Node {s.key} moves to the MRU end by relinking its neighbours, which leaves {s.head.next.key} at the LRU end.'
+def put146f(s):
+    if len(s.nodes) == 1: return 'A new node is linked just before the MRU end, and the map points at it.'
+    return f'Node {s.key} is linked at the MRU end. That leaves {s.head.next.key} at the LRU end, next to be evicted.'
 scene(146, 'fast', view=view, start='for operation',
       plan=['Look the key up in the map', 'Full? Unlink the LRU node', 'Link the node at the MRU end'],
       intro='Keep the keys in a doubly linked list, least recent at one end and most recent at the other. A map finds any node directly, so moving a node is just relinking its two neighbours.',
       steps=[step('results.append(-1)', plan=0, tone='bad', before=True, title=lambda s: f'get {s.key}: not in the map, answer −1',
-                  say='The map has no node for this key, so nothing moves.'),
-             step('results.append(node.val)', plan=0, tone='good', before=True, title=lambda s: f'get {s.key} → {fmt(s.node.val)}',
-                  say='The map gives the node at once. Unlink it from its place and attach it at the most recent end: no scanning.'),
+                  say=lambda s: f'Node {s.key} was evicted earlier, so the map has no entry for it. No links change.'),
+             step('results.append(node.val)', plan=0, tone='good', before=True, title=lambda s: f'get {s.key} → {fmt(s.node.val)}', say=get146f),
              step('del nodes[oldest.key]', plan=1, tone='bad', title=lambda s: f'Full: evict {fmt(s.oldest.key)} at the LRU end',
-                  say='The node right after the LRU sentinel is the least recently used. It is unlinked and removed from the map.'),
-             step('results.append(None)', plan=2, tone='move', before=True, title=lambda s: f'put {s.key}={s.value}',
-                  say='The node is placed just before the MRU sentinel, and the map points at it. A put returns None.')],
+                  say=lambda s: 'The node at the LRU end is the least recently used, so no search is needed. Unlink it and remove it from the map.' if s.oldest.key == 2 else f'Node {s.oldest.key} has drifted to the LRU end since its last read, so it is unlinked and removed.'),
+             step('results.append(None)', plan=2, tone='move', before=True, title=lambda s: f'put {s.key}={s.value}', say=put146f)],
       facts=lambda s: [('stored', len(s.nodes or {}), 'info'), ('capacity', s.capacity, 'alt')],
       outro='Each get and put touched only a constant number of links. The map finds nodes and the list keeps their order.')
 
@@ -263,17 +355,21 @@ def view(s):
     if op == 'getMin': mark = {**mark, st_.index(min(st_)): 'good'}
     return [ops('Calls, one at a time', ops_items2(s), current=cur, results=s.results or []),
             stack('Stack (top is highlighted)', st_, mark=mark, side=False)]
+def push155(s):
+    v, st_ = s.operation[1], s.stack
+    if len(st_) == 1: return f'{fmt(v)} goes on top. A push does no work about the smallest value.'
+    if v == min(st_): return f'{fmt(v)} is a new smallest value, but the stack does not record that either.'
+    return f'{fmt(v)} lands above {fmt(st_[-2])}. The smallest value is now buried, and nothing notes where it is.'
 scene(155, 'brute', view=view, start='for operation',
       plan=['Push: just add the value', 'Pop or top: use the top value', 'getMin: search the whole stack'],
       intro='The stack must answer "what is the smallest value?" at any moment, between other calls. The direct way is to search the whole stack every time it is asked.',
-      steps=[step('stack.append(operation[1])', plan=0, tone='move', title=lambda s: f'Push {fmt(s.operation[1])}',
-                  say=lambda s: f'{fmt(s.operation[1])} goes on top. Nothing about the minimum is worked out or remembered.'),
+      steps=[step('stack.append(operation[1])', plan=0, tone='move', title=lambda s: f'Push {fmt(s.operation[1])}', say=push155),
              step('stack.pop()', plan=1, tone='bad', title=lambda s: f'Pop {fmt(s._prev.stack[-1])}',
-                  say=lambda s: f'{fmt(s._prev.stack[-1])} leaves the top. If it was the smallest, nothing records what the next smallest is.'),
+                  say=lambda s: f'{fmt(s._prev.stack[-1])} was the smallest, and nothing records what the next smallest is.' if s._prev.stack[-1] == min(s._prev.stack) else f'{fmt(s._prev.stack[-1])} leaves the top.'),
              step('results.append(stack[-1])', plan=1, tone='info', before=True, title=lambda s: f'top → {fmt(s.stack[-1])}',
                   say='The top value is read in one step. Only getMin needs a search.'),
              step('results.append(min(stack))', plan=2, tone='good', before=True, title=lambda s: f'getMin → {fmt(min(s.stack))}',
-                  say=lambda s: f'All {len(s.stack)} values are compared to find {fmt(min(s.stack))}. Asking again would repeat the whole search.')],
+                  say=lambda s: f'Compare all {len(s.stack)} values to find {fmt(min(s.stack))}. None of that work is kept for next time.' if len(s.stack) == 3 else f'The old smallest was popped, so the search starts over and compares what remains to find {fmt(min(s.stack))}.')],
       facts=lambda s: [('values stored', len(s.stack or []), 'info')],
       outro='Each getMin scanned the whole stack. The better way keeps the answer ready instead of searching for it.')
 
@@ -292,7 +388,7 @@ scene(155, 'fast', view=view, start='for operation',
              step('results.append(stack[-1])', plan=3, tone='info', before=True, title=lambda s: f'top → {fmt(s.stack[-1])}',
                   say='top reads the first stack and changes nothing.'),
              step('results.append(min_stack[-1])', plan=2, tone='good', before=True, title=lambda s: f'getMin → {fmt(s.min_stack[-1])}',
-                  say='The answer is already on top of the second stack. One look, no search.')],
+                  say=lambda s: 'The answer is already on top of the second stack. One look, no search.' if len(s.stack) == 3 else f'The pop uncovered {fmt(s.min_stack[-1])} on the second stack, so the new minimum was ready without any work.')],
       facts=lambda s: [('minimum', fmt(s.min_stack[-1]) if s.min_stack else None, 'good')],
       outro='Every call touched only the tops of the stacks. The second stack costs extra memory and buys an instant getMin.')
 
@@ -310,9 +406,9 @@ scene(394, 'brute', view=view, start='while"["ins:',
       intro='Brackets can nest: a repeat can sit inside another repeat. Work from the inside out: expand a pair with no brackets inside, and repeat until none are left.',
       steps=[step('decoded=', plan=0, tone='info', title=lambda s: f'Expand "{s.s[s.start:s.right + 1]}" to "{s.decoded}"',
                   calc=lambda s: f'{s.count} × "{s.s[s.left + 1:s.right]}"',
-                  say='The last opening bracket is always the innermost one, so nothing inside this pair is still encoded.'),
+                  say=lambda s: 'The last "[" opens the innermost pair, so nothing inside it is still encoded.' if s.s.count('[') > 1 else 'The inner pair is now plain letters, so the outer pair can be expanded.'),
              step('s=s[:start]', plan=1, tone='good', title=lambda s: f'Splice "{s.decoded}" in and drop the brackets',
-                  calc=lambda s: f'"{s.s}"', say='Only the bracketed stretch changed. Everything outside it stays exactly as it was.')],
+                  calc=lambda s: f'"{s.s}"', say=lambda s: 'Only the bracketed stretch changed. Everything around it stays as it was.' if '[' in s.s else 'The last pair is gone. The "a" in front and the "d" behind were never inside it.')],
       facts=lambda s: [('brackets left', (s.s or '').count('['), 'info')] if s._phase != 'end' else [],
       outro=lambda s: f'No brackets remain, so "{s._result}" is the answer. Each pass rescanned the whole text, which is the cost a stack avoids.')
 
@@ -322,17 +418,22 @@ def view(s):
                   mark={j: 'done' for j in range(len(chars))} if s._phase == 'end' else {j: 'done' for j in range(i or 0)}),
             chips('Text being built', [f'"{s.current}"'] if s.current else [], side=True),
             stack('Waiting: text and count', s.stack or [], show=lambda x: f'"{x[0]}" × {x[1]}', side=True)]
+def letter394(s):
+    if s.char == 'd': return 'Both brackets are closed, so "d" is added once, after all the repeated text.'
+    if s.char == 'c': return '"c" is inside two brackets: the inner repeat copies it, then the outer repeat copies that result.'
+    return '"b" is inside the first bracket, so it belongs to the text that will be repeated.' if s.stack else 'No bracket is open, so this letter is already part of the final answer.'
 scene(394, 'fast', view=view, start='for index',
       plan=['Read letters into the text', 'Digits build the repeat count', '"[" saves the waiting text', '"]" repeats the text and joins it back'],
       intro='Read once, left to right. Keep the text being built and a stack of outer texts waiting to be finished. A "[" pushes the waiting text away; a "]" pops it and joins the repeated text back.',
       steps=[step('current+=char', plan=0, tone='move', where=lambda s: s.char.isalpha(), title=lambda s: f'Add the letter "{s.char}" to the text',
-                  calc=lambda s: f'text being built: "{s.current}"', say=lambda s: 'This letter is inside a bracket, so it belongs to the text that will be repeated.' if s.stack else 'No bracket is open, so this letter is already part of the final answer.'),
+                  calc=lambda s: f'text being built: "{s.current}"', say=letter394),
              step('count=count*10+int(char)', plan=1, tone='info', title=lambda s: f'Digit {s.char}: the repeat count is now {s.count}',
-                  say='Several digits can make one number, so shift the count one place and add the new digit.'),
-             step('stack.append', plan=2, tone='info', title=lambda s: f'"[" saves "{s.stack[-1][0]}" and count {s.stack[-1][1]}',
-                  say='The text before the bracket waits on the stack. The text inside the bracket starts again, empty.'),
+                  say=lambda s: f'The {s.char} belongs to the bracket that opens next, so hold the number until then.' if not s.stack else f'This {s.char} is for the inner bracket. The outer count is already safe on the stack.'),
+             step('count=0', plan=2, tone='info', where=lambda s: s.char == '[', title=lambda s: f'"[" saves "{s.stack[-1][0]}" and count {s.stack[-1][1]}',
+                  say=lambda s: f'"{s.stack[-1][0]}" and its count wait on the stack. The text inside the bracket starts again from empty.' if len(s.stack) == 1 else f'"{s.stack[-1][0]}" waits too, above "{s.stack[-2][0]}", because this inner pair must be finished first.'),
              step('current=prefix+current*repetition', plan=3, tone='good', title=lambda s: f'"]": repeat "{s._prev.current}" {s.repetition} times',
-                  calc=lambda s: f'"{s.prefix}" + "{s._prev.current}" × {s.repetition} = "{s.current}"', say='The repeated inside text is joined to the text that was waiting. That becomes the text being built again.')],
+                  calc=lambda s: f'"{s.prefix}" + "{s._prev.current}" × {s.repetition} = "{s.current}"',
+                  say=lambda s: f'The inner bracket closes first. Its repeated text joins the "{s.prefix}" that was waiting.' if s.stack else f'The outer bracket closes. Its whole text, inner repeats included, is copied {s.repetition} times after "{s.prefix}".')],
       facts=lambda s: [('text so far', s.current or '–', 'good'), ('waiting', len(s.stack or []), 'info')] if s._phase != 'end' else [],
       outro=lambda s: f'One pass produced "{s._result}". Each "]" closed the most recent "[", so the nesting was handled in order.')
 
@@ -345,15 +446,23 @@ def view(s):
     elif w is None: ptr, mark = ([('now', s.index, 'active')] if s.index is not None else []), {}
     else: ptr, mark = ([('write', w, 'active')] if w < len(nums) else []), {i: 'done' for i in range(w)}
     return [array('Colors, in the array', nums, ptr=ptr, mark=mark), array('Tally: how many of each', counts, heads=COLOR_NAMES)]
+def tally75(s):
+    if s.index == 0: return 'Only three colors exist, so one counter for each is enough. Nothing in the array moves yet.'
+    if s.index == 2: return 'Position 1 added a white. With this red, every color has been seen once.'
+    return 'Positions 3 and 4 added a second blue and white. The tally 2, 2, 2 now describes the whole array.'
+WRITE75 = {(0, 0): 'Reds come first, so they take the front slots. The old value there is simply overwritten.',
+           (0, 1): 'That uses up the red count, so the red zone is finished.',
+           (1, 0): 'Whites start right where the reds stopped.',
+           (1, 1): 'Both whites are placed, so everything still to write is blue.',
+           (2, 0): 'Blues fill the rest of the array, however its old values looked.',
+           (2, 1): 'The last slot is written and the array is sorted.'}
 scene(75, 'brute', view=view, start='counts=',
       plan=['Tally each color', 'Write the colors back from the front'],
       intro='There are only three colors, written as 0, 1 and 2. Count how many of each there are, then rewrite the array from the front using those counts.',
-      steps=[step('counts[number]+=1', plan=0, tone='info', title=lambda s: f'Tally one {COLOR_NAMES[s.number]} at position {s.index}',
-                  calc=lambda s: f'{COLOR_NAMES[s.number]} count is now {s.counts[s.number]}',
-                  say='Counting first moves nothing, so the array stays as it was while the tally is built.'),
+      steps=[step('counts[number]+=1', plan=0, tone='info', where=lambda s: s.index in (0, 2, len(s.nums) - 1), title=lambda s: f'Tally one {COLOR_NAMES[s.number]} at position {s.index}',
+                  calc=lambda s: f'{COLOR_NAMES[s.number]} count is now {s.counts[s.number]}', say=tally75),
              step('nums[write]=color', plan=1, tone='move', title=lambda s: f'Write {COLOR_NAMES[s.color]} at position {s.write}',
-                  calc=lambda s: f'the tally says {s.counts[s.color]} {COLOR_NAMES[s.color]}',
-                  say='The tally decides how many slots this color gets. Each write fills the next free position from the front.')],
+                  calc=lambda s: f'the tally says {s.counts[s.color]} {COLOR_NAMES[s.color]}', say=lambda s: WRITE75[s.color, s.step])],
       outro='Two passes: one to count, one to write. It works because only three colors exist, so the tally fits in three numbers.')
 
 def view(s):
@@ -364,15 +473,23 @@ def view(s):
     settled = {**{i: 'done' for i in range(low)}, **{i: 'done' for i in range(high + 1, n)}}
     return [array(label, nums, ptr=[('low', low, 'info'), ('mid', mid, 'active'), ('high', high, 'alt')], mark=settled)]
 def red75(s): return s.low != s._prev.low
+def red75(s): return s.low != s._prev.low
+def blue75(s):
+    if s.mid > s.high: return 'The back zone grows by one, and nothing unknown is left.'
+    color = COLOR_NAMES[s.nums[s.mid]]
+    if len(s.nums) - 1 - s.high == 1: return f'The back zone grows by one. A {color} arrived at mid unchecked, so mid stays to look at it.'
+    return f'The back zone takes a second blue. The {color} it swapped in has not been checked either.'
+def move75(s):
+    if red75(s): return 'A checked white comes back to mid, so both low and mid can move on.' if s._prev.mid != s._prev.low else 'No white has been collected yet, so low and mid move on together.'
+    return 'This white has now passed mid, and nothing unknown is left: mid is beyond high.' if s.mid > s.high else 'White belongs in the middle, so it stays where it is and only mid moves on.'
 scene(75, 'fast', view=view, start='while mid<=high',
       plan=['Red at mid: swap it into the front zone', 'Blue at mid: swap it into the back zone', 'White: leave it and move mid on'],
       intro='Three pointers split the array: reds before low, blues after high, and checked whites from low up to mid. Everything from mid to high is still unknown.',
       steps=[step('high-=1', plan=1, tone='move', title=lambda s: f'Blue at position {s.mid}: send it to the back' if s.mid != s.high + 1 else f'Blue at position {s.mid} is already at the back',
-                  calc=lambda s: f'swap positions {s.mid} and {s.high + 1}',
-                  say=lambda s: 'The back zone grows by one. The value that arrived at mid has not been checked, so mid stays where it is.' if s.mid <= s.high else 'The back zone grows by one, and nothing unknown is left.'),
+                  calc=lambda s: f'swap positions {s.mid} and {s.high + 1}', say=blue75),
              step('mid+=1', plan=lambda s: 0 if red75(s) else 2, tone=lambda s: 'good' if red75(s) else 'info',
                   title=lambda s: (f'Red at position {s._prev.mid}: swap it to position {s._prev.low}' if s._prev.mid != s._prev.low else f'Red at position {s._prev.mid} is already in place') if red75(s) else f'White at position {s._prev.mid} stays',
-                  say=lambda s: ('A checked white comes back to mid, so both low and mid can move on.' if s._prev.mid != s._prev.low else 'No white has been collected yet, so low and mid move on together.') if red75(s) else 'White belongs in the middle, so only mid moves on.')],
+                  say=move75)],
       facts=lambda s: [('reds placed', s.low, 'good'), ('blues placed', len(s.nums) - 1 - s.high, 'info')] if s.low is not None and s.high is not None else [],
       outro='Reds are at the front, blues at the back and whites in between. One pass, constant extra space and no counting.')
 
@@ -382,13 +499,22 @@ def view(s):
     best_i = nums.index(s.best) if s.best in nums else None
     mark = {best_i: 'good' if s._phase == 'end' else 'info'} if best_i is not None else {}
     return [array('Rotated list: smallest so far is marked', nums, ptr=[('now', now, 'active')] if now is not None else [], mark=mark)]
+def scan153(s):
+    if s.index == 0: return f'The first value, {s.best}, is the only one seen, so it is the smallest for now.'
+    if s.best != s._prev.best: return f'{s.number} drops below {s._prev.best}. In a rotated list this drop is the minimum, but a plain scan cannot tell and reads on.'
+    if s.index == len(s.nums) - 1: return f'That was the last value. Only now can the scan be sure that {s.best} is the smallest.'
+    if s.index == 1: return f'A bigger value cannot be the minimum, so {s.best} stays.'
+    if s.index == 2: return f'{s.number} is also bigger. Each check only rules out the one value just read.'
+    if s.index == 3: return f'The values keep rising: {s.number} cannot be the smallest either.'
+    return f'{s.number} is larger than {s.best}. The scan does not use the order, so it goes on checking every value.'
 scene(153, 'brute', view=view, start='for index',
       plan=['Start with the first value as the best', 'Keep the smaller of best and each value'],
       intro='A rotated sorted list has its smallest value somewhere in the middle. The simplest sure method checks every value and keeps the smallest.',
       steps=[step('best=min', plan=1, tone=lambda s: 'good' if s.best != s._prev.best else 'info',
                   title=lambda s: f'Best starts at {s.best}' if s.index == 0 else (f'{s.number} is the new smallest' if s.best != s._prev.best else f'{s.number} is not smaller than {s.best}'),
-                  say=lambda s: f'The first value, {s.best}, is the only one seen, so it is the smallest for now.' if s.index == 0 else f'{s.number} drops below {s._prev.best}. In a rotated list this drop is the minimum, but a plain scan cannot tell and reads on.' if s.best != s._prev.best else f'The best stays {s.best}. This comparison teaches nothing about the other values.')],
+                  say=scan153)],
       facts=lambda s: [('smallest so far', s.best, 'info')],
+      condense=(7, 2),
       outro=lambda s: f'The smallest value is {s._result}. Every value was compared, so this scan needed one comparison per value.')
 
 def view(s):
@@ -398,18 +524,22 @@ def view(s):
     if l is None or r is None: return [array(label, nums)]
     ptr = [('left', l, 'info'), ('right', r, 'alt')] + ([('mid', mid, 'active')] if mid is not None else [])
     return [array(label, nums, ptr=ptr, window=(l, r, 'info'), mark={i: 'dim' for i in range(n) if i < l or i > r})]
+def mid153(s):
+    a, b = s.nums[s.left], s.nums[s.right]
+    if s.right - s.left == len(s.nums) - 1: return 'If the middle is bigger than the right end, the list drops between them and the minimum is there. If not, that stretch only rises.'
+    if s.right - s.left == 1: return f'Two candidates remain, {a} and {b}. The middle rounds down to the left one.'
+    return f'Only positions {s.left} to {s.right} remain. Compare their middle with the right end, {b}.'
 scene(153, 'fast', view=view, start='while left<right',
       plan=['Look at the middle value', 'Middle above the right end: the break is to the right', 'Otherwise the break is at mid or to its left'],
       intro='The list is sorted in two pieces. Comparing the middle with the right end tells which piece contains the smallest value, so half the list can be dropped each round.',
       steps=[step('mid=(left+right)//2', plan=0, tone='info', title=lambda s: f'Middle is {s.nums[s.mid]}, at position {s.mid}',
-                  calc=lambda s: f'{s.nums[s.mid]} compared with the right end, {s.nums[s.right]}',
-                  say=lambda s: f'Is {s.nums[s.mid]} bigger than {s.nums[s.right]}? If so, the list must drop somewhere between them.'),
+                  calc=lambda s: f'{s.nums[s.mid]} compared with the right end, {s.nums[s.right]}', say=mid153),
              step('left=mid+1', plan=1, tone='move', title=lambda s: f'{s.nums[s.mid]} is above the right end',
-                  say=lambda s: f'Going right, {s.nums[s.mid]} must fall back to reach {s.nums[s.right]}. The smallest value is after mid, so mid and everything before it go.'),
+                  say=lambda s: f'Going right from {s.nums[s.mid]}, the values must fall somewhere to reach {s.nums[s.right]}. So the minimum is after mid, and everything up to mid goes.' if s.left < s.right else f'{s.nums[s.mid]} is above {s.nums[s.right]} too, so it goes. One candidate is left, and it needs no test.'),
              step('right=mid', plan=2, tone='info', title=lambda s: f'{s.nums[s.mid]} is not above the right end',
-                  say=lambda s: f'{s.nums[s.mid]} up to {s.nums[s.right]} rises with no drop, so nothing after mid is smaller than {s.nums[s.mid]}. Keep mid as a candidate.')],
+                  say=lambda s: f'{s.nums[s.mid]} to {s.nums[s._prev.right]} rises with no drop, so nothing after mid is smaller than {s.nums[s.mid]}. Keep mid as a candidate.')],
       facts=lambda s: [('candidates left', s.right - s.left + 1, 'info')] if s.left is not None and s.right is not None else [],
-      outro=lambda s: f'The range shrank to one position, holding {s._result}. Each round dropped half, so the search took a few rounds.')
+      outro=lambda s: f'One position is left, holding {s._result}. Each round dropped about half, so three rounds were enough for {len(s.nums)} values.')
 
 # ---------------------------------------------------------------- 33 Search in Rotated Sorted Array
 def view(s):
@@ -417,13 +547,22 @@ def view(s):
     if s._phase == 'end': return [array('Positions, left to right', nums, ptr=[('found', s._result, 'good')], mark={s._result: 'good'})]
     return [array('Positions, left to right', nums, ptr=[('now', i, 'active')] if i is not None else [],
                   mark={**{j: 'dim' for j in range(i or 0)}, **({i: 'good'} if s._branch else {})})]
+def miss33(s):
+    if s._branch: return 'The target is found, so this position is the answer.'
+    if s.index == 0: return 'A miss rules out this one position and nothing else.'
+    if s.index == 1: return f'{s.number} is larger than {s.target}, but the scan does not use that to skip ahead.'
+    if s.index == 2: return f'{s.number} is not it either, so move to the next position.'
+    if s.index == 5: return f'{s.nums[4]} has just fallen to {s.number}: the break between the sorted pieces. The scan ignores this clue.'
+    if s.index == 6: return f'{s.number} is one below the target, yet the scan still learns only that this position misses.'
+    return f'{s.number} is not the target, so move to the next position.'
 scene(33, 'brute', view=view, start='for index',
       plan=['Look at each position in turn', 'Compare the value with the target', 'Return the first match'],
       intro=lambda s: f'Find where {s.target} sits. The list is in two sorted pieces, but the simplest sure method checks each position until the target appears.',
       steps=[step('if number==target', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'{s.number} at position {s.index} is the target' if s._branch else f'{s.number} at position {s.index} is not {s.target}',
-                  say=lambda s: 'The target is found, so this position is the answer.' if s._branch else 'Keep going: the target may be further along.')],
+                  say=miss33)],
       facts=lambda s: [('target', s.target, 'alt')],
+      condense=(4, 4),
       outro=lambda s: f'The target is at position {s._result}. The scan compared values one by one and never used the sorted pieces.')
 
 def view(s):
@@ -438,11 +577,16 @@ def view(s):
     if s._branch is not None and mid is not None:
         mark.update({i: 'pink' for i in (range(l, mid + 1) if s._branch else range(mid, r + 1))})
     return [array(label, nums, ptr=ptr, window=(l, r, 'info'), mark=mark)]
+def mid33(s):
+    v = s.nums[s.mid]; a, b = s.nums[s.left], s.nums[s.right]
+    if v == s.target: return f'Only one position is left, and it holds {v}.' if s.left == s.right else f'The middle holds {v}, which is the target.'
+    if s.right - s.left == len(s.nums) - 1: return f'{v} is not {s.target}, so decide which side to keep. At least one side of the middle is in order.'
+    if s.right - s.left == 1: return f'{v} is not {s.target}. Only {a} and {b} are still live.'
+    return f'{v} is not {s.target}. The live values run from {a} to {b}; look for the ordered side again.'
 scene(33, 'fast', view=view, start='while left<=right',
       plan=['Check the middle position', 'Find which half is in order', 'Keep the side that can hold the target', 'Found it'],
-      intro='Each round looks at the middle. One half of a rotated list is always in order, so we can test whether the target falls inside that ordered half, and drop the other half if not.',
-      steps=[step('mid=(left+right)//2', plan=0, tone='info', title=lambda s: f'Middle is {s.nums[s.mid]}, at position {s.mid}',
-                  say='The middle splits the live range into two halves. At least one of them is in order.'),
+      intro='Each round looks at the middle. One half of a rotated list is always in order, so its two ends tell whether the target can be inside it. If it can, keep that half; if not, keep the other.',
+      steps=[step('mid=(left+right)//2', plan=0, tone='info', title=lambda s: f'Middle is {s.nums[s.mid]}, at position {s.mid}', say=mid33),
              step('if nums[left]<=nums[mid]', plan=1, tone='info', title=lambda s: 'The left half is in order' if s._branch else 'The right half is in order',
                   calc=lambda s: f'{s.nums[s.left]} ≤ {s.nums[s.mid]}' if s._branch else f'{s.nums[s.left]} > {s.nums[s.mid]}',
                   say=lambda s: (f'The left half is just {s.nums[s.mid]}, and one value is always in order.' if s.left == s.mid else f'From {s.nums[s.left]} to {s.nums[s.mid]} there is no drop, so the target is there only if it lies between them.') if s._branch else f'The left half drops somewhere, so the other half, {s.nums[s.mid]} to {s.nums[s.right]}, must be the ordered one.'),
@@ -452,7 +596,7 @@ scene(33, 'fast', view=view, start='while left<=right',
                   say=lambda s: f'{s.target} is not between {s.nums[s._prev.left]} and {s.nums[s.mid]}, the ordered left half, so search to the right.' if s._prev.left != s.mid and s.nums[s._prev.left] <= s.nums[s.mid] else f'{s.target} is not {s.nums[s.mid]}, the only value in the left half, so search to the right.' if s._prev.left == s.mid else f'{s.target} is between {s.nums[s.mid]} and {s.nums[s.right]}, inside the ordered right half. Drop mid and everything left of it.'),
              step('return mid', plan=3, tone='good', title=lambda s: f'Found the target at position {s._ret}', say='The middle value equals the target, so this position is the answer.')],
       facts=lambda s: [('target', s.target, 'alt')],
-      outro=lambda s: f'The target is at position {s._result}. Each round dropped half the positions, so the search needed only a few rounds.')
+      outro=lambda s: f'The target is at position {s._result}. Each round dropped about half the positions, so the search needed only a few rounds.')
 
 # ---------------------------------------------------------------- 875 Koko Eating Bananas
 example(875, {'piles': [3, 6, 7, 11, 14], 'h': 11}, 5)
@@ -463,24 +607,40 @@ def view(s):
     v = s.speed; ok = s.hours is not None and s.hours <= s.h
     return [numline('Eating speed', 1, max(s.piles), ptr=[('try', v, 'good' if ok else 'active')], mark={**{x: 'bad' for x in range(1, v or 1)}, **({v: 'good' if ok else 'bad'} if v else {})}), pile_view(s, v)]
 hours_calc = lambda v: lambda s: ' + '.join(str(-(-p // s[v])) for p in s.piles) + f' = {s.hours} hours'
+def slow875(s):
+    if s._branch: return f'It fits in {s.h} hours, and every slower speed failed.'
+    over = s.hours - s.h
+    if s.speed == 1: return f'One banana an hour takes {s.hours} hours, {over} more than the {s.h} allowed.'
+    if s.speed == 2: return f'Twice as fast cuts the time a lot, but it is still {over} hours over.'
+    if over == 1: return 'Only 1 hour over now. The next speed may be enough.'
+    return f'Closer, but still {over} hours over: the big piles take too long.'
 scene(875, 'brute', view=view, plan=['Pick the next speed', 'Add up the hours for all piles', 'First speed that fits the limit wins'],
       intro=lambda s: f'Koko has {s.h} hours and eats from one pile per hour. Try speeds from 1 upward until everything is finished in time.',
-      steps=[step('if hours<=h', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad', calc=hours_calc('speed'), title=lambda s: f'Speed {s.speed} is ' + ('fast enough' if s._branch else 'too slow'),
-                  say=lambda s: f'It fits in {s.h} hours, and every slower speed failed.' if s._branch else f'That is over the limit of {s.h}. Try one banana per hour more.')],
-      facts=lambda s: [('hours allowed', s.h, 'alt'), ('hours needed', s.hours)], outro=lambda s: f'Speed {s._result} is the slowest that works. Each speed was tested in turn, however many there are.')
+      steps=[step('if hours<=h', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad', calc=hours_calc('speed'), title=lambda s: f'Speed {s.speed} is ' + ('fast enough' if s._branch else 'too slow'), say=slow875)],
+      facts=lambda s: [('hours allowed', s.h, 'alt'), ('hours needed', s.hours)], outro=lambda s: f'Speed {s._result} is the slowest that works. Every slower speed was tested in turn first.')
 def view(s):
     v = s.mid if s._phase == 'step' else None; moved = s._phase == 'step' and s.hours is not None and (s.left == s.mid + 1 or s.right == s.mid) if s.mid is not None else False
     ok = s.hours is not None and s.hours <= s.h
     return [numline('Eating speed: blue is still possible', 1, max(s.piles), window=(s.left or 1, s.right or max(s.piles)),
                     ptr=[('low', s.left, 'info'), ('high', s.right, 'alt')] + ([('answer', s._result, 'good')] if s._phase == 'end' else []), mark={v: 'good' if ok else 'bad'} if v else {s._result: 'good'} if s._phase == 'end' else {}),
             pile_view(s, v or s._result)]
+def test875(s):
+    if s._branch:
+        if s.mid == s.left: return f'{s.hours} hours just fits the limit of {s.h}. Every slower speed is already ruled out, so {s.mid} is the slowest that works.' if s.hours == s.h else f'{s.hours} hours fits, and every slower speed is already ruled out.'
+        if s.left == 1: return f'{s.hours} hours is within the limit of {s.h}, so {s.mid} works. Something slower might work too.'
+        return f'{s.h - s.hours} hours to spare at {s.mid}, so a slower speed may still fit. Check below it.'
+    return f'At {s.mid} Koko needs {s.hours} hours, {s.hours - s.h} too many. Anything slower takes at least as long.'
+def fits875(s):
+    if s.left == s.right: return f'Both ends meet at {s.left}, so the search is over.'
+    if s.left == 1: return f'{s.mid} stays as a candidate. Every faster speed can go, since none of them is the slowest.'
+    return f'The upper end comes down to {s.mid}, leaving only {s.left} untested below it.'
+keep875 = lambda s: f'Only speed {s.left} is left' if s.left == s.right else f'Keep speeds {s.left} to {s.right}'
 scene(875, 'fast', view=view, start='while left<right',
       plan=['Try the middle speed', 'Fast enough? Drop everything faster', 'Too slow? Drop it and everything slower'],
       intro='If a speed works, every faster speed works too. That one-way pattern means each test can rule out half of the remaining speeds.',
-      steps=[step('if hours<=h', plan=0, tone=lambda s: 'good' if s._branch else 'bad', calc=hours_calc('mid'), title=lambda s: f'Speed {s.mid} is ' + ('fast enough' if s._branch else 'too slow'),
-                  say=lambda s: f'{s.hours} hours against a limit of {s.h}. ' + ('It may be the answer, but something slower might also work.' if s._branch else 'Anything slower would take even longer.')),
-             step('right=mid', plan=1, tone='move', title=lambda s: f'Keep speeds {s.left} to {s.right}', say=lambda s: f'{s.mid} stays as a candidate; everything faster is unnecessary.'),
-             step('left=mid+1', plan=2, tone='move', title=lambda s: f'Keep speeds {s.left} to {s.right}', say=lambda s: f'{s.mid} failed, so it goes along with everything slower.')],
+      steps=[step('if hours<=h', plan=0, tone=lambda s: 'good' if s._branch else 'bad', calc=hours_calc('mid'), title=lambda s: f'Speed {s.mid} is ' + ('fast enough' if s._branch else 'too slow'), say=test875),
+             step('right=mid', plan=1, tone='move', title=keep875, say=fits875),
+             step('left=mid+1', plan=2, tone='move', title=keep875, say=lambda s: f'{s.mid} failed, so it goes, along with everything slower. The answer is between {s.left} and {s.right}.')],
       facts=lambda s: [('hours allowed', s.h, 'alt'), ('hours needed', s.hours if s._phase == 'step' else None)], outro=lambda s: f'Only speed {s._result} is left. Halving replaced a test of every speed.')
 
 # ---------------------------------------------------------------- 22 Generate Parentheses
@@ -502,16 +662,34 @@ def view(s):
         elif waiting: waiting.pop()
     mark = {i: 'good' for i in range(len(ch))} if good else {i: 'bad' for i in waiting} if unclosed else {i: ('bad' if i == k else 'dim') for i in range(k, len(ch))} if k is not None else {}
     return [array('Candidate, left to right', ch, mark=mark if s._phase == 'step' else {}), chips('Valid strings found', s.answer or [], side=True)]
+EARLY22 = {'))))()': 'It starts with a closer, which has nothing to match. The other characters cannot save it.',
+           ')))))(': 'The same failure at the very first character. The single "(" at the end comes far too late.',
+           '))))))': 'Nothing but closers, and still this string was generated and tested.'}
+OPEN22 = {'((((((': 'No closer ever appears, so all 6 openers are left waiting. Only some failures of this kind are shown.',
+          '(()(((': '4 openers are never closed. No closer came too early, so only the final count rejects it.',
+          '(())((': 'The first four characters are fine. The last two open pairs that never close.',
+          '()((((': 'Only the first "(" gets a partner. The other 4 wait forever.',
+          '()()((': 'Two pairs close properly, then two openers are stranded at the end.'}
+KEPT22 = {'((()))': 'Three pairs nested inside each other. Every closer finds an opener, and the balance ends at zero.',
+          '(()())': 'One outer pair holding two pairs side by side.',
+          '(())()': 'A nested pair, followed by a single pair.',
+          '()(())': 'The same two shapes in the other order: single first, then nested.',
+          '()()()': 'Three separate pairs in a row, each closed at once.'}
+def early22(s):
+    k = fail_at(list(s.choices))
+    if cand(s) in EARLY22: return EARLY22[cand(s)]
+    if cand(s) == '(()))(': return f'Balance is openers minus closers. The ")" at position {k} pushes it below zero, and nothing later can repair that.'
+    return f'The ")" at position {k} has no opener left to match, so the rest of the string does not matter.'
 scene(22, 'brute', view=view, start='for choices',
       plan=['Try every mix of openers and closers', 'Drop any candidate whose balance dips below zero', 'Keep the candidates that end at zero'],
       intro='Try every string made of "(" and ")" of the required length. Keep only the ones that are balanced. This tests far more strings than needed.',
       steps=[step('break', plan=1, tone='bad', title=lambda s: f'Reject "{cand(s)}": a closer is too early',
-                  calc=lambda s: f'balance drops to {fmt(s.balance)}', say='Balance means openers minus closers. Below zero, a closer has no opener, and nothing later can repair that.'),
+                  calc=lambda s: f'balance drops to {fmt(s.balance)}', say=early22),
              step('if balance==0', plan=2, tone='bad', where=lambda s: s.balance != 0 and not (s._prev and (s._prev.balance or 0) > 0),
                   title=lambda s: f'Reject "{cand(s)}": openers left open', calc=lambda s: f'balance ends at {s.balance}',
-                  say='No closer came too early, but some openers never close. Other strings that fail this way are not all shown.'),
+                  say=lambda s: OPEN22.get(cand(s), f'{s.balance} openers never close.')),
              step('answer.append', plan=2, tone='good', title=lambda s: f'"{cand(s)}" is balanced and kept',
-                  say='Every opener found its closer and the balance ends at zero.')],
+                  say=lambda s: KEPT22.get(cand(s), 'Every opener found its closer and the balance ends at zero.'))],
       facts=lambda s: [('valid so far', len(s.answer or []), 'good')],
       condense=(14, 4),
       outro=lambda s: f'{len(s._result)} balanced strings. The search built every candidate in full, which is far more work than needed.')
@@ -519,14 +697,29 @@ scene(22, 'brute', view=view, start='for choices',
 def view(s):
     return [calltree('Choices so far (each box is the text so far)', s, name=lambda c: f'"{c.path}"'),
             chips('Strings saved', s.answer or [], side=True)]
+SAVE22 = {'((()))': 'The first full string, reached by opening as long as possible: all three pairs are nested.',
+          '(()())': 'Two pairs side by side inside one outer pair.',
+          '(())()': 'This time the first group closes early, leaving room for one more pair after it.',
+          '()(())': 'A single pair first, then a nested one.',
+          '()()()': 'The last one: every opener is closed at once.'}
+def open22(s):
+    if not s.path: return 'A closer cannot come first, because it would have nothing to match. So "(" is forced.'
+    if s.opened == s.closed: return f'Everything in "{s.path}" is matched, so a ")" would be invalid here. "(" is forced.'
+    if s.opened == s._args['n'] - 1: return f'Both moves are legal after "{s.path}". The "(" branch goes first and uses the last opener.'
+    return f'Both moves are legal after "{s.path}". Try "(" first and come back for ")" later.'
+def close22(s):
+    w = s.opened - s.closed
+    if s.opened == s._args['n']: return f'All openers are used in "{s.path}", so only closers can follow. ' + (f'{w} of them will finish the string.' if w > 1 else 'A single one finishes the string.')
+    return f'Back at "{s.path}": every string with "(" next is finished, so now try closing instead.'
 scene(22, 'fast', view=view,
       plan=['Add an opener while openers remain', 'Add a closer only when it closes an opener', 'Save a string once it is full'],
       intro='Build each string one bracket at a time. Only two choices exist, and both keep the string valid: add an opener while openers remain, or add a closer if there is an opener still open.',
       steps=[step('backtrack(path+"(",opened+1,closed)', before=True, plan=0, tone='move', title=lambda s: f'Add "(" after "{s.path}"' if s.path else 'Start with "("',
-                  calc=lambda s: f'openers used: {s.opened} of {s._args["n"]}', say=lambda s: f'{s._args["n"] - s.opened} opener{"s are" if s._args["n"] - s.opened > 1 else " is"} still unused, so another "(" is allowed.'),
+                  calc=lambda s: f'openers used: {s.opened} of {s._args["n"]}', say=open22),
              step('backtrack(path+")",opened,closed+1)', before=True, plan=1, tone='move', title=lambda s: f'Add ")" after "{s.path}"',
-                  calc=lambda s: f'{s.opened} opened − {s.closed} closed = {s.opened - s.closed} waiting', say=lambda s: f'{s.opened - s.closed} opener{"s are" if s.opened - s.closed > 1 else " is"} waiting for a partner, so ")" keeps the string valid.'),
-             step('answer.append', plan=2, tone='good', title=lambda s: f'Save "{s.path}"', say=lambda s: f'All {s._args["n"]} openers and {s._args["n"]} closers are used, and no closer ever came too early.')],
+                  where=lambda s: not (s.opened == s._args['n'] and s.path.endswith(')')),
+                  calc=lambda s: f'{s.opened} opened − {s.closed} closed = {s.opened - s.closed} waiting', say=close22),
+             step('answer.append', plan=2, tone='good', title=lambda s: f'Save "{s.path}"', say=lambda s: SAVE22.get(s.path, 'Every bracket is used and matched.'))],
       facts=lambda s: [('strings saved', len(s.answer or []), 'good')],
       outro=lambda s: f'{len(s._result)} strings. Only valid choices were ever made, so no candidate had to be thrown away.')
 
@@ -535,10 +728,17 @@ def view(s):
     n = len(s.nums); cur = s.current or []
     return [array('Numbers: take the ones whose switch is on', s.nums, index=False, heads=['on' if s.mask is not None and s.mask >> i & 1 else 'off' for i in range(n)], mark={i: 'good' if s.mask >> i & 1 else 'dim' for i in range(n)} if s.mask is not None and s._phase != 'end' else {}),
             chips('Subsets found', [fmt(x) for x in s.answer or []])]
+def mask78(s):
+    a, b, c = s.nums
+    return {0: 'All switches off gives the empty subset.', 1: f'The first switch turns on: {a} by itself.',
+            2: f'{b} is switched on and {a} off again.', 3: 'Now both of the first two are on.',
+            4: f'{c} turns on and the others reset. From here the first four patterns repeat, each with {c} added.',
+            5: f'The second pattern again, {a} alone, now with {c}.', 6: f'The third pattern again, {b} alone, now with {c}.',
+            7: 'Every switch is on: the full set, and the last combination.'}[s.mask]
 scene(78, 'brute', view=view, start='for mask',
       plan=['Take the next on/off combination', 'Collect the numbers switched on', 'Save that subset'],
       intro=lambda s: f'Every number is either in or out. {len(s.nums)} yes/no switches give {2 ** len(s.nums)} combinations, one per subset.',
-      steps=[step('answer.append', plan=2, tone='good', title=lambda s: f'Combination {s.mask + 1}: {fmt(s.current)}', say=lambda s: 'All switches off gives the empty subset.' if not s.current else f'Taking {", ".join(map(str, s.current))} and leaving out the rest gives a new subset.')],
+      steps=[step('answer.append', plan=2, tone='good', title=lambda s: f'Combination {s.mask + 1}: {fmt(s.current)}', say=mask78)],
       facts=lambda s: [('subsets', len(s.answer or []), 'good')], outro=lambda s: f'All {len(s._result)} subsets, one for each combination of switches.')
 def view(s):
     return [calltree('Choices explored (each box is the subset so far)', s, name=lambda c: label78(s, c), only='backtrack'), chips('Subsets found', [fmt(x) for x in s.answer or []])]
@@ -548,11 +748,21 @@ def label78(s, c):
         if c.start: picks.append(s.nums[c.start - 1])
         c = by.get(c.parent)
     return '{' + ', '.join(map(str, reversed(picks))) + '}'
+def save78(s):
+    if not s.path: return 'Choosing nothing is already a subset. Every point in the exploration is saved the same way.'
+    rest = s.nums[s.start:]
+    if rest: return f'{fmt(s.path)} is a subset as it stands. It can still grow with {" or ".join(map(str, rest))}.'
+    return f'{fmt(s.path)} is saved. {s.path[-1]} is the last number, so nothing can be added.'
+def back78(s):
+    x, later = s.nums[s.index], s.nums[s.index + 1:]
+    if later: return f'Every subset that begins {fmt(s.path + [x])} is saved. Back at {fmt(s.path)}, try {later[0]} in that place.'
+    if s.path: return f'Nothing comes after {x}, so remove it. {fmt(s.path)} is now finished too.'
+    return f'The branch that starts with {x} was the last one.'
 scene(78, 'fast', view=view,
       plan=['Save the current subset', 'Add one later number and explore', 'Take it back out, try the next'],
       intro='Build subsets by adding one number at a time, always from further right. Going right only means no subset appears twice.',
-      steps=[step('answer.append', plan=lambda s: 1 if s.path else 0, tone='good', title=lambda s: f'Add {s.path[-1]}, save {fmt(s.path)}' if s.path else 'Save the empty subset', say=lambda s: 'The empty choice is already a valid subset.' if not s.path else 'Every point in the exploration is a subset in its own right.' + ('' if s.start < len(s.nums) else ' No numbers remain to its right, so this branch ends.')),
-             step('path.pop()', plan=2, tone='bad', title=lambda s: f'Take {s.nums[s.index]} back out', say=lambda s: f'Everything containing this choice is done. Return to {fmt(s.path)} and ' + ('try the next number.' if s.index < len(s.nums) - 1 else 'go back up: nothing is left to add here.'))],
+      steps=[step('answer.append', plan=lambda s: 1 if s.path else 0, tone='good', title=lambda s: f'Add {s.path[-1]}, save {fmt(s.path)}' if s.path else 'Save the empty subset', say=save78),
+             step('path.pop()', plan=2, tone='bad', title=lambda s: f'Take {s.nums[s.index]} back out', say=back78)],
       facts=lambda s: [('current subset', fmt(s.path or []), 'active'), ('subsets', len(s.answer or []), 'good')], outro=lambda s: f'Every branch is explored: {len(s._result)} subsets, none repeated.')
 
 # ---------------------------------------------------------------- 215 Kth Largest Element
@@ -560,19 +770,33 @@ example(215, {'nums': [3, 2, 7, 5, 6, 4], 'k': 3}, 5)
 def view(s):
     r = s.ranked; i = s._sub; end = s._phase == 'end'
     return [array('Input', s.nums, small=True, index=False), array('Sorted, largest first', r or [''] * len(s.nums), ptr=[('rank ' + str(i + 1), i, 'good' if i == s.k - 1 else 'active')] if i is not None else [(f'rank {s.k}', s.k - 1, 'good')] if end else [], mark={**{j: 'dim' for j in range(i or 0)}} if i is not None else {s.k - 1: 'good'} if end else {})]
+def rank215(s):
+    if s._sub == s.k - 1: return 'This is the rank we want.'
+    if s._sub == 0: return f'The largest of all. Rank {s.k} is {s.k - 1} places further along.'
+    return f'Still short of rank {s.k}, so step past it.'
 scene(215, 'brute', view=view, plan=['Sort everything, largest first', 'Count down to rank k'],
       intro=lambda s: f'We want the number with rank {s.k} from the top. Sorting puts every number at its rank.',
       steps=[step('ranked=sorted', plan=0, tone='move', title='Sort the whole array', say='Every number is now at its rank. This also orders numbers we never needed.'),
-             step('return', plan=1, tone=lambda s: 'good' if s._sub == s.k - 1 else 'info', expand=lambda s: range(s.k), title=lambda s: f'Rank {s._sub + 1} is {s.ranked[s._sub]}', say=lambda s: 'This is the rank we want.' if s._sub == s.k - 1 else 'Larger than the answer, so step past it.')],
+             step('return', plan=1, tone=lambda s: 'good' if s._sub == s.k - 1 else 'info', expand=lambda s: range(s.k), title=lambda s: f'Rank {s._sub + 1} is {s.ranked[s._sub]}', say=rank215)],
       facts=lambda s: [('k', s.k, 'alt')], outro=lambda s: f'{s._result} has rank {s.k}. Only one position mattered, yet all of them were sorted.')
 def view(s):
     i = s.index if s._phase != 'end' else None
     return [array('Numbers, read left to right', s.nums, ptr=[('now', i, 'active')], mark={j: 'dim' for j in range(i if i is not None else len(s.nums) if s._phase == 'end' else 0)}), heap(f'The {s.k} largest so far (smallest on top)', s.heap or [], mark={0: 'good' if s._phase == 'end' else 'info'})]
+def add215(s):
+    n, size = s.number, len(s.heap)
+    if size == 1: return f'There is room for {s.k}, so every number is kept for now.'
+    if size == 2: return f'{n} is kept too. Being smaller, it moves to the top.' if n == s.heap[0] else f'{n} is kept too, below the smaller number on top.'
+    if size <= s.k: return f'{n} fills the last place. From now on each newcomer pushes someone out.'
+    if n == min(s.heap): return f'{n} is the smallest of these {size}, so it is about to go straight back out.'
+    return f'{n} joins, which makes {size}. That is one too many, so the smallest, on top, must leave.'
+def drop215(s):
+    x = min(s._prev.heap); rest = sorted(s.heap)
+    return f'{", ".join(map(str, rest[:-1]))} and {rest[-1]} are all larger than {x}, so {x} can never be the answer.'
 scene(215, 'fast', view=view, start='for index',
       plan=['Add the next number', 'Too many? Remove the smallest', 'The top is the kth largest'],
       intro=lambda s: f'Keep only the {s.k} largest numbers seen so far. A heap keeps the smallest of them on top, ready to be replaced.',
-      steps=[step('heapq.heappush', plan=0, tone='info', title=lambda s: f'Add {s.number}', say=lambda s: f'{len(s.heap)} kept, and we have room for {s.k}.' if len(s.heap) <= s.k else f'That makes {len(s.heap)}, one more than the {s.k} we need.'),
-             step('heapq.heappop', plan=1, tone='bad', title=lambda s: f'Remove {min(s._prev.heap)}', say=lambda s: f'{s.k} numbers are at least as large, so {min(s._prev.heap)} can never be the answer.')],
+      steps=[step('heapq.heappush', plan=0, tone='info', title=lambda s: f'Add {s.number}', say=add215),
+             step('heapq.heappop', plan=1, tone='bad', title=lambda s: f'Remove {min(s._prev.heap)}', say=drop215)],
       facts=lambda s: [('k', s.k, 'alt'), ('kept', len(s.heap or []))], outro=lambda s: f'The top of the heap, {s._result}, is the smallest of the {s.k} largest: exactly rank {s.k}.')
 
 # ---------------------------------------------------------------- 981 Time Based Key-Value Store
@@ -599,15 +823,24 @@ def view(s):
         ptr = [('now', i, 'bad' if s.time > s.timestamp else 'active')]
     elif s._phase == 'step' and s.action == 'set': mark = {len(recs) - 1: 'info'}
     return base981(s, mark, ptr)
-set_say = lambda s: f'Set times only increase, so adding {s.value} at time {s.timestamp} to the end keeps the records of "{s.key}" sorted by time.'
+def set981(s):
+    recs = s.storage[s.key]
+    if len(recs) == 1:
+        if len(s.storage) == 1: return f'Set times only increase, so adding each record at the end keeps the records of a key sorted by time.'
+        return f'"{s.key}" is a new key, so it gets its own list. Its records never mix with those of other keys.'
+    return f'Time {s.timestamp} is later than {recs[-2][0]}, so appending keeps "{s.key}" in time order.'
+def keep981(s):
+    recs = s.storage[s.key]
+    if s.time == recs[-1][0]: return f'This is the newest record and it is still in time, so "{s.value}" is the final answer.'
+    if s.time == recs[0][0]: return f'"{s.value}" was saved early enough for time {s.timestamp}. A later record may be too.'
+    return f'"{s.value}" is newer than "{s._prev.answer}" and still in time, so it takes its place.'
 scene(981, 'brute', view=view,
       plan=['set: add the record at the end', 'get: read records from oldest', 'Stop at the first record that is too late'],
       intro='get asks for the value a key had at a given time: the latest record saved at or before it. The direct way reads the records of that key from the oldest.',
-      steps=[step('storage.setdefault', plan=0, tone='move', title=lambda s: f'set {s.key} = {s.value} at time {s.timestamp}', say=set_say),
-             step('answer=value', plan=1, tone='good', title=lambda s: f't={s.time} is not after {s.timestamp}: keep "{s.value}"',
-                  say=lambda s: f'"{s.value}" is the best answer so far. A later record may still be early enough.'),
+      steps=[step('storage.setdefault', plan=0, tone='move', title=lambda s: f'set {s.key} = {s.value} at time {s.timestamp}', say=set981),
+             step('answer=value', plan=1, tone='good', title=lambda s: f't={s.time} is not after {s.timestamp}: keep "{s.value}"', say=keep981),
              step('break', plan=2, tone='bad', title=lambda s: f't={s.time} is after {s.timestamp}: stop',
-                  say='Records are sorted by time, so this one and all later ones are too late.'),
+                  say=lambda s: f'Even the oldest record is after time {s.timestamp}, so no record qualifies.' if s.time == s.storage[s.key][0][0] else f'Records are in time order, so every record from t={s.time} onward is too late.'),
              step('results.append(answer)', plan=2, tone='info', before=True, expand=lambda s: ['return'], title=lambda s: f'get returns "{s.answer}"',
                   say=lambda s: f'No record was saved at or before time {s.timestamp}, so the answer is an empty string.' if not s.answer else f'"{s.answer}" is the latest value saved at or before time {s.timestamp}.')],
       facts=lambda s: [('asked time', s.timestamp, 'alt'), ('best so far', f'"{s.answer}"', 'good')] if s.action == 'get' and s._phase == 'step' else [],
@@ -625,18 +858,36 @@ def view(s):
     elif s._phase == 'step' and s.action == 'set': mark = {len(recs) - 1: 'info'}
     return base981(s, mark, ptr, window)
 def probe981(s): return s.records[s.mid][0]
+times981 = lambda recs: ' and '.join(f't={t}' for t, _ in recs)
+def start981(s):
+    if len(s.results) == 5: return f'All {len(s.records)} records of "{s.key}" could be the answer. None is chosen yet.'
+    if s.timestamp < s.records[0][0]: return f'A new question, so all {len(s.records)} records are open again.'
+    return f'Time {s.timestamp} is later than every set, yet the search still starts with all {len(s.records)} records.'
+def look981(s):
+    a, b = s.records[s.left][0], s.records[s.right][0]
+    if len(s.results) == 5 and s.right - s.left == len(s.records) - 1: return 'Test the middle record. If it is early enough, better ones can only be later; if too late, look earlier.'
+    if s.left == s.right: return f'Only t={a} is still open, so it is the one to test.'
+    return f'Records from t={a} to t={b} are still open. Test the middle one.'
+def early981(s):
+    rest = s.records[s.left:s.right + 1]
+    if not rest: return f'Save "{s.answer}". No newer record is left to try.'
+    if len(rest) == 1: return f'Save "{s.answer}". Only t={rest[0][0]} could improve on it.'
+    return f'Save "{s.answer}". Older records can only be worse, so search the newer ones, t={rest[0][0]} to t={rest[-1][0]}.'
+def late981(s):
+    gone = s.records[s.mid:s._prev.right + 1]
+    if len(gone) == 1:
+        return f'Even the oldest record is after time {s.timestamp}. Nothing is left to check.' if s.mid == 0 else f'This record is after time {s.timestamp}, so drop it.'
+    if len(gone) == 2: return f'{times981(gone)} are both after time {s.timestamp}, so both are dropped.'
+    return f'Everything from t={gone[0][0]} on is after time {s.timestamp}, so {len(gone)} records are dropped at once.'
 scene(981, 'fast', view=view,
       plan=['set: add the record at the end', 'get: check the middle record', 'Early enough: save it, search later', 'Too late: search earlier'],
       intro='The records of a key are already sorted by time. So get can binary search for the last record that is not after the asked time.',
-      steps=[step('storage.setdefault', plan=0, tone='move', title=lambda s: f'set {s.key} = {s.value} at time {s.timestamp}', say=set_say),
-             step('answer=""', plan=1, tone='info', title=lambda s: f'get {s.key} at time {s.timestamp}',
-                  say=lambda s: f'All {len(s.records)} records of "{s.key}" could be the answer. None is chosen yet.'),
+      steps=[step('storage.setdefault', plan=0, tone='move', title=lambda s: f'set {s.key} = {s.value} at time {s.timestamp}', say=set981),
+             step('answer=""', plan=1, tone='info', title=lambda s: f'get {s.key} at time {s.timestamp}', say=start981),
              step('mid=(left+right)//2', plan=1, tone='info', title=lambda s: f'Check the middle record, t={probe981(s)}',
-                  calc=lambda s: f'is {probe981(s)} ≤ {s.timestamp}?', say='One look at the middle settles half of the remaining records.'),
-             step('left=mid+1', plan=2, tone='good', title=lambda s: f't={probe981(s)} is early enough',
-                  say=lambda s: f'Save "{s.answer}". Anything older than this is worse, so only newer records can improve it.'),
-             step('right=mid-1', plan=3, tone='bad', title=lambda s: f't={probe981(s)} is too late',
-                  say='This record and every newer one are after the asked time. Drop them all.'),
+                  calc=lambda s: f'is {probe981(s)} ≤ {s.timestamp}?', say=look981),
+             step('left=mid+1', plan=2, tone='good', title=lambda s: f't={probe981(s)} is early enough', say=early981),
+             step('right=mid-1', plan=3, tone='bad', title=lambda s: f't={probe981(s)} is too late', say=late981),
              step('results.append(answer)', plan=2, tone='info', before=True, expand=lambda s: ['return'], title=lambda s: f'get returns "{s.answer}"',
                   say=lambda s: 'No records remain and none was early enough, so the answer is an empty string.' if not s.answer else f'No records remain to check, and "{s.answer}" is the latest one that was early enough.')],
       facts=lambda s: [('asked time', s.timestamp, 'alt'), ('best so far', f'"{s.answer}"', 'good')] if s.action == 'get' and s._phase == 'step' and s.answer is not None else [],
@@ -659,16 +910,22 @@ def view(s):
     return [input23(s, taken if s._phase != 'end' else [], [('now', taken[-1], 'active')] if s.tail is None and taken and s._phase == 'step' and s._prev is not None and len(s._prev.values or []) < len(values) else [], 'The sorted lists (green = value collected)'),
             chips('Collected values', values, mark={len(values) - 1: 'info'} if values and s.dummy is None and s._phase == 'step' else {}),
             linked('New list', s, rows=[built], ptr=[('tail', s.tail, 'good')] if s.tail is not None and s._phase != 'end' else [])]
+def list23(s): return next(i for i, r in enumerate(rows23(s)) if s.current in r)
+def pour23(s):
+    k = list23(s); row = ' and '.join(str(n.val) for n in rows23(s)[k])
+    if k == 0: return 'Pour every value into one array, taking no advantage of this list already being in order.'
+    if k == 1: return f'{row} go after the first list, and the array is now out of order.'
+    return f'{row} finish the array. All {len(s.values)} values will have to be sorted together.'
 scene(23, 'brute', view=view, start='for head',
       plan=['Collect every value from every list', 'Sort all the values', 'Build a new list from them'],
       intro='Each list is already sorted. The direct way ignores that: pour all values into one array, sort it, and build a fresh list.',
-      steps=[step('values.append', plan=0, tone='info', title=lambda s: f'Collect {s.values[-1]}',
-                  say=lambda s: f'{len(s.values)} value{"s" if len(s.values) > 1 else ""} collected. The order between lists is not used.'),
+      steps=[step('values.append', plan=0, tone='info', where=lambda s: s.current.next is None,
+                  title=lambda s: f'Collect list {list23(s) + 1}: {", ".join(str(n.val) for n in rows23(s)[list23(s)])}', say=pour23),
              step('values.sort', plan=1, tone='move', title='Sort all the values',
                   say='Sorting puts them in order from scratch, although each list arrived already sorted.'),
-             step('tail=tail.next', plan=2, tone='good', title=lambda s: f'Append {s.value} to the new list',
-                  say=lambda s: 'A new node is created after the dummy, so the new list has its first value.' if len(chain(s.dummy.next)) == 1 else f'A new node is created for value number {len(chain(s.dummy.next))} in sorted order.')],
-      condense=(16, 4),
+             step('tail=tail.next', plan=2, tone='good', where=lambda s: len(chain(s.dummy.next)) in (1, len(s.values)),
+                  title=lambda s: f'Append {s.value} to the new list' if len(chain(s.dummy.next)) == 1 else f'Append the rest, ending with {s.value}',
+                  say=lambda s: f'The new list begins with a brand new node, although the input already has a node holding {s.value}.' if len(chain(s.dummy.next)) == 1 else f'The other values followed the same way, giving {len(s.values)} new nodes in sorted order.')],
       outro='The result is correct, but sorting redid ordering work the input already had, and every node was built again.')
 
 def view(s):
@@ -680,15 +937,27 @@ def view(s):
     return [input23(s, [n for n in nodes if n.id in taken] if s._phase != 'end' else nodes, fronts),
             chips('Heap: front values, smallest first', sorted(x[0] for x in heap_), mark={0: 'active'} if heap_ else {}, side=True),
             linked('Merged list', State({}, _nodes=s._nodes, _prev=s._prev, _init=s._init) if built else s, rows=[built], ptr=[('tail', s.tail, 'good')] if s.tail is not None and s._phase != 'end' else [], mark={s.node: 'good'} if s.node is not None and s._phase == 'step' else {})]
+def enter23(s):
+    k = len(s.heap)
+    if k == 1: return 'Only the front of each list can be the smallest of that list, so only fronts enter the heap.'
+    if k < len(s._init.lists): return f'This list also starts with {s.head.val}. Equal values are fine: the one that entered first comes out first.'
+    return f'All {k} fronts are in. Everything behind them must wait its turn.'
+def take23(s):
+    v, nx = s.node.val, s.next_node.val
+    others = sorted(x[0] for x in s.heap); others.remove(nx)
+    if others[0] == v: return f'Two fronts hold {v}; the one that entered first goes out. {nx}, next in its list, takes its place.'
+    return f'{v} beats the fronts {" and ".join(map(str, others))}, so it joins the result, and {nx} behind it becomes a front.'
+def last23(s):
+    v = s.node.val; others = sorted(x[0] for x in s.heap)
+    if not others: return f'{v} is the only front left. Appending it empties the heap, and the merge is complete.'
+    if len(others) == 1: return f'{v} beats {others[0]}, and its list is used up too. One front remains.'
+    return f'{v} beats {" and ".join(map(str, others))}. Nothing follows it, so only {len(others)} fronts remain.'
 scene(23, 'fast', view=view, start='for head',
       plan=['Put the first node of each list in a heap', 'Take the smallest and append it', 'Put that node\'s successor in the heap'],
       intro='The smallest remaining value must be at the front of one of the lists. So only the front nodes need comparing, and a heap finds the smallest of them quickly.',
-      steps=[step('heapq.heappush(heap,(head.val', plan=0, tone='info', title=lambda s: f'Front of list {len(s.heap)} enters: {s.head.val}',
-                  say='Nodes further back cannot be smaller than the front of their own list, so they wait.'),
-             step('heapq.heappush(heap,(next_node.val', plan=2, tone='good', title=lambda s: f'Take {s.node.val}, then add {s.next_node.val}',
-                  say=lambda s: f'{s.node.val} was the smallest front, so it joins the result. {s.next_node.val} is now the front of that list and enters the heap.'),
-             step('tail.next=None', plan=1, tone='good', where=lambda s: s.next_node is None, title=lambda s: f'Take {s.node.val}: its list is used up',
-                  say=lambda s: f'{s.node.val} joins the result. Nothing follows it, so the heap shrinks.')],
+      steps=[step('heapq.heappush(heap,(head.val', plan=0, tone='info', title=lambda s: f'Front of list {len(s.heap)} enters: {s.head.val}', say=enter23),
+             step('heapq.heappush(heap,(next_node.val', plan=2, tone='good', title=lambda s: f'Take {s.node.val}, then add {s.next_node.val}', say=take23),
+             step('tail.next=None', plan=1, tone='good', where=lambda s: s.next_node is None, title=lambda s: f'Take {s.node.val}: its list is used up', say=last23)],
       outro='Existing nodes were relinked in order. Each one passed once through a heap that never held more than one node per list.')
 
 # ---------------------------------------------------------------- 25 Reverse Nodes in k-Group
@@ -709,16 +978,24 @@ def view(s):
     if g is not None: mark = {i: 'active' for i in range(g, g + s.k)}
     return [linked('List, one group per row', s, rows=groups25(s), ptr=ptr),
             array('Saved nodes, in the order they should end up', [n.val for n in nodes], index=False, mark=mark)]
+def wire25(s):
+    i, k, n = s.index, s.k, s.nodes
+    a, b = fmt(n[i]), fmt(n[i + 1])
+    group = ', '.join(fmt(x) for x in n[i - i % k:i - i % k + k])
+    if i == 0: return 'Inside a reversed group the arrow now runs backwards through the old list. Arrows that are already right are skipped.'
+    if i % k == k - 2: return f'{a} → {b} completes this group, which now reads {group}.'
+    if i % k < k - 1: return f'On to the second group: {a} now leads to {b}.'
+    if len(n) - i - 1 >= k: return f'{a} was first in its group and is now last. It must join the next group at its new head, {b}.'
+    return f'{a} ends the last full group and joins the leftover nodes at {b}. Their own arrow is already right.'
 scene(25, 'brute', view=view, start='while current',
       plan=['Save every node in an array', 'Reverse each full group in the array', 'Rewire the arrows in array order'],
       intro=lambda s: f'Every full group of {s.k} nodes must be reversed, and a shorter tail stays as it is. Reversing is easy in an array, so copy the node references there.',
       steps=[step('nodes.append', plan=0, tone='info', where=lambda s: s.current.next is None, title=lambda s: f'Save all {len(s.nodes)} nodes',
                   say='The array holds the nodes themselves, not new copies. The list is not changed yet.'),
              step('nodes[start:start+k]=', plan=1, tone='move', title=lambda s: f'Reverse the group at positions {s.start} to {s.start + s.k - 1}',
-                  say=lambda s: f'Only the array order changes. {len(s.nodes) % s.k} node{"s" if len(s.nodes) % s.k != 1 else ""} at the end can never fill a group of {s.k}.'),
+                  say=lambda s: 'Only the array order changes. The arrows of the list are still the old ones.' if s.start == 0 else f'This is the last full group. The {len(s.nodes) % s.k} nodes after it cannot fill a group of {s.k}, so they stay.'),
              step('nodes[index].next=', plan=2, tone='good', where=lambda s: s.nodes[s.index].next != orig_next(s, s.nodes[s.index]),
-                  title=lambda s: f'Point {fmt(s.nodes[s.index])} to {fmt(s.nodes[s.index + 1])}',
-                  say='Each node points to its neighbour in the array. Arrows that are already right are not shown.')],
+                  title=lambda s: f'Point {fmt(s.nodes[s.index])} to {fmt(s.nodes[s.index + 1])}', say=wire25)],
       outro='The list now follows the array order. It worked, at the cost of one extra reference per node.')
 
 def view(s):
@@ -734,17 +1011,28 @@ def view(s):
         ptr = [('before', s.group_prev, 'good'), ('curr', s.current, 'active'), ('next', s.next_node, 'info')]
         mark = {s.current: 'active'}
     return [linked('List, one group per row', s, rows=groups25(s), ptr=ptr, mark=mark)]
+first25 = lambda s: s.group_prev not in chain(s._init.head)
+def found25(s):
+    follows = 'Nothing follows this group.' if s.group_next is None else f'Remember {fmt(s.group_next)}, the node that follows it.'
+    if first25(s): return f'The dummy stands before this group. {s.k} nodes follow it, enough to reverse. {follows}'
+    return f'The same check, counting from node {fmt(s.group_prev)}: there is a second full group. {follows}'
+def flip25(s):
+    c, p = fmt(s.current), fmt(s.previous)
+    if s.previous == s.group_next:
+        if first25(s): return 'The first node of the group will end up last, so it points straight to what follows the group.'
+        return f'Again the group\'s first node becomes its tail, so {c} points past the group to {p}.'
+    return f'{c} now sits in front of {p}. ' + ('Every arrow in this group is turned.' if s.next_node == s.group_next else f'{fmt(s.next_node)} is still held, so the walk can go on.')
+def join25(s):
+    if first25(s): return f'The dummy now points to {fmt(s.kth_node)}, the new first node. Node {fmt(s.old_start)}, now last, becomes "before" for the next group.'
+    return f'Node {fmt(s.group_prev)} now points to {fmt(s.kth_node)}. Node {fmt(s.old_start)} ends this group and is the next "before".'
 scene(25, 'fast', view=view, start='while True',
       plan=['Look k nodes ahead for a full group', 'Flip the arrows inside the group', 'Reconnect the front of the group'],
       intro=lambda s: f'Reverse one group of {s.k} at a time, in place. A dummy node in front means even the first group has a node before it.',
-      steps=[step('group_next=kth_node.next', plan=0, tone='info', title=lambda s: f'Full group found: it ends at {fmt(s.kth_node)}',
-                  say=lambda s: f'{s.k} more nodes follow "before", enough for a group. ' + ('Nothing follows this group.' if s.group_next is None else f'Remember {fmt(s.group_next)}, the node that follows the group.')),
-             step('current.next=previous', plan=1, tone='move', title=lambda s: f'Point {fmt(s.current)} to {fmt(s.previous)}' if s.previous == s.group_next else f'Point {fmt(s.current)} back to {fmt(s.previous)}',
-                  say=lambda s: 'The first node of the group will end up last, so it points straight to what follows the group.' if s.previous == s.group_next else f'{fmt(s.current)} now sits in front of {fmt(s.previous)}. ' + ('That was the last arrow of this group.' if s.next_node == s.group_next else f'{fmt(s.next_node)} is still held, so the walk can go on.')),
-             step('group_prev.next=kth_node', plan=2, tone='good', title=lambda s: f'Connect the front to {fmt(s.kth_node)}',
-                  say=lambda s: f'{fmt(s.kth_node)} is the new first node of this group. {fmt(s.old_start) if s.old_start is not None else "The old first node"} is now its last, ready to precede the next group.' if False else f'The node before the group now points to {fmt(s.kth_node)}, its new first node. The group is in place.'),
+      steps=[step('group_next=kth_node.next', plan=0, tone='info', title=lambda s: f'Full group found: it ends at {fmt(s.kth_node)}', say=found25),
+             step('current.next=previous', plan=1, tone='move', title=lambda s: f'Point {fmt(s.current)} to {fmt(s.previous)}' if s.previous == s.group_next else f'Point {fmt(s.current)} back to {fmt(s.previous)}', say=flip25),
+             step('group_prev.next=kth_node', plan=2, tone='good', title=lambda s: f'Connect the front to {fmt(s.kth_node)}', say=join25),
              step('if not kth_node', plan=0, tone='bad', where=lambda s: s._branch, title='Not enough nodes for another group',
-                  say=lambda s: f'Fewer than {s.k} nodes follow "before", so they stay in their original order.')],
+                  say=lambda s: f'Only {" and ".join(fmt(n) for n in chain(s.group_prev.next))} follow node {fmt(s.group_prev)}, fewer than {s.k}, so they keep their order.')],
       outro='Each node was visited a constant number of times, using only a few pointers and no extra storage.')
 
 # ---------------------------------------------------------------- 295 Find Median from Data Stream
@@ -764,14 +1052,23 @@ def view(s):
     return [calls295(s), array('Numbers in arrival order', s.values or [], index=False),
             array('Sorted copy made for this question', r, index=False, mark={i: 'good' for i in mids} if read else {})]
 med_say = lambda a: 'An odd count has one middle value, and that is the median.' if a % 2 else 'An even count has two middle values, and the median is their average.'
+def add295(s):
+    n = len(s.values); v = s.operation[1]
+    if n == 1: return 'Just store it. Order does not matter until a median is asked for.'
+    if n == 2: return f'{v} goes at the end, even though in sorted order it belongs before {s.values[0]}.'
+    if n == 3: return f'{v} is stored, and the sorted copy made earlier is thrown away.'
+    return f'{v} also goes at the end, so the collection is still in arrival order only.'
+def even295(s):
+    r = s.ranked; m = len(r) // 2
+    if len(r) % 2: return 'An odd count has one middle value, and that is the median.'
+    return f'With {len(r)} numbers there is no single middle, so average the two middle ones, {r[m - 1]} and {r[m]}.'
 scene(295, 'brute', view=view, start='for operation',
       plan=['add: keep the number', 'median: sort everything again', 'Read the middle'],
       intro='The median is the middle value once the numbers are in order, and new numbers keep arriving. The direct way sorts all of them each time it is asked.',
-      steps=[step('values.append', plan=0, tone='move', title=lambda s: f'Add {s.operation[1]}', say='It is stored at the end, in no particular order.'),
+      steps=[step('values.append', plan=0, tone='move', title=lambda s: f'Add {s.operation[1]}', say=add295),
              step('ranked=sorted', plan=1, tone='info', title=lambda s: f'Sort all {len(s.values)} numbers',
-                  say=lambda s: 'Every number is put in order again, including those sorted for an earlier question.' if any(r is not None for r in s.results) else 'The numbers arrived in any order, so all of them are sorted before the middle can be read.'),
-             step('results.append(ranked[mid]', plan=2, tone='good', before=True, expand=lambda s: ['median'], title=lambda s: f'Median is {fmt(mid295(s.ranked))}',
-                  say=lambda s: med_say(len(s.values)))],
+                  say=lambda s: f'This sorts from scratch, repeating the work already done on the earlier {len(s.values) - 1} numbers.' if any(r is not None for r in s.results) else 'The numbers arrived in any order, so all of them are sorted before the middle can be read.'),
+             step('results.append(ranked[mid]', plan=2, tone='good', before=True, expand=lambda s: ['median'], title=lambda s: f'Median is {fmt(mid295(s.ranked))}', say=even295)],
       outro='Each question sorted the whole collection, although only the middle one or two values were needed.')
 
 def view(s):
@@ -781,19 +1078,31 @@ def view(s):
             heap('Smaller half (largest on top)', low, mark={0: 'good' if ask else 'info'} if low else {}),
             heap('Larger half (smallest on top)', up, mark={0: 'good' if ask and len(low) == len(up) else 'alt'} if up else {})]
 def cur295(s): return len(s.results or [])
+def lower295(s):
+    n, top = s.number, -s.lower[0]
+    if not s.upper and len(s.lower) == 1: return 'Every new number enters the smaller half first. Then the largest there is passed up, which keeps the halves in order.'
+    if top == n: return f'{n} is now the largest in the smaller half, so it is the one about to cross.'
+    return f'{n} joins, yet {top} is still the largest here, so {top} is the one that will cross.'
+moved295 = lambda s: -s._prev.lower[0]
+def across295(s):
+    keep = sorted(-v for v in s.lower)
+    if not keep: return f'{moved295(s)} crosses over, which leaves the smaller half empty for a moment.'
+    return f'{moved295(s)} moves up. The smaller half keeps {" and ".join(map(str, keep))}, and nothing there exceeds anything above.'
+def back295(s):
+    v = s._prev.upper[0]
+    if len(s.lower) == 1: return f'The larger half now holds more, so its smallest, {v}, returns. The smaller half is one bigger again.'
+    return f'Too many above again: {v} drops back, leaving the smaller half with exactly one extra.'
+def pair295(s): return f'Both halves hold {len(s.lower)}, so the two middle values are the two tops, {fmt(-s.lower[0])} and {fmt(s.upper[0])}.'
 scene(295, 'fast', view=view, start='for operation',
       plan=['Put the number in the smaller half', 'Pass that half\'s largest to the larger half', 'Give one back if the larger half is bigger', 'Read the median from the tops'],
       intro='Only the middle matters. Split the numbers into a smaller half and a larger half, each a heap, so the values next to the middle sit on top.',
-      steps=[step('heapq.heappush(lower,-number)', plan=0, tone='info', title=lambda s: f'Put {s.number} in the smaller half',
-                  say=lambda s: f'{s.number} may not belong here. The next move fixes that without comparing it to everything.'),
-             step('heapq.heappush(upper,-heapq.heappop(lower))', plan=1, tone='move', title='Pass the largest smaller-half value across',
-                  say=lambda s: 'The largest of the smaller half moves over, so no value on the left exceeds any value on the right.'),
-             step('heapq.heappush(lower,-heapq.heappop(upper))', plan=2, tone='move', title='Larger half is too big: give one back',
-                  say='Its smallest value returns. The smaller half is now equal in size, or one bigger.'),
+      steps=[step('heapq.heappush(lower,-number)', plan=0, tone='info', title=lambda s: f'Put {s.number} in the smaller half', say=lower295),
+             step('heapq.heappush(upper,-heapq.heappop(lower))', plan=1, tone='move', title=lambda s: f'Pass {moved295(s)} to the larger half', say=across295),
+             step('heapq.heappush(lower,-heapq.heappop(upper))', plan=2, tone='move', title=lambda s: f'Larger half is too big: {s._prev.upper[0]} goes back', say=back295),
              step('results.append(-lower[0])', plan=3, tone='good', before=True, title=lambda s: f'Median is {fmt(-s.lower[0])}',
-                  say='The smaller half holds one extra value, so its top is exactly the middle.'),
+                  say=lambda s: f'The smaller half holds one extra value, so its top, {fmt(-s.lower[0])}, is exactly the middle.'),
              step('results.append((-lower[0]', plan=3, tone='good', before=True, title=lambda s: f'Median is {fmt((-s.lower[0] + s.upper[0]) / 2)}',
-                  calc=lambda s: f'({fmt(-s.lower[0])} + {fmt(s.upper[0])}) / 2', say='The halves are the same size, so the two tops are the two middle values.')],
+                  calc=lambda s: f'({fmt(-s.lower[0])} + {fmt(s.upper[0])}) / 2', say=pair295)],
       facts=lambda s: [('smaller half', len(s.lower or []), 'info'), ('larger half', len(s.upper or []), 'alt')],
       outro='Adding a number moved at most a few heap tops, and each median was read straight from the tops with no sorting.')
 
@@ -810,15 +1119,24 @@ def view(s):
     return [array('First list', a, ptr=[('A', i, 'info')], mark={k: 'done' for k in range(used_a)}, index=False),
             array('Second list', b, ptr=[('B', j, 'alt')], mark={k: 'done' for k in range(used_b)}, index=False),
             array('Merged order', merged + [''] * (len(a) + len(b) - n), index=False, mark={**({n - 1: 'active'} if n and s.mid is None and s._phase == 'step' else {}), **{k: 'good' for k in mids}})]
+SHOW4 = (1, 2, 5, 6, 7, 11)
+def merge4(s):
+    k = len(s.merged); total = len(s.nums1) + len(s.nums2)
+    if k == 1: return 'Both lists are sorted, so the smallest value left is always at one of the two fronts. Take the smaller.'
+    if k == 2: return f'{s.nums1[s.left]} waits at the front of the first list, because {s.merged[-1]} from the second is smaller.'
+    if k == 5: return f'3 and 5 were taken next. Now {s.merged[-1]} also goes before 8, so the second list supplies two in a row.'
+    if k == total // 2: return f'{s.merged[-1]} is number {k} of {total}: the first of the two middle values. A plain merge carries on regardless.'
+    if k == total // 2 + 1: return f'{s.merged[-1]} is number {k}, so both middle values are now known. The merge still runs to the end.'
+    return f'12, 14 and 15 were taken in between. {s.merged[-1]} empties the first list, so only one front remains.'
 scene(4, 'brute', view=view, start='while left<len',
       plan=['Compare the two front values', 'Move the smaller into the merged list', 'Read the middle of the merged list'],
       intro='The median is the middle of all values taken together. The direct way merges the two sorted lists fully, then reads the middle.',
-      steps=[step('merged.append(nums1', plan=1, tone='move', title=lambda s: f'Take {s.merged[-1]} from the first list',
-                  calc=lambda s: f'{s.nums1[s.left]} ≤ {s.nums2[s.right]}', say='The smaller front value is the smallest value not yet merged.'),
-             step('merged.append(nums2', plan=1, tone='move', title=lambda s: f'Take {s.merged[-1]} from the second list',
-                  calc=lambda s: f'{s.nums2[s.right]} < {s.nums1[s.left]}', say='The smaller front value is the smallest value not yet merged.'),
+      steps=[step('merged.append(nums1', plan=1, tone='move', where=lambda s: len(s.merged) in SHOW4, title=lambda s: f'Take {s.merged[-1]} from the first list',
+                  calc=lambda s: f'{s.nums1[s.left]} ≤ {s.nums2[s.right]}', say=merge4),
+             step('merged.append(nums2', plan=1, tone='move', where=lambda s: len(s.merged) in SHOW4, title=lambda s: f'Take {s.merged[-1]} from the second list',
+                  calc=lambda s: f'{s.nums2[s.right]} < {s.nums1[s.left]}', say=merge4),
              step('merged.extend(nums2', plan=1, tone='move', title='One list is used up: copy the rest',
-                  say='What remains is already sorted, and none of it is smaller than what has been merged.'),
+                  say=lambda s: f'{s.nums2[-1]} is all that remains of the second list, so it is copied straight over.'),
              step('mid=len(merged)', plan=2, tone='good', title='Look at the middle of the merged list',
                   say=lambda s: f'There are {len(s.merged)} values, so the median is the average of the two middle ones.')],
       outro=lambda s: f'The median is {fmt(s._result)}. Every value was merged, yet only the middle two mattered.')
@@ -846,11 +1164,14 @@ def view(s):
                     ptr=[('try', c1, 'good' if proven else 'active')])]
 side4 = lambda s: f'{s.cut1} from A and {s.cut2} from B'
 borders = lambda s: f'{fmt(s.left1)} ≤ {fmt(s.right2)}? and {fmt(s.left2)} ≤ {fmt(s.right1)}?'
+def cut4(s):
+    if s.left == 0 and s.right == len(s._args['nums1']) and s.left1 is not None and s.cut1 == s.right // 2: return f'The left side must hold {s.half} values, so taking {s.cut1} from A forces {s.cut2} from B. The cut is right only if no left value exceeds a right value.'
+    if s.left == s.right: return f'Cutting after 2 was too few and after 4 too many, so {s.cut1} is the only choice left.'
+    return f'A deeper cut in A: taking {s.cut1} there leaves only {s.cut2} to come from B.'
 scene(4, 'fast', view=view, start='while left<=right',
       plan=['Cut both lists so the left side holds half', 'Check the values next to the cuts', 'Move the cut toward the violation', 'Read the median at the cut'],
       intro='No merging needed. Split all values into a left half and a right half by cutting each list once. Only the cut in the shorter list A has to be searched for.',
-      steps=[step('right2=', plan=0, tone='info', title=lambda s: f'Try {side4(s)}', calc=borders,
-                  say=lambda s: f'The left side must hold {s.half} values, so choosing {s.cut1} from A forces {s.cut2} from B. It works only if no left value exceeds a right value.'),
+      steps=[step('right2=', plan=0, tone='info', title=lambda s: f'Try {side4(s)}', calc=borders, say=cut4),
              step('right=cut1-1', plan=2, tone='bad', title=lambda s: f'{fmt(s.left1)} > {fmt(s.right2)}: A gives too many',
                   say=lambda s: f'{fmt(s.left1)} from A is on the left, but the smaller {fmt(s.right2)} from B is on the right. Take fewer from A.'),
              step('left=cut1+1', plan=2, tone='bad', title=lambda s: f'{fmt(s.left2)} > {fmt(s.right1)}: A gives too few',
