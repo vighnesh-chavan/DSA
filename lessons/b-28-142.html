@@ -62,7 +62,96 @@ summary{cursor:pointer;font-weight:650}
 .pill{font-size:.78rem;border:1px solid var(--border);border-radius:99px;padding:3px 10px}.pill.done{color:var(--green)}.check{width:22px;height:22px;min-height:0;accent-color:var(--green)}
 footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 @media(max-width:500px){.list li{gap:8px}.toolbar button,.tabs button{padding:8px 11px}}
-</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="b-29-143.html">Next: Reorder List →</a></nav><header><div class="eyebrow">B. Intermediate · Group B · Sr no. 28 · LC #142</div><h1>Linked List Cycle II</h1><p class="muted">Medium · Linked List / Fast-Slow Pointers</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Return the node where a linked-list cycle begins, or null. The displayed output is its zero-based input position.</p><div class="example"><b>Input</b><code>{&quot;head&quot;: [3, 2, 0, -4, 7, 5], &quot;pos&quot;: 2}</code><b>Output</b><code>2</code></div><p><a href="https://leetcode.com/problems/linked-list-cycle-ii/">Practice on LeetCode</a></p><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section><h2>Edge cases</h2><ul><li>Acyclic lists return null (displayed as -1).</li><li>The cycle may start at the first node.</li></ul></section><section><h2>Brute force</h2><h3>Thought process</h3><p>Store visited node identities. The first repeated node is the cycle entry.</p><h3>Python implementation</h3><pre><code>def detectCycle(head):
+
+/* Active study stages; all content remains in the offline lesson. */
+.study-stage{scroll-margin-top:12px}
+.study-stage details{background:var(--bg);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:10px 14px}
+.study-stage summary{color:var(--text);padding:3px 0}
+.study-stage details[open]>summary{margin-bottom:10px}
+.study-stage ol,.study-stage ul{padding-left:22px;margin:6px 0 10px}
+.study-stage li+li{margin-top:4px}
+.study-stage textarea{display:block;width:100%;min-height:76px;resize:vertical;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;font:inherit}
+.study-stage textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.study-stage label{display:block;margin:12px 0 6px;font-weight:650}
+.study-case{display:block;padding:10px 12px;border-radius:10px;border:1px solid var(--border);overflow-wrap:anywhere;background:var(--bg)}
+.study-case code{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.study-why-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.study-reason{min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.study-reason h3{margin:4px 0 6px}
+.study-reason .eyebrow{color:var(--accent)}
+#study-source .code-part{background:var(--surface)}
+#study-source .code-part pre{background:var(--bg)}
+#study-predict,.ask{display:inline;font-weight:700;color:var(--accent)}
+@media(max-width:700px){.study-why-grid{grid-template-columns:1fr;gap:10px}.study-stage details{padding:10px 12px}}
+
+/* Active recall practice */
+#study-practice .study-practice-card{border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:clamp(12px,2vw,20px);margin-top:14px;min-width:0}
+#study-practice .study-practice-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#study-practice .study-practice-header h3{margin:0}
+#study-practice .study-practice-header small{font-variant-numeric:tabular-nums}
+#study-practice .study-puzzle-view{display:grid;align-items:start;min-width:0;overflow:hidden}
+#study-practice #study-puzzle-current{border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:10px;margin:12px 0;min-width:0}
+#study-practice .study-puzzle-state{margin:10px 0 0;color:var(--muted);font-size:.95rem}
+#study-practice textarea{display:block;width:100%;resize:vertical;min-height:72px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:9px 12px;font:inherit;margin:4px 0 10px}
+#study-practice .study-practice-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#study-practice .study-practice-actions button{flex:1;min-width:max-content}
+#study-practice .study-practice-answer{background:var(--surface);border-left:3px solid var(--k-good);padding:12px;border-radius:8px;margin-top:12px;min-width:0;overflow-wrap:anywhere}
+#study-practice .study-practice-answer h4{margin:0 0 8px;color:var(--green)}
+#study-practice .study-practice-answer p:last-child{margin-bottom:0}
+#study-practice .study-practice-answer ol{margin:0;padding-left:1.4em}
+#study-practice .study-flashcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+#study-practice #study-flash-kind{color:var(--accent);font-weight:650}
+#study-practice #study-flash-question{font-size:1.05rem;font-weight:650;margin:6px 0}
+#study-practice #study-puzzle-reveal,#study-practice #study-flash-reveal{background:var(--active);border-color:var(--accent)}
+@media(max-width:500px){#study-practice .study-practice-actions button{flex-basis:100%;min-width:0}}
+</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="b-29-143.html">Next: Reorder List →</a></nav><header><div class="eyebrow">B. Intermediate · Group B · Sr no. 28 · LC #142</div><h1>Linked List Cycle II</h1><p class="muted">Medium · Linked List / Fast-Slow Pointers</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Return the node where a linked-list cycle begins, or null. The displayed output is its zero-based input position.</p><div class="example"><b>Input</b><code>{&quot;head&quot;: [3, 2, 0, -4, 7, 5], &quot;pos&quot;: 2}</code><b>Output</b><code>2</code></div><p><a href="https://leetcode.com/problems/linked-list-cycle-ii/">Practice on LeetCode</a></p><section class="study-stage" id="study-intuition"><h2>Reveal the intuition</h2><details id="study-intuition-brute"><summary>Brute force</summary><p>Some list arrow leads back to an earlier node, so walking never ends. The goal is the node where the loop begins. The direct way: remember every node.</p><ol><li>Walk the list</li><li>Remember every node visited</li><li>The first node seen twice starts the loop</li></ol></details><details id="study-intuition-fast"><summary>Optimized approach</summary><p>Two runners, one twice as fast, must meet if there is a loop. The meeting point is usually not the start, but it holds the clue that finds it.</p><ol><li>Move slow by 1 and fast by 2 until they meet</li><li>Put a second pointer at the head</li><li>Step both by 1: they meet at the loop start</li></ol></details></section><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section class="study-stage" id="study-dry-run"><h2>Dry-run a different input</h2><p>Dry-run the optimized approach and predict the output.</p><div class="study-case"><strong>Input</strong><code id="study-dry-run-input">{&quot;head&quot;: [4, 7, 1, 9], &quot;pos&quot;: 1}</code></div><label for="study-dry-run-notes">Your dry-run notes (optional)</label><textarea id="study-dry-run-notes" rows="3" placeholder="Initial state → next move → updated values → answer"></textarea><details id="study-dry-run-answer"><summary>Reveal expected output</summary><div class="study-case"><code id="study-dry-run-expected">1</code></div></details></section>
+<section id="study-practice" aria-labelledby="study-practice-heading">
+  <h2 id="study-practice-heading">Prediction puzzles &amp; flashcards</h2>
+  <article class="study-practice-card" aria-labelledby="study-puzzle-heading">
+    <div class="study-practice-header">
+      <h3 id="study-puzzle-heading">Predict the next operation</h3>
+      <small id="study-puzzle-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Predict the next state and why.</p>
+    <div id="study-puzzle-current">
+      <div id="study-puzzle-view" class="study-puzzle-view"></div>
+      <div id="study-puzzle-facts" class="facts"></div>
+      <p class="study-puzzle-state"><b>Current state:</b> <span id="study-puzzle-context"></span></p>
+    </div>
+    <label for="study-puzzle-prediction"><b>Your prediction</b> (think aloud or write it down)</label>
+    <textarea id="study-puzzle-prediction" rows="2" placeholder="What changes next? Why?"></textarea>
+    <div id="study-puzzle-answer" class="study-practice-answer" hidden>
+      <h4 id="study-puzzle-result-title"></h4>
+      <div id="study-puzzle-result" class="study-puzzle-view"></div>
+      <div id="study-puzzle-result-facts" class="facts"></div>
+      <p id="study-puzzle-result-calc" class="calc"></p>
+      <p id="study-puzzle-result-why"></p>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-puzzle-reveal" type="button" aria-controls="study-puzzle-answer" aria-expanded="false">Reveal next state</button>
+      <button id="study-puzzle-reset" type="button">Try again</button>
+      <button id="study-puzzle-switch" type="button">Try optimized puzzle →</button>
+    </div>
+  </article>
+  <article class="study-practice-card" aria-labelledby="study-flash-heading">
+    <div class="study-practice-header">
+      <h3 id="study-flash-heading">Active-recall flashcards</h3>
+      <small id="study-flash-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Recall the answer before revealing it.</p>
+    <div class="study-flashcard">
+      <small id="study-flash-kind"></small>
+      <p id="study-flash-question" tabindex="-1"></p>
+      <div id="study-flash-answer" class="study-practice-answer" hidden></div>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-flash-prev" type="button">← Previous</button>
+      <button id="study-flash-reveal" type="button" aria-controls="study-flash-answer" aria-expanded="false">Reveal answer</button>
+      <button id="study-flash-next" type="button">Next card →</button>
+    </div>
+  </article>
+</section>
+<section class="study-stage" id="study-why"><h2>Why the algorithm works</h2><div class="study-why-grid"><div class="study-reason"><h3>Brute force</h3><p id="study-why-brute">Walking the list, the first node seen a second time is where the cycle begins.</p></div><div class="study-reason"><h3>Optimized approach</h3><p id="study-why-fast">Fast walked twice as far as slow, and the extra distance is a whole number of laps. Because of that, the distance from the head to the cycle&#x27;s start equals the distance from the meeting node to that start, give or take full laps. Walking at equal speed, the two meet exactly there.</p></div></div></section><section><h2>Edge cases</h2><ul><li>Acyclic lists return null (displayed as -1).</li><li>The cycle may start at the first node.</li></ul></section><section class="study-stage" id="study-source"><h2>Python solutions</h2><details id="study-source-brute"><summary>Brute force — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Store visited node identities. The first repeated node is the cycle entry.</p><h3>Python implementation</h3><pre><code>def detectCycle(head):
     seen=set()
     while head:
         if head in seen:
@@ -73,7 +162,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
     seen=set()
     while head:</code></pre><p>Remember every visited node. The set stores the node objects, so equal values do not confuse it.</p></details><details class="code-part" open><summary>Part 2 · lines 4–5</summary><pre><code>        if head in seen:
             return head</code></pre><p>The first node met twice is where the walk re-entered the loop.</p></details><details class="code-part" open><summary>Part 3 · lines 6–7</summary><pre><code>        seen.add(head)
-        head=head.next</code></pre><p>Record this node and move on.</p></details><details class="code-part" open><summary>Part 4 · lines 8–8</summary><pre><code>    return None</code></pre><p>The walk reached the end, so there is no loop.</p></details><h3>Complexity</h3><p>O(n) time, O(n) space.</p></section><section><h2>Optimized approach</h2><h3>Thought process</h3><p>Use Floyd&#x27;s slow/fast pointers to meet inside the cycle. Reset one to the head; advance both one step at a time until they meet at the cycle entry.</p><h3>Python implementation</h3><pre><code>def detectCycle(head):
+        head=head.next</code></pre><p>Record this node and move on.</p></details><details class="code-part" open><summary>Part 4 · lines 8–8</summary><pre><code>    return None</code></pre><p>The walk reached the end, so there is no loop.</p></details><h3>Complexity</h3><p>O(n) time, O(n) space.</p></details><details id="study-source-fast"><summary>Optimized approach — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Use Floyd&#x27;s slow/fast pointers to meet inside the cycle. Reset one to the head; advance both one step at a time until they meet at the cycle entry.</p><h3>Python implementation</h3><pre><code>def detectCycle(head):
     slow=fast=head
     while fast and fast.next:
         slow=slow.next
@@ -90,7 +179,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
         fast=fast.next.next</code></pre><p>If fast reaches the end there is no loop. Inside a loop fast gains one node per round, so it must land on slow.</p></details><details class="code-part" open><summary>Part 3 · lines 6–7</summary><pre><code>        if slow is fast:
             entry=head</code></pre><p>They met. fast walked twice as far as slow, so slow has walked a whole number of laps. The distance from here to the loop start therefore matches the distance from the head to it, up to full laps.</p></details><details class="code-part" open><summary>Part 4 · lines 8–10</summary><pre><code>            while entry is not slow:
                 entry=entry.next
-                slow=slow.next</code></pre><p>Move one pointer from the head and one from the meeting point, one step each. They meet at the loop start.</p></details><details class="code-part" open><summary>Part 5 · lines 11–11</summary><pre><code>            return entry</code></pre><p>This is the first node of the loop.</p></details><details class="code-part" open><summary>Part 6 · lines 12–12</summary><pre><code>    return None</code></pre><p>fast ran off the end, so the list has no loop.</p></details><h3>Complexity</h3><p>O(n) time, O(1) space.</p></section><section><h2>Test cases</h2><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;head&quot;: [3, 2, 0, -4, 7, 5], &quot;pos&quot;: 2}</code></td><td><code>2</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;head&quot;: [3, 2, 0, -4], &quot;pos&quot;: 1}</code></td><td><code>1</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;head&quot;: [1, 2], &quot;pos&quot;: 0}</code></td><td><code>0</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;head&quot;: [1], &quot;pos&quot;: -1}</code></td><td><code>-1</code></td><td class="answer">Pass</td></tr></tbody></table></div></section><section><h2>Interview check</h2><p>Why reset one pointer to head?</p><details><summary>Reveal answer</summary><p>At the meeting, the remaining distance around the cycle to its entry is congruent to the head-to-entry distance modulo cycle length.</p></details></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="b-29-143.html">Next: Reorder List →</a></nav></main><script>"use strict";
+                slow=slow.next</code></pre><p>Move one pointer from the head and one from the meeting point, one step each. They meet at the loop start.</p></details><details class="code-part" open><summary>Part 5 · lines 11–11</summary><pre><code>            return entry</code></pre><p>This is the first node of the loop.</p></details><details class="code-part" open><summary>Part 6 · lines 12–12</summary><pre><code>    return None</code></pre><p>fast ran off the end, so the list has no loop.</p></details><h3>Complexity</h3><p>O(n) time, O(1) space.</p></details></section><section class="study-stage"><h2>Test cases</h2><details id="study-tests"><summary>Reveal verified test cases</summary><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;head&quot;: [3, 2, 0, -4, 7, 5], &quot;pos&quot;: 2}</code></td><td><code>2</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;head&quot;: [3, 2, 0, -4], &quot;pos&quot;: 1}</code></td><td><code>1</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;head&quot;: [1, 2], &quot;pos&quot;: 0}</code></td><td><code>0</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;head&quot;: [1], &quot;pos&quot;: -1}</code></td><td><code>-1</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;head&quot;: [4, 7, 1, 9], &quot;pos&quot;: 1}</code></td><td><code>1</code></td><td class="answer">Pass</td></tr></tbody></table></div></details></section><section><h2>Interview check</h2><p>Why reset one pointer to head?</p><details><summary>Reveal answer</summary><p>At the meeting, the remaining distance around the cycle to its entry is congruent to the head-to-entry distance modulo cycle length.</p></details></section><section class="study-stage" id="study-implement"><h2>Implement it independently</h2><p>Solve it from memory and test your solution.</p><p><a href="https://leetcode.com/problems/linked-list-cycle-ii/">Write and submit your own solution on LeetCode</a></p></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="b-29-143.html">Next: Reorder List →</a></nav></main><script>"use strict";
 const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function theme(){const root=document.documentElement,light=root.dataset.theme==="light";root.dataset.theme=light?"dark":"light";$("theme").textContent=light?"☀":"☾";$("theme").setAttribute("aria-label",light?"Switch to light theme":"Switch to dark theme")}
@@ -352,6 +441,30 @@ function stage(frame,W,prev){
  const one=(p,w,s)=>'<div class="panel panel-'+p.t+'"><div class="cap">'+esc(p.label)+'</div>'+draw[p.t](p,w,old(p),s)+'</div>';
  return '<div class="cols'+(split?' split':'')+'"><div class="main">'+main.map(p=>one(p,mw,false)).join('')+'</div>'+(side.length?'<div class="side">'+side.map(p=>one(p,sw,split)).join('')+'</div>':'')+'</div>';
 }
+
+/* Ask for a mental prediction from the currently visible state, never the
+   unseen next state. Next still advances the real authored frame. The question
+   may only use room the explanation already has: it is shortened or left out
+   rather than making the walkthrough taller than the screen. */
+function askPrediction(f,data,i,room){
+ const p=$('story').querySelector('.now p');if(!p)return;
+ const ask=document.createElement('span');ask.id='study-predict';p.append(' ',ask);
+ for(const text of [studyPrediction(f,data,i),i===0?'First move?':'What next?']){ask.textContent=text;if($('story').offsetHeight<=room)return}
+ ask.remove();
+}
+function studyPrediction(f,data,i){
+ const last=data.frames.length-1;
+ if(i===last)return 'Can you explain the result?';
+ if(i===0)return 'What is your first move?';
+ const kinds=new Set(f.view.map(p=>p.t));
+ if(['linked','pairs'].some(t=>kinds.has(t)))return 'Next pointer or link change?';
+ if(['tree','nary','graph'].some(t=>kinds.has(t)))return 'Which node or value is next?';
+ if(['map','stack','heap','queue'].some(t=>kinds.has(t)))return 'What changes in storage next?';
+ if(['grid','matrix','table'].some(t=>kinds.has(t)))return 'What cell or value changes next?';
+ if(['array','bars','numline','lane'].some(t=>kinds.has(t)))return 'Which position or value is next?';
+ return 'What happens next, and why?';
+}
+
 function story(f,data,i){
  const n=data.plan.length,facts=f.facts||[];
  return (facts.length?'<div class="facts">'+facts.map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+'</div>':'')
@@ -359,7 +472,7 @@ function story(f,data,i){
  +'<ol class="plan" aria-label="Algorithm outline">'+data.plan.map((t,k)=>'<li value="'+(k+1)+'"'+(k===f.plan?' class="on" aria-current="step"':'')+'>'+esc(t)+'</li>').join('')+'</ol></div>';
 }
 function lesson(data){
- let mode='brute',pos=0,width=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
+ let mode='brute',pos=0,width=0,room=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
  const W=()=>Math.max(260,Math.floor(($('visual').clientWidth||900)));
  function aim(){for(const s of $('visual').querySelectorAll('.scroll')){if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;const o=s.dataset.op&&s.querySelector('.now');if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}}}
  /* One node size per panel for the whole walkthrough: the largest that fits every frame. */
@@ -374,12 +487,12 @@ function lesson(data){
   const w=W(),fs=now(),gap=Math.ceil(fs.length/70);width=w;fit(fs,w);$('visual').style.minHeight=$('story').style.minHeight='';
   const m=$('measure');m.style.width=$('visual').clientWidth+'px';let a=0,b=0;
   const each=(make)=>{let h=0;for(let i=0;i<fs.length;i+=gap){m.innerHTML=make(fs[i],i);h=Math.max(h,m.offsetHeight)}m.innerHTML=make(fs.at(-1),fs.length-1);h=Math.max(h,m.offsetHeight);m.innerHTML='';return h};
-  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';$('story').style.minHeight=b+'px';
+  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';const asked=each((f,i)=>story(f,data[mode],i).replace(/<\/p><\/div>(?=<ol)/,' <span class="ask">'+studyPrediction(f,data[mode],i)+'</span></p></div>')),top=$('visual').getBoundingClientRect().top-$('walk').getBoundingClientRect().top;room=Math.max(b,Math.min(asked,Math.floor(window.innerHeight-top-a-document.querySelector('.dock').offsetHeight)-3));$('story').style.minHeight=room+'px';
  }
  function render(){
   const fs=now(),f=fs[pos],last=fs.length-1;
   $('brute').setAttribute('aria-pressed',mode==='brute');$('fast').setAttribute('aria-pressed',mode==='fast');
-  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);aim();
+  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);askPrediction(f,data[mode],pos,room);aim();
   $('step').textContent='Step '+(pos+1)+' of '+fs.length;$('progress').max=last;$('progress').value=pos;$('progress').style.setProperty('--at',last?pos/last*100+'%':'100%');
   $('prev').disabled=pos===0;$('next').disabled=pos===last;$('reset').disabled=pos===0;
   if($('historyBox').open)history();
@@ -394,5 +507,98 @@ function lesson(data){
  let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(W()!==width){reserve();render()}},120)});
  pick('brute');
 }
+
+/* Active recall uses authored adjacent scenes, never a parallel algorithm. */
+(function(){
+ const practice={"puzzles": [{"before": {"title": "Remember A6, the address of node 5", "say": "The last node in this layout. Its arrow goes back, not to None.", "view": [{"t": "linked", "label": "List: the last arrow loops back", "side": false, "rows": [[{"id": "n0", "v": "3", "l": {"next": "n1"}}, {"id": "n1", "v": "2", "l": {"next": "n2"}}, {"id": "n2", "v": "0", "l": {"next": "n3"}}, {"id": "n3", "v": "−4", "l": {"next": "n4"}}, {"id": "n4", "v": "7", "l": {"next": "n5"}}, {"id": "n5", "v": "5", "l": {"next": "n2"}}]], "ptr": [["head", "n5", "active"]], "mark": {"n0": "done", "n1": "done", "n2": "done", "n3": "done", "n4": "done", "n5": "done"}, "ring": 2, "sub": {"n0": "A1", "n1": "A2", "n2": "A3", "n3": "A4", "n4": "A5", "n5": "A6"}}, {"t": "chips", "label": "seen: addresses of the nodes visited", "side": false, "v": ["A1", "A2", "A3", "A4", "A5", "A6"], "empty": "none yet"}], "tone": "info", "plan": 1, "facts": [["seen", "6 entries", "alt"], ["head", "node 5", "info"]]}, "after": {"title": "A3 is already in the set", "say": "So node 0 is the first repeat. Every earlier node was visited once, so the loop must be entered exactly here.", "view": [{"t": "linked", "label": "List: the last arrow loops back", "side": false, "rows": [[{"id": "n0", "v": "3", "l": {"next": "n1"}}, {"id": "n1", "v": "2", "l": {"next": "n2"}}, {"id": "n2", "v": "0", "l": {"next": "n3"}}, {"id": "n3", "v": "−4", "l": {"next": "n4"}}, {"id": "n4", "v": "7", "l": {"next": "n5"}}, {"id": "n5", "v": "5", "l": {"next": "n2"}}]], "ptr": [["head", "n2", "good"]], "mark": {"n0": "done", "n1": "done", "n2": "good", "n3": "done", "n4": "done", "n5": "done"}, "ring": 2, "sub": {"n0": "A1", "n1": "A2", "n2": "A3", "n3": "A4", "n4": "A5", "n5": "A6"}}, {"t": "chips", "label": "seen: addresses of the nodes visited", "side": false, "v": ["A1", "A2", "A3", "A4", "A5", "A6"], "mark": {"2": "good"}, "empty": "none yet"}], "tone": "good", "plan": 2, "facts": [["seen", "6 entries", "alt"], ["head", "node 0", "info"]]}, "step": 7, "total": 9, "label": "Brute force"}, {"before": {"title": "They meet on 7", "say": "slow has taken 4 steps and fast 8. The extra 4 steps are exactly one lap of this loop.", "view": [{"t": "linked", "label": "List: the last arrow loops back", "side": false, "rows": [[{"id": "n0", "v": "3", "l": {"next": "n1"}}, {"id": "n1", "v": "2", "l": {"next": "n2"}}, {"id": "n2", "v": "0", "l": {"next": "n3"}}, {"id": "n3", "v": "−4", "l": {"next": "n4"}}, {"id": "n4", "v": "7", "l": {"next": "n5"}}, {"id": "n5", "v": "5", "l": {"next": "n2"}}]], "ptr": [["slow", "n4", "good"], ["fast", "n4", "good"]], "mark": {"n4": "good"}, "ring": 2}], "tone": "good", "plan": 0, "facts": [["slow", "node 7", "info"], ["fast", "node 7", "info"]]}, "after": {"title": "Start a new pointer at the head", "say": "slow walked from the head to here in a whole number of laps. So from here, walking the head-to-start distance again lands on the start.", "view": [{"t": "linked", "label": "List: the last arrow loops back", "side": false, "rows": [[{"id": "n0", "v": "3", "l": {"next": "n1"}}, {"id": "n1", "v": "2", "l": {"next": "n2"}}, {"id": "n2", "v": "0", "l": {"next": "n3"}}, {"id": "n3", "v": "−4", "l": {"next": "n4"}}, {"id": "n4", "v": "7", "l": {"next": "n5"}}, {"id": "n5", "v": "5", "l": {"next": "n2"}}]], "ptr": [["entry", "n0", "alt"], ["slow", "n4", "info"]], "ring": 2}], "tone": "info", "plan": 1, "facts": [["slow", "node 7", "info"], ["fast", "node 7", "info"], ["entry", "node 3", "info"]]}, "step": 5, "total": 9, "label": "Optimized"}], "flash": [{"kind": "Key idea", "question": "What is the key idea behind the optimized approach to Linked List Cycle II?", "answer": "Use Floyd's slow/fast pointers to meet inside the cycle. Reset one to the head; advance both one step at a time until they meet at the cycle entry."}, {"kind": "Brute force", "question": "Can you explain the brute force algorithm for Linked List Cycle II, in order, without code?", "answer": ["Walk the list", "Remember every node visited", "The first node seen twice starts the loop"]}, {"kind": "Optimized", "question": "Can you explain the optimized algorithm for Linked List Cycle II, in order, without code?", "answer": ["Move slow by 1 and fast by 2 until they meet", "Put a second pointer at the head", "Step both by 1: they meet at the loop start"]}, {"kind": "Interview check", "question": "Why reset one pointer to head?", "answer": "At the meeting, the remaining distance around the cycle to its entry is congruent to the head-to-entry distance modulo cycle length."}]};
+ const puzzleView=$('study-puzzle-view'),prediction=$('study-puzzle-prediction'),
+       puzzleAnswer=$('study-puzzle-answer'),puzzleReveal=$('study-puzzle-reveal'),
+       flashAnswer=$('study-flash-answer'),flashReveal=$('study-flash-reveal');
+ let puzzleIndex=0,cardIndex=0;
+ const current=()=>practice.puzzles[puzzleIndex];
+ function paint(el,frame,previous){
+   const w=Math.max(260,Math.floor(el.clientWidth||260));
+   // Fit N-ary scenes at native text size, as the walkthrough does.
+   for(const p of frame.view){
+     if(p.t==='nary'&&p.nodes.length){
+       const inner=p.side&&w>=820?240:w>=820&&frame.view.some(q=>q.side)?w-268:w;
+       let k=0;while(k<NARY.length-1&&!draw.nary({...p,size:k,probe:1},inner))k++;
+       p.size=k;
+     }
+   }
+   el.innerHTML=stage(frame,w,previous);
+   for(const s of el.querySelectorAll('.scroll')){
+     if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;
+     const o=s.dataset.op&&s.querySelector('.now');
+     if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}
+   }
+ }
+ function facts(el,frame){
+   el.innerHTML=(frame.facts||[]).map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
+ }
+ function paintPuzzle(){
+   const p=current();
+   paint(puzzleView,p.before);
+   facts($('study-puzzle-facts'),p.before);
+   $('study-puzzle-context').textContent=p.before.title;
+   if(!puzzleAnswer.hidden){
+     paint($('study-puzzle-result'),p.after,p.before);
+     facts($('study-puzzle-result-facts'),p.after);
+   }
+ }
+ function resetPuzzle(){
+   const p=current();
+   prediction.value='';
+   puzzleAnswer.hidden=true;puzzleReveal.disabled=false;
+   puzzleReveal.setAttribute('aria-expanded','false');
+   $('study-puzzle-result-title').textContent='';
+   $('study-puzzle-result').replaceChildren();$('study-puzzle-result-facts').replaceChildren();
+   $('study-puzzle-result-calc').textContent='';$('study-puzzle-result-why').textContent='';
+   $('study-puzzle-progress').textContent=p.label+' · State '+p.step+' of '+p.total;
+   $('study-puzzle-switch').textContent=puzzleIndex===0?'Try optimized puzzle →':'← Try '+practice.puzzles[0].label.toLowerCase()+' puzzle';
+   paintPuzzle();
+ }
+ puzzleReveal.onclick=()=>{
+   const p=current();
+   puzzleAnswer.hidden=false;puzzleReveal.disabled=true;puzzleReveal.setAttribute('aria-expanded','true');
+   $('study-puzzle-result-title').textContent='Actual next state: '+p.after.title;
+   $('study-puzzle-result-calc').textContent=p.after.calc||'';
+   $('study-puzzle-result-why').textContent=(p.after.gap?'In between, not drawn: '+p.after.gap+' ':'')+(p.after.skipped?p.after.skipped+' similar steps skipped. ':'')+p.after.say;
+   paintPuzzle();
+   $('study-puzzle-result-title').tabIndex=-1;
+   $('study-puzzle-result-title').focus({preventScroll:true});
+ };
+ $('study-puzzle-reset').onclick=()=>{resetPuzzle();prediction.focus({preventScroll:true})};
+ $('study-puzzle-switch').onclick=()=>{puzzleIndex=1-puzzleIndex;resetPuzzle()};
+ function showCard(){
+   const c=practice.flash[cardIndex];
+   $('study-flash-progress').textContent='Card '+(cardIndex+1)+' of '+practice.flash.length;
+   $('study-flash-kind').textContent=c.kind;
+   $('study-flash-question').textContent=c.question;
+   flashAnswer.hidden=true;flashAnswer.replaceChildren();
+   flashReveal.textContent='Reveal answer';flashReveal.setAttribute('aria-expanded','false');
+   $('study-flash-prev').disabled=cardIndex===0;
+   $('study-flash-next').disabled=cardIndex===practice.flash.length-1;
+ }
+ flashReveal.onclick=()=>{
+   const c=practice.flash[cardIndex],show=flashAnswer.hidden;
+   flashAnswer.hidden=!show;
+   flashReveal.textContent=show?'Hide answer':'Reveal answer';
+   flashReveal.setAttribute('aria-expanded',String(show));
+   flashAnswer.replaceChildren();
+   if(!show)return;
+   if(Array.isArray(c.answer)){
+     const ol=document.createElement('ol');
+     for(const step of c.answer){const li=document.createElement('li');li.textContent=step;ol.append(li)}
+     flashAnswer.append(ol);
+   }else{
+     const p=document.createElement('p');p.textContent=c.answer;flashAnswer.append(p);
+   }
+ };
+ $('study-flash-prev').onclick=()=>{if(cardIndex>0){cardIndex--;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ $('study-flash-next').onclick=()=>{if(cardIndex<practice.flash.length-1){cardIndex++;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(paintPuzzle,120)});
+ resetPuzzle();showCard();
+})();
 
 lesson({"brute": {"plan": ["Walk the list", "Remember every node visited", "The first node seen twice starts the loop"], "frames": [{"title": "Start", "say": "Some list arrow leads back to an earlier node, so walking never ends. The goal is the node where the loop begins. The direct way: remember every node.", "view": [{"t": "linked", "label": "List: the last arrow loops back", "side": false, "rows": [[{"id": "n0", "v": "3", "l": {"next": "n1"}}, {"id": "n1", "v": "2", "l": {"next": "n2"}}, {"id": "n2", "v": "0", "l": {"next": "n3"}}, {"id": "n3", "v": "−4", "l": {"next": "n4"}}, {"id": "n4", "v": "7", "l": {"next": "n5"}}, {"id": "n5", "v": "5", "l": {"next": "n2"}}]], "ptr": [["head", "n0", "active"]], "ring": 2, "sub": {"n0": "A1", "n1": "A2", "n2": "A3", "n3": "A4", "n4": "A5", "n5": "A6"}}, {"t": "chips", "label": "seen: addresses of the nodes visited", "side": false, "v": [], "empty": "none yet"}], "facts": []}, {"title": "Remember A1, the address of node 3", "say": "Each node has its own address, shown below it. Store the address, not the value: values can repeat.", "view": [{"t": "linked", "label": "List: the last arrow loops back", "side": false, "rows": [[{"id": "n0", "v": "3", "l": {"next": "n1"}}, {"id": "n1", "v": "2", "l": {"next": "n2"}}, {"id": "n2", "v": "0", "l": {"next": "n3"}}, {"id": "n3", "v": "−4", "l": {"next": "n4"}}, {"id": "n4", "v": "7", "l": {"next": "n5"}}, {"id": "n5", "v": "5", "l": {"next": "n2"}}]], "ptr": [["head", "n0", "active"]], "mark": {"n0": "done"}, "ring": 2, "sub": {"n0": "A1", "n1": "A2", "n2": "A3", "n3": "A4", "n4": "A5", "n5": "A6"}}, {"t": "chips", "label": "seen: addresses of the nodes visited", "side": false, "v": ["A1"], "empty": "none yet"}], "tone": "info", "plan": 1, "facts": [["seen", "1 entry", "alt"], ["head", "node 3", "info"]]}, {"title": "Remember A2, the address of node 2", "say": "Not seen before. Keep walking.", "view": [{"t": "linked", "label": "List: the last arrow loops back", "side": false, "rows": [[{"id": "n0", "v": "3", "l": {"next": "n1"}}, {"id": "n1", "v": "2", "l": {"next": "n2"}}, {"id": "n2", "v": "0", "l": {"next": "n3"}}, {"id": "n3", "v": "−4", "l": {"next": "n4"}}, {"id": "n4", "v": "7", "l": {"next": "n5"}}, {"id": "n5", "v": "5", "l": {"next": "n2"}}]], "ptr": [["head", "n1", "active"]], "mark": {"n0": "done", "n1": "done"}, "ring": 2, "sub": {"n0": "A1", "n1": "A2", "n2": "A3", "n3": "A4", "n4": "A5", "n5": "A6"}}, {"t": "chips", "label": "seen: addresses of the nodes visited", "side": false, "v": ["A1", "A2"], "empty": "none yet"}], "tone": "info", "plan": 1, "facts": [["seen", "2 entries", "alt"], ["head", "node 2", "info"]]}, {"title": "Remember A3, the address of node 0", "say": "Also new. Nothing tells us yet that this node will matter.", "view": [{"t": "linked", "label": "List: the last arrow loops back", "side": false, "rows": [[{"id": "n0", "v": "3", "l": {"next": "n1"}}, {"id": "n1", "v": "2", "l": {"next": "n2"}}, {"id": "n2", "v": "0", "l": {"next": "n3"}}, {"id": "n3", "v": "−4", "l": {"next": "n4"}}, {"id": "n4", "v": "7", "l": {"next": "n5"}}, {"id": "n5", "v": "5", "l": {"next": "n2"}}]], "ptr": [["head", "n2", "active"]], "mark": {"n0": "done", "n1": "done", "n2": "done"}, "ring": 2, "sub": {"n0": "A1", "n1": "A2", "n2": "A3", "n3": "A4", "n4": "A5", "n5": "A6"}}, {"t": "chips", "label": "seen: addresses of the nodes visited", "side": false, "v": ["A1", "A2", "A3"], "empty": "none yet"}], "tone": "info", "plan": 1, "facts": [["seen", "3 entries", "alt"], ["head", "node 0", "info"]]}, {"title": "Remember A4, the address of node −4", "say": "Still new.", "view": [{"t": "linked", "label": "List: the last arrow loops back", "side": false, "rows": [[{"id": "n0", "v": "3", "l": {"next": "n1"}}, {"id": "n1", "v": "2", "l": {"next": "n2"}}, {"id": "n2", "v": "0", "l": {"next": "n3"}}, {"id": "n3", "v": "−4", "l": {"next": "n4"}}, {"id": "n4", "v": "7", "l": {"next": "n5"}}, {"id": "n5", "v": "5", "l": {"next": "n2"}}]], "ptr": [["head", "n3", "active"]], "mark": {"n0": "done", "n1": "done", "n2": "done", "n3": "done"}, "ring": 2, "sub": {"n0": "A1", "n1": "A2", "n2": "A3", "n3": "A4", "n4": "A5", "n5": "A6"}}, {"t": "chips", "label": "seen: addresses of the nodes visited", "side": false, "v": ["A1", "A2", "A3", "A4"], "empty": "none yet"}], "tone": "info", "plan": 1, "facts": [["seen", "4 entries", "alt"], ["head", "node −4", "info"]]}, {"title": "Remember A5, the address of node 7", "say": "Still new.", "view": [{"t": "linked", "label": "List: the last arrow loops back", "side": false, "rows": [[{"id": "n0", "v": "3", "l": {"next": "n1"}}, {"id": "n1", "v": "2", "l": {"next": "n2"}}, {"id": "n2", "v": "0", "l": {"next": "n3"}}, {"id": "n3", "v": "−4", "l": {"next": "n4"}}, {"id": "n4", "v": "7", "l": {"next": "n5"}}, {"id": "n5", "v": "5", "l": {"next": "n2"}}]], "ptr": [["head", "n4", "active"]], "mark": {"n0": "done", "n1": "done", "n2": "done", "n3": "done", "n4": "done"}, "ring": 2, "sub": {"n0": "A1", "n1": "A2", "n2": "A3", "n3": "A4", "n4": "A5", "n5": "A6"}}, {"t": "chips", "label": "seen: addresses of the nodes visited", "side": false, "v": ["A1", "A2", "A3", "A4", "A5"], "empty": "none yet"}], "tone": "info", "plan": 1, "facts": [["seen", "5 entries", "alt"], ["head", "node 7", "info"]]}, {"title": "Remember A6, the address of node 5", "say": "The last node in this layout. Its arrow goes back, not to None.", "view": [{"t": "linked", "label": "List: the last arrow loops back", "side": false, "rows": [[{"id": "n0", "v": "3", "l": {"next": "n1"}}, {"id": "n1", "v": "2", "l": {"next": "n2"}}, {"id": "n2", "v": "0", "l": {"next": "n3"}}, {"id": "n3", "v": "−4", "l": {"next": "n4"}}, {"id": "n4", "v": "7", "l": {"next": "n5"}}, {"id": "n5", "v": "5", "l": {"next": "n2"}}]], "ptr": [["head", "n5", "active"]], "mark": {"n0": "done", "n1": "done", "n2": "done", "n3": "done", "n4": "done", "n5": "done"}, "ring": 2, "sub": {"n0": "A1", "n1": "A2", "n2": "A3", "n3": "A4", "n4": "A5", "n5": "A6"}}, {"t": "chips", "label": "seen: addresses of the nodes visited", "side": false, "v": ["A1", "A2", "A3", "A4", "A5", "A6"], "empty": "none yet"}], "tone": "info", "plan": 1, "facts": [["seen", "6 entries", "alt"], ["head", "node 5", "info"]]}, {"title": "A3 is already in the set", "say": "So node 0 is the first repeat. Every earlier node was visited once, so the loop must be entered exactly here.", "view": [{"t": "linked", "label": "List: the last arrow loops back", "side": false, "rows": [[{"id": "n0", "v": "3", "l": {"next": "n1"}}, {"id": "n1", "v": "2", "l": {"next": "n2"}}, {"id": "n2", "v": "0", "l": {"next": "n3"}}, {"id": "n3", "v": "−4", "l": {"next": "n4"}}, {"id": "n4", "v": "7", "l": {"next": "n5"}}, {"id": "n5", "v": "5", "l": {"next": "n2"}}]], "ptr": [["head", "n2", "good"]], "mark": {"n0": "done", "n1": "done", "n2": "good", "n3": "done", "n4": "done", "n5": "done"}, "ring": 2, "sub": {"n0": "A1", "n1": "A2", "n2": "A3", "n3": "A4", "n4": "A5", "n5": "A6"}}, {"t": "chips", "label": "seen: addresses of the nodes visited", "side": false, "v": ["A1", "A2", "A3", "A4", "A5", "A6"], "mark": {"2": "good"}, "empty": "none yet"}], "tone": "good", "plan": 2, "facts": [["seen", "6 entries", "alt"], ["head", "node 0", "info"]]}, {"title": "Done", "say": "The loop starts at position 2. It took memory for every node; two pointers can find the same node with none.", "view": [{"t": "linked", "label": "List: the last arrow loops back", "side": false, "rows": [[{"id": "n0", "v": "3", "l": {"next": "n1"}}, {"id": "n1", "v": "2", "l": {"next": "n2"}}, {"id": "n2", "v": "0", "l": {"next": "n3"}}, {"id": "n3", "v": "−4", "l": {"next": "n4"}}, {"id": "n4", "v": "7", "l": {"next": "n5"}}, {"id": "n5", "v": "5", "l": {"next": "n2"}}]], "ptr": [["start", "n2", "good"]], "mark": {"n2": "good"}, "ring": 2, "sub": {"n0": "A1", "n1": "A2", "n2": "A3", "n3": "A4", "n4": "A5", "n5": "A6"}}, {"t": "chips", "label": "seen: addresses of the nodes visited", "side": false, "v": ["A1", "A2", "A3", "A4", "A5", "A6"], "empty": "none yet"}], "tone": "good", "facts": [["Answer", "2", "good"]]}]}, "fast": {"plan": ["Move slow by 1 and fast by 2 until they meet", "Put a second pointer at the head", "Step both by 1: they meet at the loop start"], "frames": [{"title": "Start", "say": "Two runners, one twice as fast, must meet if there is a loop. The meeting point is usually not the start, but it holds the clue that finds it.", "view": [{"t": "linked", "label": "List: the last arrow loops back", "side": false, "rows": [[{"id": "n0", "v": "3", "l": {"next": "n1"}}, {"id": "n1", "v": "2", "l": {"next": "n2"}}, {"id": "n2", "v": "0", "l": {"next": "n3"}}, {"id": "n3", "v": "−4", "l": {"next": "n4"}}, {"id": "n4", "v": "7", "l": {"next": "n5"}}, {"id": "n5", "v": "5", "l": {"next": "n2"}}]], "ptr": [["slow", "n0", "good"], ["fast", "n0", "active"]], "ring": 2}], "facts": []}, {"title": "slow to 2, fast to 0", "say": "One step against two.", "view": [{"t": "linked", "label": "List: the last arrow loops back", "side": false, "rows": [[{"id": "n0", "v": "3", "l": {"next": "n1"}}, {"id": "n1", "v": "2", "l": {"next": "n2"}}, {"id": "n2", "v": "0", "l": {"next": "n3"}}, {"id": "n3", "v": "−4", "l": {"next": "n4"}}, {"id": "n4", "v": "7", "l": {"next": "n5"}}, {"id": "n5", "v": "5", "l": {"next": "n2"}}]], "ptr": [["slow", "n1", "good"], ["fast", "n2", "active"]], "ring": 2}], "tone": "move", "plan": 0, "facts": [["slow", "node 2", "info"], ["fast", "node 0", "info"]]}, {"title": "slow to 0, fast to 7", "say": "slow has just entered the loop, while fast is already ahead inside it.", "view": [{"t": "linked", "label": "List: the last arrow loops back", "side": false, "rows": [[{"id": "n0", "v": "3", "l": {"next": "n1"}}, {"id": "n1", "v": "2", "l": {"next": "n2"}}, {"id": "n2", "v": "0", "l": {"next": "n3"}}, {"id": "n3", "v": "−4", "l": {"next": "n4"}}, {"id": "n4", "v": "7", "l": {"next": "n5"}}, {"id": "n5", "v": "5", "l": {"next": "n2"}}]], "ptr": [["slow", "n2", "good"], ["fast", "n4", "active"]], "ring": 2}], "tone": "move", "plan": 0, "facts": [["slow", "node 0", "info"], ["fast", "node 7", "info"]]}, {"title": "slow to −4, fast to 0", "say": "fast has come round the loop and is now behind slow, closing by 1 each round.", "view": [{"t": "linked", "label": "List: the last arrow loops back", "side": false, "rows": [[{"id": "n0", "v": "3", "l": {"next": "n1"}}, {"id": "n1", "v": "2", "l": {"next": "n2"}}, {"id": "n2", "v": "0", "l": {"next": "n3"}}, {"id": "n3", "v": "−4", "l": {"next": "n4"}}, {"id": "n4", "v": "7", "l": {"next": "n5"}}, {"id": "n5", "v": "5", "l": {"next": "n2"}}]], "ptr": [["slow", "n3", "good"], ["fast", "n2", "active"]], "ring": 2}], "tone": "move", "plan": 0, "facts": [["slow", "node −4", "info"], ["fast", "node 0", "info"]]}, {"title": "They meet on 7", "say": "slow has taken 4 steps and fast 8. The extra 4 steps are exactly one lap of this loop.", "view": [{"t": "linked", "label": "List: the last arrow loops back", "side": false, "rows": [[{"id": "n0", "v": "3", "l": {"next": "n1"}}, {"id": "n1", "v": "2", "l": {"next": "n2"}}, {"id": "n2", "v": "0", "l": {"next": "n3"}}, {"id": "n3", "v": "−4", "l": {"next": "n4"}}, {"id": "n4", "v": "7", "l": {"next": "n5"}}, {"id": "n5", "v": "5", "l": {"next": "n2"}}]], "ptr": [["slow", "n4", "good"], ["fast", "n4", "good"]], "mark": {"n4": "good"}, "ring": 2}], "tone": "good", "plan": 0, "facts": [["slow", "node 7", "info"], ["fast", "node 7", "info"]]}, {"title": "Start a new pointer at the head", "say": "slow walked from the head to here in a whole number of laps. So from here, walking the head-to-start distance again lands on the start.", "view": [{"t": "linked", "label": "List: the last arrow loops back", "side": false, "rows": [[{"id": "n0", "v": "3", "l": {"next": "n1"}}, {"id": "n1", "v": "2", "l": {"next": "n2"}}, {"id": "n2", "v": "0", "l": {"next": "n3"}}, {"id": "n3", "v": "−4", "l": {"next": "n4"}}, {"id": "n4", "v": "7", "l": {"next": "n5"}}, {"id": "n5", "v": "5", "l": {"next": "n2"}}]], "ptr": [["entry", "n0", "alt"], ["slow", "n4", "info"]], "ring": 2}], "tone": "info", "plan": 1, "facts": [["slow", "node 7", "info"], ["fast", "node 7", "info"], ["entry", "node 3", "info"]]}, {"title": "entry to 2, slow to 5", "say": "Both move one step now. They stay the same distance from the loop start.", "view": [{"t": "linked", "label": "List: the last arrow loops back", "side": false, "rows": [[{"id": "n0", "v": "3", "l": {"next": "n1"}}, {"id": "n1", "v": "2", "l": {"next": "n2"}}, {"id": "n2", "v": "0", "l": {"next": "n3"}}, {"id": "n3", "v": "−4", "l": {"next": "n4"}}, {"id": "n4", "v": "7", "l": {"next": "n5"}}, {"id": "n5", "v": "5", "l": {"next": "n2"}}]], "ptr": [["entry", "n1", "alt"], ["slow", "n5", "info"]], "ring": 2}], "tone": "move", "plan": 2, "facts": [["slow", "node 5", "info"], ["fast", "node 7", "info"], ["entry", "node 2", "info"]]}, {"title": "Both reach 0", "say": "They arrive together, and the first place they can share is where the straight part joins the loop.", "view": [{"t": "linked", "label": "List: the last arrow loops back", "side": false, "rows": [[{"id": "n0", "v": "3", "l": {"next": "n1"}}, {"id": "n1", "v": "2", "l": {"next": "n2"}}, {"id": "n2", "v": "0", "l": {"next": "n3"}}, {"id": "n3", "v": "−4", "l": {"next": "n4"}}, {"id": "n4", "v": "7", "l": {"next": "n5"}}, {"id": "n5", "v": "5", "l": {"next": "n2"}}]], "ptr": [["entry", "n2", "good"], ["slow", "n2", "good"]], "mark": {"n2": "good"}, "ring": 2}], "tone": "good", "plan": 2, "facts": [["slow", "node 0", "info"], ["fast", "node 7", "info"], ["entry", "node 0", "info"]]}, {"title": "Done", "say": "The loop starts at position 2. No set was needed, only a few pointers.", "view": [{"t": "linked", "label": "List: the last arrow loops back", "side": false, "rows": [[{"id": "n0", "v": "3", "l": {"next": "n1"}}, {"id": "n1", "v": "2", "l": {"next": "n2"}}, {"id": "n2", "v": "0", "l": {"next": "n3"}}, {"id": "n3", "v": "−4", "l": {"next": "n4"}}, {"id": "n4", "v": "7", "l": {"next": "n5"}}, {"id": "n5", "v": "5", "l": {"next": "n2"}}]], "ptr": [["start", "n2", "good"]], "mark": {"n2": "good"}, "ring": 2}], "tone": "good", "facts": [["Answer", "2", "good"]]}]}});</script></body></html>

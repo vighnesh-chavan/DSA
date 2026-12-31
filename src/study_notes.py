@@ -6,6 +6,9 @@ build adds it to the lesson's tests, so both solutions must produce the expected
 
 WHY[id] = (brute force, optimized): the "Why the algorithm works" text. Say what stays true,
 why the skipped options cannot be the answer and why stopping is safe. Do not retell the steps.
+
+PUZZLE[id] = {'brute': step, 'fast': step}: optional. The walkthrough step to stop at for the
+prediction puzzle, when the automatic choice leaves nothing to work out.
 """
 import json
 import pathlib
@@ -13,6 +16,7 @@ import pathlib
 STUDY_SETS = set(json.loads((pathlib.Path(__file__).parent / 'study_sets.json').read_text()))
 DRY = {}
 WHY = {}
+PUZZLE = {}
 
 
 def study_set(row):
@@ -249,3 +253,140 @@ WHY.update({
     239: ("Every window is scanned completely, so its largest value is always found.",
           "A smaller number that came earlier leaves the window sooner than the new one, so it can never be the maximum again and can be dropped. The rest are in decreasing order, so the front is the largest. Removing expired positions keeps it inside the window."),
 })
+
+# Group B, sheet A
+_SUDOKU = [["."] * 9 for _ in range(9)]
+for _row, _col, _digit in [(0, 0, "7"), (1, 4, "2"), (3, 3, "7"), (5, 4, "7")]:
+    _SUDOKU[_row][_col] = _digit
+DRY.update({
+    387: ({"s": "abcab"}, 2),
+    217: ({"nums": [3, 7, 2, 7]}, True),
+    283: ({"nums": [4, 0, 0, 5, 1]}, [4, 5, 1, 0, 0]),
+    88: ({"nums1": [2, 5, 6, 0, 0], "m": 3, "nums2": [1, 3], "n": 2}, [1, 2, 3, 5, 6]),
+    169: ({"nums": [2, 2, 1, 1, 1, 2, 2]}, 2),
+    14: ({"strs": ["class", "clap", "clan"]}, "cla"),
+    28: ({"haystack": "aabaaab", "needle": "aaab"}, 3),
+    167: ({"numbers": [2, 4, 7, 11, 15], "target": 18}, [3, 4]),
+    189: ({"nums": [5, 6, 7, 8, 9], "k": 2}, [8, 9, 5, 6, 7]),
+    36: ({"board": _SUDOKU}, False),
+    438: ({"s": "abab", "p": "ab"}, [0, 1, 2]),
+    525: ({"nums": [1, 1, 0, 1, 0]}, 4),
+    713: ({"nums": [2, 5, 3, 4], "k": 12}, 5),
+    567: ({"s1": "aab", "s2": "cabaa"}, True),
+    152: ({"nums": [2, -3, -2, 4]}, 48),
+    73: ({"matrix": [[1, 2, 0], [3, 4, 5], [6, 0, 7]]}, [[0, 0, 0], [3, 0, 0], [0, 0, 0]]),
+    54: ({"matrix": [[1, 2], [3, 4], [5, 6]]}, [1, 2, 4, 6, 5, 3]),
+    74: ({"matrix": [[1, 3], [5, 7], [9, 12]], "target": 9}, True),
+    151: ({"s": "  we  love dogs "}, "dogs love we"),
+    1004: ({"nums": [1, 0, 1, 1, 0, 1], "k": 1}, 4),
+})
+WHY.update({
+    387: ("Letters are checked from the front and each is counted in the whole text, so the first count of one is the answer.",
+          "A letter seen once so far may still appear again later, so nothing can be decided until all letters are counted. After that every count is final. The second walk goes from the front, so the first count of one is also the earliest one."),
+    217: ("A repeat is two positions with the same value, and every pair of positions is compared.",
+          "Every repeat has a first copy and a later one. When the later copy is read, the first is already in the set, so it is always caught. If the end is reached, no number ever met an earlier copy of itself."),
+    283: ("The nonzero numbers are collected in their original order, and zeros fill whatever room is left.",
+          "write never passes read, so a value is only written over a place that has already been read, and no unread number is lost. Numbers are placed in the order they are read, which keeps their order. Everything from write on can then only be zeros."),
+    88: ("Sorting all the real values together gives the merged order.",
+         "The largest unplaced number is always at the end of one of the two sorted parts, so it belongs in the last free slot. The free slots never run into unread values of nums1. When nums2 is empty, the rest of nums1 is already in place."),
+    169: ("Some value appears more than half the time, and every value is counted until that one is found.",
+          "Each time the count goes down, one copy of the candidate cancels one different number. The majority value has more copies than all other numbers together, so they can never cancel all of it. The candidate left at the end must be that value."),
+    14: ("A letter belongs to the prefix only if every word has it at that position, and that is checked one position at a time.",
+         "In dictionary order, all words lie between the smallest and the largest. If those two begin with the same letters, every word between them must begin that way too. Where those two differ, the shared prefix ends."),
+    28: ("Every possible starting position is compared, from left to right, so the first match is the earliest.",
+         "After a mismatch, the letters already matched are known, so they need not be read again. The table gives the longest ending of them that is also a beginning of needle. Any start skipped would need a longer such ending, and none exists."),
+    167: ("Every pair is tried, so the matching pair is found.",
+          "The array is sorted. If the sum is too small, left is already paired with the largest number still in play, so left cannot be in the answer. If the sum is too big, right cannot be in it for the same reason. Each move drops only a number that is ruled out."),
+    189: ("Moving the last value to the front is one rotation, and it is repeated k times.",
+          "A rotation puts the last k numbers in front of the others, each group in its old order. Reversing everything brings the groups to the right places but turns each one backwards. Reversing each group once more repairs its order."),
+    36: ("The rules say no repeat in a row, a column or a box, and each of them is checked separately.",
+         "Every filled cell belongs to exactly one row, one column and one box. If two equal digits break a rule, the later one finds the earlier one in the shared set. If no digit ever finds itself there, no rule is broken."),
+    438: ("Two words are anagrams when their sorted letters are equal, and every window of the right length is tested.",
+          "An anagram has the same length as p, so only windows of that length can match. Moving one step changes just the letter that enters and the letter that leaves, so the counts stay exact. Equal counts mean the same letters, whatever their order."),
+    525: ("Counting 1 as +1 and 0 as −1, a part has equal numbers of both exactly when it adds up to 0. Every part is tested.",
+          "If the balance is the same at two places, everything between them adds up to 0, so it has as many 1s as 0s. The earliest place with that balance gives the longest such part. That is why only the first position is stored and never replaced."),
+    713: ("From each start the product only stays equal or grows, so once it reaches k no longer part can work.",
+          "All numbers are at least 1, so making a window shorter never raises its product. If the window from left to right is small enough, every shorter one ending at right is too. That gives right − left + 1 new parts, and each is counted only at its own right end."),
+    567: ("Every window as long as s1 is sorted and compared, so a permutation cannot be missed.",
+          "A permutation has the same length and the same letter counts as s1. The window keeps that length and its counts are updated for the one letter entering and the one leaving. So the counts are equal exactly when the window is a permutation."),
+    152: ("Every part has a start and an end, and every such product is worked out.",
+          "The best product ending here either starts here or extends a part ending one place earlier. A negative number turns the smallest product into the largest, so both extremes must be kept. No product in between can ever become an extreme."),
+    73: ("The original zeros are recorded before anything is changed, so new zeros cannot spread further.",
+         "A row or column with a zero will be cleared anyway, so its first cell is free to hold the mark. The first row and column may have had zeros of their own, so that is remembered separately. They are cleared last because the marks are needed until then."),
+    54: ("The walk goes straight and turns only at an edge or a visited cell, which is exactly a spiral.",
+         "The four borders always enclose exactly the cells not read yet. After one side is read, its border moves inward, so no cell is read twice. The two extra checks stop a last single row or column from being read again backwards."),
+    74: ("Every cell is checked, so the target is found if it is there.",
+         "Each row starts after the previous row ends, so the rows joined together form one sorted list. If the middle value is too small, everything before it is too small as well, and the other way round. So each step drops only cells that cannot be the target."),
+    151: ("Splitting removes all extra spaces, and turning the list of words around gives the new order.",
+          "Reading from the right meets the words in exactly the order the answer needs. Spaces are skipped before each word, so extra ones never become empty words. Each word is copied from its first letter to its last, so the word itself is not reversed."),
+    1004: ("From each start the part grows until it has too many zeros. Growing further can never remove a zero.",
+           "A part can become all ones exactly when it holds at most k zeros. If it holds too many, every longer part from the same start does too, so moving left forward loses nothing. For each right end, the window is the longest one that works."),
+})
+PUZZLE.update({74: {'fast': 2}, 88: {'brute': 3}, 36: {'fast': 19}})
+
+# Group B, sheet B
+DRY.update({
+    21: ({"list1": [1, 5], "list2": [2, 3, 8]}, [1, 2, 3, 5, 8]),
+    704: ({"nums": [2, 5, 8, 12, 16, 23], "target": 12}, 3),
+    160: ({"prefixA": [3], "prefixB": [6, 2], "common": [9, 4]}, 9),
+    234: ({"head": [1, 3, 2, 1]}, False),
+    24: ({"head": [7, 8, 9, 4]}, [8, 7, 4, 9]),
+    34: ({"nums": [1, 3, 3, 3, 5], "target": 3}, [1, 3]),
+    2: ({"l1": [7, 5], "l2": [6, 4, 2]}, [3, 0, 3]),
+    142: ({"head": [4, 7, 1, 9], "pos": 1}, 1),
+    143: ({"head": [2, 4, 6, 8]}, [2, 8, 4, 6]),
+    148: ({"head": [4, 1, 3, 2]}, [1, 2, 3, 4]),
+    150: ({"tokens": ["5", "1", "2", "+", "*", "4", "-"]}, 11),
+    162: ({"nums": [1, 5, 8, 6, 2]}, 2),
+    287: ({"nums": [1, 3, 4, 2, 2]}, 2),
+    1011: ({"weights": [3, 2, 2, 4, 1, 4], "days": 3}, 6),
+    17: ({"digits": "42"}, ["ga", "gb", "gc", "ha", "hb", "hc", "ia", "ib", "ic"]),
+    39: ({"candidates": [2, 3], "target": 6}, [[2, 2, 2], [3, 3]]),
+    46: ({"nums": [7, 5, 9]}, [[7, 5, 9], [7, 9, 5], [5, 7, 9], [5, 9, 7], [9, 7, 5], [9, 5, 7]]),
+    1482: ({"bloomDay": [2, 5, 4, 9, 3, 3], "m": 2, "k": 2}, 5),
+    131: ({"s": "abb"}, [["a", "b", "b"], ["a", "bb"]]),
+    224: ({"s": "7-(2+3)+4"}, 6),
+})
+WHY.update({
+    21: ("Sorting all the nodes by value gives the merged order, and the arrows are then set to follow it.",
+         "Each list is sorted, so its smallest unused node is at its front. The smaller of the two fronts is therefore the smallest node left anywhere, and it must come next. When one list is empty, the rest of the other is already in order."),
+    704: ("Every position is read, so the target is found if it is there.",
+          "The numbers are sorted. If the middle one is too small, everything to its left is too small as well, and the other way round. So the half thrown away can never hold the target, and an empty range proves it is missing."),
+    160: ("Every node of A is compared with every node of B from front to back, so the first match is where they join.",
+          "Both pointers walk all of A and all of B, only in a different order, so each covers the same total distance. The shared part comes last for both, so they step into it together. With no shared part, both reach None at the same time."),
+    234: ("A palindrome is a list of values that equals its own reverse.",
+          "Once the second half is reversed, both halves can be read forward: one from the front, one from the back. That compares each value with its mirror value. The middle node of an odd list has no partner, so leaving it out is safe."),
+    24: ("The nodes are swapped two by two in a list, and the arrows are then set to follow that list.",
+         "Before each swap, everything up to previous is finished and everything after the pair is untouched. The three arrow changes keep both parts attached, so no node is lost. A single last node has no partner and simply stays."),
+    34: ("Every position is read. The first match sets the start and each later match moves the end.",
+         "Equal numbers sit next to each other in a sorted array. The first search finds the first position not below the target. The second finds the first position above it. The target fills exactly the places between these two borders."),
+    2: ("Each list is turned into the number it stands for, and ordinary addition gives the result.",
+        "The digits are stored from the ones place up, which is the order used when adding by hand. A digit of the sum depends only on the two digits in that place and the carry. The last carry gets its own digit, so nothing is lost."),
+    142: ("Walking the list, the first node seen a second time is where the cycle begins.",
+          "Fast walked twice as far as slow, and the extra distance is a whole number of laps. Because of that, the distance from the head to the cycle's start equals the distance from the meeting node to that start, give or take full laps. Walking at equal speed, the two meet exactly there."),
+    143: ("With the nodes in a list, the order first, last, second, second last can be written down directly.",
+          "The new order takes one node from the front half and one from the back half, read backwards. Reversing the back half makes it readable forwards. Saving both next nodes before changing arrows means neither chain is lost."),
+    148: ("All nodes are sorted by value, and the arrows are then set to follow that order.",
+          "A list of one node is already sorted. When both halves are sorted, the smallest node left is always one of the two fronts, so merging them gives a sorted list. Halving always reaches single nodes, so this works for any length."),
+    150: ("The first operator always has two plain numbers right before it, so it can be worked out and replaced by its value.",
+          "An operator always uses the two latest values not used yet, and those are the top two of the stack. Its result goes back because it may be an operand later. The top one was written last, so it is the right-hand number."),
+    162: ("Every number is compared with both neighbors, so a peak is found when it is reached.",
+          "If the next number is higher, the numbers climb to the right. They either turn down somewhere or climb to the very end, and both give a peak there. If the next is lower, the same holds on the left, including the middle. So the kept half always has a peak."),
+    287: ("Every pair of positions is compared, so the equal pair is found.",
+          "Reading each value as the next position makes a path that never ends. The repeated value is the one position that two others point to, and that is exactly where the path enters its loop. No value is 0, so the start can never be inside the loop."),
+    1011: ("Capacities are tried from the smallest possible one up, so the first that is fast enough is the answer.",
+           "If one capacity finishes in time, every larger one does too. If one is too small, every smaller one is as well. So each test safely removes half of the range. Loading each day as full as possible uses the fewest days, so the test is fair."),
+    17: ("Each digit adds one of its letters to every text built so far, so all combinations appear.",
+         "Every combination picks one letter for each digit, in order. At each digit all its letters are tried, so none is missed. Taking the last letter back restores the text exactly, so one choice never leaks into the next."),
+    39: ("A combination is only how many times each number is used, and every such set of counts is tried.",
+         "Numbers are added in rising order only, so each combination is built one way and never repeated in another order. The same number may be used again, because the next search starts at it. If a number is too big for what remains, all later ones are too."),
+    46: ("Every way to fill the places is tried, and those that use a number twice are thrown away.",
+         "Each place gets each unused number once, so every order is built exactly once. The used set is precisely what the current path holds. Undoing a choice restores both, so the next number starts from the same situation."),
+    1482: ("Something new only happens on a day when a flower opens, so trying those days in order finds the earliest one.",
+           "Flowers never close, so if one day is enough, every later day is too. If a day is not enough, every earlier one is not either. So half of the days can be dropped each time. Cutting a bouquet as soon as k neighbors are open never wastes a flower."),
+    131: ("Each gap between letters is either a cut or not, and every pattern of cuts is tested.",
+          "Every split begins with some first piece, and it must be a palindrome. Trying every palindrome as the next piece therefore reaches every valid split. A piece that is not a palindrome can never be repaired later, so skipping it loses nothing."),
+    224: ("The innermost brackets hold only plain plus and minus, so they can be worked out and replaced by a number.",
+          "A bracket must be finished before the outer sum can go on, and the one opened last is finished first. The stack keeps exactly what is needed to continue: the outer total and the sign before the bracket. The finished value is then added with that sign."),
+})
+PUZZLE.update({1011: {'fast': 15}, 1482: {'brute': 13}, 17: {'brute': 8}})

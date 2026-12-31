@@ -29,7 +29,7 @@ def _lesson_data(page):
     return offset, data
 
 
-def _transition(frames):
+def _transition(frames, step=None):
     """Pick a genuine, interesting intermediate transition.
 
     Prefer a decision/operation with an explanation, rather than opening
@@ -37,6 +37,8 @@ def _transition(frames):
     """
     if len(frames) < 2:
         raise ValueError('Cannot create a prediction puzzle without a transition')
+    if step:  # picked by hand in study_notes.PUZZLE: the step number shown in the walkthrough
+        return {'before': frames[step - 1], 'after': frames[step], 'step': step, 'total': len(frames)}
     candidates = list(range(1, len(frames) - 2)) or list(range(len(frames) - 1))
     if len(candidates) > 1:
         candidates = [i for i in candidates if frames[i + 1].get('title', '') != frames[i].get('title', '')] or candidates
@@ -63,7 +65,7 @@ def _transition(frames):
             'total': len(frames)}
 
 
-def _practice_data(page, lesson):
+def _practice_data(page, lesson, steps):
     title = _plain(re.search(r'<h1>(.*?)</h1>', page, re.S).group(1))
     brute_label = _plain(re.search(r'<button id="brute"[^>]*>(.*?)</button>', page, re.S).group(1))
     labels = {'brute': brute_label, 'fast': 'Optimized'}
@@ -89,7 +91,7 @@ def _practice_data(page, lesson):
                       'answer': _plain(interview.group(2))})
     assert len(flash) == 4, f'{title}: expected 4 flashcards, got {len(flash)}'
     return {
-        'puzzles': [dict(_transition(lesson[mode]['frames']), label=labels[mode])
+        'puzzles': [dict(_transition(lesson[mode]['frames'], steps.get(mode)), label=labels[mode])
                     for mode in ('brute', 'fast')],
         'flash': flash,
     }
@@ -263,7 +265,7 @@ _JS = r'''
 '''
 
 
-def apply_study_practice(page):
+def apply_study_practice(page, steps=None):
     """Replace the learning-flow marker with offline practice UI."""
     if 'id="study-practice"' in page:
         return page
@@ -271,7 +273,7 @@ def apply_study_practice(page):
     if not marker:
         raise ValueError('Study-practice marker missing')
     _, lesson = _lesson_data(page)
-    data = _practice_data(page, lesson)
+    data = _practice_data(page, lesson, steps or {})
     payload = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
     page = page.replace(marker, _MARKUP, 1)
     page = page.replace('</style>', _CSS + '</style>', 1)

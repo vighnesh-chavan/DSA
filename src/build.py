@@ -10,7 +10,7 @@ from collections import deque
 from lessons import LESSONS
 from study_examples import apply_examples
 from study_flow import apply_study_flow, STUDY_GUIDANCE
-from study_notes import DRY, STUDY_SETS, WHY, add_dry_runs, study_set
+from study_notes import DRY, PUZZLE, STUDY_SETS, WHY, add_dry_runs, study_set
 from study_practice import apply_study_practice
 import scene as scene_engine
 cli=argparse.ArgumentParser();cli.add_argument('--group');cli.add_argument('--only');cli.add_argument('--out')
@@ -136,7 +136,7 @@ def lesson_page(row,lesson):
     page = shell(row['title'],body,'lesson('+dump(data).replace('</','<\\/')+');',css,stage_js,favicon_href='../favicon.svg')
     if study_set(row) in STUDY_SETS:
         assert id in WHY, f'{id}: write its WHY text in study_notes.py'
-        page = apply_study_practice(apply_study_flow(page, WHY[id], DRY.get(id), RESULT_NOTES.get(id)))
+        page = apply_study_practice(apply_study_flow(page, WHY[id], DRY.get(id), RESULT_NOTES.get(id)), PUZZLE.get(id))
     return page
 (OUT/'lessons').mkdir(exist_ok=True)
 only={int(x) for x in cli.only.split(',')} if cli.only else None

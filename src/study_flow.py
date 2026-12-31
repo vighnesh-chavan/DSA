@@ -239,7 +239,7 @@ def apply_study_flow(page, why_texts, dry_case=None, result_note=None):
     tail = _once(tail, "$('story').style.minHeight=b+'px';",
                  "const asked=each((f,i)=>story(f,data[mode],i).replace(/<\\/p><\\/div>(?=<ol)/,' <span class=\"ask\">'+studyPrediction(f,data[mode],i)+'</span></p></div>')),"
                  "top=$('visual').getBoundingClientRect().top-$('walk').getBoundingClientRect().top;"
-                 "room=Math.max(b,Math.min(asked,Math.floor(window.innerHeight-top-a-document.querySelector('.dock').offsetHeight)));"
+                 "room=Math.max(b,Math.min(asked,Math.floor(window.innerHeight-top-a-document.querySelector('.dock').offsetHeight)-3));"
                  "$('story').style.minHeight=room+'px';")
     tail = _once(tail, "let mode='brute',pos=0,width=0;", "let mode='brute',pos=0,width=0,room=0;")
     return body + tail
