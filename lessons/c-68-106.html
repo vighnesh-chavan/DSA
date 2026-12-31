@@ -62,7 +62,96 @@ summary{cursor:pointer;font-weight:650}
 .pill{font-size:.78rem;border:1px solid var(--border);border-radius:99px;padding:3px 10px}.pill.done{color:var(--green)}.check{width:22px;height:22px;min-height:0;accent-color:var(--green)}
 footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 @media(max-width:500px){.list li{gap:8px}.toolbar button,.tabs button{padding:8px 11px}}
-</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="c-69-449.html">Next: Serialize and Deserialize BST →</a></nav><header><div class="eyebrow">C. Trees &amp; Graphs · Group D · Sr no. 68 · LC #106</div><h1>Construct Binary Tree from Inorder and Postorder Traversal</h1><p class="muted">Medium · Tree Construction</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Reconstruct a tree from unique-value inorder and postorder traversals.</p><div class="example"><b>Input</b><code>{&quot;inorder&quot;: [4, 9, 3, 15, 20, 7], &quot;postorder&quot;: [4, 9, 15, 7, 20, 3]}</code><b>Output</b><code>[3, 9, 20, 4, null, 15, 7]</code></div><p><a href="https://leetcode.com/problems/construct-binary-tree-from-inorder-and-postorder-traversal/">Practice on LeetCode</a></p><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section><h2>Edge cases</h2><ul><li>Postorder ends with root.</li><li>Inorder splits left and right subtrees.</li></ul></section><section><h2>Brute force</h2><h3>Thought process</h3><p>Use last postorder value as root, locate it in inorder, recursively slice traversals for child subtrees.</p><h3>Python implementation</h3><pre><code>def buildTree(inorder,postorder):
+
+/* Active study stages; all content remains in the offline lesson. */
+.study-stage{scroll-margin-top:12px}
+.study-stage details{background:var(--bg);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:10px 14px}
+.study-stage summary{color:var(--text);padding:3px 0}
+.study-stage details[open]>summary{margin-bottom:10px}
+.study-stage ol,.study-stage ul{padding-left:22px;margin:6px 0 10px}
+.study-stage li+li{margin-top:4px}
+.study-stage textarea{display:block;width:100%;min-height:76px;resize:vertical;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;font:inherit}
+.study-stage textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.study-stage label{display:block;margin:12px 0 6px;font-weight:650}
+.study-case{display:block;padding:10px 12px;border-radius:10px;border:1px solid var(--border);overflow-wrap:anywhere;background:var(--bg)}
+.study-case code{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.study-why-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.study-reason{min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.study-reason h3{margin:4px 0 6px}
+.study-reason .eyebrow{color:var(--accent)}
+#study-source .code-part{background:var(--surface)}
+#study-source .code-part pre{background:var(--bg)}
+#study-predict,.ask{display:inline;font-weight:700;color:var(--accent)}
+@media(max-width:700px){.study-why-grid{grid-template-columns:1fr;gap:10px}.study-stage details{padding:10px 12px}}
+
+/* Active recall practice */
+#study-practice .study-practice-card{border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:clamp(12px,2vw,20px);margin-top:14px;min-width:0}
+#study-practice .study-practice-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#study-practice .study-practice-header h3{margin:0}
+#study-practice .study-practice-header small{font-variant-numeric:tabular-nums}
+#study-practice .study-puzzle-view{display:grid;align-items:start;min-width:0;overflow:hidden}
+#study-practice #study-puzzle-current{border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:10px;margin:12px 0;min-width:0}
+#study-practice .study-puzzle-state{margin:10px 0 0;color:var(--muted);font-size:.95rem}
+#study-practice textarea{display:block;width:100%;resize:vertical;min-height:72px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:9px 12px;font:inherit;margin:4px 0 10px}
+#study-practice .study-practice-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#study-practice .study-practice-actions button{flex:1;min-width:max-content}
+#study-practice .study-practice-answer{background:var(--surface);border-left:3px solid var(--k-good);padding:12px;border-radius:8px;margin-top:12px;min-width:0;overflow-wrap:anywhere}
+#study-practice .study-practice-answer h4{margin:0 0 8px;color:var(--green)}
+#study-practice .study-practice-answer p:last-child{margin-bottom:0}
+#study-practice .study-practice-answer ol{margin:0;padding-left:1.4em}
+#study-practice .study-flashcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+#study-practice #study-flash-kind{color:var(--accent);font-weight:650}
+#study-practice #study-flash-question{font-size:1.05rem;font-weight:650;margin:6px 0}
+#study-practice #study-puzzle-reveal,#study-practice #study-flash-reveal{background:var(--active);border-color:var(--accent)}
+@media(max-width:500px){#study-practice .study-practice-actions button{flex-basis:100%;min-width:0}}
+</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="c-69-449.html">Next: Serialize and Deserialize BST →</a></nav><header><div class="eyebrow">C. Trees &amp; Graphs · Group D · Sr no. 68 · LC #106</div><h1>Construct Binary Tree from Inorder and Postorder Traversal</h1><p class="muted">Medium · Tree Construction</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Reconstruct a tree from unique-value inorder and postorder traversals.</p><div class="example"><b>Input</b><code>{&quot;inorder&quot;: [4, 9, 3, 15, 20, 7], &quot;postorder&quot;: [4, 9, 15, 7, 20, 3]}</code><b>Output</b><code>[3, 9, 20, 4, null, 15, 7]</code></div><p><a href="https://leetcode.com/problems/construct-binary-tree-from-inorder-and-postorder-traversal/">Practice on LeetCode</a></p><section class="study-stage" id="study-intuition"><h2>Reveal the intuition</h2><details id="study-intuition-brute"><summary>Brute force</summary><p>Postorder ends with the root. Inorder places the root between its left and right subtrees. Together they pin down the tree, one root at a time.</p><ol><li>The last postorder value is the root</li><li>Find it in inorder to split left from right</li><li>Copy each side and repeat</li></ol></details><details id="study-intuition-fast"><summary>Optimized approach</summary><p>Reading postorder backwards gives the root, the right subtree, then the left. So one cursor supplies the roots, and two numbers describe each part.</p><ol><li>Note each value&#x27;s inorder position</li><li>Take the next root from the back</li><li>Build the right range, then the left</li></ol></details></section><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section class="study-stage" id="study-dry-run"><h2>Dry-run a different input</h2><p>Dry-run the optimized approach and predict the output.</p><div class="study-case"><strong>Input</strong><code id="study-dry-run-input">{&quot;inorder&quot;: [2, 1, 5, 4, 6], &quot;postorder&quot;: [2, 5, 6, 4, 1]}</code></div><label for="study-dry-run-notes">Your dry-run notes (optional)</label><textarea id="study-dry-run-notes" rows="3" placeholder="Initial state → next move → updated values → answer"></textarea><details id="study-dry-run-answer"><summary>Reveal expected output</summary><div class="study-case"><code id="study-dry-run-expected">[1, 2, 4, null, null, 5, 6]</code></div></details></section>
+<section id="study-practice" aria-labelledby="study-practice-heading">
+  <h2 id="study-practice-heading">Prediction puzzles &amp; flashcards</h2>
+  <article class="study-practice-card" aria-labelledby="study-puzzle-heading">
+    <div class="study-practice-header">
+      <h3 id="study-puzzle-heading">Predict the next operation</h3>
+      <small id="study-puzzle-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Predict the next state and why.</p>
+    <div id="study-puzzle-current">
+      <div id="study-puzzle-view" class="study-puzzle-view"></div>
+      <div id="study-puzzle-facts" class="facts"></div>
+      <p class="study-puzzle-state"><b>Current state:</b> <span id="study-puzzle-context"></span></p>
+    </div>
+    <label for="study-puzzle-prediction"><b>Your prediction</b> (think aloud or write it down)</label>
+    <textarea id="study-puzzle-prediction" rows="2" placeholder="What changes next? Why?"></textarea>
+    <div id="study-puzzle-answer" class="study-practice-answer" hidden>
+      <h4 id="study-puzzle-result-title"></h4>
+      <div id="study-puzzle-result" class="study-puzzle-view"></div>
+      <div id="study-puzzle-result-facts" class="facts"></div>
+      <p id="study-puzzle-result-calc" class="calc"></p>
+      <p id="study-puzzle-result-why"></p>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-puzzle-reveal" type="button" aria-controls="study-puzzle-answer" aria-expanded="false">Reveal next state</button>
+      <button id="study-puzzle-reset" type="button">Try again</button>
+      <button id="study-puzzle-switch" type="button">Try optimized puzzle →</button>
+    </div>
+  </article>
+  <article class="study-practice-card" aria-labelledby="study-flash-heading">
+    <div class="study-practice-header">
+      <h3 id="study-flash-heading">Active-recall flashcards</h3>
+      <small id="study-flash-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Recall the answer before revealing it.</p>
+    <div class="study-flashcard">
+      <small id="study-flash-kind"></small>
+      <p id="study-flash-question" tabindex="-1"></p>
+      <div id="study-flash-answer" class="study-practice-answer" hidden></div>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-flash-prev" type="button">← Previous</button>
+      <button id="study-flash-reveal" type="button" aria-controls="study-flash-answer" aria-expanded="false">Reveal answer</button>
+      <button id="study-flash-next" type="button">Next card →</button>
+    </div>
+  </article>
+</section>
+<section class="study-stage" id="study-why"><h2>Why the algorithm works</h2><div class="study-why-grid"><div class="study-reason"><h3>Brute force</h3><p id="study-why-brute">The last postorder value is the root, and its place in inorder separates the left and right sides.</p></div><div class="study-reason"><h3>Optimized approach</h3><p id="study-why-fast">In postorder the root comes last, with the whole right side just before it. Reading from the end therefore gives the root, then everything on the right, then everything on the left. That is why the right side must be built first. The inorder range says when a side is empty.</p></div></div></section><section><h2>Edge cases</h2><ul><li>Postorder ends with root.</li><li>Inorder splits left and right subtrees.</li></ul></section><section class="study-stage" id="study-source"><h2>Python solutions</h2><details id="study-source-brute"><summary>Brute force — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Use last postorder value as root, locate it in inorder, recursively slice traversals for child subtrees.</p><h3>Python implementation</h3><pre><code>def buildTree(inorder,postorder):
     if not inorder:
         return None
     value=postorder[-1]
@@ -74,7 +163,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
     if not inorder:
         return None</code></pre><p>No values are left, so there is no node.</p></details><details class="code-part" open><summary>Part 2 · lines 4–4</summary><pre><code>    value=postorder[-1]</code></pre><p>In postorder the root always comes last.</p></details><details class="code-part" open><summary>Part 3 · lines 5–6</summary><pre><code>    split=inorder.index(value)
     root=TreeNode(value)</code></pre><p>In inorder, everything before the root belongs to the left side.</p></details><details class="code-part" open><summary>Part 4 · lines 7–7</summary><pre><code>    root.left=buildTree(inorder[:split],postorder[:split])</code></pre><p>The left side has split values, and they come first in both lists.</p></details><details class="code-part" open><summary>Part 5 · lines 8–9</summary><pre><code>    root.right=buildTree(inorder[split+1:],postorder[split:-1])
-    return root</code></pre><p>The rest belongs to the right side, without the root at the end.</p></details><h3>Complexity</h3><p>O(n²) worst-case slicing/search time and transient copies.</p></section><section><h2>Optimized approach</h2><h3>Thought process</h3><p>Map inorder positions and consume postorder backward, building right before left with index bounds.</p><h3>Python implementation</h3><pre><code>def buildTree(inorder,postorder):
+    return root</code></pre><p>The rest belongs to the right side, without the root at the end.</p></details><h3>Complexity</h3><p>O(n²) worst-case slicing/search time and transient copies.</p></details><details id="study-source-fast"><summary>Optimized approach — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Map inorder positions and consume postorder backward, building right before left with index bounds.</p><h3>Python implementation</h3><pre><code>def buildTree(inorder,postorder):
     positions={value:index for index,value in enumerate(inorder)}
     cursor=len(postorder)-1
     def build(left,right):
@@ -93,7 +182,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
         nonlocal cursor</code></pre><p>Read postorder from the back. The next root is always at the cursor.</p></details><details class="code-part" open><summary>Part 3 · lines 6–6</summary><pre><code>        if left&gt;right:return None</code></pre><p>The range is empty, so there is no node.</p></details><details class="code-part" open><summary>Part 4 · lines 7–8</summary><pre><code>        value=postorder[cursor]
         cursor-=1</code></pre><p>Take the next root and move the cursor.</p></details><details class="code-part" open><summary>Part 5 · lines 9–10</summary><pre><code>        split=positions[value]
         root=TreeNode(value)</code></pre><p>Find where the root divides the range.</p></details><details class="code-part" open><summary>Part 6 · lines 11–11</summary><pre><code>        root.right=build(split+1,right)</code></pre><p>From the back, postorder gives the root, then the right side. So build the right side first.</p></details><details class="code-part" open><summary>Part 7 · lines 12–13</summary><pre><code>        root.left=build(left,split-1)
-        return root</code></pre><p>Then build the left side.</p></details><details class="code-part" open><summary>Part 8 · lines 14–14</summary><pre><code>    return build(0,len(inorder)-1)</code></pre><p>Start with the whole range.</p></details><h3>Complexity</h3><p>O(n) time, O(n) map and O(h) recursion.</p></section><section><h2>Test cases</h2><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;inorder&quot;: [4, 9, 3, 15, 20, 7], &quot;postorder&quot;: [4, 9, 15, 7, 20, 3]}</code></td><td><code>[3, 9, 20, 4, null, 15, 7]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;inorder&quot;: [9, 3, 15, 20, 7], &quot;postorder&quot;: [9, 15, 7, 20, 3]}</code></td><td><code>[3, 9, 20, null, null, 15, 7]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;inorder&quot;: [-1], &quot;postorder&quot;: [-1]}</code></td><td><code>[-1]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;inorder&quot;: [2, 1], &quot;postorder&quot;: [2, 1]}</code></td><td><code>[1, 2]</code></td><td class="answer">Pass</td></tr></tbody></table></div></section><section><h2>Interview check</h2><p>Why build the right subtree first when reading backwards?</p><details><summary>Reveal answer</summary><p>Reversed postorder is root, right, left.</p></details></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="c-69-449.html">Next: Serialize and Deserialize BST →</a></nav></main><script>"use strict";
+        return root</code></pre><p>Then build the left side.</p></details><details class="code-part" open><summary>Part 8 · lines 14–14</summary><pre><code>    return build(0,len(inorder)-1)</code></pre><p>Start with the whole range.</p></details><h3>Complexity</h3><p>O(n) time, O(n) map and O(h) recursion.</p></details></section><section class="study-stage"><h2>Test cases</h2><details id="study-tests"><summary>Reveal verified test cases</summary><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;inorder&quot;: [4, 9, 3, 15, 20, 7], &quot;postorder&quot;: [4, 9, 15, 7, 20, 3]}</code></td><td><code>[3, 9, 20, 4, null, 15, 7]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;inorder&quot;: [9, 3, 15, 20, 7], &quot;postorder&quot;: [9, 15, 7, 20, 3]}</code></td><td><code>[3, 9, 20, null, null, 15, 7]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;inorder&quot;: [-1], &quot;postorder&quot;: [-1]}</code></td><td><code>[-1]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;inorder&quot;: [2, 1], &quot;postorder&quot;: [2, 1]}</code></td><td><code>[1, 2]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;inorder&quot;: [2, 1, 5, 4, 6], &quot;postorder&quot;: [2, 5, 6, 4, 1]}</code></td><td><code>[1, 2, 4, null, null, 5, 6]</code></td><td class="answer">Pass</td></tr></tbody></table></div></details></section><section><h2>Interview check</h2><p>Why build the right subtree first when reading backwards?</p><details><summary>Reveal answer</summary><p>Reversed postorder is root, right, left.</p></details></section><section class="study-stage" id="study-implement"><h2>Implement it independently</h2><p>Solve it from memory and test your solution.</p><p><a href="https://leetcode.com/problems/construct-binary-tree-from-inorder-and-postorder-traversal/">Write and submit your own solution on LeetCode</a></p></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="c-69-449.html">Next: Serialize and Deserialize BST →</a></nav></main><script>"use strict";
 const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function theme(){const root=document.documentElement,light=root.dataset.theme==="light";root.dataset.theme=light?"dark":"light";$("theme").textContent=light?"☀":"☾";$("theme").setAttribute("aria-label",light?"Switch to light theme":"Switch to dark theme")}
@@ -355,6 +444,30 @@ function stage(frame,W,prev){
  const one=(p,w,s)=>'<div class="panel panel-'+p.t+'"><div class="cap">'+esc(p.label)+'</div>'+draw[p.t](p,w,old(p),s)+'</div>';
  return '<div class="cols'+(split?' split':'')+'"><div class="main">'+main.map(p=>one(p,mw,false)).join('')+'</div>'+(side.length?'<div class="side">'+side.map(p=>one(p,sw,split)).join('')+'</div>':'')+'</div>';
 }
+
+/* Ask for a mental prediction from the currently visible state, never the
+   unseen next state. Next still advances the real authored frame. The question
+   may only use room the explanation already has: it is shortened or left out
+   rather than making the walkthrough taller than the screen. */
+function askPrediction(f,data,i,room){
+ const p=$('story').querySelector('.now p');if(!p)return;
+ const ask=document.createElement('span');ask.id='study-predict';p.append(' ',ask);
+ for(const text of [studyPrediction(f,data,i),i===0?'First move?':'What next?']){ask.textContent=text;if($('story').offsetHeight<=room)return}
+ ask.remove();
+}
+function studyPrediction(f,data,i){
+ const last=data.frames.length-1;
+ if(i===last)return 'Can you explain the result?';
+ if(i===0)return 'What is your first move?';
+ const kinds=new Set(f.view.map(p=>p.t));
+ if(['linked','pairs'].some(t=>kinds.has(t)))return 'Next pointer or link change?';
+ if(['tree','nary','graph'].some(t=>kinds.has(t)))return 'Which node or value is next?';
+ if(['map','stack','heap','queue'].some(t=>kinds.has(t)))return 'What changes in storage next?';
+ if(['grid','matrix','table'].some(t=>kinds.has(t)))return 'What cell or value changes next?';
+ if(['array','bars','numline','lane'].some(t=>kinds.has(t)))return 'Which position or value is next?';
+ return 'What happens next, and why?';
+}
+
 function story(f,data,i){
  const n=data.plan.length,facts=f.facts||[];
  return (facts.length?'<div class="facts">'+facts.map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+'</div>':'')
@@ -362,7 +475,7 @@ function story(f,data,i){
  +'<ol class="plan" aria-label="Algorithm outline">'+data.plan.map((t,k)=>'<li value="'+(k+1)+'"'+(k===f.plan?' class="on" aria-current="step"':'')+'>'+esc(t)+'</li>').join('')+'</ol></div>';
 }
 function lesson(data){
- let mode='brute',pos=0,width=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
+ let mode='brute',pos=0,width=0,room=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
  const W=()=>Math.max(260,Math.floor(($('visual').clientWidth||900)));
  function aim(){for(const s of $('visual').querySelectorAll('.scroll')){if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;const o=s.dataset.op&&s.querySelector('.now');if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}}}
  /* One node size per panel for the whole walkthrough: the largest that fits every frame. */
@@ -377,12 +490,12 @@ function lesson(data){
   const w=W(),fs=now(),gap=Math.ceil(fs.length/70);width=w;fit(fs,w);$('visual').style.minHeight=$('story').style.minHeight='';
   const m=$('measure');m.style.width=$('visual').clientWidth+'px';let a=0,b=0;
   const each=(make)=>{let h=0;for(let i=0;i<fs.length;i+=gap){m.innerHTML=make(fs[i],i);h=Math.max(h,m.offsetHeight)}m.innerHTML=make(fs.at(-1),fs.length-1);h=Math.max(h,m.offsetHeight);m.innerHTML='';return h};
-  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';$('story').style.minHeight=b+'px';
+  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';const asked=each((f,i)=>story(f,data[mode],i).replace(/<\/p><\/div>(?=<ol)/,' <span class="ask">'+studyPrediction(f,data[mode],i)+'</span></p></div>')),top=$('visual').getBoundingClientRect().top-$('walk').getBoundingClientRect().top;room=Math.max(b,Math.min(asked,Math.floor(window.innerHeight-top-a-document.querySelector('.dock').offsetHeight)-3));$('story').style.minHeight=room+'px';
  }
  function render(){
   const fs=now(),f=fs[pos],last=fs.length-1;
   $('brute').setAttribute('aria-pressed',mode==='brute');$('fast').setAttribute('aria-pressed',mode==='fast');
-  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);aim();
+  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);askPrediction(f,data[mode],pos,room);aim();
   $('step').textContent='Step '+(pos+1)+' of '+fs.length;$('progress').max=last;$('progress').value=pos;$('progress').style.setProperty('--at',last?pos/last*100+'%':'100%');
   $('prev').disabled=pos===0;$('next').disabled=pos===last;$('reset').disabled=pos===0;
   if($('historyBox').open)history();
@@ -397,5 +510,98 @@ function lesson(data){
  let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(W()!==width){reserve();render()}},120)});
  pick('brute');
 }
+
+/* Active recall uses authored adjacent scenes, never a parallel algorithm. */
+(function(){
+ const practice={"puzzles": [{"before": {"title": "Root 4: split the inorder part", "say": "Only 4 is in this part, so it is a leaf.", "view": [{"t": "tree", "label": "Tree being rebuilt", "side": false, "nodes": [{"id": ["made", 2], "v": "4", "l": null, "r": null}, {"id": ["made", 1], "v": "9", "l": ["made", 2], "r": null}, {"id": ["made", 0], "v": "3", "l": ["made", 1], "r": null}], "roots": [["made", 0]], "ptr": [["root", ["made", 2], "active"]]}, {"t": "array", "label": "Inorder · blue = left part, purple = right part", "side": false, "v": ["4", "9", "3", "15", "20", "7"], "mark": {"0": "active"}, "idx": 0, "small": 1}, {"t": "array", "label": "Postorder · the last value of a part is its root", "side": false, "v": ["4", "9", "15", "7", "20", "3"], "mark": {"0": "active"}, "idx": 0, "small": 1}], "calc": "0 on the left, 0 on the right", "tone": "move", "plan": 1, "facts": [["inorder", "1 entry", "alt"], ["postorder", "1 entry", "alt"], ["value", "4", "info"], ["split", "0 in this part", "info"]]}, "after": {"title": "Root 20: split the inorder part", "say": "20 is last in postorder, so it is the root. In inorder, 15 sits to its left and 7 to its right.", "view": [{"t": "tree", "label": "Tree being rebuilt", "side": false, "nodes": [{"id": ["made", 2], "v": "4", "l": null, "r": null}, {"id": ["made", 1], "v": "9", "l": ["made", 2], "r": null}, {"id": ["made", 6], "v": "20", "l": null, "r": null}, {"id": ["made", 0], "v": "3", "l": ["made", 1], "r": ["made", 6]}], "roots": [["made", 0]], "ptr": [["root", ["made", 6], "active"]]}, {"t": "array", "label": "Inorder · blue = left part, purple = right part", "side": false, "v": ["4", "9", "3", "15", "20", "7"], "mark": {"3": "info", "4": "active", "5": "alt"}, "idx": 0, "small": 1}, {"t": "array", "label": "Postorder · the last value of a part is its root", "side": false, "v": ["4", "9", "15", "7", "20", "3"], "mark": {"2": "info", "3": "alt", "4": "active"}, "idx": 0, "small": 1}], "calc": "1 on the left, 1 on the right", "tone": "move", "plan": 1, "facts": [["inorder", "3 entries", "alt"], ["postorder", "3 entries", "alt"], ["value", "20", "info"], ["split", "1 in this part", "info"]]}, "step": 4, "total": 8, "label": "Brute force"}, {"before": {"title": "Next root: 7", "say": "The range holds just position 5, so 7 is a leaf.", "view": [{"t": "tree", "label": "Tree being rebuilt", "side": false, "nodes": [{"id": ["made", 3], "v": "7", "l": null, "r": null}, {"id": ["made", 2], "v": "20", "l": null, "r": ["made", 3]}, {"id": ["made", 1], "v": "3", "l": null, "r": ["made", 2]}], "roots": [["made", 1]], "ptr": [["root", ["made", 3], "active"]]}, {"t": "array", "label": "Inorder · numbers are the mapped positions, band = left to right", "side": false, "v": ["4", "9", "3", "15", "20", "7"], "mark": {"5": "active"}, "win": [5, 5, "info"], "small": 1}, {"t": "array", "label": "Postorder · taken from the back, blue = cursor", "side": false, "v": ["4", "9", "15", "7", "20", "3"], "mark": {"2": "info", "3": "active", "4": "done", "5": "done"}, "idx": 0, "small": 1}], "calc": "range 5 to 5, split at 5", "tone": "move", "plan": 1, "facts": [["positions", "6 entries", "alt"], ["cursor", "2 (value 15)", "info"], ["left", "5", "info"], ["right", "5", "info"], ["value", "7", "info"]]}, "after": {"title": "Next root: 15", "say": "The range holds just position 3, so 15 is a leaf.", "view": [{"t": "tree", "label": "Tree being rebuilt", "side": false, "nodes": [{"id": ["made", 6], "v": "15", "l": null, "r": null}, {"id": ["made", 3], "v": "7", "l": null, "r": null}, {"id": ["made", 2], "v": "20", "l": ["made", 6], "r": ["made", 3]}, {"id": ["made", 1], "v": "3", "l": null, "r": ["made", 2]}], "roots": [["made", 1]], "ptr": [["root", ["made", 6], "active"]]}, {"t": "array", "label": "Inorder · numbers are the mapped positions, band = left to right", "side": false, "v": ["4", "9", "3", "15", "20", "7"], "mark": {"3": "active"}, "win": [3, 3, "info"], "small": 1}, {"t": "array", "label": "Postorder · taken from the back, blue = cursor", "side": false, "v": ["4", "9", "15", "7", "20", "3"], "mark": {"1": "info", "2": "active", "3": "done", "4": "done", "5": "done"}, "idx": 0, "small": 1}], "calc": "range 3 to 3, split at 3", "tone": "move", "plan": 1, "facts": [["positions", "6 entries", "alt"], ["cursor", "1 (value 9)", "info"], ["left", "3", "info"], ["right", "3", "info"], ["value", "15", "info"]]}, "step": 4, "total": 8, "label": "Optimized"}], "flash": [{"kind": "Key idea", "question": "What is the key idea behind the optimized approach to Construct Binary Tree from Inorder and Postorder Traversal?", "answer": "Map inorder positions and consume postorder backward, building right before left with index bounds."}, {"kind": "Brute force", "question": "Can you explain the brute force algorithm for Construct Binary Tree from Inorder and Postorder Traversal, in order, without code?", "answer": ["The last postorder value is the root", "Find it in inorder to split left from right", "Copy each side and repeat"]}, {"kind": "Optimized", "question": "Can you explain the optimized algorithm for Construct Binary Tree from Inorder and Postorder Traversal, in order, without code?", "answer": ["Note each value's inorder position", "Take the next root from the back", "Build the right range, then the left"]}, {"kind": "Interview check", "question": "Why build the right subtree first when reading backwards?", "answer": "Reversed postorder is root, right, left."}]};
+ const puzzleView=$('study-puzzle-view'),prediction=$('study-puzzle-prediction'),
+       puzzleAnswer=$('study-puzzle-answer'),puzzleReveal=$('study-puzzle-reveal'),
+       flashAnswer=$('study-flash-answer'),flashReveal=$('study-flash-reveal');
+ let puzzleIndex=0,cardIndex=0;
+ const current=()=>practice.puzzles[puzzleIndex];
+ function paint(el,frame,previous){
+   const w=Math.max(260,Math.floor(el.clientWidth||260));
+   // Fit N-ary scenes at native text size, as the walkthrough does.
+   for(const p of frame.view){
+     if(p.t==='nary'&&p.nodes.length){
+       const inner=p.side&&w>=820?240:w>=820&&frame.view.some(q=>q.side)?w-268:w;
+       let k=0;while(k<NARY.length-1&&!draw.nary({...p,size:k,probe:1},inner))k++;
+       p.size=k;
+     }
+   }
+   el.innerHTML=stage(frame,w,previous);
+   for(const s of el.querySelectorAll('.scroll')){
+     if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;
+     const o=s.dataset.op&&s.querySelector('.now');
+     if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}
+   }
+ }
+ function facts(el,frame){
+   el.innerHTML=(frame.facts||[]).map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
+ }
+ function paintPuzzle(){
+   const p=current();
+   paint(puzzleView,p.before);
+   facts($('study-puzzle-facts'),p.before);
+   $('study-puzzle-context').textContent=p.before.title;
+   if(!puzzleAnswer.hidden){
+     paint($('study-puzzle-result'),p.after,p.before);
+     facts($('study-puzzle-result-facts'),p.after);
+   }
+ }
+ function resetPuzzle(){
+   const p=current();
+   prediction.value='';
+   puzzleAnswer.hidden=true;puzzleReveal.disabled=false;
+   puzzleReveal.setAttribute('aria-expanded','false');
+   $('study-puzzle-result-title').textContent='';
+   $('study-puzzle-result').replaceChildren();$('study-puzzle-result-facts').replaceChildren();
+   $('study-puzzle-result-calc').textContent='';$('study-puzzle-result-why').textContent='';
+   $('study-puzzle-progress').textContent=p.label+' · State '+p.step+' of '+p.total;
+   $('study-puzzle-switch').textContent=puzzleIndex===0?'Try optimized puzzle →':'← Try '+practice.puzzles[0].label.toLowerCase()+' puzzle';
+   paintPuzzle();
+ }
+ puzzleReveal.onclick=()=>{
+   const p=current();
+   puzzleAnswer.hidden=false;puzzleReveal.disabled=true;puzzleReveal.setAttribute('aria-expanded','true');
+   $('study-puzzle-result-title').textContent='Actual next state: '+p.after.title;
+   $('study-puzzle-result-calc').textContent=p.after.calc||'';
+   $('study-puzzle-result-why').textContent=(p.after.gap?'In between, not drawn: '+p.after.gap+' ':'')+(p.after.skipped?p.after.skipped+' similar steps skipped. ':'')+p.after.say;
+   paintPuzzle();
+   $('study-puzzle-result-title').tabIndex=-1;
+   $('study-puzzle-result-title').focus({preventScroll:true});
+ };
+ $('study-puzzle-reset').onclick=()=>{resetPuzzle();prediction.focus({preventScroll:true})};
+ $('study-puzzle-switch').onclick=()=>{puzzleIndex=1-puzzleIndex;resetPuzzle()};
+ function showCard(){
+   const c=practice.flash[cardIndex];
+   $('study-flash-progress').textContent='Card '+(cardIndex+1)+' of '+practice.flash.length;
+   $('study-flash-kind').textContent=c.kind;
+   $('study-flash-question').textContent=c.question;
+   flashAnswer.hidden=true;flashAnswer.replaceChildren();
+   flashReveal.textContent='Reveal answer';flashReveal.setAttribute('aria-expanded','false');
+   $('study-flash-prev').disabled=cardIndex===0;
+   $('study-flash-next').disabled=cardIndex===practice.flash.length-1;
+ }
+ flashReveal.onclick=()=>{
+   const c=practice.flash[cardIndex],show=flashAnswer.hidden;
+   flashAnswer.hidden=!show;
+   flashReveal.textContent=show?'Hide answer':'Reveal answer';
+   flashReveal.setAttribute('aria-expanded',String(show));
+   flashAnswer.replaceChildren();
+   if(!show)return;
+   if(Array.isArray(c.answer)){
+     const ol=document.createElement('ol');
+     for(const step of c.answer){const li=document.createElement('li');li.textContent=step;ol.append(li)}
+     flashAnswer.append(ol);
+   }else{
+     const p=document.createElement('p');p.textContent=c.answer;flashAnswer.append(p);
+   }
+ };
+ $('study-flash-prev').onclick=()=>{if(cardIndex>0){cardIndex--;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ $('study-flash-next').onclick=()=>{if(cardIndex<practice.flash.length-1){cardIndex++;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(paintPuzzle,120)});
+ resetPuzzle();showCard();
+})();
 
 lesson({"brute": {"plan": ["The last postorder value is the root", "Find it in inorder to split left from right", "Copy each side and repeat"], "frames": [{"title": "Start", "say": "Postorder ends with the root. Inorder places the root between its left and right subtrees. Together they pin down the tree, one root at a time.", "view": [{"t": "tree", "label": "Tree being rebuilt", "side": false, "nodes": []}, {"t": "array", "label": "Inorder · blue = left part, purple = right part", "side": false, "v": ["4", "9", "3", "15", "20", "7"], "idx": 0, "small": 1}, {"t": "array", "label": "Postorder · the last value of a part is its root", "side": false, "v": ["4", "9", "15", "7", "20", "3"], "idx": 0, "small": 1}], "facts": [["inorder", "6 entries", "alt"], ["postorder", "6 entries", "alt"]]}, {"title": "Root 3: split the inorder part", "say": "3 is last in postorder, so it is the root. In inorder, 4 and 9 sit to its left and 15, 20 and 7 to its right.", "view": [{"t": "tree", "label": "Tree being rebuilt", "side": false, "nodes": [{"id": ["made", 0], "v": "3", "l": null, "r": null}], "roots": [["made", 0]], "ptr": [["root", ["made", 0], "active"]]}, {"t": "array", "label": "Inorder · blue = left part, purple = right part", "side": false, "v": ["4", "9", "3", "15", "20", "7"], "mark": {"0": "info", "1": "info", "2": "active", "3": "alt", "4": "alt", "5": "alt"}, "idx": 0, "small": 1}, {"t": "array", "label": "Postorder · the last value of a part is its root", "side": false, "v": ["4", "9", "15", "7", "20", "3"], "mark": {"0": "info", "1": "info", "2": "alt", "3": "alt", "4": "alt", "5": "active"}, "idx": 0, "small": 1}], "calc": "2 on the left, 3 on the right", "tone": "move", "plan": 1, "facts": [["inorder", "6 entries", "alt"], ["postorder", "6 entries", "alt"], ["value", "3", "info"], ["split", "2 in this part", "info"]]}, {"title": "Root 9: split the inorder part", "say": "9 ends this part of the postorder, so it is its root. Everything left of 9 in inorder, here 4, goes on the left.", "view": [{"t": "tree", "label": "Tree being rebuilt", "side": false, "nodes": [{"id": ["made", 1], "v": "9", "l": null, "r": null}, {"id": ["made", 0], "v": "3", "l": ["made", 1], "r": null}], "roots": [["made", 0]], "ptr": [["root", ["made", 1], "active"]]}, {"t": "array", "label": "Inorder · blue = left part, purple = right part", "side": false, "v": ["4", "9", "3", "15", "20", "7"], "mark": {"0": "info", "1": "active"}, "idx": 0, "small": 1}, {"t": "array", "label": "Postorder · the last value of a part is its root", "side": false, "v": ["4", "9", "15", "7", "20", "3"], "mark": {"0": "info", "1": "active"}, "idx": 0, "small": 1}], "calc": "1 on the left, 0 on the right", "tone": "move", "plan": 1, "facts": [["inorder", "2 entries", "alt"], ["postorder", "2 entries", "alt"], ["value", "9", "info"], ["split", "1 in this part", "info"]]}, {"title": "Root 4: split the inorder part", "say": "Only 4 is in this part, so it is a leaf.", "view": [{"t": "tree", "label": "Tree being rebuilt", "side": false, "nodes": [{"id": ["made", 2], "v": "4", "l": null, "r": null}, {"id": ["made", 1], "v": "9", "l": ["made", 2], "r": null}, {"id": ["made", 0], "v": "3", "l": ["made", 1], "r": null}], "roots": [["made", 0]], "ptr": [["root", ["made", 2], "active"]]}, {"t": "array", "label": "Inorder · blue = left part, purple = right part", "side": false, "v": ["4", "9", "3", "15", "20", "7"], "mark": {"0": "active"}, "idx": 0, "small": 1}, {"t": "array", "label": "Postorder · the last value of a part is its root", "side": false, "v": ["4", "9", "15", "7", "20", "3"], "mark": {"0": "active"}, "idx": 0, "small": 1}], "calc": "0 on the left, 0 on the right", "tone": "move", "plan": 1, "facts": [["inorder", "1 entry", "alt"], ["postorder", "1 entry", "alt"], ["value", "4", "info"], ["split", "0 in this part", "info"]]}, {"title": "Root 20: split the inorder part", "say": "20 is last in postorder, so it is the root. In inorder, 15 sits to its left and 7 to its right.", "view": [{"t": "tree", "label": "Tree being rebuilt", "side": false, "nodes": [{"id": ["made", 2], "v": "4", "l": null, "r": null}, {"id": ["made", 1], "v": "9", "l": ["made", 2], "r": null}, {"id": ["made", 6], "v": "20", "l": null, "r": null}, {"id": ["made", 0], "v": "3", "l": ["made", 1], "r": ["made", 6]}], "roots": [["made", 0]], "ptr": [["root", ["made", 6], "active"]]}, {"t": "array", "label": "Inorder · blue = left part, purple = right part", "side": false, "v": ["4", "9", "3", "15", "20", "7"], "mark": {"3": "info", "4": "active", "5": "alt"}, "idx": 0, "small": 1}, {"t": "array", "label": "Postorder · the last value of a part is its root", "side": false, "v": ["4", "9", "15", "7", "20", "3"], "mark": {"2": "info", "3": "alt", "4": "active"}, "idx": 0, "small": 1}], "calc": "1 on the left, 1 on the right", "tone": "move", "plan": 1, "facts": [["inorder", "3 entries", "alt"], ["postorder", "3 entries", "alt"], ["value", "20", "info"], ["split", "1 in this part", "info"]]}, {"title": "Root 15: split the inorder part", "say": "Only 15 is in this part, so it is a leaf.", "view": [{"t": "tree", "label": "Tree being rebuilt", "side": false, "nodes": [{"id": ["made", 2], "v": "4", "l": null, "r": null}, {"id": ["made", 1], "v": "9", "l": ["made", 2], "r": null}, {"id": ["made", 7], "v": "15", "l": null, "r": null}, {"id": ["made", 6], "v": "20", "l": ["made", 7], "r": null}, {"id": ["made", 0], "v": "3", "l": ["made", 1], "r": ["made", 6]}], "roots": [["made", 0]], "ptr": [["root", ["made", 7], "active"]]}, {"t": "array", "label": "Inorder · blue = left part, purple = right part", "side": false, "v": ["4", "9", "3", "15", "20", "7"], "mark": {"3": "active"}, "idx": 0, "small": 1}, {"t": "array", "label": "Postorder · the last value of a part is its root", "side": false, "v": ["4", "9", "15", "7", "20", "3"], "mark": {"2": "active"}, "idx": 0, "small": 1}], "calc": "0 on the left, 0 on the right", "tone": "move", "plan": 1, "facts": [["inorder", "1 entry", "alt"], ["postorder", "1 entry", "alt"], ["value", "15", "info"], ["split", "0 in this part", "info"]]}, {"title": "Root 7: split the inorder part", "say": "Only 7 is in this part, so it is a leaf.", "view": [{"t": "tree", "label": "Tree being rebuilt", "side": false, "nodes": [{"id": ["made", 2], "v": "4", "l": null, "r": null}, {"id": ["made", 1], "v": "9", "l": ["made", 2], "r": null}, {"id": ["made", 7], "v": "15", "l": null, "r": null}, {"id": ["made", 10], "v": "7", "l": null, "r": null}, {"id": ["made", 6], "v": "20", "l": ["made", 7], "r": ["made", 10]}, {"id": ["made", 0], "v": "3", "l": ["made", 1], "r": ["made", 6]}], "roots": [["made", 0]], "ptr": [["root", ["made", 10], "active"]]}, {"t": "array", "label": "Inorder · blue = left part, purple = right part", "side": false, "v": ["4", "9", "3", "15", "20", "7"], "mark": {"5": "active"}, "idx": 0, "small": 1}, {"t": "array", "label": "Postorder · the last value of a part is its root", "side": false, "v": ["4", "9", "15", "7", "20", "3"], "mark": {"3": "active"}, "idx": 0, "small": 1}], "calc": "0 on the left, 0 on the right", "tone": "move", "plan": 1, "facts": [["inorder", "1 entry", "alt"], ["postorder", "1 entry", "alt"], ["value", "7", "info"], ["split", "0 in this part", "info"]]}, {"title": "Done", "say": "The tree is rebuilt. Each step searched the inorder part for the root and copied both lists into smaller ones, work that adds up on tall trees.", "view": [{"t": "tree", "label": "Tree being rebuilt", "side": false, "nodes": [{"id": "t2", "v": "4", "l": null, "r": null}, {"id": "t1", "v": "9", "l": "t2", "r": null}, {"id": "t4", "v": "15", "l": null, "r": null}, {"id": "t5", "v": "7", "l": null, "r": null}, {"id": "t3", "v": "20", "l": "t4", "r": "t5"}, {"id": "t0", "v": "3", "l": "t1", "r": "t3"}], "roots": ["t0"]}, {"t": "array", "label": "Inorder · blue = left part, purple = right part", "side": false, "v": ["4", "9", "3", "15", "20", "7"], "idx": 0, "small": 1}, {"t": "array", "label": "Postorder · the last value of a part is its root", "side": false, "v": ["4", "9", "15", "7", "20", "3"], "idx": 0, "small": 1}], "tone": "good", "facts": [["Answer", "[3, 9, 20, 4, None, 15, 7]", "good"]]}]}, "fast": {"plan": ["Note each value's inorder position", "Take the next root from the back", "Build the right range, then the left"], "frames": [{"title": "Start", "say": "Reading postorder backwards gives the root, the right subtree, then the left. So one cursor supplies the roots, and two numbers describe each part.", "view": [{"t": "tree", "label": "Tree being rebuilt", "side": false, "nodes": []}, {"t": "array", "label": "Inorder · numbers are the mapped positions, band = left to right", "side": false, "v": ["4", "9", "3", "15", "20", "7"], "small": 1}, {"t": "array", "label": "Postorder · taken from the back, blue = cursor", "side": false, "v": ["4", "9", "15", "7", "20", "3"], "idx": 0, "small": 1}], "facts": []}, {"title": "Next root: 3", "say": "3 is last, so it is the root. The right side comes just before it: build it first.", "view": [{"t": "tree", "label": "Tree being rebuilt", "side": false, "nodes": [{"id": ["made", 1], "v": "3", "l": null, "r": null}], "roots": [["made", 1]], "ptr": [["root", ["made", 1], "active"]]}, {"t": "array", "label": "Inorder · numbers are the mapped positions, band = left to right", "side": false, "v": ["4", "9", "3", "15", "20", "7"], "mark": {"0": "info", "1": "info", "2": "active", "3": "alt", "4": "alt", "5": "alt"}, "win": [0, 5, "info"], "small": 1}, {"t": "array", "label": "Postorder · taken from the back, blue = cursor", "side": false, "v": ["4", "9", "15", "7", "20", "3"], "mark": {"4": "info", "5": "active"}, "idx": 0, "small": 1}], "calc": "range 0 to 5, split at 2", "tone": "move", "plan": 1, "facts": [["positions", "6 entries", "alt"], ["cursor", "4 (value 20)", "info"], ["left", "0", "info"], ["right", "5", "info"], ["value", "3", "info"]]}, {"title": "Next root: 20", "say": "20 is next from the back, with 1 on the left and 1 on the right.", "view": [{"t": "tree", "label": "Tree being rebuilt", "side": false, "nodes": [{"id": ["made", 2], "v": "20", "l": null, "r": null}, {"id": ["made", 1], "v": "3", "l": null, "r": ["made", 2]}], "roots": [["made", 1]], "ptr": [["root", ["made", 2], "active"]]}, {"t": "array", "label": "Inorder · numbers are the mapped positions, band = left to right", "side": false, "v": ["4", "9", "3", "15", "20", "7"], "mark": {"3": "info", "4": "active", "5": "alt"}, "win": [3, 5, "info"], "small": 1}, {"t": "array", "label": "Postorder · taken from the back, blue = cursor", "side": false, "v": ["4", "9", "15", "7", "20", "3"], "mark": {"3": "info", "4": "active", "5": "done"}, "idx": 0, "small": 1}], "calc": "range 3 to 5, split at 4", "tone": "move", "plan": 1, "facts": [["positions", "6 entries", "alt"], ["cursor", "3 (value 7)", "info"], ["left", "3", "info"], ["right", "5", "info"], ["value", "20", "info"]]}, {"title": "Next root: 7", "say": "The range holds just position 5, so 7 is a leaf.", "view": [{"t": "tree", "label": "Tree being rebuilt", "side": false, "nodes": [{"id": ["made", 3], "v": "7", "l": null, "r": null}, {"id": ["made", 2], "v": "20", "l": null, "r": ["made", 3]}, {"id": ["made", 1], "v": "3", "l": null, "r": ["made", 2]}], "roots": [["made", 1]], "ptr": [["root", ["made", 3], "active"]]}, {"t": "array", "label": "Inorder · numbers are the mapped positions, band = left to right", "side": false, "v": ["4", "9", "3", "15", "20", "7"], "mark": {"5": "active"}, "win": [5, 5, "info"], "small": 1}, {"t": "array", "label": "Postorder · taken from the back, blue = cursor", "side": false, "v": ["4", "9", "15", "7", "20", "3"], "mark": {"2": "info", "3": "active", "4": "done", "5": "done"}, "idx": 0, "small": 1}], "calc": "range 5 to 5, split at 5", "tone": "move", "plan": 1, "facts": [["positions", "6 entries", "alt"], ["cursor", "2 (value 15)", "info"], ["left", "5", "info"], ["right", "5", "info"], ["value", "7", "info"]]}, {"title": "Next root: 15", "say": "The range holds just position 3, so 15 is a leaf.", "view": [{"t": "tree", "label": "Tree being rebuilt", "side": false, "nodes": [{"id": ["made", 6], "v": "15", "l": null, "r": null}, {"id": ["made", 3], "v": "7", "l": null, "r": null}, {"id": ["made", 2], "v": "20", "l": ["made", 6], "r": ["made", 3]}, {"id": ["made", 1], "v": "3", "l": null, "r": ["made", 2]}], "roots": [["made", 1]], "ptr": [["root", ["made", 6], "active"]]}, {"t": "array", "label": "Inorder · numbers are the mapped positions, band = left to right", "side": false, "v": ["4", "9", "3", "15", "20", "7"], "mark": {"3": "active"}, "win": [3, 3, "info"], "small": 1}, {"t": "array", "label": "Postorder · taken from the back, blue = cursor", "side": false, "v": ["4", "9", "15", "7", "20", "3"], "mark": {"1": "info", "2": "active", "3": "done", "4": "done", "5": "done"}, "idx": 0, "small": 1}], "calc": "range 3 to 3, split at 3", "tone": "move", "plan": 1, "facts": [["positions", "6 entries", "alt"], ["cursor", "1 (value 9)", "info"], ["left", "3", "info"], ["right", "3", "info"], ["value", "15", "info"]]}, {"title": "Next root: 9", "say": "9 is next from the back. It ends its range, so it only has a left side.", "view": [{"t": "tree", "label": "Tree being rebuilt", "side": false, "nodes": [{"id": ["made", 9], "v": "9", "l": null, "r": null}, {"id": ["made", 6], "v": "15", "l": null, "r": null}, {"id": ["made", 3], "v": "7", "l": null, "r": null}, {"id": ["made", 2], "v": "20", "l": ["made", 6], "r": ["made", 3]}, {"id": ["made", 1], "v": "3", "l": ["made", 9], "r": ["made", 2]}], "roots": [["made", 1]], "ptr": [["root", ["made", 9], "active"]]}, {"t": "array", "label": "Inorder · numbers are the mapped positions, band = left to right", "side": false, "v": ["4", "9", "3", "15", "20", "7"], "mark": {"0": "info", "1": "active"}, "win": [0, 1, "info"], "small": 1}, {"t": "array", "label": "Postorder · taken from the back, blue = cursor", "side": false, "v": ["4", "9", "15", "7", "20", "3"], "mark": {"0": "info", "1": "active", "2": "done", "3": "done", "4": "done", "5": "done"}, "idx": 0, "small": 1}], "calc": "range 0 to 1, split at 1", "tone": "move", "plan": 1, "facts": [["positions", "6 entries", "alt"], ["cursor", "0 (value 4)", "info"], ["left", "0", "info"], ["right", "1", "info"], ["value", "9", "info"]]}, {"title": "Next root: 4", "say": "The range holds just position 0, so 4 is a leaf.", "view": [{"t": "tree", "label": "Tree being rebuilt", "side": false, "nodes": [{"id": ["made", 11], "v": "4", "l": null, "r": null}, {"id": ["made", 9], "v": "9", "l": ["made", 11], "r": null}, {"id": ["made", 6], "v": "15", "l": null, "r": null}, {"id": ["made", 3], "v": "7", "l": null, "r": null}, {"id": ["made", 2], "v": "20", "l": ["made", 6], "r": ["made", 3]}, {"id": ["made", 1], "v": "3", "l": ["made", 9], "r": ["made", 2]}], "roots": [["made", 1]], "ptr": [["root", ["made", 11], "active"]]}, {"t": "array", "label": "Inorder · numbers are the mapped positions, band = left to right", "side": false, "v": ["4", "9", "3", "15", "20", "7"], "mark": {"0": "active"}, "win": [0, 0, "info"], "small": 1}, {"t": "array", "label": "Postorder · taken from the back, blue = cursor", "side": false, "v": ["4", "9", "15", "7", "20", "3"], "mark": {"0": "active", "1": "done", "2": "done", "3": "done", "4": "done", "5": "done"}, "idx": 0, "small": 1}], "calc": "range 0 to 0, split at 0", "tone": "move", "plan": 1, "facts": [["positions", "6 entries", "alt"], ["cursor", "−1 (none left)", "info"], ["left", "0", "info"], ["right", "0", "info"], ["value", "4", "info"]]}, {"title": "Done", "say": "Every node took one lookup and no list was copied. The map replaces the repeated searching, and the cursor replaces slicing the postorder.", "view": [{"t": "tree", "label": "Tree being rebuilt", "side": false, "nodes": [{"id": "t5", "v": "4", "l": null, "r": null}, {"id": "t4", "v": "9", "l": "t5", "r": null}, {"id": "t3", "v": "15", "l": null, "r": null}, {"id": "t2", "v": "7", "l": null, "r": null}, {"id": "t1", "v": "20", "l": "t3", "r": "t2"}, {"id": "t0", "v": "3", "l": "t4", "r": "t1"}], "roots": ["t0"]}, {"t": "array", "label": "Inorder · numbers are the mapped positions, band = left to right", "side": false, "v": ["4", "9", "3", "15", "20", "7"], "small": 1}, {"t": "array", "label": "Postorder · taken from the back, blue = cursor", "side": false, "v": ["4", "9", "15", "7", "20", "3"], "mark": {"0": "done", "1": "done", "2": "done", "3": "done", "4": "done", "5": "done"}, "idx": 0, "small": 1}], "tone": "good", "facts": [["Answer", "[3, 9, 20, 4, None, 15, 7]", "good"]]}]}});</script></body></html>

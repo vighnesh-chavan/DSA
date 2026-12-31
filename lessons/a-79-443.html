@@ -62,7 +62,96 @@ summary{cursor:pointer;font-weight:650}
 .pill{font-size:.78rem;border:1px solid var(--border);border-radius:99px;padding:3px 10px}.pill.done{color:var(--green)}.check{width:22px;height:22px;min-height:0;accent-color:var(--green)}
 footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 @media(max-width:500px){.list li{gap:8px}.toolbar button,.tabs button{padding:8px 11px}}
-</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-80-165.html">Next: Compare Version Numbers →</a></nav><header><div class="eyebrow">A. Basics · Group D · Sr no. 79 · LC #443</div><h1>String Compression</h1><p class="muted">Medium · Strings / Two Pointers</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Compress consecutive equal characters in place, writing count digits after groups longer than one; return compressed length.</p><div class="example"><b>Input</b><code>{&quot;chars&quot;: [&quot;a&quot;, &quot;a&quot;, &quot;a&quot;, &quot;b&quot;, &quot;c&quot;, &quot;c&quot;]}</code><b>Output</b><code>[5, [&quot;a&quot;, &quot;3&quot;, &quot;b&quot;, &quot;c&quot;, &quot;2&quot;]]</code></div><p class=muted>Tests display [returned k, mutated array[:k]]. The function itself returns k.</p><p><a href="https://leetcode.com/problems/string-compression/">Practice on LeetCode</a></p><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section><h2>Edge cases</h2><ul><li>Single occurrences omit the digit 1.</li><li>Counts with multiple digits must occupy individual character slots.</li></ul></section><section><h2>Brute force</h2><h3>Thought process</h3><p>Scan runs into a separate buffer and copy the compressed prefix back.</p><h3>Python implementation</h3><pre><code>def compress(chars):
+
+/* Active study stages; all content remains in the offline lesson. */
+.study-stage{scroll-margin-top:12px}
+.study-stage details{background:var(--bg);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:10px 14px}
+.study-stage summary{color:var(--text);padding:3px 0}
+.study-stage details[open]>summary{margin-bottom:10px}
+.study-stage ol,.study-stage ul{padding-left:22px;margin:6px 0 10px}
+.study-stage li+li{margin-top:4px}
+.study-stage textarea{display:block;width:100%;min-height:76px;resize:vertical;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;font:inherit}
+.study-stage textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.study-stage label{display:block;margin:12px 0 6px;font-weight:650}
+.study-case{display:block;padding:10px 12px;border-radius:10px;border:1px solid var(--border);overflow-wrap:anywhere;background:var(--bg)}
+.study-case code{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.study-why-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.study-reason{min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.study-reason h3{margin:4px 0 6px}
+.study-reason .eyebrow{color:var(--accent)}
+#study-source .code-part{background:var(--surface)}
+#study-source .code-part pre{background:var(--bg)}
+#study-predict,.ask{display:inline;font-weight:700;color:var(--accent)}
+@media(max-width:700px){.study-why-grid{grid-template-columns:1fr;gap:10px}.study-stage details{padding:10px 12px}}
+
+/* Active recall practice */
+#study-practice .study-practice-card{border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:clamp(12px,2vw,20px);margin-top:14px;min-width:0}
+#study-practice .study-practice-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#study-practice .study-practice-header h3{margin:0}
+#study-practice .study-practice-header small{font-variant-numeric:tabular-nums}
+#study-practice .study-puzzle-view{display:grid;align-items:start;min-width:0;overflow:hidden}
+#study-practice #study-puzzle-current{border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:10px;margin:12px 0;min-width:0}
+#study-practice .study-puzzle-state{margin:10px 0 0;color:var(--muted);font-size:.95rem}
+#study-practice textarea{display:block;width:100%;resize:vertical;min-height:72px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:9px 12px;font:inherit;margin:4px 0 10px}
+#study-practice .study-practice-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#study-practice .study-practice-actions button{flex:1;min-width:max-content}
+#study-practice .study-practice-answer{background:var(--surface);border-left:3px solid var(--k-good);padding:12px;border-radius:8px;margin-top:12px;min-width:0;overflow-wrap:anywhere}
+#study-practice .study-practice-answer h4{margin:0 0 8px;color:var(--green)}
+#study-practice .study-practice-answer p:last-child{margin-bottom:0}
+#study-practice .study-practice-answer ol{margin:0;padding-left:1.4em}
+#study-practice .study-flashcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+#study-practice #study-flash-kind{color:var(--accent);font-weight:650}
+#study-practice #study-flash-question{font-size:1.05rem;font-weight:650;margin:6px 0}
+#study-practice #study-puzzle-reveal,#study-practice #study-flash-reveal{background:var(--active);border-color:var(--accent)}
+@media(max-width:500px){#study-practice .study-practice-actions button{flex-basis:100%;min-width:0}}
+</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-80-165.html">Next: Compare Version Numbers →</a></nav><header><div class="eyebrow">A. Basics · Group D · Sr no. 79 · LC #443</div><h1>String Compression</h1><p class="muted">Medium · Strings / Two Pointers</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Compress consecutive equal characters in place, writing count digits after groups longer than one; return compressed length.</p><div class="example"><b>Input</b><code>{&quot;chars&quot;: [&quot;a&quot;, &quot;a&quot;, &quot;a&quot;, &quot;b&quot;, &quot;c&quot;, &quot;c&quot;]}</code><b>Output</b><code>[5, [&quot;a&quot;, &quot;3&quot;, &quot;b&quot;, &quot;c&quot;, &quot;2&quot;]]</code></div><p class=muted>Tests display [returned k, mutated array[:k]]. The function itself returns k.</p><p><a href="https://leetcode.com/problems/string-compression/">Practice on LeetCode</a></p><section class="study-stage" id="study-intuition"><h2>Reveal the intuition</h2><details id="study-intuition-brute"><summary>Brute force</summary><p>Each run of the same letter becomes the letter followed by its length. The simple way: build the compressed form separately, then copy it in.</p><ol><li>Measure a run of equal letters</li><li>Write the letter, then the count if above 1</li><li>Copy the output back</li></ol></details><details id="study-intuition-fast"><summary>Optimized approach</summary><p>Compressed text is never longer than the run it replaces, so it can be written over the original. One index reads, another writes behind it.</p><ol><li>Read to the end of a run</li><li>Write its letter</li><li>Write the count if above 1</li></ol></details></section><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section class="study-stage" id="study-dry-run"><h2>Dry-run a different input</h2><p>Dry-run the optimized approach and predict the output.</p><div class="study-case"><strong>Input</strong><code id="study-dry-run-input">{&quot;chars&quot;: [&quot;x&quot;, &quot;x&quot;, &quot;x&quot;, &quot;y&quot;, &quot;z&quot;, &quot;z&quot;]}</code></div><label for="study-dry-run-notes">Your dry-run notes (optional)</label><textarea id="study-dry-run-notes" rows="3" placeholder="Initial state → next move → updated values → answer"></textarea><details id="study-dry-run-answer"><summary>Reveal expected output</summary><div class="study-case"><code id="study-dry-run-expected">[5, [&quot;x&quot;, &quot;3&quot;, &quot;y&quot;, &quot;z&quot;, &quot;2&quot;]]</code></div></details></section>
+<section id="study-practice" aria-labelledby="study-practice-heading">
+  <h2 id="study-practice-heading">Prediction puzzles &amp; flashcards</h2>
+  <article class="study-practice-card" aria-labelledby="study-puzzle-heading">
+    <div class="study-practice-header">
+      <h3 id="study-puzzle-heading">Predict the next operation</h3>
+      <small id="study-puzzle-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Predict the next state and why.</p>
+    <div id="study-puzzle-current">
+      <div id="study-puzzle-view" class="study-puzzle-view"></div>
+      <div id="study-puzzle-facts" class="facts"></div>
+      <p class="study-puzzle-state"><b>Current state:</b> <span id="study-puzzle-context"></span></p>
+    </div>
+    <label for="study-puzzle-prediction"><b>Your prediction</b> (think aloud or write it down)</label>
+    <textarea id="study-puzzle-prediction" rows="2" placeholder="What changes next? Why?"></textarea>
+    <div id="study-puzzle-answer" class="study-practice-answer" hidden>
+      <h4 id="study-puzzle-result-title"></h4>
+      <div id="study-puzzle-result" class="study-puzzle-view"></div>
+      <div id="study-puzzle-result-facts" class="facts"></div>
+      <p id="study-puzzle-result-calc" class="calc"></p>
+      <p id="study-puzzle-result-why"></p>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-puzzle-reveal" type="button" aria-controls="study-puzzle-answer" aria-expanded="false">Reveal next state</button>
+      <button id="study-puzzle-reset" type="button">Try again</button>
+      <button id="study-puzzle-switch" type="button">Try optimized puzzle →</button>
+    </div>
+  </article>
+  <article class="study-practice-card" aria-labelledby="study-flash-heading">
+    <div class="study-practice-header">
+      <h3 id="study-flash-heading">Active-recall flashcards</h3>
+      <small id="study-flash-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Recall the answer before revealing it.</p>
+    <div class="study-flashcard">
+      <small id="study-flash-kind"></small>
+      <p id="study-flash-question" tabindex="-1"></p>
+      <div id="study-flash-answer" class="study-practice-answer" hidden></div>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-flash-prev" type="button">← Previous</button>
+      <button id="study-flash-reveal" type="button" aria-controls="study-flash-answer" aria-expanded="false">Reveal answer</button>
+      <button id="study-flash-next" type="button">Next card →</button>
+    </div>
+  </article>
+</section>
+<section class="study-stage" id="study-why"><h2>Why the algorithm works</h2><div class="study-why-grid"><div class="study-reason"><h3>Brute force</h3><p id="study-why-brute">Each group of equal letters is written as the letter and its count, in the same order.</p></div><div class="study-reason"><h3>Optimized approach</h3><p id="study-why-fast">A group of one letter needs one place, and a longer group never needs more places than it had. So write can never pass read, and no unread letter is overwritten. The next group starts only after the whole current group has been counted.</p></div></div></section><section><h2>Edge cases</h2><ul><li>Single occurrences omit the digit 1.</li><li>Counts with multiple digits must occupy individual character slots.</li></ul></section><section class="study-stage" id="study-source"><h2>Python solutions</h2><details id="study-source-brute"><summary>Brute force — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Scan runs into a separate buffer and copy the compressed prefix back.</p><h3>Python implementation</h3><pre><code>def compress(chars):
     answer=[]
     left=0
     while left&lt;len(chars):
@@ -84,7 +173,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
         if count&gt;1:
             answer.extend(str(count))
         left=right</code></pre><p>A single letter gets no number. extend adds each digit of the count as its own character.</p></details><details class="code-part" open><summary>Part 5 · lines 13–14</summary><pre><code>    chars[:len(answer)]=answer
-    return len(answer)</code></pre><p>The result must be in chars, so copy it back.</p></details><h3>Complexity</h3><p>O(n) time, O(n) extra buffer space.</p></section><section><h2>Optimized approach</h2><h3>Thought process</h3><p>Use read to identify run boundaries and write to emit one char plus any count digits into the array prefix. Compressed length cannot exceed original group length.</p><h3>Python implementation</h3><pre><code>def compress(chars):
+    return len(answer)</code></pre><p>The result must be in chars, so copy it back.</p></details><h3>Complexity</h3><p>O(n) time, O(n) extra buffer space.</p></details><details id="study-source-fast"><summary>Optimized approach — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Use read to identify run boundaries and write to emit one char plus any count digits into the array prefix. Compressed length cannot exceed original group length.</p><h3>Python implementation</h3><pre><code>def compress(chars):
     read=write=0
     while read&lt;len(chars):
         char=chars[read]
@@ -107,7 +196,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
         count=read-start</code></pre><p>A run never gets longer when compressed, so write stays behind read.</p></details><details class="code-part" open><summary>Part 5 · lines 11–14</summary><pre><code>        if count&gt;1:
             for digit in str(count):
                 chars[write]=digit
-                write+=1</code></pre><p>Write the digits of the count one by one.</p></details><details class="code-part" open><summary>Part 6 · lines 15–15</summary><pre><code>    return write</code></pre><p>write is the length of the result.</p></details><h3>Complexity</h3><p>O(n) time, O(log n) transient count-string space; constant with bounded LeetCode input length. No second array.</p></section><section><h2>Test cases</h2><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;chars&quot;: [&quot;a&quot;, &quot;a&quot;, &quot;a&quot;, &quot;b&quot;, &quot;c&quot;, &quot;c&quot;]}</code></td><td><code>[5, [&quot;a&quot;, &quot;3&quot;, &quot;b&quot;, &quot;c&quot;, &quot;2&quot;]]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;chars&quot;: [&quot;a&quot;, &quot;a&quot;, &quot;b&quot;, &quot;b&quot;, &quot;c&quot;, &quot;c&quot;, &quot;c&quot;]}</code></td><td><code>[6, [&quot;a&quot;, &quot;2&quot;, &quot;b&quot;, &quot;2&quot;, &quot;c&quot;, &quot;3&quot;]]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;chars&quot;: [&quot;a&quot;]}</code></td><td><code>[1, [&quot;a&quot;]]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;chars&quot;: [&quot;b&quot;, &quot;b&quot;, &quot;b&quot;, &quot;b&quot;, &quot;b&quot;, &quot;b&quot;, &quot;b&quot;, &quot;b&quot;, &quot;b&quot;, &quot;b&quot;, &quot;b&quot;, &quot;b&quot;]}</code></td><td><code>[3, [&quot;b&quot;, &quot;1&quot;, &quot;2&quot;]]</code></td><td class="answer">Pass</td></tr></tbody></table></div></section><section><h2>Interview check</h2><p>Why is writing into the original array safe?</p><details><summary>Reveal answer</summary><p>A run of length c compresses to at most c positions, so write never passes unprocessed read.</p></details></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-80-165.html">Next: Compare Version Numbers →</a></nav></main><script>"use strict";
+                write+=1</code></pre><p>Write the digits of the count one by one.</p></details><details class="code-part" open><summary>Part 6 · lines 15–15</summary><pre><code>    return write</code></pre><p>write is the length of the result.</p></details><h3>Complexity</h3><p>O(n) time, O(log n) transient count-string space; constant with bounded LeetCode input length. No second array.</p></details></section><section class="study-stage"><h2>Test cases</h2><details id="study-tests"><summary>Reveal verified test cases</summary><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;chars&quot;: [&quot;a&quot;, &quot;a&quot;, &quot;a&quot;, &quot;b&quot;, &quot;c&quot;, &quot;c&quot;]}</code></td><td><code>[5, [&quot;a&quot;, &quot;3&quot;, &quot;b&quot;, &quot;c&quot;, &quot;2&quot;]]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;chars&quot;: [&quot;a&quot;, &quot;a&quot;, &quot;b&quot;, &quot;b&quot;, &quot;c&quot;, &quot;c&quot;, &quot;c&quot;]}</code></td><td><code>[6, [&quot;a&quot;, &quot;2&quot;, &quot;b&quot;, &quot;2&quot;, &quot;c&quot;, &quot;3&quot;]]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;chars&quot;: [&quot;a&quot;]}</code></td><td><code>[1, [&quot;a&quot;]]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;chars&quot;: [&quot;b&quot;, &quot;b&quot;, &quot;b&quot;, &quot;b&quot;, &quot;b&quot;, &quot;b&quot;, &quot;b&quot;, &quot;b&quot;, &quot;b&quot;, &quot;b&quot;, &quot;b&quot;, &quot;b&quot;]}</code></td><td><code>[3, [&quot;b&quot;, &quot;1&quot;, &quot;2&quot;]]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;chars&quot;: [&quot;x&quot;, &quot;x&quot;, &quot;x&quot;, &quot;y&quot;, &quot;z&quot;, &quot;z&quot;]}</code></td><td><code>[5, [&quot;x&quot;, &quot;3&quot;, &quot;y&quot;, &quot;z&quot;, &quot;2&quot;]]</code></td><td class="answer">Pass</td></tr></tbody></table></div></details></section><section><h2>Interview check</h2><p>Why is writing into the original array safe?</p><details><summary>Reveal answer</summary><p>A run of length c compresses to at most c positions, so write never passes unprocessed read.</p></details></section><section class="study-stage" id="study-implement"><h2>Implement it independently</h2><p>Solve it from memory and test your solution.</p><p><a href="https://leetcode.com/problems/string-compression/">Write and submit your own solution on LeetCode</a></p></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-80-165.html">Next: Compare Version Numbers →</a></nav></main><script>"use strict";
 const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function theme(){const root=document.documentElement,light=root.dataset.theme==="light";root.dataset.theme=light?"dark":"light";$("theme").textContent=light?"☀":"☾";$("theme").setAttribute("aria-label",light?"Switch to light theme":"Switch to dark theme")}
@@ -369,6 +458,30 @@ function stage(frame,W,prev){
  const one=(p,w,s)=>'<div class="panel panel-'+p.t+'"><div class="cap">'+esc(p.label)+'</div>'+draw[p.t](p,w,old(p),s)+'</div>';
  return '<div class="cols'+(split?' split':'')+'"><div class="main">'+main.map(p=>one(p,mw,false)).join('')+'</div>'+(side.length?'<div class="side">'+side.map(p=>one(p,sw,split)).join('')+'</div>':'')+'</div>';
 }
+
+/* Ask for a mental prediction from the currently visible state, never the
+   unseen next state. Next still advances the real authored frame. The question
+   may only use room the explanation already has: it is shortened or left out
+   rather than making the walkthrough taller than the screen. */
+function askPrediction(f,data,i,room){
+ const p=$('story').querySelector('.now p');if(!p)return;
+ const ask=document.createElement('span');ask.id='study-predict';p.append(' ',ask);
+ for(const text of [studyPrediction(f,data,i),i===0?'First move?':'What next?']){ask.textContent=text;if($('story').offsetHeight<=room)return}
+ ask.remove();
+}
+function studyPrediction(f,data,i){
+ const last=data.frames.length-1;
+ if(i===last)return 'Can you explain the result?';
+ if(i===0)return 'What is your first move?';
+ const kinds=new Set(f.view.map(p=>p.t));
+ if(['linked','pairs'].some(t=>kinds.has(t)))return 'Next pointer or link change?';
+ if(['tree','nary','graph'].some(t=>kinds.has(t)))return 'Which node or value is next?';
+ if(['map','stack','heap','queue'].some(t=>kinds.has(t)))return 'What changes in storage next?';
+ if(['grid','matrix','table'].some(t=>kinds.has(t)))return 'What cell or value changes next?';
+ if(['array','bars','numline','lane'].some(t=>kinds.has(t)))return 'Which position or value is next?';
+ return 'What happens next, and why?';
+}
+
 function story(f,data,i){
  const n=data.plan.length,facts=f.facts||[];
  return (facts.length?'<div class="facts">'+facts.map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+'</div>':'')
@@ -376,7 +489,7 @@ function story(f,data,i){
  +'<ol class="plan" aria-label="Algorithm outline">'+data.plan.map((t,k)=>'<li value="'+(k+1)+'"'+(k===f.plan?' class="on" aria-current="step"':'')+'>'+esc(t)+'</li>').join('')+'</ol></div>';
 }
 function lesson(data){
- let mode='brute',pos=0,width=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
+ let mode='brute',pos=0,width=0,room=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
  const W=()=>Math.max(260,Math.floor(($('visual').clientWidth||900)));
  function aim(){for(const s of $('visual').querySelectorAll('.scroll')){if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;const o=s.dataset.op&&s.querySelector('.now');if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}}}
  /* One node size per panel for the whole walkthrough: the largest that fits every frame. */
@@ -391,12 +504,12 @@ function lesson(data){
   const w=W(),fs=now(),gap=Math.ceil(fs.length/70);width=w;fit(fs,w);$('visual').style.minHeight=$('story').style.minHeight='';
   const m=$('measure');m.style.width=$('visual').clientWidth+'px';let a=0,b=0;
   const each=(make)=>{let h=0;for(let i=0;i<fs.length;i+=gap){m.innerHTML=make(fs[i],i);h=Math.max(h,m.offsetHeight)}m.innerHTML=make(fs.at(-1),fs.length-1);h=Math.max(h,m.offsetHeight);m.innerHTML='';return h};
-  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';$('story').style.minHeight=b+'px';
+  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';const asked=each((f,i)=>story(f,data[mode],i).replace(/<\/p><\/div>(?=<ol)/,' <span class="ask">'+studyPrediction(f,data[mode],i)+'</span></p></div>')),top=$('visual').getBoundingClientRect().top-$('walk').getBoundingClientRect().top;room=Math.max(b,Math.min(asked,Math.floor(window.innerHeight-top-a-document.querySelector('.dock').offsetHeight)-3));$('story').style.minHeight=room+'px';
  }
  function render(){
   const fs=now(),f=fs[pos],last=fs.length-1;
   $('brute').setAttribute('aria-pressed',mode==='brute');$('fast').setAttribute('aria-pressed',mode==='fast');
-  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);aim();
+  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);askPrediction(f,data[mode],pos,room);aim();
   $('step').textContent='Step '+(pos+1)+' of '+fs.length;$('progress').max=last;$('progress').value=pos;$('progress').style.setProperty('--at',last?pos/last*100+'%':'100%');
   $('prev').disabled=pos===0;$('next').disabled=pos===last;$('reset').disabled=pos===0;
   if($('historyBox').open)history();
@@ -411,5 +524,98 @@ function lesson(data){
  let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(W()!==width){reserve();render()}},120)});
  pick('brute');
 }
+
+/* Active recall uses authored adjacent scenes, never a parallel algorithm. */
+(function(){
+ const practice={"puzzles": [{"before": {"title": "Run of \"b\": length 1", "say": "\"b\" stands alone. A run of one is written as just the letter, with no number.", "view": [{"t": "array", "label": "chars", "side": false, "v": ["a", "a", "a", "b", "c", "c"], "ptr": [["left", 3, "active"], ["right", 4, "info"]], "mark": {"0": "done", "1": "done", "2": "done", "3": "active"}, "win": [3, 3, "active"], "ends": 1}, {"t": "chips", "label": "Separate output", "side": false, "v": ["a", "3", "b"], "mark": {"2": "good"}, "empty": "empty"}], "tone": "info", "plan": 0, "facts": [["left", "3", "info"], ["right", "4", "info"], ["count", "–", "info"]]}, "after": {"title": "The run of \"c\" reaches length 2", "say": "Position 5 is also \"c\", so it joins the run that began at position 4.", "view": [{"t": "array", "label": "chars", "side": false, "v": ["a", "a", "a", "b", "c", "c"], "ptr": [["left", 4, "active"], ["right", 6, "info"]], "mark": {"0": "done", "1": "done", "2": "done", "3": "done", "4": "active", "5": "active"}, "win": [4, 5, "active"], "ends": 1}, {"t": "chips", "label": "Separate output", "side": false, "v": ["a", "3", "b"], "empty": "empty"}], "tone": "move", "plan": 0, "facts": [["left", "4", "info"], ["right", "6", "info"], ["count", "–", "info"]]}, "step": 6, "total": 11, "label": "Brute force"}, {"before": {"title": "Write \"a\" at 0", "say": "Write the letter at the front. It lands on a cell the reader has already passed, so nothing is lost.", "view": [{"t": "array", "label": "chars, rewritten in place", "side": false, "v": ["a", "a", "a", "b", "c", "c"], "ptr": [["write", 0, "info"], ["read", 3, "active"]], "mark": {"0": "good", "1": "dim", "2": "dim"}, "ends": 1}], "tone": "good", "plan": 1, "facts": [["read", "3", "info"], ["write", "0", "info"], ["char", "a", "info"], ["start", "0", "info"]]}, "after": {"title": "Write the count \"3\"", "say": "The run had 3, so \"3\" follows the letter. Longer counts are written one digit per cell.", "view": [{"t": "array", "label": "chars, rewritten in place", "side": false, "v": ["a", "3", "a", "b", "c", "c"], "ptr": [["write", 1, "info"], ["read", 3, "active"]], "mark": {"0": "good", "1": "good", "2": "dim"}, "ends": 1}], "tone": "good", "plan": 2, "facts": [["read", "3", "info"], ["write", "1", "info"], ["char", "a", "info"], ["start", "0", "info"], ["count", "3", "info"]]}, "step": 6, "total": 16, "label": "Optimized"}], "flash": [{"kind": "Key idea", "question": "What is the key idea behind the optimized approach to String Compression?", "answer": "Use read to identify run boundaries and write to emit one char plus any count digits into the array prefix. Compressed length cannot exceed original group length."}, {"kind": "Brute force", "question": "Can you explain the brute force algorithm for String Compression, in order, without code?", "answer": ["Measure a run of equal letters", "Write the letter, then the count if above 1", "Copy the output back"]}, {"kind": "Optimized", "question": "Can you explain the optimized algorithm for String Compression, in order, without code?", "answer": ["Read to the end of a run", "Write its letter", "Write the count if above 1"]}, {"kind": "Interview check", "question": "Why is writing into the original array safe?", "answer": "A run of length c compresses to at most c positions, so write never passes unprocessed read."}]};
+ const puzzleView=$('study-puzzle-view'),prediction=$('study-puzzle-prediction'),
+       puzzleAnswer=$('study-puzzle-answer'),puzzleReveal=$('study-puzzle-reveal'),
+       flashAnswer=$('study-flash-answer'),flashReveal=$('study-flash-reveal');
+ let puzzleIndex=0,cardIndex=0;
+ const current=()=>practice.puzzles[puzzleIndex];
+ function paint(el,frame,previous){
+   const w=Math.max(260,Math.floor(el.clientWidth||260));
+   // Fit N-ary scenes at native text size, as the walkthrough does.
+   for(const p of frame.view){
+     if(p.t==='nary'&&p.nodes.length){
+       const inner=p.side&&w>=820?240:w>=820&&frame.view.some(q=>q.side)?w-268:w;
+       let k=0;while(k<NARY.length-1&&!draw.nary({...p,size:k,probe:1},inner))k++;
+       p.size=k;
+     }
+   }
+   el.innerHTML=stage(frame,w,previous);
+   for(const s of el.querySelectorAll('.scroll')){
+     if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;
+     const o=s.dataset.op&&s.querySelector('.now');
+     if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}
+   }
+ }
+ function facts(el,frame){
+   el.innerHTML=(frame.facts||[]).map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
+ }
+ function paintPuzzle(){
+   const p=current();
+   paint(puzzleView,p.before);
+   facts($('study-puzzle-facts'),p.before);
+   $('study-puzzle-context').textContent=p.before.title;
+   if(!puzzleAnswer.hidden){
+     paint($('study-puzzle-result'),p.after,p.before);
+     facts($('study-puzzle-result-facts'),p.after);
+   }
+ }
+ function resetPuzzle(){
+   const p=current();
+   prediction.value='';
+   puzzleAnswer.hidden=true;puzzleReveal.disabled=false;
+   puzzleReveal.setAttribute('aria-expanded','false');
+   $('study-puzzle-result-title').textContent='';
+   $('study-puzzle-result').replaceChildren();$('study-puzzle-result-facts').replaceChildren();
+   $('study-puzzle-result-calc').textContent='';$('study-puzzle-result-why').textContent='';
+   $('study-puzzle-progress').textContent=p.label+' · State '+p.step+' of '+p.total;
+   $('study-puzzle-switch').textContent=puzzleIndex===0?'Try optimized puzzle →':'← Try '+practice.puzzles[0].label.toLowerCase()+' puzzle';
+   paintPuzzle();
+ }
+ puzzleReveal.onclick=()=>{
+   const p=current();
+   puzzleAnswer.hidden=false;puzzleReveal.disabled=true;puzzleReveal.setAttribute('aria-expanded','true');
+   $('study-puzzle-result-title').textContent='Actual next state: '+p.after.title;
+   $('study-puzzle-result-calc').textContent=p.after.calc||'';
+   $('study-puzzle-result-why').textContent=(p.after.gap?'In between, not drawn: '+p.after.gap+' ':'')+(p.after.skipped?p.after.skipped+' similar steps skipped. ':'')+p.after.say;
+   paintPuzzle();
+   $('study-puzzle-result-title').tabIndex=-1;
+   $('study-puzzle-result-title').focus({preventScroll:true});
+ };
+ $('study-puzzle-reset').onclick=()=>{resetPuzzle();prediction.focus({preventScroll:true})};
+ $('study-puzzle-switch').onclick=()=>{puzzleIndex=1-puzzleIndex;resetPuzzle()};
+ function showCard(){
+   const c=practice.flash[cardIndex];
+   $('study-flash-progress').textContent='Card '+(cardIndex+1)+' of '+practice.flash.length;
+   $('study-flash-kind').textContent=c.kind;
+   $('study-flash-question').textContent=c.question;
+   flashAnswer.hidden=true;flashAnswer.replaceChildren();
+   flashReveal.textContent='Reveal answer';flashReveal.setAttribute('aria-expanded','false');
+   $('study-flash-prev').disabled=cardIndex===0;
+   $('study-flash-next').disabled=cardIndex===practice.flash.length-1;
+ }
+ flashReveal.onclick=()=>{
+   const c=practice.flash[cardIndex],show=flashAnswer.hidden;
+   flashAnswer.hidden=!show;
+   flashReveal.textContent=show?'Hide answer':'Reveal answer';
+   flashReveal.setAttribute('aria-expanded',String(show));
+   flashAnswer.replaceChildren();
+   if(!show)return;
+   if(Array.isArray(c.answer)){
+     const ol=document.createElement('ol');
+     for(const step of c.answer){const li=document.createElement('li');li.textContent=step;ol.append(li)}
+     flashAnswer.append(ol);
+   }else{
+     const p=document.createElement('p');p.textContent=c.answer;flashAnswer.append(p);
+   }
+ };
+ $('study-flash-prev').onclick=()=>{if(cardIndex>0){cardIndex--;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ $('study-flash-next').onclick=()=>{if(cardIndex<practice.flash.length-1){cardIndex++;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(paintPuzzle,120)});
+ resetPuzzle();showCard();
+})();
 
 lesson({"brute": {"plan": ["Measure a run of equal letters", "Write the letter, then the count if above 1", "Copy the output back"], "frames": [{"title": "Start", "say": "Each run of the same letter becomes the letter followed by its length. The simple way: build the compressed form separately, then copy it in.", "view": [{"t": "array", "label": "chars", "side": false, "v": ["a", "a", "a", "b", "c", "c"], "ends": 1}, {"t": "chips", "label": "Separate output", "side": false, "v": [], "empty": "empty"}], "facts": []}, {"title": "The run of \"a\" reaches length 2", "say": "Position 1 is also \"a\", so it joins the run that began at position 0.", "view": [{"t": "array", "label": "chars", "side": false, "v": ["a", "a", "a", "b", "c", "c"], "ptr": [["left", 0, "active"], ["right", 2, "info"]], "mark": {"0": "active", "1": "active"}, "win": [0, 1, "active"], "ends": 1}, {"t": "chips", "label": "Separate output", "side": false, "v": [], "empty": "empty"}], "tone": "move", "plan": 0, "facts": [["left", "0", "info"], ["right", "2", "info"]]}, {"title": "The run of \"a\" reaches length 3", "say": "Position 2 is also \"a\", so it joins the run that began at position 0.", "view": [{"t": "array", "label": "chars", "side": false, "v": ["a", "a", "a", "b", "c", "c"], "ptr": [["left", 0, "active"], ["right", 3, "info"]], "mark": {"0": "active", "1": "active", "2": "active"}, "win": [0, 2, "active"], "ends": 1}, {"t": "chips", "label": "Separate output", "side": false, "v": [], "empty": "empty"}], "tone": "move", "plan": 0, "facts": [["left", "0", "info"], ["right", "3", "info"]]}, {"title": "Run of \"a\": length 3", "say": "The next letter differs, so the run is over: 3 copies of \"a\". First write the letter itself.", "view": [{"t": "array", "label": "chars", "side": false, "v": ["a", "a", "a", "b", "c", "c"], "ptr": [["left", 0, "active"], ["right", 3, "info"]], "mark": {"0": "active", "1": "active", "2": "active"}, "win": [0, 2, "active"], "ends": 1}, {"t": "chips", "label": "Separate output", "side": false, "v": ["a"], "mark": {"0": "good"}, "empty": "empty"}], "tone": "info", "plan": 0, "facts": [["left", "0", "info"], ["right", "3", "info"]]}, {"title": "Write the count 3", "say": "The 3 goes after the letter. A count such as 12 would take two cells, \"1\" and \"2\".", "view": [{"t": "array", "label": "chars", "side": false, "v": ["a", "a", "a", "b", "c", "c"], "ptr": [["left", 0, "active"], ["right", 3, "info"]], "mark": {"0": "active", "1": "active", "2": "active"}, "win": [0, 2, "active"], "ends": 1}, {"t": "chips", "label": "Separate output", "side": false, "v": ["a", "3"], "mark": {"1": "good"}, "empty": "empty"}], "tone": "good", "plan": 1, "facts": [["left", "0", "info"], ["right", "3", "info"], ["count", "3", "info"]]}, {"title": "Run of \"b\": length 1", "say": "\"b\" stands alone. A run of one is written as just the letter, with no number.", "view": [{"t": "array", "label": "chars", "side": false, "v": ["a", "a", "a", "b", "c", "c"], "ptr": [["left", 3, "active"], ["right", 4, "info"]], "mark": {"0": "done", "1": "done", "2": "done", "3": "active"}, "win": [3, 3, "active"], "ends": 1}, {"t": "chips", "label": "Separate output", "side": false, "v": ["a", "3", "b"], "mark": {"2": "good"}, "empty": "empty"}], "tone": "info", "plan": 0, "facts": [["left", "3", "info"], ["right", "4", "info"], ["count", "–", "info"]]}, {"title": "The run of \"c\" reaches length 2", "say": "Position 5 is also \"c\", so it joins the run that began at position 4.", "view": [{"t": "array", "label": "chars", "side": false, "v": ["a", "a", "a", "b", "c", "c"], "ptr": [["left", 4, "active"], ["right", 6, "info"]], "mark": {"0": "done", "1": "done", "2": "done", "3": "done", "4": "active", "5": "active"}, "win": [4, 5, "active"], "ends": 1}, {"t": "chips", "label": "Separate output", "side": false, "v": ["a", "3", "b"], "empty": "empty"}], "tone": "move", "plan": 0, "facts": [["left", "4", "info"], ["right", "6", "info"], ["count", "–", "info"]]}, {"title": "Run of \"c\": length 2", "say": "The next run is 2 copies of \"c\". Its letter goes out first.", "view": [{"t": "array", "label": "chars", "side": false, "v": ["a", "a", "a", "b", "c", "c"], "ptr": [["left", 4, "active"], ["right", 6, "info"]], "mark": {"0": "done", "1": "done", "2": "done", "3": "done", "4": "active", "5": "active"}, "win": [4, 5, "active"], "ends": 1}, {"t": "chips", "label": "Separate output", "side": false, "v": ["a", "3", "b", "c"], "mark": {"3": "good"}, "empty": "empty"}], "tone": "info", "plan": 0, "facts": [["left", "4", "info"], ["right", "6", "info"], ["count", "–", "info"]]}, {"title": "Write the count 2", "say": "Add the 2 behind the \"c\".", "view": [{"t": "array", "label": "chars", "side": false, "v": ["a", "a", "a", "b", "c", "c"], "ptr": [["left", 4, "active"], ["right", 6, "info"]], "mark": {"0": "done", "1": "done", "2": "done", "3": "done", "4": "active", "5": "active"}, "win": [4, 5, "active"], "ends": 1}, {"t": "chips", "label": "Separate output", "side": false, "v": ["a", "3", "b", "c", "2"], "mark": {"4": "good"}, "empty": "empty"}], "tone": "good", "plan": 1, "facts": [["left", "4", "info"], ["right", "6", "info"], ["count", "2", "info"]]}, {"title": "Copy the result over the front", "say": "The 5 output characters replace the first 5 cells. The rest is ignored.", "view": [{"t": "array", "label": "chars", "side": false, "v": ["a", "3", "b", "c", "2", "c"], "mark": {"0": "good", "1": "good", "2": "good", "3": "good", "4": "good", "5": "dim"}, "ends": 1}, {"t": "chips", "label": "Separate output", "side": false, "v": ["a", "3", "b", "c", "2"], "empty": "empty"}], "tone": "move", "plan": 2, "facts": [["left", "6", "info"]]}, {"title": "Done", "say": "The new length is 5. It works, but the separate output costs extra memory, which the problem asks to avoid.", "view": [{"t": "array", "label": "chars", "side": false, "v": ["a", "3", "b", "c", "2", "c"], "mark": {"0": "good", "1": "good", "2": "good", "3": "good", "4": "good", "5": "dim"}, "ends": 1}, {"t": "chips", "label": "Separate output", "side": false, "v": ["a", "3", "b", "c", "2"], "empty": "empty"}], "tone": "good", "facts": [["Answer", "[5, [a, 3, b, c, 2]]", "good"]]}]}, "fast": {"plan": ["Read to the end of a run", "Write its letter", "Write the count if above 1"], "frames": [{"title": "Start", "say": "Compressed text is never longer than the run it replaces, so it can be written over the original. One index reads, another writes behind it.", "view": [{"t": "array", "label": "chars, rewritten in place", "side": false, "v": ["a", "a", "a", "b", "c", "c"], "ptr": [["write", 0, "info"], ["read", 0, "active"]], "ends": 1}], "facts": []}, {"title": "Read the run of \"a\"", "say": "read marks the start of a run of \"a\" and will walk to its end.", "view": [{"t": "array", "label": "chars, rewritten in place", "side": false, "v": ["a", "a", "a", "b", "c", "c"], "ptr": [["write", 0, "info"], ["read", 0, "active"]], "mark": {"0": "active", "1": "active", "2": "active"}, "ends": 1}], "tone": "info", "plan": 0, "facts": [["read", "0", "info"], ["write", "0", "info"], ["char", "a", "info"], ["start", "0", "info"]]}, {"title": "\"a\" counted: run length 1", "say": "Position 1 holds \"a\" as well, so the reader carries on.", "view": [{"t": "array", "label": "chars, rewritten in place", "side": false, "v": ["a", "a", "a", "b", "c", "c"], "ptr": [["write", 0, "info"], ["read", 1, "active"]], "mark": {"0": "active"}, "ends": 1}], "tone": "move", "plan": 0, "facts": [["read", "1", "info"], ["write", "0", "info"], ["char", "a", "info"], ["start", "0", "info"]]}, {"title": "\"a\" counted: run length 2", "say": "Position 2 holds \"a\" as well, so the reader carries on.", "view": [{"t": "array", "label": "chars, rewritten in place", "side": false, "v": ["a", "a", "a", "b", "c", "c"], "ptr": [["write", 0, "info"], ["read", 2, "active"]], "mark": {"0": "active", "1": "active"}, "ends": 1}], "tone": "move", "plan": 0, "facts": [["read", "2", "info"], ["write", "0", "info"], ["char", "a", "info"], ["start", "0", "info"]]}, {"title": "\"a\" counted: run length 3", "say": "Position 3 holds \"b\", not \"a\". The run ends here.", "view": [{"t": "array", "label": "chars, rewritten in place", "side": false, "v": ["a", "a", "a", "b", "c", "c"], "ptr": [["write", 0, "info"], ["read", 3, "active"]], "mark": {"0": "active", "1": "active", "2": "active"}, "ends": 1}], "tone": "move", "plan": 0, "facts": [["read", "3", "info"], ["write", "0", "info"], ["char", "a", "info"], ["start", "0", "info"]]}, {"title": "Write \"a\" at 0", "say": "Write the letter at the front. It lands on a cell the reader has already passed, so nothing is lost.", "view": [{"t": "array", "label": "chars, rewritten in place", "side": false, "v": ["a", "a", "a", "b", "c", "c"], "ptr": [["write", 0, "info"], ["read", 3, "active"]], "mark": {"0": "good", "1": "dim", "2": "dim"}, "ends": 1}], "tone": "good", "plan": 1, "facts": [["read", "3", "info"], ["write", "0", "info"], ["char", "a", "info"], ["start", "0", "info"]]}, {"title": "Write the count \"3\"", "say": "The run had 3, so \"3\" follows the letter. Longer counts are written one digit per cell.", "view": [{"t": "array", "label": "chars, rewritten in place", "side": false, "v": ["a", "3", "a", "b", "c", "c"], "ptr": [["write", 1, "info"], ["read", 3, "active"]], "mark": {"0": "good", "1": "good", "2": "dim"}, "ends": 1}], "tone": "good", "plan": 2, "facts": [["read", "3", "info"], ["write", "1", "info"], ["char", "a", "info"], ["start", "0", "info"], ["count", "3", "info"]]}, {"title": "Read the run of \"b\"", "say": "The next run is a single \"b\".", "view": [{"t": "array", "label": "chars, rewritten in place", "side": false, "v": ["a", "3", "a", "b", "c", "c"], "ptr": [["write", 2, "info"], ["read", 3, "active"]], "mark": {"0": "good", "1": "good", "2": "dim", "3": "active"}, "ends": 1}], "tone": "info", "plan": 0, "facts": [["read", "3", "info"], ["write", "2", "info"], ["char", "b", "info"], ["start", "3", "info"], ["count", "–", "info"]]}, {"title": "\"b\" counted: run length 1", "say": "Position 4 holds \"c\", not \"b\". The run ends here.", "view": [{"t": "array", "label": "chars, rewritten in place", "side": false, "v": ["a", "3", "a", "b", "c", "c"], "ptr": [["write", 2, "info"], ["read", 4, "active"]], "mark": {"0": "good", "1": "good", "2": "dim", "3": "active"}, "ends": 1}], "tone": "move", "plan": 0, "facts": [["read", "4", "info"], ["write", "2", "info"], ["char", "b", "info"], ["start", "3", "info"], ["count", "–", "info"]]}, {"title": "Write \"b\" at 2", "say": "\"b\" moves left from position 3 to position 2, into space freed by compression.", "view": [{"t": "array", "label": "chars, rewritten in place", "side": false, "v": ["a", "3", "b", "b", "c", "c"], "ptr": [["write", 2, "info"], ["read", 4, "active"]], "mark": {"0": "good", "1": "good", "2": "good", "3": "dim"}, "ends": 1}], "tone": "good", "plan": 1, "facts": [["read", "4", "info"], ["write", "2", "info"], ["char", "b", "info"], ["start", "3", "info"], ["count", "–", "info"]]}, {"title": "Read the run of \"c\"", "say": "A new run begins with \"c\" and covers 2 cells.", "view": [{"t": "array", "label": "chars, rewritten in place", "side": false, "v": ["a", "3", "b", "b", "c", "c"], "ptr": [["write", 3, "info"], ["read", 4, "active"]], "mark": {"0": "good", "1": "good", "2": "good", "3": "dim", "4": "active", "5": "active"}, "ends": 1}], "tone": "info", "plan": 0, "facts": [["read", "4", "info"], ["write", "3", "info"], ["char", "c", "info"], ["start", "4", "info"], ["count", "–", "info"]]}, {"title": "\"c\" counted: run length 1", "say": "Position 5 holds \"c\" as well, so the reader carries on.", "view": [{"t": "array", "label": "chars, rewritten in place", "side": false, "v": ["a", "3", "b", "b", "c", "c"], "ptr": [["write", 3, "info"], ["read", 5, "active"]], "mark": {"0": "good", "1": "good", "2": "good", "3": "dim", "4": "active"}, "ends": 1}], "tone": "move", "plan": 0, "facts": [["read", "5", "info"], ["write", "3", "info"], ["char", "c", "info"], ["start", "4", "info"], ["count", "–", "info"]]}, {"title": "\"c\" counted: run length 2", "say": "The reader is past the last cell, so the run of \"c\" is complete.", "view": [{"t": "array", "label": "chars, rewritten in place", "side": false, "v": ["a", "3", "b", "b", "c", "c"], "ptr": [["write", 3, "info"], ["read", 6, "active"]], "mark": {"0": "good", "1": "good", "2": "good", "3": "dim", "4": "active", "5": "active"}, "ends": 1}], "tone": "move", "plan": 0, "facts": [["read", "6", "info"], ["write", "3", "info"], ["char", "c", "info"], ["start", "4", "info"], ["count", "–", "info"]]}, {"title": "Write \"c\" at 3", "say": "\"c\" moves left from position 4 to position 3, into space freed by compression.", "view": [{"t": "array", "label": "chars, rewritten in place", "side": false, "v": ["a", "3", "b", "c", "c", "c"], "ptr": [["write", 3, "info"], ["read", 6, "active"]], "mark": {"0": "good", "1": "good", "2": "good", "3": "good", "4": "dim", "5": "dim"}, "ends": 1}], "tone": "good", "plan": 1, "facts": [["read", "6", "info"], ["write", "3", "info"], ["char", "c", "info"], ["start", "4", "info"], ["count", "–", "info"]]}, {"title": "Write the count \"2\"", "say": "Put \"2\" after the \"c\".", "view": [{"t": "array", "label": "chars, rewritten in place", "side": false, "v": ["a", "3", "b", "c", "2", "c"], "ptr": [["write", 4, "info"], ["read", 6, "active"]], "mark": {"0": "good", "1": "good", "2": "good", "3": "good", "4": "good", "5": "dim"}, "ends": 1}], "tone": "good", "plan": 2, "facts": [["read", "6", "info"], ["write", "4", "info"], ["char", "c", "info"], ["start", "4", "info"], ["count", "2", "info"]]}, {"title": "Done", "say": "The first 5 cells are the answer. The array was edited with only a few variables.", "view": [{"t": "array", "label": "chars, rewritten in place", "side": false, "v": ["a", "3", "b", "c", "2", "c"], "ptr": [["write", 5, "info"]], "mark": {"0": "good", "1": "good", "2": "good", "3": "good", "4": "good", "5": "dim"}, "ends": 1}], "tone": "good", "facts": [["Answer", "[5, [a, 3, b, c, 2]]", "good"]]}]}});</script></body></html>

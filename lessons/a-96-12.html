@@ -62,7 +62,96 @@ summary{cursor:pointer;font-weight:650}
 .pill{font-size:.78rem;border:1px solid var(--border);border-radius:99px;padding:3px 10px}.pill.done{color:var(--green)}.check{width:22px;height:22px;min-height:0;accent-color:var(--green)}
 footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 @media(max-width:500px){.list li{gap:8px}.toolbar button,.tabs button{padding:8px 11px}}
-</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-97-43.html">Next: Multiply Strings →</a></nav><header><div class="eyebrow">A. Basics · Group E · Sr no. 96 · LC #12</div><h1>Integer to Roman</h1><p class="muted">Medium · Strings</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Convert an integer from 1 to 3999 into standard Roman numerals.</p><div class="example"><b>Input</b><code>{&quot;num&quot;: 2694}</code><b>Output</b><code>&quot;MMDCXCIV&quot;</code></div><p><a href="https://leetcode.com/problems/integer-to-roman/">Practice on LeetCode</a></p><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section><h2>Edge cases</h2><ul><li>Numbers 4, 9, 40, 90, 400 and 900 use subtractive pairs.</li><li>The input range excludes zero.</li></ul></section><section><h2>Brute force</h2><h3>Thought process</h3><p>Use precomputed Roman representations for each decimal digit and place value.</p><h3>Python implementation</h3><pre><code>def intToRoman(num):
+
+/* Active study stages; all content remains in the offline lesson. */
+.study-stage{scroll-margin-top:12px}
+.study-stage details{background:var(--bg);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:10px 14px}
+.study-stage summary{color:var(--text);padding:3px 0}
+.study-stage details[open]>summary{margin-bottom:10px}
+.study-stage ol,.study-stage ul{padding-left:22px;margin:6px 0 10px}
+.study-stage li+li{margin-top:4px}
+.study-stage textarea{display:block;width:100%;min-height:76px;resize:vertical;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;font:inherit}
+.study-stage textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.study-stage label{display:block;margin:12px 0 6px;font-weight:650}
+.study-case{display:block;padding:10px 12px;border-radius:10px;border:1px solid var(--border);overflow-wrap:anywhere;background:var(--bg)}
+.study-case code{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.study-why-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.study-reason{min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.study-reason h3{margin:4px 0 6px}
+.study-reason .eyebrow{color:var(--accent)}
+#study-source .code-part{background:var(--surface)}
+#study-source .code-part pre{background:var(--bg)}
+#study-predict,.ask{display:inline;font-weight:700;color:var(--accent)}
+@media(max-width:700px){.study-why-grid{grid-template-columns:1fr;gap:10px}.study-stage details{padding:10px 12px}}
+
+/* Active recall practice */
+#study-practice .study-practice-card{border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:clamp(12px,2vw,20px);margin-top:14px;min-width:0}
+#study-practice .study-practice-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#study-practice .study-practice-header h3{margin:0}
+#study-practice .study-practice-header small{font-variant-numeric:tabular-nums}
+#study-practice .study-puzzle-view{display:grid;align-items:start;min-width:0;overflow:hidden}
+#study-practice #study-puzzle-current{border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:10px;margin:12px 0;min-width:0}
+#study-practice .study-puzzle-state{margin:10px 0 0;color:var(--muted);font-size:.95rem}
+#study-practice textarea{display:block;width:100%;resize:vertical;min-height:72px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:9px 12px;font:inherit;margin:4px 0 10px}
+#study-practice .study-practice-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#study-practice .study-practice-actions button{flex:1;min-width:max-content}
+#study-practice .study-practice-answer{background:var(--surface);border-left:3px solid var(--k-good);padding:12px;border-radius:8px;margin-top:12px;min-width:0;overflow-wrap:anywhere}
+#study-practice .study-practice-answer h4{margin:0 0 8px;color:var(--green)}
+#study-practice .study-practice-answer p:last-child{margin-bottom:0}
+#study-practice .study-practice-answer ol{margin:0;padding-left:1.4em}
+#study-practice .study-flashcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+#study-practice #study-flash-kind{color:var(--accent);font-weight:650}
+#study-practice #study-flash-question{font-size:1.05rem;font-weight:650;margin:6px 0}
+#study-practice #study-puzzle-reveal,#study-practice #study-flash-reveal{background:var(--active);border-color:var(--accent)}
+@media(max-width:500px){#study-practice .study-practice-actions button{flex-basis:100%;min-width:0}}
+</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-97-43.html">Next: Multiply Strings →</a></nav><header><div class="eyebrow">A. Basics · Group E · Sr no. 96 · LC #12</div><h1>Integer to Roman</h1><p class="muted">Medium · Strings</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Convert an integer from 1 to 3999 into standard Roman numerals.</p><div class="example"><b>Input</b><code>{&quot;num&quot;: 2694}</code><b>Output</b><code>&quot;MMDCXCIV&quot;</code></div><p><a href="https://leetcode.com/problems/integer-to-roman/">Practice on LeetCode</a></p><section class="study-stage" id="study-intuition"><h2>Reveal the intuition</h2><details id="study-intuition-brute"><summary>Brute force</summary><p>Each decimal place is written on its own, and each place has at most ten possible digits. So list every spelling in advance.</p><ol><li>Split the number into its decimal places</li><li>Look each digit up in that place&#x27;s row</li><li>Join the four pieces</li></ol></details><details id="study-intuition-fast"><summary>Optimized approach</summary><p>A numeral is written from large to small. So repeatedly take the biggest value that still fits, treating pairs such as &quot;CM&quot; as values too.</p><ol><li>Start with the largest value</li><li>While it fits, write it and subtract</li><li>Move to the next smaller value</li></ol></details></section><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section class="study-stage" id="study-dry-run"><h2>Dry-run a different input</h2><p>Dry-run the optimized approach and predict the output.</p><div class="study-case"><strong>Input</strong><code id="study-dry-run-input">{&quot;num&quot;: 944}</code></div><label for="study-dry-run-notes">Your dry-run notes (optional)</label><textarea id="study-dry-run-notes" rows="3" placeholder="Initial state → next move → updated values → answer"></textarea><details id="study-dry-run-answer"><summary>Reveal expected output</summary><div class="study-case"><code id="study-dry-run-expected">&quot;CMXLIV&quot;</code></div></details></section>
+<section id="study-practice" aria-labelledby="study-practice-heading">
+  <h2 id="study-practice-heading">Prediction puzzles &amp; flashcards</h2>
+  <article class="study-practice-card" aria-labelledby="study-puzzle-heading">
+    <div class="study-practice-header">
+      <h3 id="study-puzzle-heading">Predict the next operation</h3>
+      <small id="study-puzzle-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Predict the next state and why.</p>
+    <div id="study-puzzle-current">
+      <div id="study-puzzle-view" class="study-puzzle-view"></div>
+      <div id="study-puzzle-facts" class="facts"></div>
+      <p class="study-puzzle-state"><b>Current state:</b> <span id="study-puzzle-context"></span></p>
+    </div>
+    <label for="study-puzzle-prediction"><b>Your prediction</b> (think aloud or write it down)</label>
+    <textarea id="study-puzzle-prediction" rows="2" placeholder="What changes next? Why?"></textarea>
+    <div id="study-puzzle-answer" class="study-practice-answer" hidden>
+      <h4 id="study-puzzle-result-title"></h4>
+      <div id="study-puzzle-result" class="study-puzzle-view"></div>
+      <div id="study-puzzle-result-facts" class="facts"></div>
+      <p id="study-puzzle-result-calc" class="calc"></p>
+      <p id="study-puzzle-result-why"></p>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-puzzle-reveal" type="button" aria-controls="study-puzzle-answer" aria-expanded="false">Reveal next state</button>
+      <button id="study-puzzle-reset" type="button">Try again</button>
+      <button id="study-puzzle-switch" type="button">Try optimized puzzle →</button>
+    </div>
+  </article>
+  <article class="study-practice-card" aria-labelledby="study-flash-heading">
+    <div class="study-practice-header">
+      <h3 id="study-flash-heading">Active-recall flashcards</h3>
+      <small id="study-flash-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Recall the answer before revealing it.</p>
+    <div class="study-flashcard">
+      <small id="study-flash-kind"></small>
+      <p id="study-flash-question" tabindex="-1"></p>
+      <div id="study-flash-answer" class="study-practice-answer" hidden></div>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-flash-prev" type="button">← Previous</button>
+      <button id="study-flash-reveal" type="button" aria-controls="study-flash-answer" aria-expanded="false">Reveal answer</button>
+      <button id="study-flash-next" type="button">Next card →</button>
+    </div>
+  </article>
+</section>
+<section class="study-stage" id="study-why"><h2>Why the algorithm works</h2><div class="study-why-grid"><div class="study-reason"><h3>Brute force</h3><p id="study-why-brute">Thousands, hundreds, tens and ones are written separately in Roman numbers, so each digit can be looked up alone.</p></div><div class="study-reason"><h3>Optimized approach</h3><p id="study-why-fast">The list contains 900, 400, 90, 40, 9 and 4 as ready pairs, so the largest value that fits is always the correct next symbol. Using a smaller one instead would need too many repeated symbols. The amount that is left is always smaller than the values already passed, so the list is never read backwards.</p></div></div></section><section><h2>Edge cases</h2><ul><li>Numbers 4, 9, 40, 90, 400 and 900 use subtractive pairs.</li><li>The input range excludes zero.</li></ul></section><section class="study-stage" id="study-source"><h2>Python solutions</h2><details id="study-source-brute"><summary>Brute force — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Use precomputed Roman representations for each decimal digit and place value.</p><h3>Python implementation</h3><pre><code>def intToRoman(num):
     thousands=[&quot;&quot;,&quot;M&quot;,&quot;MM&quot;,&quot;MMM&quot;]
     hundreds=[&quot;&quot;,&quot;C&quot;,&quot;CC&quot;,&quot;CCC&quot;,&quot;CD&quot;,&quot;D&quot;,&quot;DC&quot;,&quot;DCC&quot;,&quot;DCCC&quot;,&quot;CM&quot;]
     tens=[&quot;&quot;,&quot;X&quot;,&quot;XX&quot;,&quot;XXX&quot;,&quot;XL&quot;,&quot;L&quot;,&quot;LX&quot;,&quot;LXX&quot;,&quot;LXXX&quot;,&quot;XC&quot;]
@@ -76,7 +165,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
     tens=[&quot;&quot;,&quot;X&quot;,&quot;XX&quot;,&quot;XXX&quot;,&quot;XL&quot;,&quot;L&quot;,&quot;LX&quot;,&quot;LXX&quot;,&quot;LXXX&quot;,&quot;XC&quot;]
     ones=[&quot;&quot;,&quot;I&quot;,&quot;II&quot;,&quot;III&quot;,&quot;IV&quot;,&quot;V&quot;,&quot;VI&quot;,&quot;VII&quot;,&quot;VIII&quot;,&quot;IX&quot;]
     answer=[]</code></pre><p>Each table lists the symbols for the digits 0 to 9. Index 0 is empty, because a zero writes nothing.</p></details><details class="code-part" open><summary>Part 2 · lines 7–8</summary><pre><code>    for digit,table in [(num//1000,thousands),(num//100%10,hundreds),(num//10%10,tens),(num%10,ones)]:
-        answer.append(table[digit])</code></pre><p>Division removes the digits to the right and % 10 keeps the last one, so each place gives one digit.</p></details><details class="code-part" open><summary>Part 3 · lines 9–9</summary><pre><code>    return &quot;&quot;.join(answer)</code></pre><p>The pieces are already in order from thousands to ones.</p></details><h3>Complexity</h3><p>O(1) fixed input-range time and space, apart from output.</p></section><section><h2>Optimized approach</h2><h3>Thought process</h3><p>Greedily emit the largest allowed symbol or subtractive pair not exceeding the remaining value; repeat until zero.</p><h3>Python implementation</h3><pre><code>def intToRoman(num):
+        answer.append(table[digit])</code></pre><p>Division removes the digits to the right and % 10 keeps the last one, so each place gives one digit.</p></details><details class="code-part" open><summary>Part 3 · lines 9–9</summary><pre><code>    return &quot;&quot;.join(answer)</code></pre><p>The pieces are already in order from thousands to ones.</p></details><h3>Complexity</h3><p>O(1) fixed input-range time and space, apart from output.</p></details><details id="study-source-fast"><summary>Optimized approach — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Greedily emit the largest allowed symbol or subtractive pair not exceeding the remaining value; repeat until zero.</p><h3>Python implementation</h3><pre><code>def intToRoman(num):
     symbols=[(1000,&quot;M&quot;),(900,&quot;CM&quot;),(500,&quot;D&quot;),(400,&quot;CD&quot;),(100,&quot;C&quot;),(90,&quot;XC&quot;),(50,&quot;L&quot;),(40,&quot;XL&quot;),(10,&quot;X&quot;),(9,&quot;IX&quot;),(5,&quot;V&quot;),(4,&quot;IV&quot;),(1,&quot;I&quot;)]
     answer=[]
     for value,symbol in symbols:
@@ -87,7 +176,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
     symbols=[(1000,&quot;M&quot;),(900,&quot;CM&quot;),(500,&quot;D&quot;),(400,&quot;CD&quot;),(100,&quot;C&quot;),(90,&quot;XC&quot;),(50,&quot;L&quot;),(40,&quot;XL&quot;),(10,&quot;X&quot;),(9,&quot;IX&quot;),(5,&quot;V&quot;),(4,&quot;IV&quot;),(1,&quot;I&quot;)]
     answer=[]</code></pre><p>List the values from large to small. Pairs such as 900 and 4 are included, so they need no special rule.</p></details><details class="code-part" open><summary>Part 2 · lines 4–4</summary><pre><code>    for value,symbol in symbols:</code></pre><p>Always try the largest value that is left.</p></details><details class="code-part" open><summary>Part 3 · lines 5–7</summary><pre><code>        while num&gt;=value:
             answer.append(symbol)
-            num-=value</code></pre><p>Write the symbol and subtract its value for as long as it fits, as in MM.</p></details><details class="code-part" open><summary>Part 4 · lines 8–8</summary><pre><code>    return &quot;&quot;.join(answer)</code></pre><p>Join the symbols that were written.</p></details><h3>Complexity</h3><p>O(1) fixed input-range time and space; more generally proportional to emitted symbols.</p></section><section><h2>Test cases</h2><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;num&quot;: 2694}</code></td><td><code>&quot;MMDCXCIV&quot;</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;num&quot;: 1994}</code></td><td><code>&quot;MCMXCIV&quot;</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;num&quot;: 58}</code></td><td><code>&quot;LVIII&quot;</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;num&quot;: 4}</code></td><td><code>&quot;IV&quot;</code></td><td class="answer">Pass</td></tr></tbody></table></div></section><section><h2>Interview check</h2><p>Why include subtractive pairs as symbols?</p><details><summary>Reveal answer</summary><p>Greedy selection must choose the conventional subtractive form rather than four or nine repeated symbols.</p></details></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-97-43.html">Next: Multiply Strings →</a></nav></main><script>"use strict";
+            num-=value</code></pre><p>Write the symbol and subtract its value for as long as it fits, as in MM.</p></details><details class="code-part" open><summary>Part 4 · lines 8–8</summary><pre><code>    return &quot;&quot;.join(answer)</code></pre><p>Join the symbols that were written.</p></details><h3>Complexity</h3><p>O(1) fixed input-range time and space; more generally proportional to emitted symbols.</p></details></section><section class="study-stage"><h2>Test cases</h2><details id="study-tests"><summary>Reveal verified test cases</summary><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;num&quot;: 2694}</code></td><td><code>&quot;MMDCXCIV&quot;</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;num&quot;: 1994}</code></td><td><code>&quot;MCMXCIV&quot;</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;num&quot;: 58}</code></td><td><code>&quot;LVIII&quot;</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;num&quot;: 4}</code></td><td><code>&quot;IV&quot;</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;num&quot;: 944}</code></td><td><code>&quot;CMXLIV&quot;</code></td><td class="answer">Pass</td></tr></tbody></table></div></details></section><section><h2>Interview check</h2><p>Why include subtractive pairs as symbols?</p><details><summary>Reveal answer</summary><p>Greedy selection must choose the conventional subtractive form rather than four or nine repeated symbols.</p></details></section><section class="study-stage" id="study-implement"><h2>Implement it independently</h2><p>Solve it from memory and test your solution.</p><p><a href="https://leetcode.com/problems/integer-to-roman/">Write and submit your own solution on LeetCode</a></p></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-97-43.html">Next: Multiply Strings →</a></nav></main><script>"use strict";
 const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function theme(){const root=document.documentElement,light=root.dataset.theme==="light";root.dataset.theme=light?"dark":"light";$("theme").textContent=light?"☀":"☾";$("theme").setAttribute("aria-label",light?"Switch to light theme":"Switch to dark theme")}
@@ -349,6 +438,30 @@ function stage(frame,W,prev){
  const one=(p,w,s)=>'<div class="panel panel-'+p.t+'"><div class="cap">'+esc(p.label)+'</div>'+draw[p.t](p,w,old(p),s)+'</div>';
  return '<div class="cols'+(split?' split':'')+'"><div class="main">'+main.map(p=>one(p,mw,false)).join('')+'</div>'+(side.length?'<div class="side">'+side.map(p=>one(p,sw,split)).join('')+'</div>':'')+'</div>';
 }
+
+/* Ask for a mental prediction from the currently visible state, never the
+   unseen next state. Next still advances the real authored frame. The question
+   may only use room the explanation already has: it is shortened or left out
+   rather than making the walkthrough taller than the screen. */
+function askPrediction(f,data,i,room){
+ const p=$('story').querySelector('.now p');if(!p)return;
+ const ask=document.createElement('span');ask.id='study-predict';p.append(' ',ask);
+ for(const text of [studyPrediction(f,data,i),i===0?'First move?':'What next?']){ask.textContent=text;if($('story').offsetHeight<=room)return}
+ ask.remove();
+}
+function studyPrediction(f,data,i){
+ const last=data.frames.length-1;
+ if(i===last)return 'Can you explain the result?';
+ if(i===0)return 'What is your first move?';
+ const kinds=new Set(f.view.map(p=>p.t));
+ if(['linked','pairs'].some(t=>kinds.has(t)))return 'Next pointer or link change?';
+ if(['tree','nary','graph'].some(t=>kinds.has(t)))return 'Which node or value is next?';
+ if(['map','stack','heap','queue'].some(t=>kinds.has(t)))return 'What changes in storage next?';
+ if(['grid','matrix','table'].some(t=>kinds.has(t)))return 'What cell or value changes next?';
+ if(['array','bars','numline','lane'].some(t=>kinds.has(t)))return 'Which position or value is next?';
+ return 'What happens next, and why?';
+}
+
 function story(f,data,i){
  const n=data.plan.length,facts=f.facts||[];
  return (facts.length?'<div class="facts">'+facts.map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+'</div>':'')
@@ -356,7 +469,7 @@ function story(f,data,i){
  +'<ol class="plan" aria-label="Algorithm outline">'+data.plan.map((t,k)=>'<li value="'+(k+1)+'"'+(k===f.plan?' class="on" aria-current="step"':'')+'>'+esc(t)+'</li>').join('')+'</ol></div>';
 }
 function lesson(data){
- let mode='brute',pos=0,width=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
+ let mode='brute',pos=0,width=0,room=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
  const W=()=>Math.max(260,Math.floor(($('visual').clientWidth||900)));
  function aim(){for(const s of $('visual').querySelectorAll('.scroll')){if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;const o=s.dataset.op&&s.querySelector('.now');if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}}}
  /* One node size per panel for the whole walkthrough: the largest that fits every frame. */
@@ -371,12 +484,12 @@ function lesson(data){
   const w=W(),fs=now(),gap=Math.ceil(fs.length/70);width=w;fit(fs,w);$('visual').style.minHeight=$('story').style.minHeight='';
   const m=$('measure');m.style.width=$('visual').clientWidth+'px';let a=0,b=0;
   const each=(make)=>{let h=0;for(let i=0;i<fs.length;i+=gap){m.innerHTML=make(fs[i],i);h=Math.max(h,m.offsetHeight)}m.innerHTML=make(fs.at(-1),fs.length-1);h=Math.max(h,m.offsetHeight);m.innerHTML='';return h};
-  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';$('story').style.minHeight=b+'px';
+  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';const asked=each((f,i)=>story(f,data[mode],i).replace(/<\/p><\/div>(?=<ol)/,' <span class="ask">'+studyPrediction(f,data[mode],i)+'</span></p></div>')),top=$('visual').getBoundingClientRect().top-$('walk').getBoundingClientRect().top;room=Math.max(b,Math.min(asked,Math.floor(window.innerHeight-top-a-document.querySelector('.dock').offsetHeight)-3));$('story').style.minHeight=room+'px';
  }
  function render(){
   const fs=now(),f=fs[pos],last=fs.length-1;
   $('brute').setAttribute('aria-pressed',mode==='brute');$('fast').setAttribute('aria-pressed',mode==='fast');
-  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);aim();
+  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);askPrediction(f,data[mode],pos,room);aim();
   $('step').textContent='Step '+(pos+1)+' of '+fs.length;$('progress').max=last;$('progress').value=pos;$('progress').style.setProperty('--at',last?pos/last*100+'%':'100%');
   $('prev').disabled=pos===0;$('next').disabled=pos===last;$('reset').disabled=pos===0;
   if($('historyBox').open)history();
@@ -391,5 +504,98 @@ function lesson(data){
  let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(W()!==width){reserve();render()}},120)});
  pick('brute');
 }
+
+/* Active recall uses authored adjacent scenes, never a parallel algorithm. */
+(function(){
+ const practice={"puzzles": [{"before": {"title": "Tens digit 9", "say": "90 is ten short of a hundred. It is written \"XC\", the small symbol in front to subtract.", "view": [{"t": "array", "label": "Digits of the number", "side": false, "v": ["2", "6", "9", "4"], "ptr": [["digit", 2, "active"]], "mark": {"2": "active"}, "heads": ["thousands", "hundreds", "tens", "ones"]}, {"t": "array", "label": "Lookup row for this place (position is the digit)", "side": false, "v": ["–", "X", "XX", "XXX", "XL", "L", "LX", "LXX", "LXXX", "XC"], "mark": {"9": "good"}}, {"t": "chips", "label": "Pieces of the numeral", "side": false, "v": ["MM", "DC", "XC"], "mark": {"2": "good"}, "empty": "empty"}], "calc": "9 → \"XC\"", "tone": "good", "plan": 1, "facts": [["answer", "[MM, DC, XC]", "good"], ["table", "10 entries", "alt"], ["digit", "9", "info"]]}, "after": {"title": "Ones digit 4", "say": "4 is one short of five, so the last row gives \"IV\". All four places are done.", "view": [{"t": "array", "label": "Digits of the number", "side": false, "v": ["2", "6", "9", "4"], "ptr": [["digit", 3, "active"]], "mark": {"3": "active"}, "heads": ["thousands", "hundreds", "tens", "ones"]}, {"t": "array", "label": "Lookup row for this place (position is the digit)", "side": false, "v": ["–", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"], "mark": {"4": "good"}}, {"t": "chips", "label": "Pieces of the numeral", "side": false, "v": ["MM", "DC", "XC", "IV"], "mark": {"3": "good"}, "empty": "empty"}], "calc": "4 → \"IV\"", "tone": "good", "plan": 1, "facts": [["answer", "[MM, DC, XC, IV]", "good"], ["table", "10 entries", "alt"], ["digit", "4", "info"]]}, "step": 4, "total": 6, "label": "Brute force"}, {"before": {"title": "Write \"C\"", "say": "Everything larger than 100 is now too big for 194, so \"C\" is next.", "view": [{"t": "array", "label": "Symbol values, largest first", "side": false, "v": ["1000", "900", "500", "400", "100", "90", "50", "40", "10", "9", "5", "4", "1"], "ptr": [["value", 4, "active"]], "mark": {"0": "dim", "1": "dim", "2": "dim", "3": "dim", "4": "active"}, "heads": ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"]}, {"t": "chips", "label": "Numeral so far", "side": false, "v": ["M", "M", "D", "C"], "mark": {"3": "good"}, "empty": "empty"}], "calc": "194 − 100 = 94", "tone": "good", "plan": 1, "facts": [["num", "94", "info"], ["symbols", "13 entries", "alt"], ["value", "100", "info"], ["symbol", "C", "info"]]}, "after": {"title": "Write \"XC\"", "say": "90 fits into 94. The subtractive pair \"XC\" is a list entry of its own, so no special case is needed.", "view": [{"t": "array", "label": "Symbol values, largest first", "side": false, "v": ["1000", "900", "500", "400", "100", "90", "50", "40", "10", "9", "5", "4", "1"], "ptr": [["value", 5, "active"]], "mark": {"0": "dim", "1": "dim", "2": "dim", "3": "dim", "4": "dim", "5": "active"}, "heads": ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"]}, {"t": "chips", "label": "Numeral so far", "side": false, "v": ["M", "M", "D", "C", "XC"], "mark": {"4": "good"}, "empty": "empty"}], "calc": "94 − 90 = 4", "tone": "good", "plan": 1, "facts": [["num", "4", "info"], ["symbols", "13 entries", "alt"], ["value", "90", "info"], ["symbol", "XC", "info"]]}, "step": 7, "total": 16, "label": "Optimized"}], "flash": [{"kind": "Key idea", "question": "What is the key idea behind the optimized approach to Integer to Roman?", "answer": "Greedily emit the largest allowed symbol or subtractive pair not exceeding the remaining value; repeat until zero."}, {"kind": "Brute force", "question": "Can you explain the brute force algorithm for Integer to Roman, in order, without code?", "answer": ["Split the number into its decimal places", "Look each digit up in that place's row", "Join the four pieces"]}, {"kind": "Optimized", "question": "Can you explain the optimized algorithm for Integer to Roman, in order, without code?", "answer": ["Start with the largest value", "While it fits, write it and subtract", "Move to the next smaller value"]}, {"kind": "Interview check", "question": "Why include subtractive pairs as symbols?", "answer": "Greedy selection must choose the conventional subtractive form rather than four or nine repeated symbols."}]};
+ const puzzleView=$('study-puzzle-view'),prediction=$('study-puzzle-prediction'),
+       puzzleAnswer=$('study-puzzle-answer'),puzzleReveal=$('study-puzzle-reveal'),
+       flashAnswer=$('study-flash-answer'),flashReveal=$('study-flash-reveal');
+ let puzzleIndex=0,cardIndex=0;
+ const current=()=>practice.puzzles[puzzleIndex];
+ function paint(el,frame,previous){
+   const w=Math.max(260,Math.floor(el.clientWidth||260));
+   // Fit N-ary scenes at native text size, as the walkthrough does.
+   for(const p of frame.view){
+     if(p.t==='nary'&&p.nodes.length){
+       const inner=p.side&&w>=820?240:w>=820&&frame.view.some(q=>q.side)?w-268:w;
+       let k=0;while(k<NARY.length-1&&!draw.nary({...p,size:k,probe:1},inner))k++;
+       p.size=k;
+     }
+   }
+   el.innerHTML=stage(frame,w,previous);
+   for(const s of el.querySelectorAll('.scroll')){
+     if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;
+     const o=s.dataset.op&&s.querySelector('.now');
+     if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}
+   }
+ }
+ function facts(el,frame){
+   el.innerHTML=(frame.facts||[]).map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
+ }
+ function paintPuzzle(){
+   const p=current();
+   paint(puzzleView,p.before);
+   facts($('study-puzzle-facts'),p.before);
+   $('study-puzzle-context').textContent=p.before.title;
+   if(!puzzleAnswer.hidden){
+     paint($('study-puzzle-result'),p.after,p.before);
+     facts($('study-puzzle-result-facts'),p.after);
+   }
+ }
+ function resetPuzzle(){
+   const p=current();
+   prediction.value='';
+   puzzleAnswer.hidden=true;puzzleReveal.disabled=false;
+   puzzleReveal.setAttribute('aria-expanded','false');
+   $('study-puzzle-result-title').textContent='';
+   $('study-puzzle-result').replaceChildren();$('study-puzzle-result-facts').replaceChildren();
+   $('study-puzzle-result-calc').textContent='';$('study-puzzle-result-why').textContent='';
+   $('study-puzzle-progress').textContent=p.label+' · State '+p.step+' of '+p.total;
+   $('study-puzzle-switch').textContent=puzzleIndex===0?'Try optimized puzzle →':'← Try '+practice.puzzles[0].label.toLowerCase()+' puzzle';
+   paintPuzzle();
+ }
+ puzzleReveal.onclick=()=>{
+   const p=current();
+   puzzleAnswer.hidden=false;puzzleReveal.disabled=true;puzzleReveal.setAttribute('aria-expanded','true');
+   $('study-puzzle-result-title').textContent='Actual next state: '+p.after.title;
+   $('study-puzzle-result-calc').textContent=p.after.calc||'';
+   $('study-puzzle-result-why').textContent=(p.after.gap?'In between, not drawn: '+p.after.gap+' ':'')+(p.after.skipped?p.after.skipped+' similar steps skipped. ':'')+p.after.say;
+   paintPuzzle();
+   $('study-puzzle-result-title').tabIndex=-1;
+   $('study-puzzle-result-title').focus({preventScroll:true});
+ };
+ $('study-puzzle-reset').onclick=()=>{resetPuzzle();prediction.focus({preventScroll:true})};
+ $('study-puzzle-switch').onclick=()=>{puzzleIndex=1-puzzleIndex;resetPuzzle()};
+ function showCard(){
+   const c=practice.flash[cardIndex];
+   $('study-flash-progress').textContent='Card '+(cardIndex+1)+' of '+practice.flash.length;
+   $('study-flash-kind').textContent=c.kind;
+   $('study-flash-question').textContent=c.question;
+   flashAnswer.hidden=true;flashAnswer.replaceChildren();
+   flashReveal.textContent='Reveal answer';flashReveal.setAttribute('aria-expanded','false');
+   $('study-flash-prev').disabled=cardIndex===0;
+   $('study-flash-next').disabled=cardIndex===practice.flash.length-1;
+ }
+ flashReveal.onclick=()=>{
+   const c=practice.flash[cardIndex],show=flashAnswer.hidden;
+   flashAnswer.hidden=!show;
+   flashReveal.textContent=show?'Hide answer':'Reveal answer';
+   flashReveal.setAttribute('aria-expanded',String(show));
+   flashAnswer.replaceChildren();
+   if(!show)return;
+   if(Array.isArray(c.answer)){
+     const ol=document.createElement('ol');
+     for(const step of c.answer){const li=document.createElement('li');li.textContent=step;ol.append(li)}
+     flashAnswer.append(ol);
+   }else{
+     const p=document.createElement('p');p.textContent=c.answer;flashAnswer.append(p);
+   }
+ };
+ $('study-flash-prev').onclick=()=>{if(cardIndex>0){cardIndex--;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ $('study-flash-next').onclick=()=>{if(cardIndex<practice.flash.length-1){cardIndex++;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(paintPuzzle,120)});
+ resetPuzzle();showCard();
+})();
 
 lesson({"brute": {"plan": ["Split the number into its decimal places", "Look each digit up in that place's row", "Join the four pieces"], "frames": [{"title": "Start", "say": "Each decimal place is written on its own, and each place has at most ten possible digits. So list every spelling in advance.", "view": [{"t": "array", "label": "Digits of the number", "side": false, "v": ["2", "6", "9", "4"], "heads": ["thousands", "hundreds", "tens", "ones"]}, {"t": "array", "label": "Lookup row for this place (position is the digit)", "side": false, "v": []}, {"t": "chips", "label": "Pieces of the numeral", "side": false, "v": [], "empty": "empty"}], "facts": []}, {"title": "Thousands digit 2", "say": "Handle one decimal place at a time. A 2 in the thousands is simply \"MM\": the symbol for 1000 repeated.", "view": [{"t": "array", "label": "Digits of the number", "side": false, "v": ["2", "6", "9", "4"], "ptr": [["digit", 0, "active"]], "mark": {"0": "active"}, "heads": ["thousands", "hundreds", "tens", "ones"]}, {"t": "array", "label": "Lookup row for this place (position is the digit)", "side": false, "v": ["–", "M", "MM", "MMM"], "mark": {"2": "good"}}, {"t": "chips", "label": "Pieces of the numeral", "side": false, "v": ["MM"], "mark": {"0": "good"}, "empty": "empty"}], "calc": "2 → \"MM\"", "tone": "good", "plan": 1, "facts": [["answer", "[MM]", "good"], ["table", "4 entries", "alt"], ["digit", "2", "info"]]}, {"title": "Hundreds digit 6", "say": "600 is five hundred and one hundred more, so the row gives \"DC\": the larger symbol first.", "view": [{"t": "array", "label": "Digits of the number", "side": false, "v": ["2", "6", "9", "4"], "ptr": [["digit", 1, "active"]], "mark": {"1": "active"}, "heads": ["thousands", "hundreds", "tens", "ones"]}, {"t": "array", "label": "Lookup row for this place (position is the digit)", "side": false, "v": ["–", "C", "CC", "CCC", "CD", "D", "DC", "DCC", "DCCC", "CM"], "mark": {"6": "good"}}, {"t": "chips", "label": "Pieces of the numeral", "side": false, "v": ["MM", "DC"], "mark": {"1": "good"}, "empty": "empty"}], "calc": "6 → \"DC\"", "tone": "good", "plan": 1, "facts": [["answer", "[MM, DC]", "good"], ["table", "10 entries", "alt"], ["digit", "6", "info"]]}, {"title": "Tens digit 9", "say": "90 is ten short of a hundred. It is written \"XC\", the small symbol in front to subtract.", "view": [{"t": "array", "label": "Digits of the number", "side": false, "v": ["2", "6", "9", "4"], "ptr": [["digit", 2, "active"]], "mark": {"2": "active"}, "heads": ["thousands", "hundreds", "tens", "ones"]}, {"t": "array", "label": "Lookup row for this place (position is the digit)", "side": false, "v": ["–", "X", "XX", "XXX", "XL", "L", "LX", "LXX", "LXXX", "XC"], "mark": {"9": "good"}}, {"t": "chips", "label": "Pieces of the numeral", "side": false, "v": ["MM", "DC", "XC"], "mark": {"2": "good"}, "empty": "empty"}], "calc": "9 → \"XC\"", "tone": "good", "plan": 1, "facts": [["answer", "[MM, DC, XC]", "good"], ["table", "10 entries", "alt"], ["digit", "9", "info"]]}, {"title": "Ones digit 4", "say": "4 is one short of five, so the last row gives \"IV\". All four places are done.", "view": [{"t": "array", "label": "Digits of the number", "side": false, "v": ["2", "6", "9", "4"], "ptr": [["digit", 3, "active"]], "mark": {"3": "active"}, "heads": ["thousands", "hundreds", "tens", "ones"]}, {"t": "array", "label": "Lookup row for this place (position is the digit)", "side": false, "v": ["–", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"], "mark": {"4": "good"}}, {"t": "chips", "label": "Pieces of the numeral", "side": false, "v": ["MM", "DC", "XC", "IV"], "mark": {"3": "good"}, "empty": "empty"}], "calc": "4 → \"IV\"", "tone": "good", "plan": 1, "facts": [["answer", "[MM, DC, XC, IV]", "good"], ["table", "10 entries", "alt"], ["digit", "4", "info"]]}, {"title": "Done", "say": "\"MMDCXCIV\". Four lookups, but all 34 table entries had to be typed out and checked by hand.", "view": [{"t": "array", "label": "Digits of the number", "side": false, "v": ["2", "6", "9", "4"], "heads": ["thousands", "hundreds", "tens", "ones"]}, {"t": "array", "label": "Lookup row for this place (position is the digit)", "side": false, "v": []}, {"t": "chips", "label": "Pieces of the numeral", "side": false, "v": ["MM", "DC", "XC", "IV"], "empty": "empty"}], "tone": "good", "facts": [["Answer", "MMDCXCIV", "good"]]}]}, "fast": {"plan": ["Start with the largest value", "While it fits, write it and subtract", "Move to the next smaller value"], "frames": [{"title": "Start", "say": "A numeral is written from large to small. So repeatedly take the biggest value that still fits, treating pairs such as \"CM\" as values too.", "view": [{"t": "array", "label": "Symbol values, largest first", "side": false, "v": ["1000", "900", "500", "400", "100", "90", "50", "40", "10", "9", "5", "4", "1"], "heads": ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"]}, {"t": "chips", "label": "Numeral so far", "side": false, "v": [], "empty": "empty"}], "facts": [["num", "2694", "info"]]}, {"title": "Write \"M\"", "say": "Take the largest value that still fits. 1000 goes into 2694, so write \"M\" and subtract it.", "view": [{"t": "array", "label": "Symbol values, largest first", "side": false, "v": ["1000", "900", "500", "400", "100", "90", "50", "40", "10", "9", "5", "4", "1"], "ptr": [["value", 0, "active"]], "mark": {"0": "active"}, "heads": ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"]}, {"t": "chips", "label": "Numeral so far", "side": false, "v": ["M"], "mark": {"0": "good"}, "empty": "empty"}], "calc": "2694 − 1000 = 1694", "tone": "good", "plan": 1, "facts": [["num", "1694", "info"], ["symbols", "13 entries", "alt"], ["value", "1000", "info"], ["symbol", "M", "info"]]}, {"title": "Write \"M\"", "say": "1000 still fits into 1694, so \"M\" is written again before moving down the list.", "view": [{"t": "array", "label": "Symbol values, largest first", "side": false, "v": ["1000", "900", "500", "400", "100", "90", "50", "40", "10", "9", "5", "4", "1"], "ptr": [["value", 0, "active"]], "mark": {"0": "active"}, "heads": ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"]}, {"t": "chips", "label": "Numeral so far", "side": false, "v": ["M", "M"], "mark": {"1": "good"}, "empty": "empty"}], "calc": "1694 − 1000 = 694", "tone": "good", "plan": 1, "facts": [["num", "694", "info"], ["symbols", "13 entries", "alt"], ["value", "1000", "info"], ["symbol", "M", "info"]]}, {"title": "900 does not fit", "say": "\"CM\" is worth 900, more than the 694 still left, so it is skipped.", "view": [{"t": "array", "label": "Symbol values, largest first", "side": false, "v": ["1000", "900", "500", "400", "100", "90", "50", "40", "10", "9", "5", "4", "1"], "ptr": [["value", 1, "active"]], "mark": {"0": "dim", "1": "bad"}, "heads": ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"]}, {"t": "chips", "label": "Numeral so far", "side": false, "v": ["M", "M"], "empty": "empty"}], "tone": "info", "plan": 2, "facts": [["num", "694", "info"], ["symbols", "13 entries", "alt"], ["value", "900", "info"], ["symbol", "CM", "info"]]}, {"title": "Write \"D\"", "say": "Everything larger than 500 is now too big for 694, so \"D\" is next.", "view": [{"t": "array", "label": "Symbol values, largest first", "side": false, "v": ["1000", "900", "500", "400", "100", "90", "50", "40", "10", "9", "5", "4", "1"], "ptr": [["value", 2, "active"]], "mark": {"0": "dim", "1": "dim", "2": "active"}, "heads": ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"]}, {"t": "chips", "label": "Numeral so far", "side": false, "v": ["M", "M", "D"], "mark": {"2": "good"}, "empty": "empty"}], "calc": "694 − 500 = 194", "tone": "good", "plan": 1, "facts": [["num", "194", "info"], ["symbols", "13 entries", "alt"], ["value", "500", "info"], ["symbol", "D", "info"]]}, {"title": "400 does not fit", "say": "\"CD\" needs 400, yet only 194 remain. It is passed over.", "view": [{"t": "array", "label": "Symbol values, largest first", "side": false, "v": ["1000", "900", "500", "400", "100", "90", "50", "40", "10", "9", "5", "4", "1"], "ptr": [["value", 3, "active"]], "mark": {"0": "dim", "1": "dim", "2": "dim", "3": "bad"}, "heads": ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"]}, {"t": "chips", "label": "Numeral so far", "side": false, "v": ["M", "M", "D"], "empty": "empty"}], "tone": "info", "plan": 2, "facts": [["num", "194", "info"], ["symbols", "13 entries", "alt"], ["value", "400", "info"], ["symbol", "CD", "info"]]}, {"title": "Write \"C\"", "say": "Everything larger than 100 is now too big for 194, so \"C\" is next.", "view": [{"t": "array", "label": "Symbol values, largest first", "side": false, "v": ["1000", "900", "500", "400", "100", "90", "50", "40", "10", "9", "5", "4", "1"], "ptr": [["value", 4, "active"]], "mark": {"0": "dim", "1": "dim", "2": "dim", "3": "dim", "4": "active"}, "heads": ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"]}, {"t": "chips", "label": "Numeral so far", "side": false, "v": ["M", "M", "D", "C"], "mark": {"3": "good"}, "empty": "empty"}], "calc": "194 − 100 = 94", "tone": "good", "plan": 1, "facts": [["num", "94", "info"], ["symbols", "13 entries", "alt"], ["value", "100", "info"], ["symbol", "C", "info"]]}, {"title": "Write \"XC\"", "say": "90 fits into 94. The subtractive pair \"XC\" is a list entry of its own, so no special case is needed.", "view": [{"t": "array", "label": "Symbol values, largest first", "side": false, "v": ["1000", "900", "500", "400", "100", "90", "50", "40", "10", "9", "5", "4", "1"], "ptr": [["value", 5, "active"]], "mark": {"0": "dim", "1": "dim", "2": "dim", "3": "dim", "4": "dim", "5": "active"}, "heads": ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"]}, {"t": "chips", "label": "Numeral so far", "side": false, "v": ["M", "M", "D", "C", "XC"], "mark": {"4": "good"}, "empty": "empty"}], "calc": "94 − 90 = 4", "tone": "good", "plan": 1, "facts": [["num", "4", "info"], ["symbols", "13 entries", "alt"], ["value", "90", "info"], ["symbol", "XC", "info"]]}, {"title": "50 does not fit", "say": "\"L\" is 50, but only 4 remains. The list simply moves on.", "view": [{"t": "array", "label": "Symbol values, largest first", "side": false, "v": ["1000", "900", "500", "400", "100", "90", "50", "40", "10", "9", "5", "4", "1"], "ptr": [["value", 6, "active"]], "mark": {"0": "dim", "1": "dim", "2": "dim", "3": "dim", "4": "dim", "5": "dim", "6": "bad"}, "heads": ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"]}, {"t": "chips", "label": "Numeral so far", "side": false, "v": ["M", "M", "D", "C", "XC"], "empty": "empty"}], "tone": "info", "plan": 2, "facts": [["num", "4", "info"], ["symbols", "13 entries", "alt"], ["value", "50", "info"], ["symbol", "L", "info"]]}, {"title": "40 does not fit", "say": "The pair \"XL\" needs 40, also far out of reach of 4.", "view": [{"t": "array", "label": "Symbol values, largest first", "side": false, "v": ["1000", "900", "500", "400", "100", "90", "50", "40", "10", "9", "5", "4", "1"], "ptr": [["value", 7, "active"]], "mark": {"0": "dim", "1": "dim", "2": "dim", "3": "dim", "4": "dim", "5": "dim", "6": "dim", "7": "bad"}, "heads": ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"]}, {"t": "chips", "label": "Numeral so far", "side": false, "v": ["M", "M", "D", "C", "XC"], "empty": "empty"}], "tone": "info", "plan": 2, "facts": [["num", "4", "info"], ["symbols", "13 entries", "alt"], ["value", "40", "info"], ["symbol", "XL", "info"]]}, {"title": "10 does not fit", "say": "Even a single ten, \"X\", is too much for 4.", "view": [{"t": "array", "label": "Symbol values, largest first", "side": false, "v": ["1000", "900", "500", "400", "100", "90", "50", "40", "10", "9", "5", "4", "1"], "ptr": [["value", 8, "active"]], "mark": {"0": "dim", "1": "dim", "2": "dim", "3": "dim", "4": "dim", "5": "dim", "6": "dim", "7": "dim", "8": "bad"}, "heads": ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"]}, {"t": "chips", "label": "Numeral so far", "side": false, "v": ["M", "M", "D", "C", "XC"], "empty": "empty"}], "tone": "info", "plan": 2, "facts": [["num", "4", "info"], ["symbols", "13 entries", "alt"], ["value", "10", "info"], ["symbol", "X", "info"]]}, {"title": "9 does not fit", "say": "\"IX\" means 9, still more than 4.", "view": [{"t": "array", "label": "Symbol values, largest first", "side": false, "v": ["1000", "900", "500", "400", "100", "90", "50", "40", "10", "9", "5", "4", "1"], "ptr": [["value", 9, "active"]], "mark": {"0": "dim", "1": "dim", "2": "dim", "3": "dim", "4": "dim", "5": "dim", "6": "dim", "7": "dim", "8": "dim", "9": "bad"}, "heads": ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"]}, {"t": "chips", "label": "Numeral so far", "side": false, "v": ["M", "M", "D", "C", "XC"], "empty": "empty"}], "tone": "info", "plan": 2, "facts": [["num", "4", "info"], ["symbols", "13 entries", "alt"], ["value", "9", "info"], ["symbol", "IX", "info"]]}, {"title": "5 does not fit", "say": "\"V\" is 5, only just above the 4 left. It cannot be used.", "view": [{"t": "array", "label": "Symbol values, largest first", "side": false, "v": ["1000", "900", "500", "400", "100", "90", "50", "40", "10", "9", "5", "4", "1"], "ptr": [["value", 10, "active"]], "mark": {"0": "dim", "1": "dim", "10": "bad", "2": "dim", "3": "dim", "4": "dim", "5": "dim", "6": "dim", "7": "dim", "8": "dim", "9": "dim"}, "heads": ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"]}, {"t": "chips", "label": "Numeral so far", "side": false, "v": ["M", "M", "D", "C", "XC"], "empty": "empty"}], "tone": "info", "plan": 2, "facts": [["num", "4", "info"], ["symbols", "13 entries", "alt"], ["value", "5", "info"], ["symbol", "V", "info"]]}, {"title": "Write \"IV\"", "say": "\"IV\" is also an entry of the list. It takes the last 4, and nothing remains.", "view": [{"t": "array", "label": "Symbol values, largest first", "side": false, "v": ["1000", "900", "500", "400", "100", "90", "50", "40", "10", "9", "5", "4", "1"], "ptr": [["value", 11, "active"]], "mark": {"0": "dim", "1": "dim", "10": "dim", "11": "active", "2": "dim", "3": "dim", "4": "dim", "5": "dim", "6": "dim", "7": "dim", "8": "dim", "9": "dim"}, "heads": ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"]}, {"t": "chips", "label": "Numeral so far", "side": false, "v": ["M", "M", "D", "C", "XC", "IV"], "mark": {"5": "good"}, "empty": "empty"}], "calc": "4 − 4 = 0", "tone": "good", "plan": 1, "facts": [["num", "0", "info"], ["symbols", "13 entries", "alt"], ["value", "4", "info"], ["symbol", "IV", "info"]]}, {"title": "1 does not fit", "say": "Nothing is left to write, so \"I\", worth 1, is not needed.", "view": [{"t": "array", "label": "Symbol values, largest first", "side": false, "v": ["1000", "900", "500", "400", "100", "90", "50", "40", "10", "9", "5", "4", "1"], "ptr": [["value", 12, "active"]], "mark": {"0": "dim", "1": "dim", "10": "dim", "11": "dim", "12": "bad", "2": "dim", "3": "dim", "4": "dim", "5": "dim", "6": "dim", "7": "dim", "8": "dim", "9": "dim"}, "heads": ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"]}, {"t": "chips", "label": "Numeral so far", "side": false, "v": ["M", "M", "D", "C", "XC", "IV"], "empty": "empty"}], "tone": "info", "plan": 2, "facts": [["num", "0", "info"], ["symbols", "13 entries", "alt"], ["value", "1", "info"], ["symbol", "I", "info"]]}, {"title": "Done", "say": "\"MMDCXCIV\". One short list of 13 values did the job of four lookup rows.", "view": [{"t": "array", "label": "Symbol values, largest first", "side": false, "v": ["1000", "900", "500", "400", "100", "90", "50", "40", "10", "9", "5", "4", "1"], "heads": ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"]}, {"t": "chips", "label": "Numeral so far", "side": false, "v": ["M", "M", "D", "C", "XC", "IV"], "empty": "empty"}], "tone": "good", "facts": [["Answer", "MMDCXCIV", "good"]]}]}});</script></body></html>

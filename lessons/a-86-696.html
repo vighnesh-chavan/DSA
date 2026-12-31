@@ -62,7 +62,96 @@ summary{cursor:pointer;font-weight:650}
 .pill{font-size:.78rem;border:1px solid var(--border);border-radius:99px;padding:3px 10px}.pill.done{color:var(--green)}.check{width:22px;height:22px;min-height:0;accent-color:var(--green)}
 footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 @media(max-width:500px){.list li{gap:8px}.toolbar button,.tabs button{padding:8px 11px}}
-</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-87-459.html">Next: Repeated Substring Pattern →</a></nav><header><div class="eyebrow">A. Basics · Group E · Sr no. 86 · LC #696</div><h1>Count Binary Substrings</h1><p class="muted">Easy · Strings</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Count binary substrings with equal-sized adjacent runs of zeros and ones.</p><div class="example"><b>Input</b><code>{&quot;s&quot;: &quot;0001101&quot;}</code><b>Output</b><code>4</code></div><p><a href="https://leetcode.com/problems/count-binary-substrings/">Practice on LeetCode</a></p><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section><h2>Edge cases</h2><ul><li>All equal bits produce zero valid substrings.</li><li>Each qualifying substring has exactly one transition.</li></ul></section><section><h2>Brute force</h2><h3>Thought process</h3><p>At each start, count the initial run, then pair equal-length prefixes from the next run.</p><h3>Python implementation</h3><pre><code>def countBinarySubstrings(s):
+
+/* Active study stages; all content remains in the offline lesson. */
+.study-stage{scroll-margin-top:12px}
+.study-stage details{background:var(--bg);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:10px 14px}
+.study-stage summary{color:var(--text);padding:3px 0}
+.study-stage details[open]>summary{margin-bottom:10px}
+.study-stage ol,.study-stage ul{padding-left:22px;margin:6px 0 10px}
+.study-stage li+li{margin-top:4px}
+.study-stage textarea{display:block;width:100%;min-height:76px;resize:vertical;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;font:inherit}
+.study-stage textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.study-stage label{display:block;margin:12px 0 6px;font-weight:650}
+.study-case{display:block;padding:10px 12px;border-radius:10px;border:1px solid var(--border);overflow-wrap:anywhere;background:var(--bg)}
+.study-case code{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.study-why-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.study-reason{min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.study-reason h3{margin:4px 0 6px}
+.study-reason .eyebrow{color:var(--accent)}
+#study-source .code-part{background:var(--surface)}
+#study-source .code-part pre{background:var(--bg)}
+#study-predict,.ask{display:inline;font-weight:700;color:var(--accent)}
+@media(max-width:700px){.study-why-grid{grid-template-columns:1fr;gap:10px}.study-stage details{padding:10px 12px}}
+
+/* Active recall practice */
+#study-practice .study-practice-card{border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:clamp(12px,2vw,20px);margin-top:14px;min-width:0}
+#study-practice .study-practice-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#study-practice .study-practice-header h3{margin:0}
+#study-practice .study-practice-header small{font-variant-numeric:tabular-nums}
+#study-practice .study-puzzle-view{display:grid;align-items:start;min-width:0;overflow:hidden}
+#study-practice #study-puzzle-current{border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:10px;margin:12px 0;min-width:0}
+#study-practice .study-puzzle-state{margin:10px 0 0;color:var(--muted);font-size:.95rem}
+#study-practice textarea{display:block;width:100%;resize:vertical;min-height:72px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:9px 12px;font:inherit;margin:4px 0 10px}
+#study-practice .study-practice-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#study-practice .study-practice-actions button{flex:1;min-width:max-content}
+#study-practice .study-practice-answer{background:var(--surface);border-left:3px solid var(--k-good);padding:12px;border-radius:8px;margin-top:12px;min-width:0;overflow-wrap:anywhere}
+#study-practice .study-practice-answer h4{margin:0 0 8px;color:var(--green)}
+#study-practice .study-practice-answer p:last-child{margin-bottom:0}
+#study-practice .study-practice-answer ol{margin:0;padding-left:1.4em}
+#study-practice .study-flashcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+#study-practice #study-flash-kind{color:var(--accent);font-weight:650}
+#study-practice #study-flash-question{font-size:1.05rem;font-weight:650;margin:6px 0}
+#study-practice #study-puzzle-reveal,#study-practice #study-flash-reveal{background:var(--active);border-color:var(--accent)}
+@media(max-width:500px){#study-practice .study-practice-actions button{flex-basis:100%;min-width:0}}
+</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-87-459.html">Next: Repeated Substring Pattern →</a></nav><header><div class="eyebrow">A. Basics · Group E · Sr no. 86 · LC #696</div><h1>Count Binary Substrings</h1><p class="muted">Easy · Strings</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Count binary substrings with equal-sized adjacent runs of zeros and ones.</p><div class="example"><b>Input</b><code>{&quot;s&quot;: &quot;0001101&quot;}</code><b>Output</b><code>4</code></div><p><a href="https://leetcode.com/problems/count-binary-substrings/">Practice on LeetCode</a></p><section class="study-stage" id="study-intuition"><h2>Reveal the intuition</h2><details id="study-intuition-brute"><summary>Brute force</summary><p>A valid substring is a block of one digit followed by an equally long block of the other. So from a given start, its length is forced.</p><ol><li>Start at each position</li><li>Measure the run of equal characters</li><li>Ask for just as many of the other one</li></ol></details><details id="study-intuition-fast"><summary>Optimized approach</summary><p>Every valid substring straddles one boundary between a run of 0s and a run of 1s. Two runs of lengths a and b give as many as the smaller of a and b.</p><ol><li>Measure the run being read</li><li>When the digit changes, add the smaller run</li><li>The current run becomes the previous one</li></ol></details></section><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section class="study-stage" id="study-dry-run"><h2>Dry-run a different input</h2><p>Dry-run the optimized approach and predict the output.</p><div class="study-case"><strong>Input</strong><code id="study-dry-run-input">{&quot;s&quot;: &quot;1100011&quot;}</code></div><label for="study-dry-run-notes">Your dry-run notes (optional)</label><textarea id="study-dry-run-notes" rows="3" placeholder="Initial state → next move → updated values → answer"></textarea><details id="study-dry-run-answer"><summary>Reveal expected output</summary><div class="study-case"><code id="study-dry-run-expected">4</code></div></details></section>
+<section id="study-practice" aria-labelledby="study-practice-heading">
+  <h2 id="study-practice-heading">Prediction puzzles &amp; flashcards</h2>
+  <article class="study-practice-card" aria-labelledby="study-puzzle-heading">
+    <div class="study-practice-header">
+      <h3 id="study-puzzle-heading">Predict the next operation</h3>
+      <small id="study-puzzle-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Predict the next state and why.</p>
+    <div id="study-puzzle-current">
+      <div id="study-puzzle-view" class="study-puzzle-view"></div>
+      <div id="study-puzzle-facts" class="facts"></div>
+      <p class="study-puzzle-state"><b>Current state:</b> <span id="study-puzzle-context"></span></p>
+    </div>
+    <label for="study-puzzle-prediction"><b>Your prediction</b> (think aloud or write it down)</label>
+    <textarea id="study-puzzle-prediction" rows="2" placeholder="What changes next? Why?"></textarea>
+    <div id="study-puzzle-answer" class="study-practice-answer" hidden>
+      <h4 id="study-puzzle-result-title"></h4>
+      <div id="study-puzzle-result" class="study-puzzle-view"></div>
+      <div id="study-puzzle-result-facts" class="facts"></div>
+      <p id="study-puzzle-result-calc" class="calc"></p>
+      <p id="study-puzzle-result-why"></p>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-puzzle-reveal" type="button" aria-controls="study-puzzle-answer" aria-expanded="false">Reveal next state</button>
+      <button id="study-puzzle-reset" type="button">Try again</button>
+      <button id="study-puzzle-switch" type="button">Try optimized puzzle →</button>
+    </div>
+  </article>
+  <article class="study-practice-card" aria-labelledby="study-flash-heading">
+    <div class="study-practice-header">
+      <h3 id="study-flash-heading">Active-recall flashcards</h3>
+      <small id="study-flash-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Recall the answer before revealing it.</p>
+    <div class="study-flashcard">
+      <small id="study-flash-kind"></small>
+      <p id="study-flash-question" tabindex="-1"></p>
+      <div id="study-flash-answer" class="study-practice-answer" hidden></div>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-flash-prev" type="button">← Previous</button>
+      <button id="study-flash-reveal" type="button" aria-controls="study-flash-answer" aria-expanded="false">Reveal answer</button>
+      <button id="study-flash-next" type="button">Next card →</button>
+    </div>
+  </article>
+</section>
+<section class="study-stage" id="study-why"><h2>Why the algorithm works</h2><div class="study-why-grid"><div class="study-reason"><h3>Brute force</h3><p id="study-why-brute">At most one valid piece can begin at each position, because its first run fixes how long the second half must be.</p></div><div class="study-reason"><h3>Optimized approach</h3><p id="study-why-fast">A valid piece must sit across the border between two neighbouring runs. With runs of 3 and 2, the pieces can take 1 or 2 from each side, so the shorter run decides how many exist. A piece can never cover three runs, so remembering only the previous and the current run is enough.</p></div></div></section><section><h2>Edge cases</h2><ul><li>All equal bits produce zero valid substrings.</li><li>Each qualifying substring has exactly one transition.</li></ul></section><section class="study-stage" id="study-source"><h2>Python solutions</h2><details id="study-source-brute"><summary>Brute force — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>At each start, count the initial run, then pair equal-length prefixes from the next run.</p><h3>Python implementation</h3><pre><code>def countBinarySubstrings(s):
     total=0
     for left in range(len(s)):
         middle=left
@@ -82,7 +171,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
         while right&lt;len(s) and right-middle&lt;length and s[right]!=s[left]:
             right+=1</code></pre><p>Read the opposite digits, but never more than length of them.</p></details><details class="code-part" open><summary>Part 5 · lines 11–13</summary><pre><code>        if right-middle==length:
             total+=1
-    return total</code></pre><p>Both halves have the same size. Each start gives at most one valid substring.</p></details><h3>Complexity</h3><p>O(n²) worst-case time, O(1) extra space.</p></section><section><h2>Optimized approach</h2><h3>Thought process</h3><p>Track lengths of previous and current equal-bit runs. Each neighboring pair contributes the smaller run length.</p><h3>Python implementation</h3><pre><code>def countBinarySubstrings(s):
+    return total</code></pre><p>Both halves have the same size. Each start gives at most one valid substring.</p></details><h3>Complexity</h3><p>O(n²) worst-case time, O(1) extra space.</p></details><details id="study-source-fast"><summary>Optimized approach — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Track lengths of previous and current equal-bit runs. Each neighboring pair contributes the smaller run length.</p><h3>Python implementation</h3><pre><code>def countBinarySubstrings(s):
     previous=0
     current=1
     total=0
@@ -98,7 +187,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
     total=0</code></pre><p>Only two run lengths matter: the run being read and the one just before it. At first there is none before.</p></details><details class="code-part" open><summary>Part 2 · lines 5–5</summary><pre><code>    for index in range(1,len(s)):</code></pre><p>Compare each digit with its left neighbour.</p></details><details class="code-part" open><summary>Part 3 · lines 6–7</summary><pre><code>        if s[index]==s[index-1]:
             current+=1</code></pre><p>Same digit: the current run gets longer.</p></details><details class="code-part" open><summary>Part 4 · lines 8–10</summary><pre><code>        else:
             total+=min(previous,current)
-            previous,current=current,1</code></pre><p>A new run starts. Runs of sizes a and b share min(a, b) valid substrings around their border.</p></details><details class="code-part" open><summary>Part 5 · lines 11–11</summary><pre><code>    return total+min(previous,current)</code></pre><p>The loop counts a border only when the next run begins, so the last border is added here.</p></details><h3>Complexity</h3><p>O(n) time, O(1) auxiliary space.</p></section><section><h2>Test cases</h2><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;s&quot;: &quot;0001101&quot;}</code></td><td><code>4</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;s&quot;: &quot;00110011&quot;}</code></td><td><code>6</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;s&quot;: &quot;10101&quot;}</code></td><td><code>4</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;s&quot;: &quot;000&quot;}</code></td><td><code>0</code></td><td class="answer">Pass</td></tr></tbody></table></div></section><section><h2>Interview check</h2><p>Why min(previous,current)?</p><details><summary>Reveal answer</summary><p>Each length from one through the smaller of adjacent runs creates exactly one valid substring.</p></details></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-87-459.html">Next: Repeated Substring Pattern →</a></nav></main><script>"use strict";
+            previous,current=current,1</code></pre><p>A new run starts. Runs of sizes a and b share min(a, b) valid substrings around their border.</p></details><details class="code-part" open><summary>Part 5 · lines 11–11</summary><pre><code>    return total+min(previous,current)</code></pre><p>The loop counts a border only when the next run begins, so the last border is added here.</p></details><h3>Complexity</h3><p>O(n) time, O(1) auxiliary space.</p></details></section><section class="study-stage"><h2>Test cases</h2><details id="study-tests"><summary>Reveal verified test cases</summary><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;s&quot;: &quot;0001101&quot;}</code></td><td><code>4</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;s&quot;: &quot;00110011&quot;}</code></td><td><code>6</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;s&quot;: &quot;10101&quot;}</code></td><td><code>4</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;s&quot;: &quot;000&quot;}</code></td><td><code>0</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;s&quot;: &quot;1100011&quot;}</code></td><td><code>4</code></td><td class="answer">Pass</td></tr></tbody></table></div></details></section><section><h2>Interview check</h2><p>Why min(previous,current)?</p><details><summary>Reveal answer</summary><p>Each length from one through the smaller of adjacent runs creates exactly one valid substring.</p></details></section><section class="study-stage" id="study-implement"><h2>Implement it independently</h2><p>Solve it from memory and test your solution.</p><p><a href="https://leetcode.com/problems/count-binary-substrings/">Write and submit your own solution on LeetCode</a></p></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-87-459.html">Next: Repeated Substring Pattern →</a></nav></main><script>"use strict";
 const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function theme(){const root=document.documentElement,light=root.dataset.theme==="light";root.dataset.theme=light?"dark":"light";$("theme").textContent=light?"☀":"☾";$("theme").setAttribute("aria-label",light?"Switch to light theme":"Switch to dark theme")}
@@ -360,6 +449,30 @@ function stage(frame,W,prev){
  const one=(p,w,s)=>'<div class="panel panel-'+p.t+'"><div class="cap">'+esc(p.label)+'</div>'+draw[p.t](p,w,old(p),s)+'</div>';
  return '<div class="cols'+(split?' split':'')+'"><div class="main">'+main.map(p=>one(p,mw,false)).join('')+'</div>'+(side.length?'<div class="side">'+side.map(p=>one(p,sw,split)).join('')+'</div>':'')+'</div>';
 }
+
+/* Ask for a mental prediction from the currently visible state, never the
+   unseen next state. Next still advances the real authored frame. The question
+   may only use room the explanation already has: it is shortened or left out
+   rather than making the walkthrough taller than the screen. */
+function askPrediction(f,data,i,room){
+ const p=$('story').querySelector('.now p');if(!p)return;
+ const ask=document.createElement('span');ask.id='study-predict';p.append(' ',ask);
+ for(const text of [studyPrediction(f,data,i),i===0?'First move?':'What next?']){ask.textContent=text;if($('story').offsetHeight<=room)return}
+ ask.remove();
+}
+function studyPrediction(f,data,i){
+ const last=data.frames.length-1;
+ if(i===last)return 'Can you explain the result?';
+ if(i===0)return 'What is your first move?';
+ const kinds=new Set(f.view.map(p=>p.t));
+ if(['linked','pairs'].some(t=>kinds.has(t)))return 'Next pointer or link change?';
+ if(['tree','nary','graph'].some(t=>kinds.has(t)))return 'Which node or value is next?';
+ if(['map','stack','heap','queue'].some(t=>kinds.has(t)))return 'What changes in storage next?';
+ if(['grid','matrix','table'].some(t=>kinds.has(t)))return 'What cell or value changes next?';
+ if(['array','bars','numline','lane'].some(t=>kinds.has(t)))return 'Which position or value is next?';
+ return 'What happens next, and why?';
+}
+
 function story(f,data,i){
  const n=data.plan.length,facts=f.facts||[];
  return (facts.length?'<div class="facts">'+facts.map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+'</div>':'')
@@ -367,7 +480,7 @@ function story(f,data,i){
  +'<ol class="plan" aria-label="Algorithm outline">'+data.plan.map((t,k)=>'<li value="'+(k+1)+'"'+(k===f.plan?' class="on" aria-current="step"':'')+'>'+esc(t)+'</li>').join('')+'</ol></div>';
 }
 function lesson(data){
- let mode='brute',pos=0,width=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
+ let mode='brute',pos=0,width=0,room=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
  const W=()=>Math.max(260,Math.floor(($('visual').clientWidth||900)));
  function aim(){for(const s of $('visual').querySelectorAll('.scroll')){if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;const o=s.dataset.op&&s.querySelector('.now');if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}}}
  /* One node size per panel for the whole walkthrough: the largest that fits every frame. */
@@ -382,12 +495,12 @@ function lesson(data){
   const w=W(),fs=now(),gap=Math.ceil(fs.length/70);width=w;fit(fs,w);$('visual').style.minHeight=$('story').style.minHeight='';
   const m=$('measure');m.style.width=$('visual').clientWidth+'px';let a=0,b=0;
   const each=(make)=>{let h=0;for(let i=0;i<fs.length;i+=gap){m.innerHTML=make(fs[i],i);h=Math.max(h,m.offsetHeight)}m.innerHTML=make(fs.at(-1),fs.length-1);h=Math.max(h,m.offsetHeight);m.innerHTML='';return h};
-  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';$('story').style.minHeight=b+'px';
+  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';const asked=each((f,i)=>story(f,data[mode],i).replace(/<\/p><\/div>(?=<ol)/,' <span class="ask">'+studyPrediction(f,data[mode],i)+'</span></p></div>')),top=$('visual').getBoundingClientRect().top-$('walk').getBoundingClientRect().top;room=Math.max(b,Math.min(asked,Math.floor(window.innerHeight-top-a-document.querySelector('.dock').offsetHeight)-3));$('story').style.minHeight=room+'px';
  }
  function render(){
   const fs=now(),f=fs[pos],last=fs.length-1;
   $('brute').setAttribute('aria-pressed',mode==='brute');$('fast').setAttribute('aria-pressed',mode==='fast');
-  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);aim();
+  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);askPrediction(f,data[mode],pos,room);aim();
   $('step').textContent='Step '+(pos+1)+' of '+fs.length;$('progress').max=last;$('progress').value=pos;$('progress').style.setProperty('--at',last?pos/last*100+'%':'100%');
   $('prev').disabled=pos===0;$('next').disabled=pos===last;$('reset').disabled=pos===0;
   if($('historyBox').open)history();
@@ -402,5 +515,98 @@ function lesson(data){
  let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(W()!==width){reserve();render()}},120)});
  pick('brute');
 }
+
+/* Active recall uses authored adjacent scenes, never a parallel algorithm. */
+(function(){
+ const practice={"puzzles": [{"before": {"title": "From position 3: none", "say": "The run of \"1\" from here has length 2, so it needs as many \"0\" characters next. Only 1 comes before \"1\" returns, so nothing starts here.", "view": [{"t": "array", "label": "s", "side": false, "v": ["0", "0", "0", "1", "1", "0", "1"], "ptr": [["left", 3, "active"], ["middle", 5, "alt"], ["right", 6, "info"]], "mark": {"3": "info", "4": "info", "5": "alt"}, "win": [3, 5, "bad"], "ends": 1}], "calc": "need 2, found 1", "tone": "bad", "plan": 2, "facts": [["total", "2", "good"], ["left", "3", "info"], ["middle", "5", "info"], ["length", "2", "info"], ["right", "6", "info"]]}, "after": {"title": "From position 4: found one", "say": "The run of \"1\" from here has length 1, and just as many \"0\" characters follow, so \"10\" counts. Only one substring can start here.", "view": [{"t": "array", "label": "s", "side": false, "v": ["0", "0", "0", "1", "1", "0", "1"], "ptr": [["left", 4, "active"], ["middle", 5, "alt"], ["right", 6, "info"]], "mark": {"4": "info", "5": "alt"}, "win": [4, 5, "good"], "ends": 1}], "calc": "need 1, found 1", "tone": "good", "plan": 2, "facts": [["total", "3", "good"], ["left", "4", "info"], ["middle", "5", "info"], ["length", "1", "info"], ["right", "6", "info"]]}, "step": 5, "total": 9, "label": "Brute force"}, {"before": {"title": "Digit changes at position 6", "say": "Runs of 2 and 1 meet. They form one substring for each length up to the shorter one: 1 more.", "view": [{"t": "array", "label": "s (orange band: current run, blue: previous run)", "side": false, "v": ["0", "0", "0", "1", "1", "0", "1"], "ptr": [["index", 6, "active"]], "mark": {"3": "info", "4": "info"}, "win": [5, 5, "active"]}], "calc": "add min(2, 1) = 1", "tone": "good", "plan": 1, "facts": [["previous", "2", "info"], ["current", "1", "info"], ["total", "3", "info"], ["index", "6", "info"]]}, "after": {"title": "Count the last boundary too", "say": "The text ends without another change, so the final pair of runs, 1 and 1 long, is added here.", "view": [{"t": "array", "label": "s (orange band: current run, blue: previous run)", "side": false, "v": ["0", "0", "0", "1", "1", "0", "1"], "mark": {"5": "info"}, "win": [6, 6, "active"]}], "calc": "3 + min(1, 1) = 4", "tone": "good", "plan": 1, "facts": [["previous", "1", "info"], ["current", "1", "info"], ["total", "3", "info"]]}, "step": 7, "total": 9, "label": "Optimized"}], "flash": [{"kind": "Key idea", "question": "What is the key idea behind the optimized approach to Count Binary Substrings?", "answer": "Track lengths of previous and current equal-bit runs. Each neighboring pair contributes the smaller run length."}, {"kind": "Brute force", "question": "Can you explain the brute force algorithm for Count Binary Substrings, in order, without code?", "answer": ["Start at each position", "Measure the run of equal characters", "Ask for just as many of the other one"]}, {"kind": "Optimized", "question": "Can you explain the optimized algorithm for Count Binary Substrings, in order, without code?", "answer": ["Measure the run being read", "When the digit changes, add the smaller run", "The current run becomes the previous one"]}, {"kind": "Interview check", "question": "Why min(previous,current)?", "answer": "Each length from one through the smaller of adjacent runs creates exactly one valid substring."}]};
+ const puzzleView=$('study-puzzle-view'),prediction=$('study-puzzle-prediction'),
+       puzzleAnswer=$('study-puzzle-answer'),puzzleReveal=$('study-puzzle-reveal'),
+       flashAnswer=$('study-flash-answer'),flashReveal=$('study-flash-reveal');
+ let puzzleIndex=0,cardIndex=0;
+ const current=()=>practice.puzzles[puzzleIndex];
+ function paint(el,frame,previous){
+   const w=Math.max(260,Math.floor(el.clientWidth||260));
+   // Fit N-ary scenes at native text size, as the walkthrough does.
+   for(const p of frame.view){
+     if(p.t==='nary'&&p.nodes.length){
+       const inner=p.side&&w>=820?240:w>=820&&frame.view.some(q=>q.side)?w-268:w;
+       let k=0;while(k<NARY.length-1&&!draw.nary({...p,size:k,probe:1},inner))k++;
+       p.size=k;
+     }
+   }
+   el.innerHTML=stage(frame,w,previous);
+   for(const s of el.querySelectorAll('.scroll')){
+     if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;
+     const o=s.dataset.op&&s.querySelector('.now');
+     if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}
+   }
+ }
+ function facts(el,frame){
+   el.innerHTML=(frame.facts||[]).map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
+ }
+ function paintPuzzle(){
+   const p=current();
+   paint(puzzleView,p.before);
+   facts($('study-puzzle-facts'),p.before);
+   $('study-puzzle-context').textContent=p.before.title;
+   if(!puzzleAnswer.hidden){
+     paint($('study-puzzle-result'),p.after,p.before);
+     facts($('study-puzzle-result-facts'),p.after);
+   }
+ }
+ function resetPuzzle(){
+   const p=current();
+   prediction.value='';
+   puzzleAnswer.hidden=true;puzzleReveal.disabled=false;
+   puzzleReveal.setAttribute('aria-expanded','false');
+   $('study-puzzle-result-title').textContent='';
+   $('study-puzzle-result').replaceChildren();$('study-puzzle-result-facts').replaceChildren();
+   $('study-puzzle-result-calc').textContent='';$('study-puzzle-result-why').textContent='';
+   $('study-puzzle-progress').textContent=p.label+' · State '+p.step+' of '+p.total;
+   $('study-puzzle-switch').textContent=puzzleIndex===0?'Try optimized puzzle →':'← Try '+practice.puzzles[0].label.toLowerCase()+' puzzle';
+   paintPuzzle();
+ }
+ puzzleReveal.onclick=()=>{
+   const p=current();
+   puzzleAnswer.hidden=false;puzzleReveal.disabled=true;puzzleReveal.setAttribute('aria-expanded','true');
+   $('study-puzzle-result-title').textContent='Actual next state: '+p.after.title;
+   $('study-puzzle-result-calc').textContent=p.after.calc||'';
+   $('study-puzzle-result-why').textContent=(p.after.gap?'In between, not drawn: '+p.after.gap+' ':'')+(p.after.skipped?p.after.skipped+' similar steps skipped. ':'')+p.after.say;
+   paintPuzzle();
+   $('study-puzzle-result-title').tabIndex=-1;
+   $('study-puzzle-result-title').focus({preventScroll:true});
+ };
+ $('study-puzzle-reset').onclick=()=>{resetPuzzle();prediction.focus({preventScroll:true})};
+ $('study-puzzle-switch').onclick=()=>{puzzleIndex=1-puzzleIndex;resetPuzzle()};
+ function showCard(){
+   const c=practice.flash[cardIndex];
+   $('study-flash-progress').textContent='Card '+(cardIndex+1)+' of '+practice.flash.length;
+   $('study-flash-kind').textContent=c.kind;
+   $('study-flash-question').textContent=c.question;
+   flashAnswer.hidden=true;flashAnswer.replaceChildren();
+   flashReveal.textContent='Reveal answer';flashReveal.setAttribute('aria-expanded','false');
+   $('study-flash-prev').disabled=cardIndex===0;
+   $('study-flash-next').disabled=cardIndex===practice.flash.length-1;
+ }
+ flashReveal.onclick=()=>{
+   const c=practice.flash[cardIndex],show=flashAnswer.hidden;
+   flashAnswer.hidden=!show;
+   flashReveal.textContent=show?'Hide answer':'Reveal answer';
+   flashReveal.setAttribute('aria-expanded',String(show));
+   flashAnswer.replaceChildren();
+   if(!show)return;
+   if(Array.isArray(c.answer)){
+     const ol=document.createElement('ol');
+     for(const step of c.answer){const li=document.createElement('li');li.textContent=step;ol.append(li)}
+     flashAnswer.append(ol);
+   }else{
+     const p=document.createElement('p');p.textContent=c.answer;flashAnswer.append(p);
+   }
+ };
+ $('study-flash-prev').onclick=()=>{if(cardIndex>0){cardIndex--;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ $('study-flash-next').onclick=()=>{if(cardIndex<practice.flash.length-1){cardIndex++;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(paintPuzzle,120)});
+ resetPuzzle();showCard();
+})();
 
 lesson({"brute": {"plan": ["Start at each position", "Measure the run of equal characters", "Ask for just as many of the other one"], "frames": [{"title": "Start", "say": "A valid substring is a block of one digit followed by an equally long block of the other. So from a given start, its length is forced.", "view": [{"t": "array", "label": "s", "side": false, "v": ["0", "0", "0", "1", "1", "0", "1"], "ends": 1}], "facts": []}, {"title": "From position 0: none", "say": "The run of \"0\" from here has length 3, so it needs as many \"1\" characters next. Only 2 comes before \"0\" returns, so nothing starts here.", "view": [{"t": "array", "label": "s", "side": false, "v": ["0", "0", "0", "1", "1", "0", "1"], "ptr": [["left", 0, "active"], ["middle", 3, "alt"], ["right", 5, "info"]], "mark": {"0": "info", "1": "info", "2": "info", "3": "alt", "4": "alt"}, "win": [0, 4, "bad"], "ends": 1}], "calc": "need 3, found 2", "tone": "bad", "plan": 2, "facts": [["total", "0", "good"], ["left", "0", "info"], ["middle", "3", "info"], ["length", "3", "info"], ["right", "5", "info"]]}, {"title": "From position 1: found one", "say": "The run of \"0\" from here has length 2, and just as many \"1\" characters follow, so \"0011\" counts. Only one substring can start here.", "view": [{"t": "array", "label": "s", "side": false, "v": ["0", "0", "0", "1", "1", "0", "1"], "ptr": [["left", 1, "active"], ["middle", 3, "alt"], ["right", 5, "info"]], "mark": {"1": "info", "2": "info", "3": "alt", "4": "alt"}, "win": [1, 4, "good"], "ends": 1}], "calc": "need 2, found 2", "tone": "good", "plan": 2, "facts": [["total", "1", "good"], ["left", "1", "info"], ["middle", "3", "info"], ["length", "2", "info"], ["right", "5", "info"]]}, {"title": "From position 2: found one", "say": "The run of \"0\" from here has length 1, and just as many \"1\" characters follow, so \"01\" counts. Only one substring can start here.", "view": [{"t": "array", "label": "s", "side": false, "v": ["0", "0", "0", "1", "1", "0", "1"], "ptr": [["left", 2, "active"], ["middle", 3, "alt"], ["right", 4, "info"]], "mark": {"2": "info", "3": "alt"}, "win": [2, 3, "good"], "ends": 1}], "calc": "need 1, found 1", "tone": "good", "plan": 2, "facts": [["total", "2", "good"], ["left", "2", "info"], ["middle", "3", "info"], ["length", "1", "info"], ["right", "4", "info"]]}, {"title": "From position 3: none", "say": "The run of \"1\" from here has length 2, so it needs as many \"0\" characters next. Only 1 comes before \"1\" returns, so nothing starts here.", "view": [{"t": "array", "label": "s", "side": false, "v": ["0", "0", "0", "1", "1", "0", "1"], "ptr": [["left", 3, "active"], ["middle", 5, "alt"], ["right", 6, "info"]], "mark": {"3": "info", "4": "info", "5": "alt"}, "win": [3, 5, "bad"], "ends": 1}], "calc": "need 2, found 1", "tone": "bad", "plan": 2, "facts": [["total", "2", "good"], ["left", "3", "info"], ["middle", "5", "info"], ["length", "2", "info"], ["right", "6", "info"]]}, {"title": "From position 4: found one", "say": "The run of \"1\" from here has length 1, and just as many \"0\" characters follow, so \"10\" counts. Only one substring can start here.", "view": [{"t": "array", "label": "s", "side": false, "v": ["0", "0", "0", "1", "1", "0", "1"], "ptr": [["left", 4, "active"], ["middle", 5, "alt"], ["right", 6, "info"]], "mark": {"4": "info", "5": "alt"}, "win": [4, 5, "good"], "ends": 1}], "calc": "need 1, found 1", "tone": "good", "plan": 2, "facts": [["total", "3", "good"], ["left", "4", "info"], ["middle", "5", "info"], ["length", "1", "info"], ["right", "6", "info"]]}, {"title": "From position 5: found one", "say": "The run of \"0\" from here has length 1, and just as many \"1\" characters follow, so \"01\" counts. Only one substring can start here.", "view": [{"t": "array", "label": "s", "side": false, "v": ["0", "0", "0", "1", "1", "0", "1"], "ptr": [["left", 5, "active"], ["middle", 6, "alt"], ["right", 7, "info"]], "mark": {"5": "info", "6": "alt"}, "win": [5, 6, "good"], "ends": 1}], "calc": "need 1, found 1", "tone": "good", "plan": 2, "facts": [["total", "4", "good"], ["left", "5", "info"], ["middle", "6", "info"], ["length", "1", "info"], ["right", "7", "info"]]}, {"title": "From position 6: none", "say": "The run of \"1\" from here has length 1, so it needs as many \"0\" characters next. The text ends first.", "view": [{"t": "array", "label": "s", "side": false, "v": ["0", "0", "0", "1", "1", "0", "1"], "ptr": [["left", 6, "active"], ["middle", 7, "alt"], ["right", 7, "info"]], "mark": {"6": "info"}, "win": [6, 6, "bad"], "ends": 1}], "calc": "need 1, found 0", "tone": "bad", "plan": 2, "facts": [["total", "4", "good"], ["left", "6", "info"], ["middle", "7", "info"], ["length", "1", "info"], ["right", "7", "info"]]}, {"title": "Done", "say": "4 substrings. Neighbouring starts measured the same runs again and again.", "view": [{"t": "array", "label": "s", "side": false, "v": ["0", "0", "0", "1", "1", "0", "1"], "ends": 1}], "tone": "good", "facts": [["Answer", "4", "good"]]}]}, "fast": {"plan": ["Measure the run being read", "When the digit changes, add the smaller run", "The current run becomes the previous one"], "frames": [{"title": "Start", "say": "Every valid substring straddles one boundary between a run of 0s and a run of 1s. Two runs of lengths a and b give as many as the smaller of a and b.", "view": [{"t": "array", "label": "s (orange band: current run, blue: previous run)", "side": false, "v": ["0", "0", "0", "1", "1", "0", "1"]}], "facts": []}, {"title": "The run grows to 2", "say": "Same digit again, so the current run of 0s grows. Nothing can be counted until the digit changes.", "view": [{"t": "array", "label": "s (orange band: current run, blue: previous run)", "side": false, "v": ["0", "0", "0", "1", "1", "0", "1"], "ptr": [["index", 1, "active"]], "win": [0, 1, "active"]}], "tone": "info", "plan": 0, "facts": [["previous", "0", "info"], ["current", "2", "info"], ["total", "0", "info"], ["index", "1", "info"]]}, {"title": "The run grows to 3", "say": "The first run is now 3 long.", "view": [{"t": "array", "label": "s (orange band: current run, blue: previous run)", "side": false, "v": ["0", "0", "0", "1", "1", "0", "1"], "ptr": [["index", 2, "active"]], "win": [0, 2, "active"]}], "tone": "info", "plan": 0, "facts": [["previous", "0", "info"], ["current", "3", "info"], ["total", "0", "info"], ["index", "2", "info"]]}, {"title": "Digit changes at position 3", "say": "The first run has ended, but nothing comes before it, so it adds 0. It will be the previous run, 3 long.", "view": [{"t": "array", "label": "s (orange band: current run, blue: previous run)", "side": false, "v": ["0", "0", "0", "1", "1", "0", "1"], "ptr": [["index", 3, "active"]], "win": [0, 2, "active"]}], "calc": "add min(0, 3) = 0", "tone": "info", "plan": 1, "facts": [["previous", "0", "info"], ["current", "3", "info"], ["total", "0", "info"], ["index", "3", "info"]]}, {"title": "The run grows to 2", "say": "Another 1: the current run of 1s is 2 long, next to 3 before it.", "view": [{"t": "array", "label": "s (orange band: current run, blue: previous run)", "side": false, "v": ["0", "0", "0", "1", "1", "0", "1"], "ptr": [["index", 4, "active"]], "mark": {"0": "info", "1": "info", "2": "info"}, "win": [3, 4, "active"]}], "tone": "info", "plan": 0, "facts": [["previous", "3", "info"], ["current", "2", "info"], ["total", "0", "info"], ["index", "4", "info"]]}, {"title": "Digit changes at position 5", "say": "Runs of 3 and 2 meet. They form one substring for each length up to the shorter one: 2 more.", "view": [{"t": "array", "label": "s (orange band: current run, blue: previous run)", "side": false, "v": ["0", "0", "0", "1", "1", "0", "1"], "ptr": [["index", 5, "active"]], "mark": {"0": "info", "1": "info", "2": "info"}, "win": [3, 4, "active"]}], "calc": "add min(3, 2) = 2", "tone": "good", "plan": 1, "facts": [["previous", "3", "info"], ["current", "2", "info"], ["total", "2", "info"], ["index", "5", "info"]]}, {"title": "Digit changes at position 6", "say": "Runs of 2 and 1 meet. They form one substring for each length up to the shorter one: 1 more.", "view": [{"t": "array", "label": "s (orange band: current run, blue: previous run)", "side": false, "v": ["0", "0", "0", "1", "1", "0", "1"], "ptr": [["index", 6, "active"]], "mark": {"3": "info", "4": "info"}, "win": [5, 5, "active"]}], "calc": "add min(2, 1) = 1", "tone": "good", "plan": 1, "facts": [["previous", "2", "info"], ["current", "1", "info"], ["total", "3", "info"], ["index", "6", "info"]]}, {"title": "Count the last boundary too", "say": "The text ends without another change, so the final pair of runs, 1 and 1 long, is added here.", "view": [{"t": "array", "label": "s (orange band: current run, blue: previous run)", "side": false, "v": ["0", "0", "0", "1", "1", "0", "1"], "mark": {"5": "info"}, "win": [6, 6, "active"]}], "calc": "3 + min(1, 1) = 4", "tone": "good", "plan": 1, "facts": [["previous", "1", "info"], ["current", "1", "info"], ["total", "3", "info"]]}, {"title": "Done", "say": "4 substrings from a single pass, keeping just two run lengths.", "view": [{"t": "array", "label": "s (orange band: current run, blue: previous run)", "side": false, "v": ["0", "0", "0", "1", "1", "0", "1"]}], "tone": "good", "facts": [["Answer", "4", "good"]]}]}});</script></body></html>

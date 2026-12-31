@@ -62,7 +62,96 @@ summary{cursor:pointer;font-weight:650}
 .pill{font-size:.78rem;border:1px solid var(--border);border-radius:99px;padding:3px 10px}.pill.done{color:var(--green)}.check{width:22px;height:22px;min-height:0;accent-color:var(--green)}
 footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 @media(max-width:500px){.list li{gap:8px}.toolbar button,.tabs button{padding:8px 11px}}
-</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="b-01-206.html">Next: Reverse Linked List →</a></nav><header><div class="eyebrow">A. Basics · Group E · Sr no. 100 · LC #273</div><h1>Integer to English Words</h1><p class="muted">Hard · Strings / Simulation</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Convert an integer from 0 to 2³¹−1 into US English words.</p><div class="example"><b>Input</b><code>{&quot;num&quot;: 45000312}</code><b>Output</b><code>&quot;Forty Five Million Three Hundred Twelve&quot;</code></div><p><a href="https://leetcode.com/problems/integer-to-english-words/">Practice on LeetCode</a></p><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section><h2>Edge cases</h2><ul><li>Zero is special.</li><li>Skip empty three-digit groups and avoid extra spaces.</li></ul></section><section><h2>Brute force</h2><h3>Thought process</h3><p>Break into three-digit groups from highest scale to lowest, translating each via a helper.</p><h3>Python implementation</h3><pre><code>def numberToWords(num):
+
+/* Active study stages; all content remains in the offline lesson. */
+.study-stage{scroll-margin-top:12px}
+.study-stage details{background:var(--bg);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:10px 14px}
+.study-stage summary{color:var(--text);padding:3px 0}
+.study-stage details[open]>summary{margin-bottom:10px}
+.study-stage ol,.study-stage ul{padding-left:22px;margin:6px 0 10px}
+.study-stage li+li{margin-top:4px}
+.study-stage textarea{display:block;width:100%;min-height:76px;resize:vertical;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;font:inherit}
+.study-stage textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.study-stage label{display:block;margin:12px 0 6px;font-weight:650}
+.study-case{display:block;padding:10px 12px;border-radius:10px;border:1px solid var(--border);overflow-wrap:anywhere;background:var(--bg)}
+.study-case code{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.study-why-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.study-reason{min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.study-reason h3{margin:4px 0 6px}
+.study-reason .eyebrow{color:var(--accent)}
+#study-source .code-part{background:var(--surface)}
+#study-source .code-part pre{background:var(--bg)}
+#study-predict,.ask{display:inline;font-weight:700;color:var(--accent)}
+@media(max-width:700px){.study-why-grid{grid-template-columns:1fr;gap:10px}.study-stage details{padding:10px 12px}}
+
+/* Active recall practice */
+#study-practice .study-practice-card{border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:clamp(12px,2vw,20px);margin-top:14px;min-width:0}
+#study-practice .study-practice-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#study-practice .study-practice-header h3{margin:0}
+#study-practice .study-practice-header small{font-variant-numeric:tabular-nums}
+#study-practice .study-puzzle-view{display:grid;align-items:start;min-width:0;overflow:hidden}
+#study-practice #study-puzzle-current{border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:10px;margin:12px 0;min-width:0}
+#study-practice .study-puzzle-state{margin:10px 0 0;color:var(--muted);font-size:.95rem}
+#study-practice textarea{display:block;width:100%;resize:vertical;min-height:72px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:9px 12px;font:inherit;margin:4px 0 10px}
+#study-practice .study-practice-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#study-practice .study-practice-actions button{flex:1;min-width:max-content}
+#study-practice .study-practice-answer{background:var(--surface);border-left:3px solid var(--k-good);padding:12px;border-radius:8px;margin-top:12px;min-width:0;overflow-wrap:anywhere}
+#study-practice .study-practice-answer h4{margin:0 0 8px;color:var(--green)}
+#study-practice .study-practice-answer p:last-child{margin-bottom:0}
+#study-practice .study-practice-answer ol{margin:0;padding-left:1.4em}
+#study-practice .study-flashcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+#study-practice #study-flash-kind{color:var(--accent);font-weight:650}
+#study-practice #study-flash-question{font-size:1.05rem;font-weight:650;margin:6px 0}
+#study-practice #study-puzzle-reveal,#study-practice #study-flash-reveal{background:var(--active);border-color:var(--accent)}
+@media(max-width:500px){#study-practice .study-practice-actions button{flex-basis:100%;min-width:0}}
+</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="b-01-206.html">Next: Reverse Linked List →</a></nav><header><div class="eyebrow">A. Basics · Group E · Sr no. 100 · LC #273</div><h1>Integer to English Words</h1><p class="muted">Hard · Strings / Simulation</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Convert an integer from 0 to 2³¹−1 into US English words.</p><div class="example"><b>Input</b><code>{&quot;num&quot;: 45000312}</code><b>Output</b><code>&quot;Forty Five Million Three Hundred Twelve&quot;</code></div><p><a href="https://leetcode.com/problems/integer-to-english-words/">Practice on LeetCode</a></p><section class="study-stage" id="study-intuition"><h2>Reveal the intuition</h2><details id="study-intuition-brute"><summary>Brute force</summary><p>A large number is read as a few numbers under 1000, each followed by its scale. Work from the biggest scale downward.</p><ol><li>Cut off the billions, millions, thousands</li><li>Say each group as a number under 1000</li><li>Add the scale word</li></ol></details><details id="study-intuition-fast"><summary>Optimized approach</summary><p>Peel three digits at a time from the right. Dividing by 1000 repeatedly needs no list of large divisors.</p><ol><li>Peel off the last three digits</li><li>Say that group under 1000, with its scale</li><li>Reverse the groups at the end</li></ol></details></section><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section class="study-stage" id="study-dry-run"><h2>Dry-run a different input</h2><p>Dry-run the optimized approach and predict the output.</p><div class="study-case"><strong>Input</strong><code id="study-dry-run-input">{&quot;num&quot;: 2000019}</code></div><label for="study-dry-run-notes">Your dry-run notes (optional)</label><textarea id="study-dry-run-notes" rows="3" placeholder="Initial state → next move → updated values → answer"></textarea><details id="study-dry-run-answer"><summary>Reveal expected output</summary><div class="study-case"><code id="study-dry-run-expected">&quot;Two Million Nineteen&quot;</code></div></details></section>
+<section id="study-practice" aria-labelledby="study-practice-heading">
+  <h2 id="study-practice-heading">Prediction puzzles &amp; flashcards</h2>
+  <article class="study-practice-card" aria-labelledby="study-puzzle-heading">
+    <div class="study-practice-header">
+      <h3 id="study-puzzle-heading">Predict the next operation</h3>
+      <small id="study-puzzle-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Predict the next state and why.</p>
+    <div id="study-puzzle-current">
+      <div id="study-puzzle-view" class="study-puzzle-view"></div>
+      <div id="study-puzzle-facts" class="facts"></div>
+      <p class="study-puzzle-state"><b>Current state:</b> <span id="study-puzzle-context"></span></p>
+    </div>
+    <label for="study-puzzle-prediction"><b>Your prediction</b> (think aloud or write it down)</label>
+    <textarea id="study-puzzle-prediction" rows="2" placeholder="What changes next? Why?"></textarea>
+    <div id="study-puzzle-answer" class="study-practice-answer" hidden>
+      <h4 id="study-puzzle-result-title"></h4>
+      <div id="study-puzzle-result" class="study-puzzle-view"></div>
+      <div id="study-puzzle-result-facts" class="facts"></div>
+      <p id="study-puzzle-result-calc" class="calc"></p>
+      <p id="study-puzzle-result-why"></p>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-puzzle-reveal" type="button" aria-controls="study-puzzle-answer" aria-expanded="false">Reveal next state</button>
+      <button id="study-puzzle-reset" type="button">Try again</button>
+      <button id="study-puzzle-switch" type="button">Try optimized puzzle →</button>
+    </div>
+  </article>
+  <article class="study-practice-card" aria-labelledby="study-flash-heading">
+    <div class="study-practice-header">
+      <h3 id="study-flash-heading">Active-recall flashcards</h3>
+      <small id="study-flash-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Recall the answer before revealing it.</p>
+    <div class="study-flashcard">
+      <small id="study-flash-kind"></small>
+      <p id="study-flash-question" tabindex="-1"></p>
+      <div id="study-flash-answer" class="study-practice-answer" hidden></div>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-flash-prev" type="button">← Previous</button>
+      <button id="study-flash-reveal" type="button" aria-controls="study-flash-answer" aria-expanded="false">Reveal answer</button>
+      <button id="study-flash-next" type="button">Next card →</button>
+    </div>
+  </article>
+</section>
+<section class="study-stage" id="study-why"><h2>Why the algorithm works</h2><div class="study-why-grid"><div class="study-reason"><h3>Brute force</h3><p id="study-why-brute">English repeats the same three-digit pattern for millions, thousands and ones, so one helper can read every group.</p></div><div class="study-reason"><h3>Optimized approach</h3><p id="study-why-fast">Dividing by 1000 cuts off the last three digits without changing the groups before them. Each group is read in the same way and gets its own scale word. A group of 000 says nothing, but the scale still moves up, so the next group gets the right name. The groups are found from the right, so they are reversed at the end.</p></div></div></section><section><h2>Edge cases</h2><ul><li>Zero is special.</li><li>Skip empty three-digit groups and avoid extra spaces.</li></ul></section><section class="study-stage" id="study-source"><h2>Python solutions</h2><details id="study-source-brute"><summary>Brute force — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Break into three-digit groups from highest scale to lowest, translating each via a helper.</p><h3>Python implementation</h3><pre><code>def numberToWords(num):
     if num==0:
         return &quot;Zero&quot;
     small=[&quot;&quot;,&quot;One&quot;,&quot;Two&quot;,&quot;Three&quot;,&quot;Four&quot;,&quot;Five&quot;,&quot;Six&quot;,&quot;Seven&quot;,&quot;Eight&quot;,&quot;Nine&quot;,&quot;Ten&quot;,&quot;Eleven&quot;,&quot;Twelve&quot;,&quot;Thirteen&quot;,&quot;Fourteen&quot;,&quot;Fifteen&quot;,&quot;Sixteen&quot;,&quot;Seventeen&quot;,&quot;Eighteen&quot;,&quot;Nineteen&quot;]
@@ -102,7 +191,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
         num%=divisor</code></pre><p>Go from billions down to units. Division gives the group and % keeps the rest.</p></details><details class="code-part" open><summary>Part 8 · lines 21–24</summary><pre><code>        if chunk:
             answer.extend(chunk_words(chunk))
             if scale:
-                answer.append(scale)</code></pre><p>A group of 000 is silent. Other groups are followed by their scale word, except the units.</p></details><details class="code-part" open><summary>Part 9 · lines 25–25</summary><pre><code>    return &quot; &quot;.join(answer)</code></pre><p>Joining at the end puts exactly one space between the words.</p></details><h3>Complexity</h3><p>O(d) time, O(d) output storage with d decimal digits; bounded input has at most 10 digits.</p></section><section><h2>Optimized approach</h2><h3>Thought process</h3><p>Process successively smaller chunks using divmod from the least-significant end, attaching the scale only to nonzero chunks, then reverse the chunks.</p><h3>Python implementation</h3><pre><code>def numberToWords(num):
+                answer.append(scale)</code></pre><p>A group of 000 is silent. Other groups are followed by their scale word, except the units.</p></details><details class="code-part" open><summary>Part 9 · lines 25–25</summary><pre><code>    return &quot; &quot;.join(answer)</code></pre><p>Joining at the end puts exactly one space between the words.</p></details><h3>Complexity</h3><p>O(d) time, O(d) output storage with d decimal digits; bounded input has at most 10 digits.</p></details><details id="study-source-fast"><summary>Optimized approach — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Process successively smaller chunks using divmod from the least-significant end, attaching the scale only to nonzero chunks, then reverse the chunks.</p><h3>Python implementation</h3><pre><code>def numberToWords(num):
     if num==0:
         return &quot;Zero&quot;
     small=[&quot;&quot;,&quot;One&quot;,&quot;Two&quot;,&quot;Three&quot;,&quot;Four&quot;,&quot;Five&quot;,&quot;Six&quot;,&quot;Seven&quot;,&quot;Eight&quot;,&quot;Nine&quot;,&quot;Ten&quot;,&quot;Eleven&quot;,&quot;Twelve&quot;,&quot;Thirteen&quot;,&quot;Fourteen&quot;,&quot;Fifteen&quot;,&quot;Sixteen&quot;,&quot;Seventeen&quot;,&quot;Eighteen&quot;,&quot;Nineteen&quot;]
@@ -141,7 +230,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
             if chunk:
                 words.append(small[chunk])</code></pre><p>Say the tens, then keep the last digit.</p></details><details class="code-part" open><summary>Part 8 · lines 21–23</summary><pre><code>            if scales[scale_index]:
                 words.append(scales[scale_index])
-            groups.append(&quot; &quot;.join(words))</code></pre><p>Add the scale word. The units group has none.</p></details><details class="code-part" open><summary>Part 9 · lines 24–24</summary><pre><code>        scale_index+=1</code></pre><p>Move on to the next scale, also after a silent group.</p></details><details class="code-part" open><summary>Part 10 · lines 25–25</summary><pre><code>    return &quot; &quot;.join(reversed(groups))</code></pre><p>Groups were found from right to left, so reverse them before joining.</p></details><h3>Complexity</h3><p>O(d) time, O(d) output storage and O(1) bounded chunk state; no asymptotic improvement.</p></section><section><h2>Test cases</h2><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;num&quot;: 45000312}</code></td><td><code>&quot;Forty Five Million Three Hundred Twelve&quot;</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;num&quot;: 1234567}</code></td><td><code>&quot;One Million Two Hundred Thirty Four Thousand Five Hundred Sixty Seven&quot;</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;num&quot;: 0}</code></td><td><code>&quot;Zero&quot;</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;num&quot;: 1000}</code></td><td><code>&quot;One Thousand&quot;</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;num&quot;: 100001}</code></td><td><code>&quot;One Hundred Thousand One&quot;</code></td><td class="answer">Pass</td></tr></tbody></table></div></section><section><h2>Interview check</h2><p>Why skip zero chunks?</p><details><summary>Reveal answer</summary><p>They contribute no words or scale name in the English representation.</p></details></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="b-01-206.html">Next: Reverse Linked List →</a></nav></main><script>"use strict";
+            groups.append(&quot; &quot;.join(words))</code></pre><p>Add the scale word. The units group has none.</p></details><details class="code-part" open><summary>Part 9 · lines 24–24</summary><pre><code>        scale_index+=1</code></pre><p>Move on to the next scale, also after a silent group.</p></details><details class="code-part" open><summary>Part 10 · lines 25–25</summary><pre><code>    return &quot; &quot;.join(reversed(groups))</code></pre><p>Groups were found from right to left, so reverse them before joining.</p></details><h3>Complexity</h3><p>O(d) time, O(d) output storage and O(1) bounded chunk state; no asymptotic improvement.</p></details></section><section class="study-stage"><h2>Test cases</h2><details id="study-tests"><summary>Reveal verified test cases</summary><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;num&quot;: 45000312}</code></td><td><code>&quot;Forty Five Million Three Hundred Twelve&quot;</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;num&quot;: 1234567}</code></td><td><code>&quot;One Million Two Hundred Thirty Four Thousand Five Hundred Sixty Seven&quot;</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;num&quot;: 0}</code></td><td><code>&quot;Zero&quot;</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;num&quot;: 1000}</code></td><td><code>&quot;One Thousand&quot;</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;num&quot;: 100001}</code></td><td><code>&quot;One Hundred Thousand One&quot;</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;num&quot;: 2000019}</code></td><td><code>&quot;Two Million Nineteen&quot;</code></td><td class="answer">Pass</td></tr></tbody></table></div></details></section><section><h2>Interview check</h2><p>Why skip zero chunks?</p><details><summary>Reveal answer</summary><p>They contribute no words or scale name in the English representation.</p></details></section><section class="study-stage" id="study-implement"><h2>Implement it independently</h2><p>Solve it from memory and test your solution.</p><p><a href="https://leetcode.com/problems/integer-to-english-words/">Write and submit your own solution on LeetCode</a></p></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="b-01-206.html">Next: Reverse Linked List →</a></nav></main><script>"use strict";
 const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function theme(){const root=document.documentElement,light=root.dataset.theme==="light";root.dataset.theme=light?"dark":"light";$("theme").textContent=light?"☀":"☾";$("theme").setAttribute("aria-label",light?"Switch to light theme":"Switch to dark theme")}
@@ -403,6 +492,30 @@ function stage(frame,W,prev){
  const one=(p,w,s)=>'<div class="panel panel-'+p.t+'"><div class="cap">'+esc(p.label)+'</div>'+draw[p.t](p,w,old(p),s)+'</div>';
  return '<div class="cols'+(split?' split':'')+'"><div class="main">'+main.map(p=>one(p,mw,false)).join('')+'</div>'+(side.length?'<div class="side">'+side.map(p=>one(p,sw,split)).join('')+'</div>':'')+'</div>';
 }
+
+/* Ask for a mental prediction from the currently visible state, never the
+   unseen next state. Next still advances the real authored frame. The question
+   may only use room the explanation already has: it is shortened or left out
+   rather than making the walkthrough taller than the screen. */
+function askPrediction(f,data,i,room){
+ const p=$('story').querySelector('.now p');if(!p)return;
+ const ask=document.createElement('span');ask.id='study-predict';p.append(' ',ask);
+ for(const text of [studyPrediction(f,data,i),i===0?'First move?':'What next?']){ask.textContent=text;if($('story').offsetHeight<=room)return}
+ ask.remove();
+}
+function studyPrediction(f,data,i){
+ const last=data.frames.length-1;
+ if(i===last)return 'Can you explain the result?';
+ if(i===0)return 'What is your first move?';
+ const kinds=new Set(f.view.map(p=>p.t));
+ if(['linked','pairs'].some(t=>kinds.has(t)))return 'Next pointer or link change?';
+ if(['tree','nary','graph'].some(t=>kinds.has(t)))return 'Which node or value is next?';
+ if(['map','stack','heap','queue'].some(t=>kinds.has(t)))return 'What changes in storage next?';
+ if(['grid','matrix','table'].some(t=>kinds.has(t)))return 'What cell or value changes next?';
+ if(['array','bars','numline','lane'].some(t=>kinds.has(t)))return 'Which position or value is next?';
+ return 'What happens next, and why?';
+}
+
 function story(f,data,i){
  const n=data.plan.length,facts=f.facts||[];
  return (facts.length?'<div class="facts">'+facts.map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+'</div>':'')
@@ -410,7 +523,7 @@ function story(f,data,i){
  +'<ol class="plan" aria-label="Algorithm outline">'+data.plan.map((t,k)=>'<li value="'+(k+1)+'"'+(k===f.plan?' class="on" aria-current="step"':'')+'>'+esc(t)+'</li>').join('')+'</ol></div>';
 }
 function lesson(data){
- let mode='brute',pos=0,width=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
+ let mode='brute',pos=0,width=0,room=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
  const W=()=>Math.max(260,Math.floor(($('visual').clientWidth||900)));
  function aim(){for(const s of $('visual').querySelectorAll('.scroll')){if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;const o=s.dataset.op&&s.querySelector('.now');if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}}}
  /* One node size per panel for the whole walkthrough: the largest that fits every frame. */
@@ -425,12 +538,12 @@ function lesson(data){
   const w=W(),fs=now(),gap=Math.ceil(fs.length/70);width=w;fit(fs,w);$('visual').style.minHeight=$('story').style.minHeight='';
   const m=$('measure');m.style.width=$('visual').clientWidth+'px';let a=0,b=0;
   const each=(make)=>{let h=0;for(let i=0;i<fs.length;i+=gap){m.innerHTML=make(fs[i],i);h=Math.max(h,m.offsetHeight)}m.innerHTML=make(fs.at(-1),fs.length-1);h=Math.max(h,m.offsetHeight);m.innerHTML='';return h};
-  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';$('story').style.minHeight=b+'px';
+  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';const asked=each((f,i)=>story(f,data[mode],i).replace(/<\/p><\/div>(?=<ol)/,' <span class="ask">'+studyPrediction(f,data[mode],i)+'</span></p></div>')),top=$('visual').getBoundingClientRect().top-$('walk').getBoundingClientRect().top;room=Math.max(b,Math.min(asked,Math.floor(window.innerHeight-top-a-document.querySelector('.dock').offsetHeight)-3));$('story').style.minHeight=room+'px';
  }
  function render(){
   const fs=now(),f=fs[pos],last=fs.length-1;
   $('brute').setAttribute('aria-pressed',mode==='brute');$('fast').setAttribute('aria-pressed',mode==='fast');
-  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);aim();
+  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);askPrediction(f,data[mode],pos,room);aim();
   $('step').textContent='Step '+(pos+1)+' of '+fs.length;$('progress').max=last;$('progress').value=pos;$('progress').style.setProperty('--at',last?pos/last*100+'%':'100%');
   $('prev').disabled=pos===0;$('next').disabled=pos===last;$('reset').disabled=pos===0;
   if($('historyBox').open)history();
@@ -445,5 +558,98 @@ function lesson(data){
  let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(W()!==width){reserve();render()}},120)});
  pick('brute');
 }
+
+/* Active recall uses authored adjacent scenes, never a parallel algorithm. */
+(function(){
+ const practice={"puzzles": [{"before": {"title": "Say \"Five\"", "say": "The final digit 5 is \"Five\".", "view": [{"t": "table", "label": "Three-digit groups of the number", "side": false, "head": ["group", "digits"], "v": [["billions", "000"], ["millions", "045"], ["thousands", "?"], ["units", "?"]], "mark": {"1": "active"}}, {"t": "chips", "label": "Words so far", "side": false, "v": ["Forty", "Five"], "mark": {"1": "good"}, "empty": "empty"}], "tone": "good", "plan": 1, "facts": [["words", "2 entries", "alt"], ["divisor", "1000000", "info"], ["scale", "Million", "info"], ["chunk", "45", "info"], ["value", "5", "info"]]}, "after": {"title": "Add \"Million\"", "say": "The group is complete, so name its size: \"Million\".", "view": [{"t": "table", "label": "Three-digit groups of the number", "side": false, "head": ["group", "digits"], "v": [["billions", "000"], ["millions", "045"], ["thousands", "?"], ["units", "?"]], "mark": {"1": "active"}}, {"t": "chips", "label": "Words so far", "side": false, "v": ["Forty", "Five", "Million"], "mark": {"2": "good"}, "empty": "empty"}], "tone": "move", "plan": 2, "facts": [["divisor", "1000000", "info"], ["scale", "Million", "info"], ["chunk", "45", "info"]]}, "step": 5, "total": 11, "label": "Brute force"}, {"before": {"title": "Say \"Five\"", "say": "Only the digit 5 is left: \"Five\".", "view": [{"t": "table", "label": "Three-digit groups of the number", "side": false, "head": ["group", "digits"], "v": [["billions", "?"], ["millions", "045"], ["thousands", "000"], ["units", "312"]], "mark": {"1": "active"}}, {"t": "chips", "label": "Words of the current group", "side": false, "v": ["Forty", "Five"], "mark": {"1": "good"}, "empty": "empty"}, {"t": "chips", "label": "Finished groups (smallest scale first)", "side": false, "v": ["Three Hundred Twelve"], "empty": "empty"}], "tone": "good", "plan": 1, "facts": [["scales", "4 entries", "alt"], ["groups", "1 entry", "alt"], ["words", "2 entries", "alt"], ["scale_index", "2", "info"], ["chunk", "5", "info"]]}, "after": {"title": "Add \"Million\"", "say": "This group sits in the millions place, so it ends with \"Million\".", "view": [{"t": "table", "label": "Three-digit groups of the number", "side": false, "head": ["group", "digits"], "v": [["billions", "?"], ["millions", "045"], ["thousands", "000"], ["units", "312"]], "mark": {"1": "active"}}, {"t": "chips", "label": "Words of the current group", "side": false, "v": ["Forty", "Five", "Million"], "mark": {"2": "good"}, "empty": "empty"}, {"t": "chips", "label": "Finished groups (smallest scale first)", "side": false, "v": ["Three Hundred Twelve"], "empty": "empty"}], "tone": "good", "plan": 1, "facts": [["scales", "4 entries", "alt"], ["groups", "1 entry", "alt"], ["words", "3 entries", "alt"], ["scale_index", "2", "info"], ["chunk", "5", "info"]]}, "step": 9, "total": 12, "label": "Optimized"}], "flash": [{"kind": "Key idea", "question": "What is the key idea behind the optimized approach to Integer to English Words?", "answer": "Process successively smaller chunks using divmod from the least-significant end, attaching the scale only to nonzero chunks, then reverse the chunks."}, {"kind": "Brute force", "question": "Can you explain the brute force algorithm for Integer to English Words, in order, without code?", "answer": ["Cut off the billions, millions, thousands", "Say each group as a number under 1000", "Add the scale word"]}, {"kind": "Optimized", "question": "Can you explain the optimized algorithm for Integer to English Words, in order, without code?", "answer": ["Peel off the last three digits", "Say that group under 1000, with its scale", "Reverse the groups at the end"]}, {"kind": "Interview check", "question": "Why skip zero chunks?", "answer": "They contribute no words or scale name in the English representation."}]};
+ const puzzleView=$('study-puzzle-view'),prediction=$('study-puzzle-prediction'),
+       puzzleAnswer=$('study-puzzle-answer'),puzzleReveal=$('study-puzzle-reveal'),
+       flashAnswer=$('study-flash-answer'),flashReveal=$('study-flash-reveal');
+ let puzzleIndex=0,cardIndex=0;
+ const current=()=>practice.puzzles[puzzleIndex];
+ function paint(el,frame,previous){
+   const w=Math.max(260,Math.floor(el.clientWidth||260));
+   // Fit N-ary scenes at native text size, as the walkthrough does.
+   for(const p of frame.view){
+     if(p.t==='nary'&&p.nodes.length){
+       const inner=p.side&&w>=820?240:w>=820&&frame.view.some(q=>q.side)?w-268:w;
+       let k=0;while(k<NARY.length-1&&!draw.nary({...p,size:k,probe:1},inner))k++;
+       p.size=k;
+     }
+   }
+   el.innerHTML=stage(frame,w,previous);
+   for(const s of el.querySelectorAll('.scroll')){
+     if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;
+     const o=s.dataset.op&&s.querySelector('.now');
+     if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}
+   }
+ }
+ function facts(el,frame){
+   el.innerHTML=(frame.facts||[]).map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
+ }
+ function paintPuzzle(){
+   const p=current();
+   paint(puzzleView,p.before);
+   facts($('study-puzzle-facts'),p.before);
+   $('study-puzzle-context').textContent=p.before.title;
+   if(!puzzleAnswer.hidden){
+     paint($('study-puzzle-result'),p.after,p.before);
+     facts($('study-puzzle-result-facts'),p.after);
+   }
+ }
+ function resetPuzzle(){
+   const p=current();
+   prediction.value='';
+   puzzleAnswer.hidden=true;puzzleReveal.disabled=false;
+   puzzleReveal.setAttribute('aria-expanded','false');
+   $('study-puzzle-result-title').textContent='';
+   $('study-puzzle-result').replaceChildren();$('study-puzzle-result-facts').replaceChildren();
+   $('study-puzzle-result-calc').textContent='';$('study-puzzle-result-why').textContent='';
+   $('study-puzzle-progress').textContent=p.label+' · State '+p.step+' of '+p.total;
+   $('study-puzzle-switch').textContent=puzzleIndex===0?'Try optimized puzzle →':'← Try '+practice.puzzles[0].label.toLowerCase()+' puzzle';
+   paintPuzzle();
+ }
+ puzzleReveal.onclick=()=>{
+   const p=current();
+   puzzleAnswer.hidden=false;puzzleReveal.disabled=true;puzzleReveal.setAttribute('aria-expanded','true');
+   $('study-puzzle-result-title').textContent='Actual next state: '+p.after.title;
+   $('study-puzzle-result-calc').textContent=p.after.calc||'';
+   $('study-puzzle-result-why').textContent=(p.after.gap?'In between, not drawn: '+p.after.gap+' ':'')+(p.after.skipped?p.after.skipped+' similar steps skipped. ':'')+p.after.say;
+   paintPuzzle();
+   $('study-puzzle-result-title').tabIndex=-1;
+   $('study-puzzle-result-title').focus({preventScroll:true});
+ };
+ $('study-puzzle-reset').onclick=()=>{resetPuzzle();prediction.focus({preventScroll:true})};
+ $('study-puzzle-switch').onclick=()=>{puzzleIndex=1-puzzleIndex;resetPuzzle()};
+ function showCard(){
+   const c=practice.flash[cardIndex];
+   $('study-flash-progress').textContent='Card '+(cardIndex+1)+' of '+practice.flash.length;
+   $('study-flash-kind').textContent=c.kind;
+   $('study-flash-question').textContent=c.question;
+   flashAnswer.hidden=true;flashAnswer.replaceChildren();
+   flashReveal.textContent='Reveal answer';flashReveal.setAttribute('aria-expanded','false');
+   $('study-flash-prev').disabled=cardIndex===0;
+   $('study-flash-next').disabled=cardIndex===practice.flash.length-1;
+ }
+ flashReveal.onclick=()=>{
+   const c=practice.flash[cardIndex],show=flashAnswer.hidden;
+   flashAnswer.hidden=!show;
+   flashReveal.textContent=show?'Hide answer':'Reveal answer';
+   flashReveal.setAttribute('aria-expanded',String(show));
+   flashAnswer.replaceChildren();
+   if(!show)return;
+   if(Array.isArray(c.answer)){
+     const ol=document.createElement('ol');
+     for(const step of c.answer){const li=document.createElement('li');li.textContent=step;ol.append(li)}
+     flashAnswer.append(ol);
+   }else{
+     const p=document.createElement('p');p.textContent=c.answer;flashAnswer.append(p);
+   }
+ };
+ $('study-flash-prev').onclick=()=>{if(cardIndex>0){cardIndex--;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ $('study-flash-next').onclick=()=>{if(cardIndex<practice.flash.length-1){cardIndex++;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(paintPuzzle,120)});
+ resetPuzzle();showCard();
+})();
 
 lesson({"brute": {"plan": ["Cut off the billions, millions, thousands", "Say each group as a number under 1000", "Add the scale word"], "frames": [{"title": "Start", "say": "A large number is read as a few numbers under 1000, each followed by its scale. Work from the biggest scale downward.", "view": [{"t": "table", "label": "Three-digit groups of the number", "side": false, "head": ["group", "digits"], "v": [["billions", "?"], ["millions", "?"], ["thousands", "?"], ["units", "?"]]}, {"t": "chips", "label": "Words so far", "side": false, "v": [], "empty": "empty"}], "facts": []}, {"title": "Billions group: 000", "say": "English names numbers three digits at a time. There are no billions here, so nothing is said for this group.", "view": [{"t": "table", "label": "Three-digit groups of the number", "side": false, "head": ["group", "digits"], "v": [["billions", "000"], ["millions", "?"], ["thousands", "?"], ["units", "?"]], "mark": {"0": "active"}}, {"t": "chips", "label": "Words so far", "side": false, "v": [], "empty": "empty"}], "tone": "info", "plan": 0, "facts": [["divisor", "1000000000", "info"], ["scale", "Billion", "info"], ["chunk", "0", "info"]]}, {"title": "Millions group: 045", "say": "45 million: first say 45 as an ordinary number under 1000, then add the scale word.", "view": [{"t": "table", "label": "Three-digit groups of the number", "side": false, "head": ["group", "digits"], "v": [["billions", "000"], ["millions", "045"], ["thousands", "?"], ["units", "?"]], "mark": {"1": "active"}}, {"t": "chips", "label": "Words so far", "side": false, "v": [], "empty": "empty"}], "tone": "info", "plan": 0, "facts": [["divisor", "1000000", "info"], ["scale", "Million", "info"], ["chunk", "45", "info"]]}, {"title": "Say \"Forty\"", "say": "From 20 upward the tens have their own names: \"Forty\". Then only the last digit remains.", "view": [{"t": "table", "label": "Three-digit groups of the number", "side": false, "head": ["group", "digits"], "v": [["billions", "000"], ["millions", "045"], ["thousands", "?"], ["units", "?"]], "mark": {"1": "active"}}, {"t": "chips", "label": "Words so far", "side": false, "v": ["Forty"], "mark": {"0": "good"}, "empty": "empty"}], "tone": "good", "plan": 1, "facts": [["words", "1 entry", "alt"], ["divisor", "1000000", "info"], ["scale", "Million", "info"], ["chunk", "45", "info"], ["value", "45", "info"]]}, {"title": "Say \"Five\"", "say": "The final digit 5 is \"Five\".", "view": [{"t": "table", "label": "Three-digit groups of the number", "side": false, "head": ["group", "digits"], "v": [["billions", "000"], ["millions", "045"], ["thousands", "?"], ["units", "?"]], "mark": {"1": "active"}}, {"t": "chips", "label": "Words so far", "side": false, "v": ["Forty", "Five"], "mark": {"1": "good"}, "empty": "empty"}], "tone": "good", "plan": 1, "facts": [["words", "2 entries", "alt"], ["divisor", "1000000", "info"], ["scale", "Million", "info"], ["chunk", "45", "info"], ["value", "5", "info"]]}, {"title": "Add \"Million\"", "say": "The group is complete, so name its size: \"Million\".", "view": [{"t": "table", "label": "Three-digit groups of the number", "side": false, "head": ["group", "digits"], "v": [["billions", "000"], ["millions", "045"], ["thousands", "?"], ["units", "?"]], "mark": {"1": "active"}}, {"t": "chips", "label": "Words so far", "side": false, "v": ["Forty", "Five", "Million"], "mark": {"2": "good"}, "empty": "empty"}], "tone": "move", "plan": 2, "facts": [["divisor", "1000000", "info"], ["scale", "Million", "info"], ["chunk", "45", "info"]]}, {"title": "Thousands group: 000", "say": "The thousands group is 000. It adds no words, and no \"Thousand\" either.", "view": [{"t": "table", "label": "Three-digit groups of the number", "side": false, "head": ["group", "digits"], "v": [["billions", "000"], ["millions", "045"], ["thousands", "000"], ["units", "?"]], "mark": {"2": "active"}}, {"t": "chips", "label": "Words so far", "side": false, "v": ["Forty", "Five", "Million"], "empty": "empty"}], "tone": "info", "plan": 0, "facts": [["divisor", "1000", "info"], ["scale", "Thousand", "info"], ["chunk", "0", "info"]]}, {"title": "Units group: 312", "say": "The last group is 312. It is spoken like any other, but with no scale word after it.", "view": [{"t": "table", "label": "Three-digit groups of the number", "side": false, "head": ["group", "digits"], "v": [["billions", "000"], ["millions", "045"], ["thousands", "000"], ["units", "312"]], "mark": {"3": "active"}}, {"t": "chips", "label": "Words so far", "side": false, "v": ["Forty", "Five", "Million"], "empty": "empty"}], "tone": "info", "plan": 0, "facts": [["divisor", "1", "info"], ["scale", "\"\"", "info"], ["chunk", "312", "info"]]}, {"title": "\"Three\" \"Hundred\"", "say": "A hundreds digit is spoken as its own word followed by \"Hundred\". That leaves 12 to say.", "view": [{"t": "table", "label": "Three-digit groups of the number", "side": false, "head": ["group", "digits"], "v": [["billions", "000"], ["millions", "045"], ["thousands", "000"], ["units", "312"]], "mark": {"3": "active"}}, {"t": "chips", "label": "Words so far", "side": false, "v": ["Forty", "Five", "Million", "Three", "Hundred"], "mark": {"4": "good"}, "empty": "empty"}], "tone": "good", "plan": 1, "facts": [["words", "2 entries", "alt"], ["divisor", "1", "info"], ["scale", "\"\"", "info"], ["chunk", "312", "info"], ["value", "312", "info"]]}, {"title": "Say \"Twelve\"", "say": "What is left, 12, is below 20 and has a single name of its own: \"Twelve\".", "view": [{"t": "table", "label": "Three-digit groups of the number", "side": false, "head": ["group", "digits"], "v": [["billions", "000"], ["millions", "045"], ["thousands", "000"], ["units", "312"]], "mark": {"3": "active"}}, {"t": "chips", "label": "Words so far", "side": false, "v": ["Forty", "Five", "Million", "Three", "Hundred", "Twelve"], "mark": {"5": "good"}, "empty": "empty"}], "tone": "good", "plan": 1, "facts": [["words", "3 entries", "alt"], ["divisor", "1", "info"], ["scale", "\"\"", "info"], ["chunk", "312", "info"], ["value", "12", "info"]]}, {"title": "Done", "say": "\"Forty Five Million Three Hundred Twelve\". One pass over the four fixed scales; the answer list grows in reading order.", "view": [{"t": "table", "label": "Three-digit groups of the number", "side": false, "head": ["group", "digits"], "v": [["billions", "000"], ["millions", "045"], ["thousands", "000"], ["units", "312"]]}, {"t": "chips", "label": "Words so far", "side": false, "v": ["Forty", "Five", "Million", "Three", "Hundred", "Twelve"], "empty": "empty"}], "tone": "good", "facts": [["Answer", "Forty Five Million Three Hundred Twelve", "good"]]}]}, "fast": {"plan": ["Peel off the last three digits", "Say that group under 1000, with its scale", "Reverse the groups at the end"], "frames": [{"title": "Start", "say": "Peel three digits at a time from the right. Dividing by 1000 repeatedly needs no list of large divisors.", "view": [{"t": "table", "label": "Three-digit groups of the number", "side": false, "head": ["group", "digits"], "v": [["billions", "?"], ["millions", "?"], ["thousands", "?"], ["units", "?"]]}, {"t": "chips", "label": "Words of the current group", "side": false, "v": [], "empty": "empty"}, {"t": "chips", "label": "Finished groups (smallest scale first)", "side": false, "v": [], "empty": "empty"}], "facts": []}, {"title": "Peel off 312", "say": "The remainder after dividing by 1000 is the last three digits, 312. Start there; the rest, 45000, waits.", "view": [{"t": "table", "label": "Three-digit groups of the number", "side": false, "head": ["group", "digits"], "v": [["billions", "?"], ["millions", "?"], ["thousands", "?"], ["units", "312"]], "mark": {"3": "active"}}, {"t": "chips", "label": "Words of the current group", "side": false, "v": [], "empty": "empty"}, {"t": "chips", "label": "Finished groups (smallest scale first)", "side": false, "v": [], "empty": "empty"}], "tone": "info", "plan": 0, "facts": [["scales", "4 entries", "alt"], ["groups", "0 entries", "alt"], ["scale_index", "0", "info"], ["chunk", "312", "info"]]}, {"title": "\"Three\" \"Hundred\"", "say": "312 starts with a hundreds digit: say it, then \"Hundred\". That leaves 12.", "view": [{"t": "table", "label": "Three-digit groups of the number", "side": false, "head": ["group", "digits"], "v": [["billions", "?"], ["millions", "?"], ["thousands", "?"], ["units", "312"]], "mark": {"3": "active"}}, {"t": "chips", "label": "Words of the current group", "side": false, "v": ["Three", "Hundred"], "mark": {"1": "good"}, "empty": "empty"}, {"t": "chips", "label": "Finished groups (smallest scale first)", "side": false, "v": [], "empty": "empty"}], "tone": "good", "plan": 1, "facts": [["scales", "4 entries", "alt"], ["groups", "0 entries", "alt"], ["words", "2 entries", "alt"], ["scale_index", "0", "info"], ["chunk", "312", "info"]]}, {"title": "Say \"Twelve\"", "say": "12 is below 20, where every number has one word: \"Twelve\".", "view": [{"t": "table", "label": "Three-digit groups of the number", "side": false, "head": ["group", "digits"], "v": [["billions", "?"], ["millions", "?"], ["thousands", "?"], ["units", "312"]], "mark": {"3": "active"}}, {"t": "chips", "label": "Words of the current group", "side": false, "v": ["Three", "Hundred", "Twelve"], "mark": {"2": "good"}, "empty": "empty"}, {"t": "chips", "label": "Finished groups (smallest scale first)", "side": false, "v": [], "empty": "empty"}], "tone": "good", "plan": 1, "facts": [["scales", "4 entries", "alt"], ["groups", "0 entries", "alt"], ["words", "3 entries", "alt"], ["scale_index", "0", "info"], ["chunk", "12", "info"]]}, {"title": "Store the finished group", "say": "\"Three Hundred Twelve\" is set aside. It was found first but will be read last.", "view": [{"t": "table", "label": "Three-digit groups of the number", "side": false, "head": ["group", "digits"], "v": [["billions", "?"], ["millions", "?"], ["thousands", "?"], ["units", "312"]], "mark": {"3": "active"}}, {"t": "chips", "label": "Words of the current group", "side": false, "v": [], "empty": "empty"}, {"t": "chips", "label": "Finished groups (smallest scale first)", "side": false, "v": ["Three Hundred Twelve"], "mark": {"0": "good"}, "empty": "empty"}], "tone": "move", "plan": 1, "facts": [["scales", "4 entries", "alt"], ["groups", "1 entry", "alt"], ["words", "–", "alt"], ["scale_index", "0", "info"], ["chunk", "12", "info"]]}, {"title": "Peel off 000", "say": "The thousands group is 000. Skip it entirely: saying \"Thousand\" here would be wrong.", "view": [{"t": "table", "label": "Three-digit groups of the number", "side": false, "head": ["group", "digits"], "v": [["billions", "?"], ["millions", "?"], ["thousands", "000"], ["units", "312"]], "mark": {"2": "active"}}, {"t": "chips", "label": "Words of the current group", "side": false, "v": [], "empty": "empty"}, {"t": "chips", "label": "Finished groups (smallest scale first)", "side": false, "v": ["Three Hundred Twelve"], "empty": "empty"}], "tone": "info", "plan": 0, "facts": [["scales", "4 entries", "alt"], ["groups", "1 entry", "alt"], ["words", "–", "alt"], ["scale_index", "1", "info"], ["chunk", "0", "info"]]}, {"title": "Peel off 045", "say": "Next three digits from the right: 45, the millions. Nothing is left after them.", "view": [{"t": "table", "label": "Three-digit groups of the number", "side": false, "head": ["group", "digits"], "v": [["billions", "?"], ["millions", "045"], ["thousands", "000"], ["units", "312"]], "mark": {"1": "active"}}, {"t": "chips", "label": "Words of the current group", "side": false, "v": [], "empty": "empty"}, {"t": "chips", "label": "Finished groups (smallest scale first)", "side": false, "v": ["Three Hundred Twelve"], "empty": "empty"}], "tone": "info", "plan": 0, "facts": [["scales", "4 entries", "alt"], ["groups", "1 entry", "alt"], ["words", "–", "alt"], ["scale_index", "2", "info"], ["chunk", "45", "info"]]}, {"title": "Say \"Forty\"", "say": "45 is at least 20, so its tens digit has a name of its own, \"Forty\".", "view": [{"t": "table", "label": "Three-digit groups of the number", "side": false, "head": ["group", "digits"], "v": [["billions", "?"], ["millions", "045"], ["thousands", "000"], ["units", "312"]], "mark": {"1": "active"}}, {"t": "chips", "label": "Words of the current group", "side": false, "v": ["Forty"], "mark": {"0": "good"}, "empty": "empty"}, {"t": "chips", "label": "Finished groups (smallest scale first)", "side": false, "v": ["Three Hundred Twelve"], "empty": "empty"}], "tone": "good", "plan": 1, "facts": [["scales", "4 entries", "alt"], ["groups", "1 entry", "alt"], ["words", "1 entry", "alt"], ["scale_index", "2", "info"], ["chunk", "45", "info"]]}, {"title": "Say \"Five\"", "say": "Only the digit 5 is left: \"Five\".", "view": [{"t": "table", "label": "Three-digit groups of the number", "side": false, "head": ["group", "digits"], "v": [["billions", "?"], ["millions", "045"], ["thousands", "000"], ["units", "312"]], "mark": {"1": "active"}}, {"t": "chips", "label": "Words of the current group", "side": false, "v": ["Forty", "Five"], "mark": {"1": "good"}, "empty": "empty"}, {"t": "chips", "label": "Finished groups (smallest scale first)", "side": false, "v": ["Three Hundred Twelve"], "empty": "empty"}], "tone": "good", "plan": 1, "facts": [["scales", "4 entries", "alt"], ["groups", "1 entry", "alt"], ["words", "2 entries", "alt"], ["scale_index", "2", "info"], ["chunk", "5", "info"]]}, {"title": "Add \"Million\"", "say": "This group sits in the millions place, so it ends with \"Million\".", "view": [{"t": "table", "label": "Three-digit groups of the number", "side": false, "head": ["group", "digits"], "v": [["billions", "?"], ["millions", "045"], ["thousands", "000"], ["units", "312"]], "mark": {"1": "active"}}, {"t": "chips", "label": "Words of the current group", "side": false, "v": ["Forty", "Five", "Million"], "mark": {"2": "good"}, "empty": "empty"}, {"t": "chips", "label": "Finished groups (smallest scale first)", "side": false, "v": ["Three Hundred Twelve"], "empty": "empty"}], "tone": "good", "plan": 1, "facts": [["scales", "4 entries", "alt"], ["groups", "1 entry", "alt"], ["words", "3 entries", "alt"], ["scale_index", "2", "info"], ["chunk", "5", "info"]]}, {"title": "Store the finished group", "say": "\"Forty Five Million\" is set aside. It was found later, so it will be read earlier.", "view": [{"t": "table", "label": "Three-digit groups of the number", "side": false, "head": ["group", "digits"], "v": [["billions", "?"], ["millions", "045"], ["thousands", "000"], ["units", "312"]], "mark": {"1": "active"}}, {"t": "chips", "label": "Words of the current group", "side": false, "v": [], "empty": "empty"}, {"t": "chips", "label": "Finished groups (smallest scale first)", "side": false, "v": ["Three Hundred Twelve", "Forty Five Million"], "mark": {"1": "good"}, "empty": "empty"}], "tone": "move", "plan": 1, "facts": [["scales", "4 entries", "alt"], ["groups", "2 entries", "alt"], ["words", "–", "alt"], ["scale_index", "2", "info"], ["chunk", "5", "info"]]}, {"title": "Done", "say": "Reading the stored groups in reverse gives \"Forty Five Million Three Hundred Twelve\".", "view": [{"t": "table", "label": "Three-digit groups of the number", "side": false, "head": ["group", "digits"], "v": [["billions", "?"], ["millions", "045"], ["thousands", "000"], ["units", "312"]]}, {"t": "chips", "label": "Words of the current group", "side": false, "v": [], "empty": "empty"}, {"t": "chips", "label": "Finished groups (smallest scale first)", "side": false, "v": ["Three Hundred Twelve", "Forty Five Million"], "empty": "empty"}], "tone": "good", "facts": [["Answer", "Forty Five Million Three Hundred Twelve", "good"]]}]}});</script></body></html>

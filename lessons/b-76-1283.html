@@ -62,13 +62,102 @@ summary{cursor:pointer;font-weight:650}
 .pill{font-size:.78rem;border:1px solid var(--border);border-radius:99px;padding:3px 10px}.pill.done{color:var(--green)}.check{width:22px;height:22px;min-height:0;accent-color:var(--green)}
 footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 @media(max-width:500px){.list li{gap:8px}.toolbar button,.tabs button{padding:8px 11px}}
-</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="b-77-77.html">Next: Combinations →</a></nav><header><div class="eyebrow">B. Intermediate · Group D · Sr no. 76 · LC #1283</div><h1>Find the Smallest Divisor Given a Threshold</h1><p class="muted">Medium · Binary Search on Answer</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Find the smallest positive divisor such that the sum of rounded-up divisions does not exceed threshold.</p><div class="example"><b>Input</b><code>{&quot;nums&quot;: [3, 7, 11, 18], &quot;threshold&quot;: 9}</code><b>Output</b><code>6</code></div><p><a href="https://leetcode.com/problems/find-the-smallest-divisor-given-a-threshold/">Practice on LeetCode</a></p><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section><h2>Edge cases</h2><ul><li>Each positive value contributes at least one.</li><li>A feasible divisor is guaranteed.</li></ul></section><section><h2>Brute force</h2><h3>Thought process</h3><p>Try divisors from one to maximum value until the ceiling sum fits.</p><h3>Python implementation</h3><pre><code>def smallestDivisor(nums,threshold):
+
+/* Active study stages; all content remains in the offline lesson. */
+.study-stage{scroll-margin-top:12px}
+.study-stage details{background:var(--bg);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:10px 14px}
+.study-stage summary{color:var(--text);padding:3px 0}
+.study-stage details[open]>summary{margin-bottom:10px}
+.study-stage ol,.study-stage ul{padding-left:22px;margin:6px 0 10px}
+.study-stage li+li{margin-top:4px}
+.study-stage textarea{display:block;width:100%;min-height:76px;resize:vertical;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;font:inherit}
+.study-stage textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.study-stage label{display:block;margin:12px 0 6px;font-weight:650}
+.study-case{display:block;padding:10px 12px;border-radius:10px;border:1px solid var(--border);overflow-wrap:anywhere;background:var(--bg)}
+.study-case code{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.study-why-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.study-reason{min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.study-reason h3{margin:4px 0 6px}
+.study-reason .eyebrow{color:var(--accent)}
+#study-source .code-part{background:var(--surface)}
+#study-source .code-part pre{background:var(--bg)}
+#study-predict,.ask{display:inline;font-weight:700;color:var(--accent)}
+@media(max-width:700px){.study-why-grid{grid-template-columns:1fr;gap:10px}.study-stage details{padding:10px 12px}}
+
+/* Active recall practice */
+#study-practice .study-practice-card{border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:clamp(12px,2vw,20px);margin-top:14px;min-width:0}
+#study-practice .study-practice-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#study-practice .study-practice-header h3{margin:0}
+#study-practice .study-practice-header small{font-variant-numeric:tabular-nums}
+#study-practice .study-puzzle-view{display:grid;align-items:start;min-width:0;overflow:hidden}
+#study-practice #study-puzzle-current{border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:10px;margin:12px 0;min-width:0}
+#study-practice .study-puzzle-state{margin:10px 0 0;color:var(--muted);font-size:.95rem}
+#study-practice textarea{display:block;width:100%;resize:vertical;min-height:72px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:9px 12px;font:inherit;margin:4px 0 10px}
+#study-practice .study-practice-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#study-practice .study-practice-actions button{flex:1;min-width:max-content}
+#study-practice .study-practice-answer{background:var(--surface);border-left:3px solid var(--k-good);padding:12px;border-radius:8px;margin-top:12px;min-width:0;overflow-wrap:anywhere}
+#study-practice .study-practice-answer h4{margin:0 0 8px;color:var(--green)}
+#study-practice .study-practice-answer p:last-child{margin-bottom:0}
+#study-practice .study-practice-answer ol{margin:0;padding-left:1.4em}
+#study-practice .study-flashcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+#study-practice #study-flash-kind{color:var(--accent);font-weight:650}
+#study-practice #study-flash-question{font-size:1.05rem;font-weight:650;margin:6px 0}
+#study-practice #study-puzzle-reveal,#study-practice #study-flash-reveal{background:var(--active);border-color:var(--accent)}
+@media(max-width:500px){#study-practice .study-practice-actions button{flex-basis:100%;min-width:0}}
+</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="b-77-77.html">Next: Combinations →</a></nav><header><div class="eyebrow">B. Intermediate · Group D · Sr no. 76 · LC #1283</div><h1>Find the Smallest Divisor Given a Threshold</h1><p class="muted">Medium · Binary Search on Answer</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Find the smallest positive divisor such that the sum of rounded-up divisions does not exceed threshold.</p><div class="example"><b>Input</b><code>{&quot;nums&quot;: [3, 7, 11, 18], &quot;threshold&quot;: 9}</code><b>Output</b><code>6</code></div><p><a href="https://leetcode.com/problems/find-the-smallest-divisor-given-a-threshold/">Practice on LeetCode</a></p><section class="study-stage" id="study-intuition"><h2>Reveal the intuition</h2><details id="study-intuition-brute"><summary>Brute force</summary><p>Find the smallest divisor whose rounded-up quotients add to at most 9. The direct way: try 1, 2, 3 and so on.</p><ol><li>Try the next divisor</li><li>Add up the rounded-up quotients</li><li>First total within the limit wins</li></ol></details><details id="study-intuition-fast"><summary>Optimized approach</summary><p>A bigger divisor never gives a bigger total. So the divisors that fail all come first and those that work all come after: binary search for the first that works.</p><ol><li>Try the middle divisor</li><li>Within the limit? Keep it and go lower</li><li>Over the limit? Go higher</li></ol></details></section><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section class="study-stage" id="study-dry-run"><h2>Dry-run a different input</h2><p>Dry-run the optimized approach and predict the output.</p><div class="study-case"><strong>Input</strong><code id="study-dry-run-input">{&quot;nums&quot;: [4, 9, 6], &quot;threshold&quot;: 7}</code></div><label for="study-dry-run-notes">Your dry-run notes (optional)</label><textarea id="study-dry-run-notes" rows="3" placeholder="Initial state → next move → updated values → answer"></textarea><details id="study-dry-run-answer"><summary>Reveal expected output</summary><div class="study-case"><code id="study-dry-run-expected">3</code></div></details></section>
+<section id="study-practice" aria-labelledby="study-practice-heading">
+  <h2 id="study-practice-heading">Prediction puzzles &amp; flashcards</h2>
+  <article class="study-practice-card" aria-labelledby="study-puzzle-heading">
+    <div class="study-practice-header">
+      <h3 id="study-puzzle-heading">Predict the next operation</h3>
+      <small id="study-puzzle-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Predict the next state and why.</p>
+    <div id="study-puzzle-current">
+      <div id="study-puzzle-view" class="study-puzzle-view"></div>
+      <div id="study-puzzle-facts" class="facts"></div>
+      <p class="study-puzzle-state"><b>Current state:</b> <span id="study-puzzle-context"></span></p>
+    </div>
+    <label for="study-puzzle-prediction"><b>Your prediction</b> (think aloud or write it down)</label>
+    <textarea id="study-puzzle-prediction" rows="2" placeholder="What changes next? Why?"></textarea>
+    <div id="study-puzzle-answer" class="study-practice-answer" hidden>
+      <h4 id="study-puzzle-result-title"></h4>
+      <div id="study-puzzle-result" class="study-puzzle-view"></div>
+      <div id="study-puzzle-result-facts" class="facts"></div>
+      <p id="study-puzzle-result-calc" class="calc"></p>
+      <p id="study-puzzle-result-why"></p>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-puzzle-reveal" type="button" aria-controls="study-puzzle-answer" aria-expanded="false">Reveal next state</button>
+      <button id="study-puzzle-reset" type="button">Try again</button>
+      <button id="study-puzzle-switch" type="button">Try optimized puzzle →</button>
+    </div>
+  </article>
+  <article class="study-practice-card" aria-labelledby="study-flash-heading">
+    <div class="study-practice-header">
+      <h3 id="study-flash-heading">Active-recall flashcards</h3>
+      <small id="study-flash-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Recall the answer before revealing it.</p>
+    <div class="study-flashcard">
+      <small id="study-flash-kind"></small>
+      <p id="study-flash-question" tabindex="-1"></p>
+      <div id="study-flash-answer" class="study-practice-answer" hidden></div>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-flash-prev" type="button">← Previous</button>
+      <button id="study-flash-reveal" type="button" aria-controls="study-flash-answer" aria-expanded="false">Reveal answer</button>
+      <button id="study-flash-next" type="button">Next card →</button>
+    </div>
+  </article>
+</section>
+<section class="study-stage" id="study-why"><h2>Why the algorithm works</h2><div class="study-why-grid"><div class="study-reason"><h3>Brute force</h3><p id="study-why-brute">The divisors are tried from small to large, so the first one that works is the smallest.</p></div><div class="study-reason"><h3>Optimized approach</h3><p id="study-why-fast">A larger divisor never makes the sum larger. So if one works, all larger ones work too and the answer is this one or smaller. If it fails, all smaller ones fail as well. Each test therefore removes half of the range.</p></div></div></section><section><h2>Edge cases</h2><ul><li>Each positive value contributes at least one.</li><li>A feasible divisor is guaranteed.</li></ul></section><section class="study-stage" id="study-source"><h2>Python solutions</h2><details id="study-source-brute"><summary>Brute force — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Try divisors from one to maximum value until the ceiling sum fits.</p><h3>Python implementation</h3><pre><code>def smallestDivisor(nums,threshold):
     for divisor in range(1,max(nums)+1):
         total=sum((number+divisor-1)//divisor for number in nums)
         if total&lt;=threshold:
             return divisor</code></pre><h3>Code breakdown</h3><details class="code-part" open><summary>Part 1 · lines 1–2</summary><pre><code>def smallestDivisor(nums,threshold):
     for divisor in range(1,max(nums)+1):</code></pre><p>Try divisors from the smallest up. With the largest number as divisor every quotient is 1, so there is no need to go further.</p></details><details class="code-part" open><summary>Part 2 · lines 3–3</summary><pre><code>        total=sum((number+divisor-1)//divisor for number in nums)</code></pre><p>Adding divisor − 1 before // rounds the quotient up.</p></details><details class="code-part" open><summary>Part 3 · lines 4–5</summary><pre><code>        if total&lt;=threshold:
-            return divisor</code></pre><p>The first divisor that fits is the smallest.</p></details><h3>Complexity</h3><p>O(nM) time, O(1) space; M=max(nums).</p></section><section><h2>Optimized approach</h2><h3>Thought process</h3><p>Binary search the first feasible divisor: the sum never increases as divisor increases.</p><h3>Python implementation</h3><pre><code>def smallestDivisor(nums,threshold):
+            return divisor</code></pre><p>The first divisor that fits is the smallest.</p></details><h3>Complexity</h3><p>O(nM) time, O(1) space; M=max(nums).</p></details><details id="study-source-fast"><summary>Optimized approach — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Binary search the first feasible divisor: the sum never increases as divisor increases.</p><h3>Python implementation</h3><pre><code>def smallestDivisor(nums,threshold):
     left,right=1,max(nums)
     while left&lt;right:
         divisor=(left+right)//2
@@ -81,7 +170,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
     left,right=1,max(nums)
     while left&lt;right:</code></pre><p>The answer lies in this range.</p></details><details class="code-part" open><summary>Part 2 · lines 4–4</summary><pre><code>        divisor=(left+right)//2</code></pre><p>Test the middle divisor.</p></details><details class="code-part" open><summary>Part 3 · lines 5–5</summary><pre><code>        total=sum((number+divisor-1)//divisor for number in nums)</code></pre><p>Adding divisor − 1 before // rounds the quotient up.</p></details><details class="code-part" open><summary>Part 4 · lines 6–7</summary><pre><code>        if total&lt;=threshold:
             right=divisor</code></pre><p>It fits. Keep it, but look for a smaller one.</p></details><details class="code-part" open><summary>Part 5 · lines 8–9</summary><pre><code>        else:
-            left=divisor+1</code></pre><p>It does not fit, and smaller divisors give even larger totals.</p></details><details class="code-part" open><summary>Part 6 · lines 10–10</summary><pre><code>    return left</code></pre><p>One divisor is left: the first that fits.</p></details><h3>Complexity</h3><p>O(n log M) time, O(1) space.</p></section><section><h2>Test cases</h2><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;nums&quot;: [3, 7, 11, 18], &quot;threshold&quot;: 9}</code></td><td><code>6</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [1, 2, 5, 9], &quot;threshold&quot;: 6}</code></td><td><code>5</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [44, 22, 33, 11, 1], &quot;threshold&quot;: 5}</code></td><td><code>44</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [2, 3, 5, 7, 11], &quot;threshold&quot;: 11}</code></td><td><code>3</code></td><td class="answer">Pass</td></tr></tbody></table></div></section><section><h2>Interview check</h2><p>Why not use floor division directly?</p><details><summary>Reveal answer</summary><p>Each fractional quotient must round upward; adding divisor-1 before integer division implements the ceiling for positive integers.</p></details></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="b-77-77.html">Next: Combinations →</a></nav></main><script>"use strict";
+            left=divisor+1</code></pre><p>It does not fit, and smaller divisors give even larger totals.</p></details><details class="code-part" open><summary>Part 6 · lines 10–10</summary><pre><code>    return left</code></pre><p>One divisor is left: the first that fits.</p></details><h3>Complexity</h3><p>O(n log M) time, O(1) space.</p></details></section><section class="study-stage"><h2>Test cases</h2><details id="study-tests"><summary>Reveal verified test cases</summary><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;nums&quot;: [3, 7, 11, 18], &quot;threshold&quot;: 9}</code></td><td><code>6</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [1, 2, 5, 9], &quot;threshold&quot;: 6}</code></td><td><code>5</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [44, 22, 33, 11, 1], &quot;threshold&quot;: 5}</code></td><td><code>44</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [2, 3, 5, 7, 11], &quot;threshold&quot;: 11}</code></td><td><code>3</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [4, 9, 6], &quot;threshold&quot;: 7}</code></td><td><code>3</code></td><td class="answer">Pass</td></tr></tbody></table></div></details></section><section><h2>Interview check</h2><p>Why not use floor division directly?</p><details><summary>Reveal answer</summary><p>Each fractional quotient must round upward; adding divisor-1 before integer division implements the ceiling for positive integers.</p></details></section><section class="study-stage" id="study-implement"><h2>Implement it independently</h2><p>Solve it from memory and test your solution.</p><p><a href="https://leetcode.com/problems/find-the-smallest-divisor-given-a-threshold/">Write and submit your own solution on LeetCode</a></p></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="b-77-77.html">Next: Combinations →</a></nav></main><script>"use strict";
 const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function theme(){const root=document.documentElement,light=root.dataset.theme==="light";root.dataset.theme=light?"dark":"light";$("theme").textContent=light?"☀":"☾";$("theme").setAttribute("aria-label",light?"Switch to light theme":"Switch to dark theme")}
@@ -343,6 +432,30 @@ function stage(frame,W,prev){
  const one=(p,w,s)=>'<div class="panel panel-'+p.t+'"><div class="cap">'+esc(p.label)+'</div>'+draw[p.t](p,w,old(p),s)+'</div>';
  return '<div class="cols'+(split?' split':'')+'"><div class="main">'+main.map(p=>one(p,mw,false)).join('')+'</div>'+(side.length?'<div class="side">'+side.map(p=>one(p,sw,split)).join('')+'</div>':'')+'</div>';
 }
+
+/* Ask for a mental prediction from the currently visible state, never the
+   unseen next state. Next still advances the real authored frame. The question
+   may only use room the explanation already has: it is shortened or left out
+   rather than making the walkthrough taller than the screen. */
+function askPrediction(f,data,i,room){
+ const p=$('story').querySelector('.now p');if(!p)return;
+ const ask=document.createElement('span');ask.id='study-predict';p.append(' ',ask);
+ for(const text of [studyPrediction(f,data,i),i===0?'First move?':'What next?']){ask.textContent=text;if($('story').offsetHeight<=room)return}
+ ask.remove();
+}
+function studyPrediction(f,data,i){
+ const last=data.frames.length-1;
+ if(i===last)return 'Can you explain the result?';
+ if(i===0)return 'What is your first move?';
+ const kinds=new Set(f.view.map(p=>p.t));
+ if(['linked','pairs'].some(t=>kinds.has(t)))return 'Next pointer or link change?';
+ if(['tree','nary','graph'].some(t=>kinds.has(t)))return 'Which node or value is next?';
+ if(['map','stack','heap','queue'].some(t=>kinds.has(t)))return 'What changes in storage next?';
+ if(['grid','matrix','table'].some(t=>kinds.has(t)))return 'What cell or value changes next?';
+ if(['array','bars','numline','lane'].some(t=>kinds.has(t)))return 'Which position or value is next?';
+ return 'What happens next, and why?';
+}
+
 function story(f,data,i){
  const n=data.plan.length,facts=f.facts||[];
  return (facts.length?'<div class="facts">'+facts.map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+'</div>':'')
@@ -350,7 +463,7 @@ function story(f,data,i){
  +'<ol class="plan" aria-label="Algorithm outline">'+data.plan.map((t,k)=>'<li value="'+(k+1)+'"'+(k===f.plan?' class="on" aria-current="step"':'')+'>'+esc(t)+'</li>').join('')+'</ol></div>';
 }
 function lesson(data){
- let mode='brute',pos=0,width=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
+ let mode='brute',pos=0,width=0,room=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
  const W=()=>Math.max(260,Math.floor(($('visual').clientWidth||900)));
  function aim(){for(const s of $('visual').querySelectorAll('.scroll')){if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;const o=s.dataset.op&&s.querySelector('.now');if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}}}
  /* One node size per panel for the whole walkthrough: the largest that fits every frame. */
@@ -365,12 +478,12 @@ function lesson(data){
   const w=W(),fs=now(),gap=Math.ceil(fs.length/70);width=w;fit(fs,w);$('visual').style.minHeight=$('story').style.minHeight='';
   const m=$('measure');m.style.width=$('visual').clientWidth+'px';let a=0,b=0;
   const each=(make)=>{let h=0;for(let i=0;i<fs.length;i+=gap){m.innerHTML=make(fs[i],i);h=Math.max(h,m.offsetHeight)}m.innerHTML=make(fs.at(-1),fs.length-1);h=Math.max(h,m.offsetHeight);m.innerHTML='';return h};
-  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';$('story').style.minHeight=b+'px';
+  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';const asked=each((f,i)=>story(f,data[mode],i).replace(/<\/p><\/div>(?=<ol)/,' <span class="ask">'+studyPrediction(f,data[mode],i)+'</span></p></div>')),top=$('visual').getBoundingClientRect().top-$('walk').getBoundingClientRect().top;room=Math.max(b,Math.min(asked,Math.floor(window.innerHeight-top-a-document.querySelector('.dock').offsetHeight)-3));$('story').style.minHeight=room+'px';
  }
  function render(){
   const fs=now(),f=fs[pos],last=fs.length-1;
   $('brute').setAttribute('aria-pressed',mode==='brute');$('fast').setAttribute('aria-pressed',mode==='fast');
-  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);aim();
+  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);askPrediction(f,data[mode],pos,room);aim();
   $('step').textContent='Step '+(pos+1)+' of '+fs.length;$('progress').max=last;$('progress').value=pos;$('progress').style.setProperty('--at',last?pos/last*100+'%':'100%');
   $('prev').disabled=pos===0;$('next').disabled=pos===last;$('reset').disabled=pos===0;
   if($('historyBox').open)history();
@@ -385,5 +498,98 @@ function lesson(data){
  let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(W()!==width){reserve();render()}},120)});
  pick('brute');
 }
+
+/* Active recall uses authored adjacent scenes, never a parallel algorithm. */
+(function(){
+ const practice={"puzzles": [{"before": {"title": "Divisor 5: total 10", "say": "Still over 9 by 1. The total barely moved.", "view": [{"t": "numline", "label": "Divisor being tried", "side": false, "lo": 1, "hi": 18, "ptr": [["divisor", 5, "active"]], "mark": {"1": "bad", "2": "bad", "3": "bad", "4": "bad", "5": "bad"}}, {"t": "array", "label": "Numbers; below each: number ÷ divisor, rounded up", "side": false, "v": ["3", "7", "11", "18"], "idx": 0, "heads": ["→ 1", "→ 2", "→ 3", "→ 4"]}], "calc": "1 + 2 + 3 + 4 = 10", "tone": "bad", "plan": 1, "facts": [["threshold", "9", "alt"], ["total", "10", "info"], ["divisor", "5", "info"]]}, "after": {"title": "Divisor 6: total 8", "say": "8 is within 9. Every smaller divisor was too small, so this is the smallest.", "view": [{"t": "numline", "label": "Divisor being tried", "side": false, "lo": 1, "hi": 18, "ptr": [["divisor", 6, "good"]], "mark": {"1": "bad", "2": "bad", "3": "bad", "4": "bad", "5": "bad", "6": "good"}}, {"t": "array", "label": "Numbers; below each: number ÷ divisor, rounded up", "side": false, "v": ["3", "7", "11", "18"], "idx": 0, "heads": ["→ 1", "→ 2", "→ 2", "→ 3"]}], "calc": "1 + 2 + 2 + 3 = 8", "tone": "good", "plan": 2, "facts": [["threshold", "9", "alt"], ["total", "8", "info"], ["divisor", "6", "info"]]}, "step": 6, "total": 8, "label": "Brute force"}, {"before": {"title": "Divisor 5 fails: total 10", "say": "10 is over 9, and smaller divisors only make it larger. Keep 6 to 9.", "view": [{"t": "numline", "label": "Divisors (blue can still be the answer)", "side": false, "lo": 1, "hi": 18, "ptr": [["divisor", 5, "active"]], "win": [6, 9], "mark": {"5": "bad"}}, {"t": "array", "label": "Numbers; below each: number ÷ divisor, rounded up", "side": false, "v": ["3", "7", "11", "18"], "idx": 0, "heads": ["→ 1", "→ 2", "→ 3", "→ 4"]}], "calc": "1 + 2 + 3 + 4 = 10", "tone": "bad", "plan": 2, "facts": [["threshold", "9", "alt"], ["left", "6", "info"], ["right", "9", "info"], ["total", "10", "info"], ["divisor", "5", "info"]]}, "after": {"title": "Divisor 7 works: total 7", "say": "7 ≤ 9, so nothing larger than 7 is needed. Keep 6 to 7.", "view": [{"t": "numline", "label": "Divisors (blue can still be the answer)", "side": false, "lo": 1, "hi": 18, "ptr": [["divisor", 7, "good"]], "win": [6, 7], "mark": {"7": "good"}}, {"t": "array", "label": "Numbers; below each: number ÷ divisor, rounded up", "side": false, "v": ["3", "7", "11", "18"], "idx": 0, "heads": ["→ 1", "→ 1", "→ 2", "→ 3"]}], "calc": "1 + 1 + 2 + 3 = 7", "tone": "good", "plan": 1, "facts": [["threshold", "9", "alt"], ["left", "6", "info"], ["right", "7", "info"], ["total", "7", "info"], ["divisor", "7", "info"]]}, "step": 3, "total": 6, "label": "Optimized"}], "flash": [{"kind": "Key idea", "question": "What is the key idea behind the optimized approach to Find the Smallest Divisor Given a Threshold?", "answer": "Binary search the first feasible divisor: the sum never increases as divisor increases."}, {"kind": "Brute force", "question": "Can you explain the brute force algorithm for Find the Smallest Divisor Given a Threshold, in order, without code?", "answer": ["Try the next divisor", "Add up the rounded-up quotients", "First total within the limit wins"]}, {"kind": "Optimized", "question": "Can you explain the optimized algorithm for Find the Smallest Divisor Given a Threshold, in order, without code?", "answer": ["Try the middle divisor", "Within the limit? Keep it and go lower", "Over the limit? Go higher"]}, {"kind": "Interview check", "question": "Why not use floor division directly?", "answer": "Each fractional quotient must round upward; adding divisor-1 before integer division implements the ceiling for positive integers."}]};
+ const puzzleView=$('study-puzzle-view'),prediction=$('study-puzzle-prediction'),
+       puzzleAnswer=$('study-puzzle-answer'),puzzleReveal=$('study-puzzle-reveal'),
+       flashAnswer=$('study-flash-answer'),flashReveal=$('study-flash-reveal');
+ let puzzleIndex=0,cardIndex=0;
+ const current=()=>practice.puzzles[puzzleIndex];
+ function paint(el,frame,previous){
+   const w=Math.max(260,Math.floor(el.clientWidth||260));
+   // Fit N-ary scenes at native text size, as the walkthrough does.
+   for(const p of frame.view){
+     if(p.t==='nary'&&p.nodes.length){
+       const inner=p.side&&w>=820?240:w>=820&&frame.view.some(q=>q.side)?w-268:w;
+       let k=0;while(k<NARY.length-1&&!draw.nary({...p,size:k,probe:1},inner))k++;
+       p.size=k;
+     }
+   }
+   el.innerHTML=stage(frame,w,previous);
+   for(const s of el.querySelectorAll('.scroll')){
+     if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;
+     const o=s.dataset.op&&s.querySelector('.now');
+     if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}
+   }
+ }
+ function facts(el,frame){
+   el.innerHTML=(frame.facts||[]).map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
+ }
+ function paintPuzzle(){
+   const p=current();
+   paint(puzzleView,p.before);
+   facts($('study-puzzle-facts'),p.before);
+   $('study-puzzle-context').textContent=p.before.title;
+   if(!puzzleAnswer.hidden){
+     paint($('study-puzzle-result'),p.after,p.before);
+     facts($('study-puzzle-result-facts'),p.after);
+   }
+ }
+ function resetPuzzle(){
+   const p=current();
+   prediction.value='';
+   puzzleAnswer.hidden=true;puzzleReveal.disabled=false;
+   puzzleReveal.setAttribute('aria-expanded','false');
+   $('study-puzzle-result-title').textContent='';
+   $('study-puzzle-result').replaceChildren();$('study-puzzle-result-facts').replaceChildren();
+   $('study-puzzle-result-calc').textContent='';$('study-puzzle-result-why').textContent='';
+   $('study-puzzle-progress').textContent=p.label+' · State '+p.step+' of '+p.total;
+   $('study-puzzle-switch').textContent=puzzleIndex===0?'Try optimized puzzle →':'← Try '+practice.puzzles[0].label.toLowerCase()+' puzzle';
+   paintPuzzle();
+ }
+ puzzleReveal.onclick=()=>{
+   const p=current();
+   puzzleAnswer.hidden=false;puzzleReveal.disabled=true;puzzleReveal.setAttribute('aria-expanded','true');
+   $('study-puzzle-result-title').textContent='Actual next state: '+p.after.title;
+   $('study-puzzle-result-calc').textContent=p.after.calc||'';
+   $('study-puzzle-result-why').textContent=(p.after.gap?'In between, not drawn: '+p.after.gap+' ':'')+(p.after.skipped?p.after.skipped+' similar steps skipped. ':'')+p.after.say;
+   paintPuzzle();
+   $('study-puzzle-result-title').tabIndex=-1;
+   $('study-puzzle-result-title').focus({preventScroll:true});
+ };
+ $('study-puzzle-reset').onclick=()=>{resetPuzzle();prediction.focus({preventScroll:true})};
+ $('study-puzzle-switch').onclick=()=>{puzzleIndex=1-puzzleIndex;resetPuzzle()};
+ function showCard(){
+   const c=practice.flash[cardIndex];
+   $('study-flash-progress').textContent='Card '+(cardIndex+1)+' of '+practice.flash.length;
+   $('study-flash-kind').textContent=c.kind;
+   $('study-flash-question').textContent=c.question;
+   flashAnswer.hidden=true;flashAnswer.replaceChildren();
+   flashReveal.textContent='Reveal answer';flashReveal.setAttribute('aria-expanded','false');
+   $('study-flash-prev').disabled=cardIndex===0;
+   $('study-flash-next').disabled=cardIndex===practice.flash.length-1;
+ }
+ flashReveal.onclick=()=>{
+   const c=practice.flash[cardIndex],show=flashAnswer.hidden;
+   flashAnswer.hidden=!show;
+   flashReveal.textContent=show?'Hide answer':'Reveal answer';
+   flashReveal.setAttribute('aria-expanded',String(show));
+   flashAnswer.replaceChildren();
+   if(!show)return;
+   if(Array.isArray(c.answer)){
+     const ol=document.createElement('ol');
+     for(const step of c.answer){const li=document.createElement('li');li.textContent=step;ol.append(li)}
+     flashAnswer.append(ol);
+   }else{
+     const p=document.createElement('p');p.textContent=c.answer;flashAnswer.append(p);
+   }
+ };
+ $('study-flash-prev').onclick=()=>{if(cardIndex>0){cardIndex--;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ $('study-flash-next').onclick=()=>{if(cardIndex<practice.flash.length-1){cardIndex++;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(paintPuzzle,120)});
+ resetPuzzle();showCard();
+})();
 
 lesson({"brute": {"plan": ["Try the next divisor", "Add up the rounded-up quotients", "First total within the limit wins"], "frames": [{"title": "Start", "say": "Find the smallest divisor whose rounded-up quotients add to at most 9. The direct way: try 1, 2, 3 and so on.", "view": [{"t": "numline", "label": "Divisor being tried", "side": false, "lo": 1, "hi": 18}, {"t": "array", "label": "Numbers; below each: number ÷ divisor, rounded up", "side": false, "v": ["3", "7", "11", "18"], "idx": 0, "heads": ["", "", "", ""]}], "facts": [["threshold", "9", "alt"]]}, {"title": "Divisor 1: total 39", "say": "Dividing by 1 changes nothing, and the sum is far over 9.", "view": [{"t": "numline", "label": "Divisor being tried", "side": false, "lo": 1, "hi": 18, "ptr": [["divisor", 1, "active"]], "mark": {"1": "bad"}}, {"t": "array", "label": "Numbers; below each: number ÷ divisor, rounded up", "side": false, "v": ["3", "7", "11", "18"], "idx": 0, "heads": ["→ 3", "→ 7", "→ 11", "→ 18"]}], "calc": "3 + 7 + 11 + 18 = 39", "tone": "bad", "plan": 1, "facts": [["threshold", "9", "alt"], ["total", "39", "info"], ["divisor", "1", "info"]]}, {"title": "Divisor 2: total 21", "say": "Still over 9 by 12. A bigger divisor lowers the total.", "view": [{"t": "numline", "label": "Divisor being tried", "side": false, "lo": 1, "hi": 18, "ptr": [["divisor", 2, "active"]], "mark": {"1": "bad", "2": "bad"}}, {"t": "array", "label": "Numbers; below each: number ÷ divisor, rounded up", "side": false, "v": ["3", "7", "11", "18"], "idx": 0, "heads": ["→ 2", "→ 4", "→ 6", "→ 9"]}], "calc": "2 + 4 + 6 + 9 = 21", "tone": "bad", "plan": 1, "facts": [["threshold", "9", "alt"], ["total", "21", "info"], ["divisor", "2", "info"]]}, {"title": "Divisor 3: total 14", "say": "Still over 9 by 5. A bigger divisor lowers the total.", "view": [{"t": "numline", "label": "Divisor being tried", "side": false, "lo": 1, "hi": 18, "ptr": [["divisor", 3, "active"]], "mark": {"1": "bad", "2": "bad", "3": "bad"}}, {"t": "array", "label": "Numbers; below each: number ÷ divisor, rounded up", "side": false, "v": ["3", "7", "11", "18"], "idx": 0, "heads": ["→ 1", "→ 3", "→ 4", "→ 6"]}], "calc": "1 + 3 + 4 + 6 = 14", "tone": "bad", "plan": 1, "facts": [["threshold", "9", "alt"], ["total", "14", "info"], ["divisor", "3", "info"]]}, {"title": "Divisor 4: total 11", "say": "Still over 9 by 2. A bigger divisor lowers the total.", "view": [{"t": "numline", "label": "Divisor being tried", "side": false, "lo": 1, "hi": 18, "ptr": [["divisor", 4, "active"]], "mark": {"1": "bad", "2": "bad", "3": "bad", "4": "bad"}}, {"t": "array", "label": "Numbers; below each: number ÷ divisor, rounded up", "side": false, "v": ["3", "7", "11", "18"], "idx": 0, "heads": ["→ 1", "→ 2", "→ 3", "→ 5"]}], "calc": "1 + 2 + 3 + 5 = 11", "tone": "bad", "plan": 1, "facts": [["threshold", "9", "alt"], ["total", "11", "info"], ["divisor", "4", "info"]]}, {"title": "Divisor 5: total 10", "say": "Still over 9 by 1. The total barely moved.", "view": [{"t": "numline", "label": "Divisor being tried", "side": false, "lo": 1, "hi": 18, "ptr": [["divisor", 5, "active"]], "mark": {"1": "bad", "2": "bad", "3": "bad", "4": "bad", "5": "bad"}}, {"t": "array", "label": "Numbers; below each: number ÷ divisor, rounded up", "side": false, "v": ["3", "7", "11", "18"], "idx": 0, "heads": ["→ 1", "→ 2", "→ 3", "→ 4"]}], "calc": "1 + 2 + 3 + 4 = 10", "tone": "bad", "plan": 1, "facts": [["threshold", "9", "alt"], ["total", "10", "info"], ["divisor", "5", "info"]]}, {"title": "Divisor 6: total 8", "say": "8 is within 9. Every smaller divisor was too small, so this is the smallest.", "view": [{"t": "numline", "label": "Divisor being tried", "side": false, "lo": 1, "hi": 18, "ptr": [["divisor", 6, "good"]], "mark": {"1": "bad", "2": "bad", "3": "bad", "4": "bad", "5": "bad", "6": "good"}}, {"t": "array", "label": "Numbers; below each: number ÷ divisor, rounded up", "side": false, "v": ["3", "7", "11", "18"], "idx": 0, "heads": ["→ 1", "→ 2", "→ 2", "→ 3"]}], "calc": "1 + 2 + 2 + 3 = 8", "tone": "good", "plan": 2, "facts": [["threshold", "9", "alt"], ["total", "8", "info"], ["divisor", "6", "info"]]}, {"title": "Done", "say": "6 is the answer. Each divisor was tested in turn, and there can be as many as the largest number.", "view": [{"t": "numline", "label": "Divisor being tried", "side": false, "lo": 1, "hi": 18, "ptr": [["divisor", 6, "good"]], "mark": {"1": "bad", "2": "bad", "3": "bad", "4": "bad", "5": "bad", "6": "good"}}, {"t": "array", "label": "Numbers; below each: number ÷ divisor, rounded up", "side": false, "v": ["3", "7", "11", "18"], "idx": 0, "heads": ["→ 1", "→ 2", "→ 2", "→ 3"]}], "tone": "good", "facts": [["Answer", "6", "good"]]}]}, "fast": {"plan": ["Try the middle divisor", "Within the limit? Keep it and go lower", "Over the limit? Go higher"], "frames": [{"title": "Start", "say": "A bigger divisor never gives a bigger total. So the divisors that fail all come first and those that work all come after: binary search for the first that works.", "view": [{"t": "numline", "label": "Divisors (blue can still be the answer)", "side": false, "lo": 1, "hi": 18, "win": [1, 18]}, {"t": "array", "label": "Numbers; below each: number ÷ divisor, rounded up", "side": false, "v": ["3", "7", "11", "18"], "idx": 0, "heads": ["", "", "", ""]}], "facts": [["threshold", "9", "alt"]]}, {"title": "Divisor 9 works: total 6", "say": "6 ≤ 9, so nothing larger than 9 is needed. Keep 1 to 9.", "view": [{"t": "numline", "label": "Divisors (blue can still be the answer)", "side": false, "lo": 1, "hi": 18, "ptr": [["divisor", 9, "good"]], "win": [1, 9], "mark": {"9": "good"}}, {"t": "array", "label": "Numbers; below each: number ÷ divisor, rounded up", "side": false, "v": ["3", "7", "11", "18"], "idx": 0, "heads": ["→ 1", "→ 1", "→ 2", "→ 2"]}], "calc": "1 + 1 + 2 + 2 = 6", "tone": "good", "plan": 1, "facts": [["threshold", "9", "alt"], ["left", "1", "info"], ["right", "9", "info"], ["total", "6", "info"], ["divisor", "9", "info"]]}, {"title": "Divisor 5 fails: total 10", "say": "10 is over 9, and smaller divisors only make it larger. Keep 6 to 9.", "view": [{"t": "numline", "label": "Divisors (blue can still be the answer)", "side": false, "lo": 1, "hi": 18, "ptr": [["divisor", 5, "active"]], "win": [6, 9], "mark": {"5": "bad"}}, {"t": "array", "label": "Numbers; below each: number ÷ divisor, rounded up", "side": false, "v": ["3", "7", "11", "18"], "idx": 0, "heads": ["→ 1", "→ 2", "→ 3", "→ 4"]}], "calc": "1 + 2 + 3 + 4 = 10", "tone": "bad", "plan": 2, "facts": [["threshold", "9", "alt"], ["left", "6", "info"], ["right", "9", "info"], ["total", "10", "info"], ["divisor", "5", "info"]]}, {"title": "Divisor 7 works: total 7", "say": "7 ≤ 9, so nothing larger than 7 is needed. Keep 6 to 7.", "view": [{"t": "numline", "label": "Divisors (blue can still be the answer)", "side": false, "lo": 1, "hi": 18, "ptr": [["divisor", 7, "good"]], "win": [6, 7], "mark": {"7": "good"}}, {"t": "array", "label": "Numbers; below each: number ÷ divisor, rounded up", "side": false, "v": ["3", "7", "11", "18"], "idx": 0, "heads": ["→ 1", "→ 1", "→ 2", "→ 3"]}], "calc": "1 + 1 + 2 + 3 = 7", "tone": "good", "plan": 1, "facts": [["threshold", "9", "alt"], ["left", "6", "info"], ["right", "7", "info"], ["total", "7", "info"], ["divisor", "7", "info"]]}, {"title": "Divisor 6 works: total 8", "say": "6 is the only one left standing: it is the first divisor that works.", "view": [{"t": "numline", "label": "Divisors (blue can still be the answer)", "side": false, "lo": 1, "hi": 18, "ptr": [["divisor", 6, "good"]], "win": [6, 6], "mark": {"6": "good"}}, {"t": "array", "label": "Numbers; below each: number ÷ divisor, rounded up", "side": false, "v": ["3", "7", "11", "18"], "idx": 0, "heads": ["→ 1", "→ 2", "→ 2", "→ 3"]}], "calc": "1 + 2 + 2 + 3 = 8", "tone": "good", "plan": 1, "facts": [["threshold", "9", "alt"], ["left", "6", "info"], ["right", "6", "info"], ["total", "8", "info"], ["divisor", "6", "info"]]}, {"title": "Done", "say": "Only 6 is left. Four totals were computed where counting upward needed six, and the gap widens with large numbers.", "view": [{"t": "numline", "label": "Divisors (blue can still be the answer)", "side": false, "lo": 1, "hi": 18, "ptr": [["answer", 6, "good"]], "win": [6, 6], "mark": {"6": "good"}}, {"t": "array", "label": "Numbers; below each: number ÷ divisor, rounded up", "side": false, "v": ["3", "7", "11", "18"], "idx": 0, "heads": ["→ 1", "→ 2", "→ 2", "→ 3"]}], "tone": "good", "facts": [["Answer", "6", "good"]]}]}});</script></body></html>

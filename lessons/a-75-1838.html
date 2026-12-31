@@ -62,7 +62,96 @@ summary{cursor:pointer;font-weight:650}
 .pill{font-size:.78rem;border:1px solid var(--border);border-radius:99px;padding:3px 10px}.pill.done{color:var(--green)}.check{width:22px;height:22px;min-height:0;accent-color:var(--green)}
 footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 @media(max-width:500px){.list li{gap:8px}.toolbar button,.tabs button{padding:8px 11px}}
-</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-76-240.html">Next: Search a 2D Matrix II →</a></nav><header><div class="eyebrow">A. Basics · Group D · Sr no. 75 · LC #1838</div><h1>Frequency of the Most Frequent Element</h1><p class="muted">Medium · Sliding Window / Sorting</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>With at most k increment operations, maximize the frequency of a value.</p><div class="example"><b>Input</b><code>{&quot;nums&quot;: [5, 1, 3, 12, 3, 8], &quot;k&quot;: 8}</code><b>Output</b><code>4</code></div><p><a href="https://leetcode.com/problems/frequency-of-the-most-frequent-element/">Practice on LeetCode</a></p><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section><h2>Edge cases</h2><ul><li>Only increments allowed, not decrements.</li><li>k=0 means maximum original frequency.</li></ul></section><section><h2>Brute force</h2><h3>Thought process</h3><p>Sort, choose each right endpoint as target and sum cost to raise each preceding candidate group to that value.</p><h3>Python implementation</h3><pre><code>def maxFrequency(nums,k):
+
+/* Active study stages; all content remains in the offline lesson. */
+.study-stage{scroll-margin-top:12px}
+.study-stage details{background:var(--bg);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:10px 14px}
+.study-stage summary{color:var(--text);padding:3px 0}
+.study-stage details[open]>summary{margin-bottom:10px}
+.study-stage ol,.study-stage ul{padding-left:22px;margin:6px 0 10px}
+.study-stage li+li{margin-top:4px}
+.study-stage textarea{display:block;width:100%;min-height:76px;resize:vertical;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;font:inherit}
+.study-stage textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.study-stage label{display:block;margin:12px 0 6px;font-weight:650}
+.study-case{display:block;padding:10px 12px;border-radius:10px;border:1px solid var(--border);overflow-wrap:anywhere;background:var(--bg)}
+.study-case code{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.study-why-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.study-reason{min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.study-reason h3{margin:4px 0 6px}
+.study-reason .eyebrow{color:var(--accent)}
+#study-source .code-part{background:var(--surface)}
+#study-source .code-part pre{background:var(--bg)}
+#study-predict,.ask{display:inline;font-weight:700;color:var(--accent)}
+@media(max-width:700px){.study-why-grid{grid-template-columns:1fr;gap:10px}.study-stage details{padding:10px 12px}}
+
+/* Active recall practice */
+#study-practice .study-practice-card{border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:clamp(12px,2vw,20px);margin-top:14px;min-width:0}
+#study-practice .study-practice-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#study-practice .study-practice-header h3{margin:0}
+#study-practice .study-practice-header small{font-variant-numeric:tabular-nums}
+#study-practice .study-puzzle-view{display:grid;align-items:start;min-width:0;overflow:hidden}
+#study-practice #study-puzzle-current{border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:10px;margin:12px 0;min-width:0}
+#study-practice .study-puzzle-state{margin:10px 0 0;color:var(--muted);font-size:.95rem}
+#study-practice textarea{display:block;width:100%;resize:vertical;min-height:72px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:9px 12px;font:inherit;margin:4px 0 10px}
+#study-practice .study-practice-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#study-practice .study-practice-actions button{flex:1;min-width:max-content}
+#study-practice .study-practice-answer{background:var(--surface);border-left:3px solid var(--k-good);padding:12px;border-radius:8px;margin-top:12px;min-width:0;overflow-wrap:anywhere}
+#study-practice .study-practice-answer h4{margin:0 0 8px;color:var(--green)}
+#study-practice .study-practice-answer p:last-child{margin-bottom:0}
+#study-practice .study-practice-answer ol{margin:0;padding-left:1.4em}
+#study-practice .study-flashcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+#study-practice #study-flash-kind{color:var(--accent);font-weight:650}
+#study-practice #study-flash-question{font-size:1.05rem;font-weight:650;margin:6px 0}
+#study-practice #study-puzzle-reveal,#study-practice #study-flash-reveal{background:var(--active);border-color:var(--accent)}
+@media(max-width:500px){#study-practice .study-practice-actions button{flex-basis:100%;min-width:0}}
+</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-76-240.html">Next: Search a 2D Matrix II →</a></nav><header><div class="eyebrow">A. Basics · Group D · Sr no. 75 · LC #1838</div><h1>Frequency of the Most Frequent Element</h1><p class="muted">Medium · Sliding Window / Sorting</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>With at most k increment operations, maximize the frequency of a value.</p><div class="example"><b>Input</b><code>{&quot;nums&quot;: [5, 1, 3, 12, 3, 8], &quot;k&quot;: 8}</code><b>Output</b><code>4</code></div><p><a href="https://leetcode.com/problems/frequency-of-the-most-frequent-element/">Practice on LeetCode</a></p><section class="study-stage" id="study-intuition"><h2>Reveal the intuition</h2><details id="study-intuition-brute"><summary>Brute force</summary><p>With at most 8 increments of 1, make as many elements equal as possible. Try each value as the one the others are raised to.</p><ol><li>Sort the values</li><li>Pick a target value</li><li>Walk left, paying to raise each value</li><li>Stop when the budget is exceeded</li></ol></details><details id="study-intuition-fast"><summary>Optimized approach</summary><p>For a sorted window raised to its largest value, the cost follows from just the window length and its sum. So one sliding window is enough.</p><ol><li>Sort the values</li><li>Add the next value as the new target</li><li>Too costly? Drop the smallest</li><li>Record the window length</li></ol></details></section><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section class="study-stage" id="study-dry-run"><h2>Dry-run a different input</h2><p>Dry-run the optimized approach and predict the output.</p><div class="study-case"><strong>Input</strong><code id="study-dry-run-input">{&quot;nums&quot;: [2, 9, 4, 4, 6], &quot;k&quot;: 4}</code></div><label for="study-dry-run-notes">Your dry-run notes (optional)</label><textarea id="study-dry-run-notes" rows="3" placeholder="Initial state → next move → updated values → answer"></textarea><details id="study-dry-run-answer"><summary>Reveal expected output</summary><div class="study-case"><code id="study-dry-run-expected">3</code></div></details></section>
+<section id="study-practice" aria-labelledby="study-practice-heading">
+  <h2 id="study-practice-heading">Prediction puzzles &amp; flashcards</h2>
+  <article class="study-practice-card" aria-labelledby="study-puzzle-heading">
+    <div class="study-practice-header">
+      <h3 id="study-puzzle-heading">Predict the next operation</h3>
+      <small id="study-puzzle-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Predict the next state and why.</p>
+    <div id="study-puzzle-current">
+      <div id="study-puzzle-view" class="study-puzzle-view"></div>
+      <div id="study-puzzle-facts" class="facts"></div>
+      <p class="study-puzzle-state"><b>Current state:</b> <span id="study-puzzle-context"></span></p>
+    </div>
+    <label for="study-puzzle-prediction"><b>Your prediction</b> (think aloud or write it down)</label>
+    <textarea id="study-puzzle-prediction" rows="2" placeholder="What changes next? Why?"></textarea>
+    <div id="study-puzzle-answer" class="study-practice-answer" hidden>
+      <h4 id="study-puzzle-result-title"></h4>
+      <div id="study-puzzle-result" class="study-puzzle-view"></div>
+      <div id="study-puzzle-result-facts" class="facts"></div>
+      <p id="study-puzzle-result-calc" class="calc"></p>
+      <p id="study-puzzle-result-why"></p>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-puzzle-reveal" type="button" aria-controls="study-puzzle-answer" aria-expanded="false">Reveal next state</button>
+      <button id="study-puzzle-reset" type="button">Try again</button>
+      <button id="study-puzzle-switch" type="button">Try optimized puzzle →</button>
+    </div>
+  </article>
+  <article class="study-practice-card" aria-labelledby="study-flash-heading">
+    <div class="study-practice-header">
+      <h3 id="study-flash-heading">Active-recall flashcards</h3>
+      <small id="study-flash-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Recall the answer before revealing it.</p>
+    <div class="study-flashcard">
+      <small id="study-flash-kind"></small>
+      <p id="study-flash-question" tabindex="-1"></p>
+      <div id="study-flash-answer" class="study-practice-answer" hidden></div>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-flash-prev" type="button">← Previous</button>
+      <button id="study-flash-reveal" type="button" aria-controls="study-flash-answer" aria-expanded="false">Reveal answer</button>
+      <button id="study-flash-next" type="button">Next card →</button>
+    </div>
+  </article>
+</section>
+<section class="study-stage" id="study-why"><h2>Why the algorithm works</h2><div class="study-why-grid"><div class="study-reason"><h3>Brute force</h3><p id="study-why-brute">Each number is tried as the goal, and the closest smaller numbers are raised first because they cost least.</p></div><div class="study-reason"><h3>Optimized approach</h3><p id="study-why-fast">Numbers can only go up, so the best goal is a number already in the list, and the nearest smaller ones are the cheapest to raise. If a window costs too much, a larger goal costs even more with the same left number, so left can be dropped for good.</p></div></div></section><section><h2>Edge cases</h2><ul><li>Only increments allowed, not decrements.</li><li>k=0 means maximum original frequency.</li></ul></section><section class="study-stage" id="study-source"><h2>Python solutions</h2><details id="study-source-brute"><summary>Brute force — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Sort, choose each right endpoint as target and sum cost to raise each preceding candidate group to that value.</p><h3>Python implementation</h3><pre><code>def maxFrequency(nums,k):
     nums=sorted(nums)
     best=1
     for right in range(len(nums)):
@@ -78,7 +167,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
         cost=0
         for left in range(right,-1,-1):</code></pre><p>Use each value as the target.</p></details><details class="code-part" open><summary>Part 3 · lines 7–7</summary><pre><code>            cost+=nums[right]-nums[left]</code></pre><p>Pay to raise one more value to the target.</p></details><details class="code-part" open><summary>Part 4 · lines 8–9</summary><pre><code>            if cost&gt;k:
                 break</code></pre><p>The budget is exceeded, and values further left cost even more.</p></details><details class="code-part" open><summary>Part 5 · lines 10–11</summary><pre><code>            best=max(best,right-left+1)
-    return best</code></pre><p>All values from left to right can become equal.</p></details><h3>Complexity</h3><p>O(n²) scan time plus O(n log n) sorting, O(n) sorted copy.</p></section><section><h2>Optimized approach</h2><h3>Thought process</h3><p>After sorting, maintain a window ending at target nums[right]. Required increments equal target*window_length minus window_sum. Shrink when cost exceeds k; keep largest feasible window.</p><h3>Python implementation</h3><pre><code>def maxFrequency(nums,k):
+    return best</code></pre><p>All values from left to right can become equal.</p></details><h3>Complexity</h3><p>O(n²) scan time plus O(n log n) sorting, O(n) sorted copy.</p></details><details id="study-source-fast"><summary>Optimized approach — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>After sorting, maintain a window ending at target nums[right]. Required increments equal target*window_length minus window_sum. Shrink when cost exceeds k; keep largest feasible window.</p><h3>Python implementation</h3><pre><code>def maxFrequency(nums,k):
     nums=sorted(nums)
     left=0
     current_sum=0
@@ -97,7 +186,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
     for right,number in enumerate(nums):</code></pre><p>The values that become equal are neighbours after sorting, so a window can hold them.</p></details><details class="code-part" open><summary>Part 2 · lines 7–7</summary><pre><code>        current_sum+=number</code></pre><p>The new value is the largest in the window and becomes the target.</p></details><details class="code-part" open><summary>Part 3 · lines 8–10</summary><pre><code>        while number*(right-left+1)-current_sum&gt;k:
             current_sum-=nums[left]
             left+=1</code></pre><p>If every value were the target, the sum would be target × length. The difference to the real sum is the cost. Too high? Drop the smallest value.</p></details><details class="code-part" open><summary>Part 4 · lines 11–12</summary><pre><code>        best=max(best,right-left+1)
-    return best</code></pre><p>The window fits the budget.</p></details><h3>Complexity</h3><p>O(n log n) sorting plus O(n) window; O(n) sorted copy.</p></section><section><h2>Test cases</h2><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;nums&quot;: [5, 1, 3, 12, 3, 8], &quot;k&quot;: 8}</code></td><td><code>4</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [1, 3, 3, 5, 8, 12], &quot;k&quot;: 8}</code></td><td><code>4</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [1, 2, 4], &quot;k&quot;: 5}</code></td><td><code>3</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [1, 4, 8, 13], &quot;k&quot;: 5}</code></td><td><code>2</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [3, 9, 6], &quot;k&quot;: 2}</code></td><td><code>1</code></td><td class="answer">Pass</td></tr></tbody></table></div></section><section><h2>Interview check</h2><p>Why select a contiguous sorted group?</p><details><summary>Reveal answer</summary><p>For a fixed target, closer smaller values cost less to raise than farther smaller values.</p></details></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-76-240.html">Next: Search a 2D Matrix II →</a></nav></main><script>"use strict";
+    return best</code></pre><p>The window fits the budget.</p></details><h3>Complexity</h3><p>O(n log n) sorting plus O(n) window; O(n) sorted copy.</p></details></section><section class="study-stage"><h2>Test cases</h2><details id="study-tests"><summary>Reveal verified test cases</summary><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;nums&quot;: [5, 1, 3, 12, 3, 8], &quot;k&quot;: 8}</code></td><td><code>4</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [1, 3, 3, 5, 8, 12], &quot;k&quot;: 8}</code></td><td><code>4</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [1, 2, 4], &quot;k&quot;: 5}</code></td><td><code>3</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [1, 4, 8, 13], &quot;k&quot;: 5}</code></td><td><code>2</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [3, 9, 6], &quot;k&quot;: 2}</code></td><td><code>1</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [2, 9, 4, 4, 6], &quot;k&quot;: 4}</code></td><td><code>3</code></td><td class="answer">Pass</td></tr></tbody></table></div></details></section><section><h2>Interview check</h2><p>Why select a contiguous sorted group?</p><details><summary>Reveal answer</summary><p>For a fixed target, closer smaller values cost less to raise than farther smaller values.</p></details></section><section class="study-stage" id="study-implement"><h2>Implement it independently</h2><p>Solve it from memory and test your solution.</p><p><a href="https://leetcode.com/problems/frequency-of-the-most-frequent-element/">Write and submit your own solution on LeetCode</a></p></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-76-240.html">Next: Search a 2D Matrix II →</a></nav></main><script>"use strict";
 const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function theme(){const root=document.documentElement,light=root.dataset.theme==="light";root.dataset.theme=light?"dark":"light";$("theme").textContent=light?"☀":"☾";$("theme").setAttribute("aria-label",light?"Switch to light theme":"Switch to dark theme")}
@@ -359,6 +448,30 @@ function stage(frame,W,prev){
  const one=(p,w,s)=>'<div class="panel panel-'+p.t+'"><div class="cap">'+esc(p.label)+'</div>'+draw[p.t](p,w,old(p),s)+'</div>';
  return '<div class="cols'+(split?' split':'')+'"><div class="main">'+main.map(p=>one(p,mw,false)).join('')+'</div>'+(side.length?'<div class="side">'+side.map(p=>one(p,sw,split)).join('')+'</div>':'')+'</div>';
 }
+
+/* Ask for a mental prediction from the currently visible state, never the
+   unseen next state. Next still advances the real authored frame. The question
+   may only use room the explanation already has: it is shortened or left out
+   rather than making the walkthrough taller than the screen. */
+function askPrediction(f,data,i,room){
+ const p=$('story').querySelector('.now p');if(!p)return;
+ const ask=document.createElement('span');ask.id='study-predict';p.append(' ',ask);
+ for(const text of [studyPrediction(f,data,i),i===0?'First move?':'What next?']){ask.textContent=text;if($('story').offsetHeight<=room)return}
+ ask.remove();
+}
+function studyPrediction(f,data,i){
+ const last=data.frames.length-1;
+ if(i===last)return 'Can you explain the result?';
+ if(i===0)return 'What is your first move?';
+ const kinds=new Set(f.view.map(p=>p.t));
+ if(['linked','pairs'].some(t=>kinds.has(t)))return 'Next pointer or link change?';
+ if(['tree','nary','graph'].some(t=>kinds.has(t)))return 'Which node or value is next?';
+ if(['map','stack','heap','queue'].some(t=>kinds.has(t)))return 'What changes in storage next?';
+ if(['grid','matrix','table'].some(t=>kinds.has(t)))return 'What cell or value changes next?';
+ if(['array','bars','numline','lane'].some(t=>kinds.has(t)))return 'Which position or value is next?';
+ return 'What happens next, and why?';
+}
+
 function story(f,data,i){
  const n=data.plan.length,facts=f.facts||[];
  return (facts.length?'<div class="facts">'+facts.map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+'</div>':'')
@@ -366,7 +479,7 @@ function story(f,data,i){
  +'<ol class="plan" aria-label="Algorithm outline">'+data.plan.map((t,k)=>'<li value="'+(k+1)+'"'+(k===f.plan?' class="on" aria-current="step"':'')+'>'+esc(t)+'</li>').join('')+'</ol></div>';
 }
 function lesson(data){
- let mode='brute',pos=0,width=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
+ let mode='brute',pos=0,width=0,room=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
  const W=()=>Math.max(260,Math.floor(($('visual').clientWidth||900)));
  function aim(){for(const s of $('visual').querySelectorAll('.scroll')){if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;const o=s.dataset.op&&s.querySelector('.now');if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}}}
  /* One node size per panel for the whole walkthrough: the largest that fits every frame. */
@@ -381,12 +494,12 @@ function lesson(data){
   const w=W(),fs=now(),gap=Math.ceil(fs.length/70);width=w;fit(fs,w);$('visual').style.minHeight=$('story').style.minHeight='';
   const m=$('measure');m.style.width=$('visual').clientWidth+'px';let a=0,b=0;
   const each=(make)=>{let h=0;for(let i=0;i<fs.length;i+=gap){m.innerHTML=make(fs[i],i);h=Math.max(h,m.offsetHeight)}m.innerHTML=make(fs.at(-1),fs.length-1);h=Math.max(h,m.offsetHeight);m.innerHTML='';return h};
-  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';$('story').style.minHeight=b+'px';
+  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';const asked=each((f,i)=>story(f,data[mode],i).replace(/<\/p><\/div>(?=<ol)/,' <span class="ask">'+studyPrediction(f,data[mode],i)+'</span></p></div>')),top=$('visual').getBoundingClientRect().top-$('walk').getBoundingClientRect().top;room=Math.max(b,Math.min(asked,Math.floor(window.innerHeight-top-a-document.querySelector('.dock').offsetHeight)-3));$('story').style.minHeight=room+'px';
  }
  function render(){
   const fs=now(),f=fs[pos],last=fs.length-1;
   $('brute').setAttribute('aria-pressed',mode==='brute');$('fast').setAttribute('aria-pressed',mode==='fast');
-  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);aim();
+  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);askPrediction(f,data[mode],pos,room);aim();
   $('step').textContent='Step '+(pos+1)+' of '+fs.length;$('progress').max=last;$('progress').value=pos;$('progress').style.setProperty('--at',last?pos/last*100+'%':'100%');
   $('prev').disabled=pos===0;$('next').disabled=pos===last;$('reset').disabled=pos===0;
   if($('historyBox').open)history();
@@ -401,5 +514,98 @@ function lesson(data){
  let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(W()!==width){reserve();render()}},120)});
  pick('brute');
 }
+
+/* Active recall uses authored adjacent scenes, never a parallel algorithm. */
+(function(){
+ const practice={"puzzles": [{"before": {"title": "Target 8: include position 2", "say": "Raising the 3 at position 2 to 8 costs 5 more. Total 8, exactly the whole budget.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["right", 4, "active"], ["left", 2, "good"]], "mark": {"4": "active"}, "water": {"2": [8, "info"], "3": [8, "info"], "4": [8, "info"]}}], "calc": "cost 8 ≤ 8", "tone": "good", "plan": 2, "facts": [["k", "8", "alt"], ["best", "4", "good"], ["right", "4", "info"], ["cost", "8", "info"], ["left", "2", "info"]]}, "after": {"title": "Target 8: the budget breaks", "say": "Also lifting the 3 would cost 13 in total, over 8. So 8 reaches 3 copies, and values further left cost even more.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["right", 4, "active"], ["too far", 1, "bad"]], "mark": {"1": "bad"}, "water": {"2": [8, "info"], "3": [8, "info"], "4": [8, "info"]}}], "calc": "cost 13 > 8", "tone": "bad", "plan": 3, "facts": [["k", "8", "alt"], ["best", "4", "good"], ["right", "4", "info"], ["cost", "13", "info"], ["left", "1", "info"]]}, "step": 15, "total": 20, "label": "Brute force"}, {"before": {"title": "New best: 4", "say": "4 values can all become 5 within 8 increments.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["left", 0, "info"], ["right", 3, "active"]], "water": {"0": [5, "info"], "1": [5, "info"], "2": [5, "info"], "3": [5, "info"]}}], "calc": "5 × 4 − 12 = 8 ≤ 8", "tone": "good", "plan": 3, "facts": [["k", "8", "alt"], ["left", "0", "info"], ["current_sum", "12", "info"], ["best", "4", "info"], ["right", "3", "info"]]}, "after": {"title": "New target: 8", "say": "The target jumps to 8, so every value in the window now needs far more. The total is over budget.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["left", 0, "info"], ["right", 4, "active"]], "water": {"0": [8, "info"], "1": [8, "info"], "2": [8, "info"], "3": [8, "info"], "4": [8, "info"]}}], "calc": "8 × 5 − 20 = 20 > 8", "tone": "bad", "plan": 1, "facts": [["k", "8", "alt"], ["left", "0", "info"], ["current_sum", "20", "info"], ["best", "4", "info"], ["right", "4", "info"]]}, "step": 9, "total": 16, "label": "Optimized"}], "flash": [{"kind": "Key idea", "question": "What is the key idea behind the optimized approach to Frequency of the Most Frequent Element?", "answer": "After sorting, maintain a window ending at target nums[right]. Required increments equal target*window_length minus window_sum. Shrink when cost exceeds k; keep largest feasible window."}, {"kind": "Brute force", "question": "Can you explain the brute force algorithm for Frequency of the Most Frequent Element, in order, without code?", "answer": ["Sort the values", "Pick a target value", "Walk left, paying to raise each value", "Stop when the budget is exceeded"]}, {"kind": "Optimized", "question": "Can you explain the optimized algorithm for Frequency of the Most Frequent Element, in order, without code?", "answer": ["Sort the values", "Add the next value as the new target", "Too costly? Drop the smallest", "Record the window length"]}, {"kind": "Interview check", "question": "Why select a contiguous sorted group?", "answer": "For a fixed target, closer smaller values cost less to raise than farther smaller values."}]};
+ const puzzleView=$('study-puzzle-view'),prediction=$('study-puzzle-prediction'),
+       puzzleAnswer=$('study-puzzle-answer'),puzzleReveal=$('study-puzzle-reveal'),
+       flashAnswer=$('study-flash-answer'),flashReveal=$('study-flash-reveal');
+ let puzzleIndex=0,cardIndex=0;
+ const current=()=>practice.puzzles[puzzleIndex];
+ function paint(el,frame,previous){
+   const w=Math.max(260,Math.floor(el.clientWidth||260));
+   // Fit N-ary scenes at native text size, as the walkthrough does.
+   for(const p of frame.view){
+     if(p.t==='nary'&&p.nodes.length){
+       const inner=p.side&&w>=820?240:w>=820&&frame.view.some(q=>q.side)?w-268:w;
+       let k=0;while(k<NARY.length-1&&!draw.nary({...p,size:k,probe:1},inner))k++;
+       p.size=k;
+     }
+   }
+   el.innerHTML=stage(frame,w,previous);
+   for(const s of el.querySelectorAll('.scroll')){
+     if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;
+     const o=s.dataset.op&&s.querySelector('.now');
+     if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}
+   }
+ }
+ function facts(el,frame){
+   el.innerHTML=(frame.facts||[]).map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
+ }
+ function paintPuzzle(){
+   const p=current();
+   paint(puzzleView,p.before);
+   facts($('study-puzzle-facts'),p.before);
+   $('study-puzzle-context').textContent=p.before.title;
+   if(!puzzleAnswer.hidden){
+     paint($('study-puzzle-result'),p.after,p.before);
+     facts($('study-puzzle-result-facts'),p.after);
+   }
+ }
+ function resetPuzzle(){
+   const p=current();
+   prediction.value='';
+   puzzleAnswer.hidden=true;puzzleReveal.disabled=false;
+   puzzleReveal.setAttribute('aria-expanded','false');
+   $('study-puzzle-result-title').textContent='';
+   $('study-puzzle-result').replaceChildren();$('study-puzzle-result-facts').replaceChildren();
+   $('study-puzzle-result-calc').textContent='';$('study-puzzle-result-why').textContent='';
+   $('study-puzzle-progress').textContent=p.label+' · State '+p.step+' of '+p.total;
+   $('study-puzzle-switch').textContent=puzzleIndex===0?'Try optimized puzzle →':'← Try '+practice.puzzles[0].label.toLowerCase()+' puzzle';
+   paintPuzzle();
+ }
+ puzzleReveal.onclick=()=>{
+   const p=current();
+   puzzleAnswer.hidden=false;puzzleReveal.disabled=true;puzzleReveal.setAttribute('aria-expanded','true');
+   $('study-puzzle-result-title').textContent='Actual next state: '+p.after.title;
+   $('study-puzzle-result-calc').textContent=p.after.calc||'';
+   $('study-puzzle-result-why').textContent=(p.after.gap?'In between, not drawn: '+p.after.gap+' ':'')+(p.after.skipped?p.after.skipped+' similar steps skipped. ':'')+p.after.say;
+   paintPuzzle();
+   $('study-puzzle-result-title').tabIndex=-1;
+   $('study-puzzle-result-title').focus({preventScroll:true});
+ };
+ $('study-puzzle-reset').onclick=()=>{resetPuzzle();prediction.focus({preventScroll:true})};
+ $('study-puzzle-switch').onclick=()=>{puzzleIndex=1-puzzleIndex;resetPuzzle()};
+ function showCard(){
+   const c=practice.flash[cardIndex];
+   $('study-flash-progress').textContent='Card '+(cardIndex+1)+' of '+practice.flash.length;
+   $('study-flash-kind').textContent=c.kind;
+   $('study-flash-question').textContent=c.question;
+   flashAnswer.hidden=true;flashAnswer.replaceChildren();
+   flashReveal.textContent='Reveal answer';flashReveal.setAttribute('aria-expanded','false');
+   $('study-flash-prev').disabled=cardIndex===0;
+   $('study-flash-next').disabled=cardIndex===practice.flash.length-1;
+ }
+ flashReveal.onclick=()=>{
+   const c=practice.flash[cardIndex],show=flashAnswer.hidden;
+   flashAnswer.hidden=!show;
+   flashReveal.textContent=show?'Hide answer':'Reveal answer';
+   flashReveal.setAttribute('aria-expanded',String(show));
+   flashAnswer.replaceChildren();
+   if(!show)return;
+   if(Array.isArray(c.answer)){
+     const ol=document.createElement('ol');
+     for(const step of c.answer){const li=document.createElement('li');li.textContent=step;ol.append(li)}
+     flashAnswer.append(ol);
+   }else{
+     const p=document.createElement('p');p.textContent=c.answer;flashAnswer.append(p);
+   }
+ };
+ $('study-flash-prev').onclick=()=>{if(cardIndex>0){cardIndex--;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ $('study-flash-next').onclick=()=>{if(cardIndex<practice.flash.length-1){cardIndex++;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(paintPuzzle,120)});
+ resetPuzzle();showCard();
+})();
 
 lesson({"brute": {"plan": ["Sort the values", "Pick a target value", "Walk left, paying to raise each value", "Stop when the budget is exceeded"], "frames": [{"title": "Start", "say": "With at most 8 increments of 1, make as many elements equal as possible. Try each value as the one the others are raised to.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [5, 1, 3, 12, 3, 8]}], "facts": [["k", "8", "alt"]]}, {"title": "Sort the values", "say": "Only increments are allowed, so the cheapest values to raise into a target are those just below it. Sorting puts them side by side.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12]}], "tone": "move", "plan": 0, "facts": [["k", "8", "alt"]]}, {"title": "Target 1: all the way left", "say": "The smallest value has nothing below it to raise, so its group is just itself.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["right", 0, "active"]], "mark": {"0": "active"}, "water": {"0": [1, "info"]}}], "calc": "cost 0 ≤ 8", "tone": "good", "plan": 2, "facts": [["k", "8", "alt"], ["best", "1", "good"], ["right", "0", "info"], ["cost", "0", "info"], ["left", "0", "info"]]}, {"title": "Target 3: start at position 1", "say": "Aim for 3 at position 1. It needs no increments itself. Now walk left and pay for each neighbour.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["right", 1, "active"]], "mark": {"1": "active"}, "water": {"1": [3, "info"]}}], "calc": "cost 0 ≤ 8", "tone": "good", "plan": 2, "facts": [["k", "8", "alt"], ["best", "1", "good"], ["right", "1", "info"], ["cost", "0", "info"], ["left", "1", "info"]]}, {"title": "Target 3: all the way left", "say": "Raising the 1 at position 0 to 3 costs 2 more. Total 2, within 8. Nothing is left to the left: 2 values can all equal 3.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["right", 1, "active"], ["left", 0, "good"]], "mark": {"1": "active"}, "water": {"0": [3, "info"], "1": [3, "info"]}}], "calc": "cost 2 ≤ 8", "tone": "good", "plan": 2, "facts": [["k", "8", "alt"], ["best", "2", "good"], ["right", "1", "info"], ["cost", "2", "info"], ["left", "0", "info"]]}, {"title": "Target 3 again: start at position 2", "say": "Aim for 3 at position 2. It needs no increments itself. Now walk left and pay for each neighbour.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["right", 2, "active"]], "mark": {"2": "active"}, "water": {"2": [3, "info"]}}], "calc": "cost 0 ≤ 8", "tone": "good", "plan": 2, "facts": [["k", "8", "alt"], ["best", "2", "good"], ["right", "2", "info"], ["cost", "0", "info"], ["left", "2", "info"]]}, {"title": "Target 3 again: include position 1", "say": "The 3 at position 1 already equals 3, so it is free: cost stays 0.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["right", 2, "active"], ["left", 1, "good"]], "mark": {"2": "active"}, "water": {"1": [3, "info"], "2": [3, "info"]}}], "calc": "cost 0 ≤ 8", "tone": "good", "plan": 2, "facts": [["k", "8", "alt"], ["best", "2", "good"], ["right", "2", "info"], ["cost", "0", "info"], ["left", "1", "info"]]}, {"title": "Target 3 again: all the way left", "say": "Raising the 1 at position 0 to 3 costs 2 more. Total 2, within 8. Nothing is left to the left: 3 values can all equal 3.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["right", 2, "active"], ["left", 0, "good"]], "mark": {"2": "active"}, "water": {"0": [3, "info"], "1": [3, "info"], "2": [3, "info"]}}], "calc": "cost 2 ≤ 8", "tone": "good", "plan": 2, "facts": [["k", "8", "alt"], ["best", "3", "good"], ["right", "2", "info"], ["cost", "2", "info"], ["left", "0", "info"]]}, {"title": "Target 5: start at position 3", "say": "Aim for 5 at position 3. It needs no increments itself. Now walk left and pay for each neighbour.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["right", 3, "active"]], "mark": {"3": "active"}, "water": {"3": [5, "info"]}}], "calc": "cost 0 ≤ 8", "tone": "good", "plan": 2, "facts": [["k", "8", "alt"], ["best", "3", "good"], ["right", "3", "info"], ["cost", "0", "info"], ["left", "3", "info"]]}, {"title": "Target 5: include position 2", "say": "Raising the 3 at position 2 to 5 costs 2 more. Total 2, within 8.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["right", 3, "active"], ["left", 2, "good"]], "mark": {"3": "active"}, "water": {"2": [5, "info"], "3": [5, "info"]}}], "calc": "cost 2 ≤ 8", "tone": "good", "plan": 2, "facts": [["k", "8", "alt"], ["best", "3", "good"], ["right", "3", "info"], ["cost", "2", "info"], ["left", "2", "info"]]}, {"title": "Target 5: include position 1", "say": "Raising the 3 at position 1 to 5 costs 2 more. Total 4, within 8.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["right", 3, "active"], ["left", 1, "good"]], "mark": {"3": "active"}, "water": {"1": [5, "info"], "2": [5, "info"], "3": [5, "info"]}}], "calc": "cost 4 ≤ 8", "tone": "good", "plan": 2, "facts": [["k", "8", "alt"], ["best", "3", "good"], ["right", "3", "info"], ["cost", "4", "info"], ["left", "1", "info"]]}, {"title": "Target 5: all the way left", "say": "Raising the 1 at position 0 to 5 costs 4 more. Total 8, exactly the whole budget. Nothing is left to the left: 4 values can all equal 5.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["right", 3, "active"], ["left", 0, "good"]], "mark": {"3": "active"}, "water": {"0": [5, "info"], "1": [5, "info"], "2": [5, "info"], "3": [5, "info"]}}], "calc": "cost 8 ≤ 8", "tone": "good", "plan": 2, "facts": [["k", "8", "alt"], ["best", "4", "good"], ["right", "3", "info"], ["cost", "8", "info"], ["left", "0", "info"]]}, {"title": "Target 8: start at position 4", "say": "Aim for 8 at position 4. It needs no increments itself. Now walk left and pay for each neighbour.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["right", 4, "active"]], "mark": {"4": "active"}, "water": {"4": [8, "info"]}}], "calc": "cost 0 ≤ 8", "tone": "good", "plan": 2, "facts": [["k", "8", "alt"], ["best", "4", "good"], ["right", "4", "info"], ["cost", "0", "info"], ["left", "4", "info"]]}, {"title": "Target 8: include position 3", "say": "Raising the 5 at position 3 to 8 costs 3 more. Total 3, within 8.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["right", 4, "active"], ["left", 3, "good"]], "mark": {"4": "active"}, "water": {"3": [8, "info"], "4": [8, "info"]}}], "calc": "cost 3 ≤ 8", "tone": "good", "plan": 2, "facts": [["k", "8", "alt"], ["best", "4", "good"], ["right", "4", "info"], ["cost", "3", "info"], ["left", "3", "info"]]}, {"title": "Target 8: include position 2", "say": "Raising the 3 at position 2 to 8 costs 5 more. Total 8, exactly the whole budget.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["right", 4, "active"], ["left", 2, "good"]], "mark": {"4": "active"}, "water": {"2": [8, "info"], "3": [8, "info"], "4": [8, "info"]}}], "calc": "cost 8 ≤ 8", "tone": "good", "plan": 2, "facts": [["k", "8", "alt"], ["best", "4", "good"], ["right", "4", "info"], ["cost", "8", "info"], ["left", "2", "info"]]}, {"title": "Target 8: the budget breaks", "say": "Also lifting the 3 would cost 13 in total, over 8. So 8 reaches 3 copies, and values further left cost even more.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["right", 4, "active"], ["too far", 1, "bad"]], "mark": {"1": "bad"}, "water": {"2": [8, "info"], "3": [8, "info"], "4": [8, "info"]}}], "calc": "cost 13 > 8", "tone": "bad", "plan": 3, "facts": [["k", "8", "alt"], ["best", "4", "good"], ["right", "4", "info"], ["cost", "13", "info"], ["left", "1", "info"]]}, {"title": "Target 12: start at position 5", "say": "Aim for 12 at position 5. It needs no increments itself. Now walk left and pay for each neighbour.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["right", 5, "active"]], "mark": {"5": "active"}, "water": {"5": [12, "info"]}}], "calc": "cost 0 ≤ 8", "tone": "good", "plan": 2, "facts": [["k", "8", "alt"], ["best", "4", "good"], ["right", "5", "info"], ["cost", "0", "info"], ["left", "5", "info"]]}, {"title": "Target 12: include position 4", "say": "Raising the 8 at position 4 to 12 costs 4 more. Total 4, within 8.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["right", 5, "active"], ["left", 4, "good"]], "mark": {"5": "active"}, "water": {"4": [12, "info"], "5": [12, "info"]}}], "calc": "cost 4 ≤ 8", "tone": "good", "plan": 2, "facts": [["k", "8", "alt"], ["best", "4", "good"], ["right", "5", "info"], ["cost", "4", "info"], ["left", "4", "info"]]}, {"title": "Target 12: the budget breaks", "say": "Also lifting the 5 would cost 11 in total, over 8. So 12 reaches 2 copies, and values further left cost even more.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["right", 5, "active"], ["too far", 3, "bad"]], "mark": {"3": "bad"}, "water": {"4": [12, "info"], "5": [12, "info"]}}], "calc": "cost 11 > 8", "tone": "bad", "plan": 3, "facts": [["k", "8", "alt"], ["best", "4", "good"], ["right", "5", "info"], ["cost", "11", "info"], ["left", "3", "info"]]}, {"title": "Done", "say": "The answer is 4. Each target re-added the costs from scratch, although the next target could reuse the window.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "mark": {"0": "good", "1": "good", "2": "good", "3": "good"}, "water": {"0": [5, "info"], "1": [5, "info"], "2": [5, "info"], "3": [5, "info"]}}], "tone": "good", "facts": [["Answer", "4", "good"]]}]}, "fast": {"plan": ["Sort the values", "Add the next value as the new target", "Too costly? Drop the smallest", "Record the window length"], "frames": [{"title": "Start", "say": "For a sorted window raised to its largest value, the cost follows from just the window length and its sum. So one sliding window is enough.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [5, 1, 3, 12, 3, 8]}], "facts": [["k", "8", "alt"]]}, {"title": "Sort the values", "say": "Only increments are allowed, so the cheapest values to raise into a target are those just below it. Sorting puts them side by side.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12]}], "tone": "move", "plan": 0, "facts": [["k", "8", "alt"]]}, {"title": "New target: 1", "say": "Start with 1 alone. The cost of a window is what it would be if all were the target, minus what it already sums to.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["right", 0, "active"]], "water": {"0": [1, "info"]}}], "calc": "1 × 1 − 1 = 0 ≤ 8", "tone": "info", "plan": 1, "facts": [["k", "8", "alt"], ["left", "0", "info"], ["current_sum", "1", "info"], ["best", "1", "info"], ["right", "0", "info"]]}, {"title": "New target: 3", "say": "The target rises to 3. The whole window can still be lifted for 2.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["left", 0, "info"], ["right", 1, "active"]], "water": {"0": [3, "info"], "1": [3, "info"]}}], "calc": "3 × 2 − 4 = 2 ≤ 8", "tone": "info", "plan": 1, "facts": [["k", "8", "alt"], ["left", "0", "info"], ["current_sum", "4", "info"], ["best", "1", "info"], ["right", "1", "info"]]}, {"title": "New best: 2", "say": "2 values can all become 3 within 8 increments.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["left", 0, "info"], ["right", 1, "active"]], "water": {"0": [3, "info"], "1": [3, "info"]}}], "calc": "3 × 2 − 4 = 2 ≤ 8", "tone": "good", "plan": 3, "facts": [["k", "8", "alt"], ["left", "0", "info"], ["current_sum", "4", "info"], ["best", "2", "info"], ["right", "1", "info"]]}, {"title": "New target: 3", "say": "Another 3 joins. It already matches the target, so the cost does not change.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["left", 0, "info"], ["right", 2, "active"]], "water": {"0": [3, "info"], "1": [3, "info"], "2": [3, "info"]}}], "calc": "3 × 3 − 7 = 2 ≤ 8", "tone": "info", "plan": 1, "facts": [["k", "8", "alt"], ["left", "0", "info"], ["current_sum", "7", "info"], ["best", "2", "info"], ["right", "2", "info"]]}, {"title": "New best: 3", "say": "3 values can all become 3 within 8 increments.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["left", 0, "info"], ["right", 2, "active"]], "water": {"0": [3, "info"], "1": [3, "info"], "2": [3, "info"]}}], "calc": "3 × 3 − 7 = 2 ≤ 8", "tone": "good", "plan": 3, "facts": [["k", "8", "alt"], ["left", "0", "info"], ["current_sum", "7", "info"], ["best", "3", "info"], ["right", "2", "info"]]}, {"title": "New target: 5", "say": "The target rises to 5. The whole window can still be lifted for 8.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["left", 0, "info"], ["right", 3, "active"]], "water": {"0": [5, "info"], "1": [5, "info"], "2": [5, "info"], "3": [5, "info"]}}], "calc": "5 × 4 − 12 = 8 ≤ 8", "tone": "info", "plan": 1, "facts": [["k", "8", "alt"], ["left", "0", "info"], ["current_sum", "12", "info"], ["best", "3", "info"], ["right", "3", "info"]]}, {"title": "New best: 4", "say": "4 values can all become 5 within 8 increments.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["left", 0, "info"], ["right", 3, "active"]], "water": {"0": [5, "info"], "1": [5, "info"], "2": [5, "info"], "3": [5, "info"]}}], "calc": "5 × 4 − 12 = 8 ≤ 8", "tone": "good", "plan": 3, "facts": [["k", "8", "alt"], ["left", "0", "info"], ["current_sum", "12", "info"], ["best", "4", "info"], ["right", "3", "info"]]}, {"title": "New target: 8", "say": "The target jumps to 8, so every value in the window now needs far more. The total is over budget.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["left", 0, "info"], ["right", 4, "active"]], "water": {"0": [8, "info"], "1": [8, "info"], "2": [8, "info"], "3": [8, "info"], "4": [8, "info"]}}], "calc": "8 × 5 − 20 = 20 > 8", "tone": "bad", "plan": 1, "facts": [["k", "8", "alt"], ["left", "0", "info"], ["current_sum", "20", "info"], ["best", "4", "info"], ["right", "4", "info"]]}, {"title": "Drop the 1 from the left", "say": "Removing the 1, the most expensive to lift, is not yet enough. Drop another.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["left", 1, "info"], ["right", 4, "active"]], "mark": {"0": "dim"}, "water": {"1": [8, "info"], "2": [8, "info"], "3": [8, "info"], "4": [8, "info"]}}], "calc": "8 × 4 − 19 = 13 > 8", "tone": "move", "plan": 2, "facts": [["k", "8", "alt"], ["left", "1", "info"], ["current_sum", "19", "info"], ["best", "4", "info"], ["right", "4", "info"]]}, {"title": "Drop the 3 from the left", "say": "With the 3 gone the cost is 8, affordable again. No sum had to be rebuilt.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["left", 2, "info"], ["right", 4, "active"]], "mark": {"0": "dim", "1": "dim"}, "water": {"2": [8, "info"], "3": [8, "info"], "4": [8, "info"]}}], "calc": "8 × 3 − 16 = 8 ≤ 8", "tone": "move", "plan": 2, "facts": [["k", "8", "alt"], ["left", "2", "info"], ["current_sum", "16", "info"], ["best", "4", "info"], ["right", "4", "info"]]}, {"title": "New target: 12", "say": "The target jumps to 12, so every value in the window now needs far more. The total is over budget.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["left", 2, "info"], ["right", 5, "active"]], "mark": {"0": "dim", "1": "dim"}, "water": {"2": [12, "info"], "3": [12, "info"], "4": [12, "info"], "5": [12, "info"]}}], "calc": "12 × 4 − 28 = 20 > 8", "tone": "bad", "plan": 1, "facts": [["k", "8", "alt"], ["left", "2", "info"], ["current_sum", "28", "info"], ["best", "4", "info"], ["right", "5", "info"]]}, {"title": "Drop the 3 from the left", "say": "Removing the 3, the most expensive to lift, is not yet enough. Drop another.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["left", 3, "info"], ["right", 5, "active"]], "mark": {"0": "dim", "1": "dim", "2": "dim"}, "water": {"3": [12, "info"], "4": [12, "info"], "5": [12, "info"]}}], "calc": "12 × 3 − 25 = 11 > 8", "tone": "move", "plan": 2, "facts": [["k", "8", "alt"], ["left", "3", "info"], ["current_sum", "25", "info"], ["best", "4", "info"], ["right", "5", "info"]]}, {"title": "Drop the 5 from the left", "say": "With the 5 gone the cost is 4, affordable again. No sum had to be rebuilt.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "ptr": [["left", 4, "info"], ["right", 5, "active"]], "mark": {"0": "dim", "1": "dim", "2": "dim", "3": "dim"}, "water": {"4": [12, "info"], "5": [12, "info"]}}], "calc": "12 × 2 − 20 = 4 ≤ 8", "tone": "move", "plan": 2, "facts": [["k", "8", "alt"], ["left", "4", "info"], ["current_sum", "20", "info"], ["best", "4", "info"], ["right", "5", "info"]]}, {"title": "Done", "say": "The answer is 4. After sorting, each element enters and leaves the window at most once.", "view": [{"t": "bars", "label": "Values (blue: the increments needed to level up)", "side": false, "v": [1, 3, 3, 5, 8, 12], "mark": {"0": "good", "1": "good", "2": "good", "3": "good"}, "water": {"0": [5, "info"], "1": [5, "info"], "2": [5, "info"], "3": [5, "info"]}}], "tone": "good", "facts": [["Answer", "4", "good"]]}]}});</script></body></html>
