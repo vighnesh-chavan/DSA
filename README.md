@@ -12,7 +12,7 @@ Open `index.html` in a browser. Every lesson is one self-contained HTML page wit
 
 ### Priority Group A: visualization-first practice
 
-For the 20 Group A lessons in each of the four sheets, the study sequence is: understand the problem, attempt it for 15–20 minutes, reveal the intuition without code, predict and step through both approaches, dry-run a different input, practise with prediction puzzles and flashcards, understand the reasoning, then reveal the Python and implement it independently. The other priority groups retain their existing lesson layout.
+For the 20 Group A lessons in each of the four sheets, the study sequence is: understand the problem, attempt it for 15–20 minutes, reveal the intuition without code, predict and step through both approaches, dry-run a different input, practise with prediction puzzles and flashcards, understand the reasoning, then reveal the Python and implement it independently. The 15–20 minute attempt guidance appears only on the roadmap homepage; lesson pages implement the sequence through their actual content, not repeated study instructions. The other priority groups retain their existing lesson layout.
 
 Prefer predicting a state change before revealing it. A lesson is learned when you can explain and implement the algorithm yourself, not just recognize the solution.
 

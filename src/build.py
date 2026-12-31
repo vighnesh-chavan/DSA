@@ -9,7 +9,7 @@ import ast, argparse, copy, html, importlib, json, pathlib, re, sys, random
 from collections import deque
 from lessons import LESSONS
 from study_examples import apply_examples
-from study_flow import apply_study_flow
+from study_flow import apply_study_flow, STUDY_GUIDANCE
 from study_practice import apply_study_practice
 import scene as scene_engine
 cli=argparse.ArgumentParser();cli.add_argument('--group');cli.add_argument('--only');cli.add_argument('--out')
@@ -147,7 +147,7 @@ if cli.group or only:sys.exit()
 # Homepage shows every row, preserving sheet/priority/serial ordering.
 metadata=[dict(r,ready=r['id'] in LESSONS,path='lessons/'+filename(r)) for r in roadmap]
 body=header('Python · Interview preparation','DSA Study','Study in roadmap order: sheet → priority group → original serial number.')
-body+='<section><div class="grid"><div><div class="stat">'+str(len(LESSONS))+'/400</div><small>Lessons published</small></div><div><div class="stat">4</div><small>Roadmap sheets</small></div><div><div class="stat" id="studied">0</div><small>Marked studied on this device</small></div></div><p class="muted">Source: ProductBased-Roadmap · DSA tabs A–D</p></section>'
+body+='<section><div class="grid"><div><div class="stat">'+str(len(LESSONS))+'/400</div><small>Lessons published</small></div><div><div class="stat">4</div><small>Roadmap sheets</small></div><div><div class="stat" id="studied">0</div><small>Marked studied on this device</small></div></div><p class="muted">Source: ProductBased-Roadmap · DSA tabs A–D</p>'+STUDY_GUIDANCE+'</section>'
 body+='<section><h2>Questions</h2><div class="tabs" id="sheets"></div><div class="toolbar" id="groups"></div><input class="filter" type="search" id="filter" placeholder="Search problem, pattern or LeetCode number" aria-label="Search questions"><div class="toolbar"><p class="muted" id="count" aria-live="polite"></p><span class="spacer"></span><button id="clearFilters" type="button">Clear filters</button></div><ul class="list" id="questions"></ul></section><footer>Study progress is saved locally in this browser. Pending entries link to the original practice problem, not a finished lesson.</footer>'
 home_js=r'''
 const roadmap=DATA;

@@ -102,7 +102,7 @@ _MARKUP = r'''
       <h3 id="study-puzzle-heading">Predict the next operation</h3>
       <small id="study-puzzle-progress" aria-live="polite"></small>
     </div>
-    <p class="muted">Look at this real intermediate state. Predict exactly what changes next and why, then compare with the actual next step.</p>
+    <p class="muted">Predict the next state and why.</p>
     <div id="study-puzzle-current">
       <div id="study-puzzle-view" class="study-puzzle-view"></div>
       <div id="study-puzzle-facts" class="facts"></div>
@@ -128,7 +128,7 @@ _MARKUP = r'''
       <h3 id="study-flash-heading">Active-recall flashcards</h3>
       <small id="study-flash-progress" aria-live="polite"></small>
     </div>
-    <p class="muted">Say the answer in your own words before you reveal it. Revisit cards you find difficult.</p>
+    <p class="muted">Recall the answer before revealing it.</p>
     <div class="study-flashcard">
       <small id="study-flash-kind"></small>
       <p id="study-flash-question" tabindex="-1"></p>

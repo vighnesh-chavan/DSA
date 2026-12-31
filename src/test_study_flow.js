@@ -54,15 +54,16 @@ function inspect(){
   el.click();return true;
  };
  const detailsClick=el=>el?.querySelector(':scope > summary')?.click();
- const order=['study-attempt','study-intuition','walk','study-dry-run','study-why','study-practice','study-source','study-implement'];
+ const order=['study-intuition','walk','study-dry-run','study-practice','study-why','study-source','study-implement'];
  const required=[...order,'study-intuition-brute','study-intuition-fast','study-predict','study-dry-run-answer','study-source-brute','study-source-fast','study-tests',
   'visual','story','prev','next','reset','progress','step','brute','fast','study-dry-run-input','study-dry-run-expected',
   'study-puzzle-view','study-puzzle-facts','study-puzzle-result','study-puzzle-result-facts','study-puzzle-prediction','study-puzzle-reveal','study-puzzle-answer','study-puzzle-switch','study-puzzle-reset',
   'study-flash-question','study-flash-answer','study-flash-reveal','study-flash-next','study-flash-prev','study-flash-progress'];
  const missing=required.filter(id=>!$(id));
  if(missing.length)return {errors:['Missing required study controls/sections: '+missing.join(', ')],steps:0};
- // Both practice sections must come before source; reasoning may sit before or after practice.
- for(const [first,second] of [['study-attempt','study-intuition'],['study-intuition','walk'],['walk','study-dry-run'],['study-dry-run','study-why'],['study-dry-run','study-practice'],['study-why','study-source'],['study-practice','study-source'],['study-source','study-implement']])
+ check(!$('study-attempt')&&!document.querySelector('.study-flow-route')&&!document.querySelector('main').textContent.includes('15–20 minutes'),'Repeated study guidance belongs on roadmap');
+ // Preserve the approved learning order, with both approaches' Python last.
+ for(const [first,second] of order.slice(1).map((id,i)=>[order[i],id]))
   check(before($(first),$(second)),'Study order: '+first+' should precede '+second);
  const layout=label=>{
   check(document.documentElement.scrollWidth<=innerWidth+1,label+': page scrolls horizontally');

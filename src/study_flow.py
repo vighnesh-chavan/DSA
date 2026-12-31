@@ -9,10 +9,16 @@ import json
 import re
 
 
+# The study habit is stated once on the roadmap, not on every lesson.
+STUDY_GUIDANCE = (
+    '<p class="muted" id="study-guidance"><strong>Group A:</strong> Try each problem for '
+    '15–20 minutes before revealing the intuition.</p>'
+)
+
+
 _STUDY_CSS = """
 /* Group A: active study stages; all content remains in the offline lesson. */
 .study-stage{scroll-margin-top:12px}
-.study-flow-route{color:var(--muted);font-size:.88rem;margin:0 0 12px}
 .study-stage details{background:var(--bg);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:10px 14px}
 .study-stage summary{color:var(--text);padding:3px 0}
 .study-stage details[open]>summary{margin-bottom:10px}
@@ -114,7 +120,7 @@ def _intuition(approach, title, mode):
     opening = _esc(approach["frames"][0]["say"])
     steps = "".join(f"<li>{_esc(step)}</li>" for step in approach["plan"])
     return (
-        f'<details id="study-intuition-{mode}"><summary>{title} — intuition</summary>'
+        f'<details id="study-intuition-{mode}"><summary>{title}</summary>'
         f'<p>{opening}</p><ol>{steps}</ol></details>'
     )
 
@@ -125,7 +131,7 @@ def apply_study_flow(page):
     Existing source and frame JSON are unchanged apart from wrapping source in
     reveal controls and inserting the study prompt. The transform is idempotent.
     """
-    if 'id="study-attempt"' in page:
+    if 'id="study-intuition"' in page:
         return page
     if '<section class="walk" id="walk">' not in page:
         raise ValueError("A study flow requires an authored walkthrough")
@@ -150,44 +156,26 @@ def apply_study_flow(page):
     titles = [m["title"] for m in approaches]
     modes = ["brute", "fast"]
 
-    attempt = (
-        '<section class="study-stage" id="study-attempt">'
-        '<h2>Attempt before revealing</h2>'
-        '<p class="study-flow-route">Understand → Attempt → Intuition → Predict &amp; visualize'
-        ' → Dry-run → Explain → Code → Implement</p>'
-        '<p>Give yourself 15–20 minutes. Read the goal and example, then sketch a solution '
-        'without looking at the explanations or code. Try a direct approach first.</p>'
-        '<p>If stuck, reveal the intuition below — not the Python.</p></section>'
-    )
     intuition = (
         '<section class="study-stage" id="study-intuition">'
-        '<h2>Understand the intuition</h2>'
-        '<p>Reveal one approach at a time. Picture its operations in your head, '
-        'then use the matching walkthrough to check your thinking.</p>'
+        '<h2>Reveal the intuition</h2>'
         + "".join(_intuition(data[mode], title, mode) for mode, title in zip(modes, titles))
-        + '<p><strong>Predict first:</strong> Before each reveal in the diagram, say what will '
-        'change next and why. Compare your prediction with the actual next state; '
-        'use Previous to revisit a move.</p></section>'
+        + '</section>'
     )
     dry = (
         '<section class="study-stage" id="study-dry-run">'
         '<h2>Dry-run a different input</h2>'
-        '<p>Without looking at the source or the expected result, manually run the optimized '
-        'approach for this new input. Draw the relevant data structure, track the '
-        'variables after each operation, and work out the final answer.</p>'
+        '<p>Dry-run the optimized approach and predict the output.</p>'
         f'<div class="study-case"><strong>Input</strong><code id="study-dry-run-input">{args}</code></div>'
         '<label for="study-dry-run-notes">Your dry-run notes (optional)</label>'
         '<textarea id="study-dry-run-notes" rows="3" placeholder="Initial state → next move → updated values → answer"></textarea>'
         '<details id="study-dry-run-answer"><summary>Reveal expected output</summary>'
         f'<div class="study-case"><code id="study-dry-run-expected">{expected}</code></div>'
-        '<p class="muted">Compare with your result. If it differs, find the first state '
-        'where your reasoning went wrong and revisit the walkthrough.</p></details></section>'
+        '</details></section>'
     )
     why = (
         '<section class="study-stage" id="study-why">'
-        '<h2>Explain why the algorithm works</h2>'
-        '<p>Try explaining both approaches in your own words. What does each step guarantee, '
-        'and what repeated work does the optimized approach avoid?</p>'
+        '<h2>Why the algorithm works</h2>'
         '<div class="study-why-grid">'
         + "".join(
             f'<div class="study-reason"><div class="eyebrow">{m["title"]}</div>{m["reason"]}</div>'
@@ -197,10 +185,7 @@ def apply_study_flow(page):
     )
     source = (
         '<section class="study-stage" id="study-source">'
-        '<h2>Connect the algorithm to Python</h2>'
-        '<p>Only reveal the implementation once you can predict the walkthrough and '
-        'dry-run the different input. Match each part of the code to the state changes '
-        'you just practiced.</p>'
+        '<h2>Python solutions</h2>'
         + "".join(
             f'<details id="study-source-{mode}"><summary>{m["title"]} — Python, breakdown &amp; complexity</summary>'
             f'{m["source"]}</details>'
@@ -221,11 +206,8 @@ def apply_study_flow(page):
     implement = (
         '<section class="study-stage" id="study-implement">'
         '<h2>Implement it independently</h2>'
-        '<ol><li>Close the Python reveals and reproduce both approaches from memory.</li>'
-        '<li>Explain the meaning of each variable and why each move is safe.</li>'
-        '<li>Test your code using edge cases and the independent dry-run input.</li></ol>'
+        '<p>Solve it from memory and test your solution.</p>'
         f'<p><a href="{practice[1]}">Write and submit your own solution on LeetCode</a></p>'
-        '<p class="muted">If you get stuck, return to the visualization rather than copying the source.</p>'
         '</section>'
     )
 
@@ -234,7 +216,7 @@ def apply_study_flow(page):
         + body[edge_start:edge_end] + source + tests + body[tests_end:]
     )
     body = _once(body, '<section class="walk" id="walk">',
-                 attempt + intuition + '<section class="walk" id="walk">')
+                 intuition + '<section class="walk" id="walk">')
     body = _once(body, '<button id="next" class="primary">Next step →</button>',
                  '<button id="next" class="primary" title="Reveal the next state after predicting">Reveal next →</button>')
     # Keep the prompt within the existing story paragraph and use the same
