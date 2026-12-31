@@ -911,7 +911,7 @@ def view(s):
         ok = s.zeros <= s.m and s.ones <= s.n
         mark = {i: 'good' if ok else 'bad' for i in range(len(s.strs)) if s.mask & (1 << i)}
     if s._phase == 'end': mark = {i: 'good' for i in (1, 2, 3)}
-    return [array('Words (highlighted: this group; word 0 is the last digit of mask)', s._args['strs'], mark=mark)]
+    return [array('Words (highlighted: this group)', s._args['strs'], mark=mark)]
 def say474(s):
     ok = s.zeros <= s.m and s.ones <= s.n
     group = ', '.join(f'"{w}"' for w in s.chosen)
@@ -928,7 +928,7 @@ scene(474, 'brute', view=view,
                   tone=lambda s: 'good' if s.zeros <= s.m and s.ones <= s.n else 'bad',
                   title=lambda s: f'Group of {len(s.chosen)}: ' + ('fits' if s.zeros <= s.m and s.ones <= s.n else 'over budget'),
                   calc=lambda s: f'zeros {s.zeros} of {s.m}, ones {s.ones} of {s.n}', say=say474)],
-      facts=lambda s: [('mask', None if s.mask is None else f'{s.mask:0{len(s.strs)}b}', 'alt'), ('best', max(s.best or 0, len(s.chosen) if stepping(s) and s.zeros <= s.m and s.ones <= s.n else 0), 'good')],
+      facts=lambda s: [('mask', picks(s.mask), 'alt'), ('best', max(s.best or 0, len(s.chosen) if stepping(s) and s.zeros <= s.m and s.ones <= s.n else 0), 'good')],
       outro=lambda s: f'At most {s._result} words. But every possible group of words was built, even those far over the limit.')
 
 def view(s):

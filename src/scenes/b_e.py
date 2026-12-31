@@ -671,7 +671,7 @@ scene(216, 'brute', view=view, start='for mask', condense=(9, 3), gap=gap216,
                   calc=lambda s: f'pattern {s.mask} of 511',
                   say=lambda s: (f'Right size and right sum, so this set is saved.' if s._branch else
                                  f'Three numbers, but the sum is {abs(sum(s.subset) - s.n)} {"above" if sum(s.subset) > s.n else "below"} {s.n}.'))],
-      facts=lambda s: [('k', s._args['k'], 'alt'), ('n', s._args['n'], 'alt'), ('mask', format(s.mask or 0, '09b'), 'info'), saved_count(s)],
+      facts=lambda s: [('k', s._args['k'], 'alt'), ('n', s._args['n'], 'alt'), ('mask', picks(s.mask or 0, 1), 'info'), saved_count(s)],
       outro=lambda s: f'{len(s._result)} sets. All 84 triples were summed, including ones like 7 + 8 + 9 that were hopeless from their first two numbers.')
 
 def view(s):

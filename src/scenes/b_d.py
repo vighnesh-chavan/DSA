@@ -882,7 +882,7 @@ scene(77, 'brute', view=view, start='for mask',
       intro=lambda s: f'List every way to choose {s.k} of the numbers 1 to {s.n}. The direct way: switch each number on or off in every possible pattern, and keep patterns of the right size.',
       steps=[step('answer.append(', plan=1, tone='good', title=lambda s: f'{all77(s)} has {s.k}: keep', say=why77),
              step('if mask.bit_count()==k', plan=1, tone='bad', where=lambda s: not s._branch, title=lambda s: f'{all77(s)}: reject', say=why77)],
-      facts=lambda s: [('n', s._args['n'], 'alt'), ('k', s._args['k'], 'alt'), ('mask', format(s.mask or 0, f'0{s.n}b'), 'info')],
+      facts=lambda s: [('n', s._args['n'], 'alt'), ('k', s._args['k'], 'alt'), ('mask', picks(s.mask or 0), 'info')],
       outro=lambda s: f'{len(s._result)} combinations, found by building all {2 ** s.n} subsets. Most of them had the wrong size or the wrong sum.')
 
 def path77(s): return list(s.path or [])

@@ -600,7 +600,7 @@ scene(416, 'brute', view=view, start='for mask',
                   title=lambda s: f'Sum {s.selected}: ' + ('half found' if s._branch else 'not half'),
                   calc=lambda s: (' + '.join(str(x) for i, x in enumerate(s.nums) if s.mask >> i & 1) or 'no numbers') + f' = {s.selected}',
                   say=set_say)],
-      facts=lambda s: [('mask', None if s.mask is None else f'{s.mask:0{len(s.nums)}b}', 'info')],
+      facts=lambda s: [('mask', picks(s.mask), 'info')],
       outro=lambda s: f'True: an equal split exists. But every item can be in or out, so there are many sets to add up one by one.')
 
 def sub_new(s): return s._phase == 'step' and s.subtotal is not None and s.dp[s.subtotal] and s._prev is not None and s._prev.dp is not None and not s._prev.dp[s.subtotal]

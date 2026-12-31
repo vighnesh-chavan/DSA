@@ -1150,7 +1150,7 @@ scene(847, 'fast', view=view847f, start='while queue',
              step('if state not in seen', where=lambda s: not s._branch, expand=lambda s: ['seen'], plan=1, tone='bad', title=edge847, say=attempt847),
              step('if mask==full:return', where=lambda s: s.mask == s.full, plan=2, tone='good', title='Every node seen',
                   say=lambda s: f'This is the first state that has seen every node. All shorter walks came out first, so {s.distance} is the minimum.')],
-      facts=lambda s: [('mask', None if s.mask is None else f'{s.mask:04b} (seen {listed([v for v in range(4) if s.mask >> v & 1])})', 'alt')],
+      facts=lambda s: [('mask', picks(s.mask, word='seen'), 'alt')],
       outro='One search, stopped at its first complete walk. The set of seen nodes is what lets a node be revisited without going round in circles.')
 
 # ---------------------------------------------------------------- 924 Minimize Malware Spread
@@ -1470,7 +1470,7 @@ scene(1579, 'brute', view=view1579b, start='for mask', gap=gap1579,
       steps=[step('if len(seen)!=n', where=lambda s: s.mask < 16 or s.mask >= 40, plan=lambda s: s.person,
                   tone=lambda s: 'good' if len(s.seen) == 4 else 'bad', title=lambda s: f'Set {s.mask + 1}: check {WHO1579[s.person]}', say=check1579),
              step('if valid:best=kept', where=lambda s: s._branch, expand=lambda s: ['best'], plan=3, tone='good', title=lambda s: f'{count1579(s)} edges are enough', say=ok1579)],
-      facts=lambda s: [('mask', None if s.mask is None else f'{s.mask:06b}', 'alt'), ('kept', s.kept, 'info'), ('person', None if s.person is None else f'{s.person} ({WHO1579[s.person]})', 'info')] + [('graph', 'hidden', 'info'), ('stack', 'hidden', 'info')],
+      facts=lambda s: [('mask', picks(s.mask, none='keeps nobody', word='keeps'), 'alt'), ('kept', s.kept, 'info'), ('person', None if s.person is None else f'{s.person} ({WHO1579[s.person]})', 'info')] + [('graph', 'hidden', 'info'), ('stack', 'hidden', 'info')],
       outro=lambda s: f'At most {s._result} edges can be removed. To be sure, all 64 subsets of the 6 edges had to be considered.')
 
 def root1579(p, x):

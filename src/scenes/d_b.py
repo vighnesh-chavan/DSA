@@ -8,7 +8,7 @@ def count_db(values):
     return None if values is None else '1 entry' if len(values) == 1 else f'{len(values)} entries'
 
 
-def mask_db(mask, n): return None if mask is None else f'{mask:0{n}b}'
+def mask_db(mask, n): return picks(mask)
 
 
 def kids_db(s):
@@ -201,7 +201,7 @@ def view435b(s):
     if s._phase == 'end':
         best = max((pick435(iv_, m) for m in range(1 << len(iv_)) if ok435(pick435(iv_, m))), key=len)
         tones = ['good' if a in best else 'dim' for a in iv_]
-    return [intervals('Intervals on a number line (faded: left out; first one is the last digit of mask)', rows435(iv_, tones))]
+    return [intervals('Intervals on a number line (faded: left out)', rows435(iv_, tones))]
 
 
 def listed435(s): return ', '.join(iv(x) for x in s.selected)
@@ -405,7 +405,7 @@ def inside_db(s, text, opening, depth=None):
         label = f'{c.row},{c.col}'
         done = c.done or (c.id == cur and s._phase == 'step' and s._ret is not None)
         if done: label += f' → {fmt(c.ret if c.done else s._ret)}'
-        out.append((c.id, c.parent if c.parent in keep else None, label, 'active' if c.id == cur else 'info' if c.id in path else 'dim'))
+        out.append((c.id, c.parent if c.parent in keep else None, label, 'good' if s._phase == 'end' and c is calls[0] else 'active' if c.id == cur else 'info' if c.id in path else 'dim'))
     return nary(text, out)
 
 
@@ -507,7 +507,7 @@ scene(63, 'fast', view=view63f, start='for row in range(rows)',
 
 # ---------------------------------------------------------------- 64 Minimum Path Sum
 def costs64(s, cur=None, path=None, side=True, cell=None):
-    m = {c: 'info' for c in path or []}
+    m = {c: 'good' if s._phase == 'end' else 'info' for c in path or []}
     if cur: m[cur] = 'active'
     return grid('Cost of each cell', s.grid, mark=m, side=side, cell=cell, axis=False)
 
@@ -520,9 +520,19 @@ def path64(s):
     return out
 
 
+def cheapest64(g):
+    best = {}
+    for r in range(len(g)):
+        for c in range(len(g[0])):
+            before = [best[q] for q in ((r - 1, c), (r, c - 1)) if q in best]
+            total, way = min(before) if before else (0, [])
+            best[r, c] = (total + g[r][c], way + [(r, c)])
+    return best[len(g) - 1, len(g[0]) - 1][1]
+
+
 def view64b(s):
     cur = cell_db(s)
-    p = [q for q in path64(s) if q[0] < s.rows and q[1] < s.cols] if s._phase == 'step' else []
+    p = [q for q in path64(s) if q[0] < s.rows and q[1] < s.cols] if s._phase == 'step' else cheapest64(s.grid) if s._phase == 'end' else []
     return [inside_db(s, 'Box: row,col from 0 → cheapest cost from it', '0,0', depth=2), costs64(s, cur, p, cell=42)]
 
 
@@ -617,7 +627,7 @@ def circle213(s, chosen, bad):
     n = len(s.nums)
     edges = [(i, (i + 1) % n) for i in range(n)]
     hit = {x for pair in bad for x in pair}
-    return graph('Houses on a circle (money inside). House 0 is the last digit of mask', range(n), edges, names={i: s.nums[i] for i in range(n)},
+    return graph('Houses on a circle (money inside)', range(n), edges, names={i: s.nums[i] for i in range(n)},
                  sub={i: f'house {i}' for i in range(n)}, edge_mark={e: 'bad' for e in bad},
                  mark={i: 'bad' if i in hit else 'good' for i in chosen}, height=290)
 
@@ -785,7 +795,7 @@ def gap279(s):
 
 scene(279, 'brute', view=view279b, start='if remaining==0', gap=gap279,
       plan=['Nothing left: zero squares', 'Try every square that fits', 'Keep the smallest count, plus one'],
-      intro=lambda s: f'Make {s._args["n"]} from as few square numbers as possible. The direct way: try each square as the next piece, then solve what is left.',
+      intro=lambda s: f'Make {s._args["n"]} from as few square numbers as possible. The direct way: try each square as the next piece, then solve what is left. Answers come back from the smallest amounts first.',
       steps=[step('if remaining==0', plan=0, tone='good', where=lambda s: s._branch and first_solve279(s), title='0 left: 0 squares', say=say279),
              step('return best', plan=2, tone=lambda s: 'good' if s._call.remaining == s._args['n'] else 'info', where=first_solve279,
                   title=lambda s: f'{s._call.remaining} needs {s._ret}',
@@ -886,7 +896,7 @@ def say309b(s):
 
 scene(309, 'brute', view=view309b, start='if day>=len(prices)',
       plan=['Holding: wait, or sell and skip a day', 'Free: wait, or buy', 'Past the last day: nothing more to earn'],
-      intro='Buy and sell as often as wanted, but rest one day after each sale. The direct way: on every day, try both things that can be done.',
+      intro='Buy and sell as often as wanted, but rest one day after each sale. The direct way: on every day, try both things that can be done. Answers come back from the last day first.',
       steps=[step('return max(visit(day+1,True)', plan=0, tone='info', where=first309, title=lambda s: f'Holding on day {s._call.day}: {money(s._ret)}',
                   calc=lambda s: f'max(wait {money(kids_db(s)[0])}, sell {s._args["prices"][s._call.day]} + {money(kids_db(s)[1])}) = {money(s._ret)}', say=say309b),
              step('return max(visit(day+1,False)', plan=1, tone='info', where=first309, title=lambda s: f'Free on day {s._call.day}: {money(s._ret)}',
@@ -1125,12 +1135,21 @@ def say45b(s):
 
 scene(45, 'brute', view=view45b, start='if index>=len(nums)-1',
       plan=['At the end: 0 jumps', 'Try every jump length from here', 'Keep the fewest, plus one'],
-      intro='Reach the last position in as few jumps as possible. Each number is the longest jump allowed there. The direct way: try every length from every position.',
+      intro='Reach the last position in as few jumps as possible. Each number is the longest jump allowed there. The direct way: try every length from every position. Answers come back from the last position first.',
       steps=[step('if index>=len(nums)-1', plan=0, tone='good', where=lambda s: s._branch and first45(s), title=lambda s: f'Position {s.index} is the end: 0', say=say45b),
              step('return min(', plan=2, tone='info', where=first45, title=lambda s: f'Position {pos45(s)} needs {s._ret}',
                   calc=lambda s: '1 + min(' + ', '.join(str(x - 0) for x in kids_db(s)) + f') = {s._ret}', say=say45b)],
       facts=lambda s: [('step', 'hidden', 'info')],
       outro=lambda s: f'{s._result} jumps. But a position was solved again each time it was reached.')
+
+
+def landing45(nums):
+    """Positions of one shortest route: always land where the next jump reaches farthest."""
+    out = [0]
+    while out[-1] < len(nums) - 1:
+        i = out[-1]
+        out.append(len(nums) - 1 if i + nums[i] >= len(nums) - 1 else max(range(i + 1, i + nums[i] + 1), key=lambda j: j + nums[j]))
+    return out
 
 
 def view45f(s):
@@ -1143,7 +1162,7 @@ def view45f(s):
     if live:
         mark[i] = 'active'
         window = (i, end) if end >= i else None
-    if s._phase == 'end': mark = {len(nums) - 1: 'good'}
+    if s._phase == 'end': mark = {q: 'good' for q in landing45(nums)}
     return [array('Longest jump allowed from each position', nums, mark=mark, window=window,
                   ptr=[('here', i, 'active'), ('edge', end if live else None, 'info'), ('farthest', far if live else None, 'good')])]
 
@@ -1169,7 +1188,7 @@ scene(45, 'fast', view=view45f, start='for index',
       steps=[step('farthest=max', plan=1, tone='info', title=lambda s: f'At {s.index}: farthest reach is {s.farthest}',
                   calc=lambda s: f'max(before, {s.index} + {s._args["nums"][s.index]}) = {s.farthest}', say=far_say45),
              step('end=farthest', plan=2, tone='good', title=lambda s: f'Jump {s.jumps}: reach up to {s.end}', say=jump_say45)],
-      outro=lambda s: f'{s._result} jumps, found in one pass. The exact landing spots never had to be chosen, only how far each jump count can reach.')
+      outro=lambda s: f'{s._result} jumps, found in one pass. Green shows one such route: positions {" → ".join(map(str, landing45(s._args["nums"])))}. The pass itself only tracked how far each jump count reaches.')
 
 
 # ---------------------------------------------------------------- 134 Gas Station
@@ -1336,7 +1355,7 @@ def stars678(s):
         if s._args['s'][p.index] == '*': out.append({'(': '"("', ')': '")"', 'skip': 'nothing'}[t])
         c = p
     out.reverse()
-    return ('the * read as ' if len(out) == 1 else 'the stars read as ') + ' and '.join(out) if out else 'no stars used yet'
+    return ('the * read as ' if len(out) == 1 else 'the stars read as ') + ', then '.join(out) if out else 'no stars used yet'
 
 
 def leaf678(s):
@@ -1362,7 +1381,7 @@ def calc678(s): return f'open = {fmt(s._call.balance)}'
 
 scene(678, 'brute', view=view678b, start='if balance<0', condense=(16, 6),
       plan=['Fixed brackets change the open count', 'A *: try ), nothing, then (', 'Never below zero; end at exactly zero'],
-      intro='Each * may be "(", ")" or nothing. The direct way: try every meaning, keeping count of brackets still open, and back up when a reading breaks.',
+      intro='Each * may be "(", ")" or nothing. The direct way: try every meaning, keeping count of brackets still open, and back up when a reading breaks. Each step shown is a place where a reading ends.',
       steps=[step('if balance<0', plan=2, tone='bad', where=lambda s: s._branch, title=lambda s: 'A ")" with nothing to close', say=leaf678),
              step('if index==len(s)', plan=2, tone=lambda s: 'good' if s._call.balance == 0 else 'bad', where=lambda s: s._branch,
                   title=lambda s: 'End reached, all closed' if s._call.balance == 0 else f'End reached, {s._call.balance} left open', say=leaf678),
@@ -1596,7 +1615,7 @@ def view402b(s):
         kept = set(min(combinations(range(len(num)), len(num) - s._args['k']), key=lambda q: ''.join(num[i] for i in q)))
     mark = {i: 'good' if i in kept else 'dim' for i in range(len(num))} if kept else {}
     return [array('Digits (green: kept, faded: removed)', list(num), mark=mark),
-            array('Smallest result so far', list(s.best) if s.best and s._phase != 'start' else [''] * (len(num) - s._args['k']),
+            array('Smallest result so far', list(s._result) if s._phase == 'end' else list(s.best) if s.best and s._phase != 'start' else [''] * (len(num) - s._args['k']),
                   mark={i: 'good' for i in range(len(num) - s._args['k'])} if live else {}, index=False)]
 
 
@@ -1787,7 +1806,7 @@ def diff_say1143(s):
 
 scene(1143, 'brute', view=view1143b, start='if i==len(text1)',
       plan=['A string used up: 0', 'First letters equal: count 1, move both', 'Else drop one letter, try both ways'],
-      intro=lambda s: f'Find the longest run of letters appearing in order in both "{s._args["text1"]}" and "{s._args["text2"]}". Gaps are allowed. Compare from the front.',
+      intro=lambda s: f'Find the longest run of letters appearing in order in both "{s._args["text1"]}" and "{s._args["text2"]}". Gaps are allowed. Compare from the front; answers come back from the ends of the strings first.',
       steps=[step('if i==len(text1)', plan=0, tone='info', where=lambda s: s._branch and not any(c.done and c.id != s._call.id and (c.i == len(s.text1) or c.j == len(s.text2)) for c in s._calls[1:]),
                   title='Nothing left to match: 0', say=base_say1143),
              step('if text1[i]==text2[j]', plan=1, tone='good', where=lambda s: s._branch, title=lambda s: f'"{s.text1[s._call.i]}" matches: length {s._ret}',
@@ -1960,7 +1979,7 @@ def first_base115(s, done):
 
 scene(115, 'brute', view=view115b, start='if j==len(t)',
       plan=['Target complete: 1 way', 'Text used up first: 0 ways', 'Skip the letter, and use it if it fits'],
-      intro=lambda s: f'In how many ways can letters of "{s.s}", kept in order, spell "{s.t}"? The direct way: for each letter, try skipping it, and using it if it fits.',
+      intro=lambda s: f'In how many ways can letters of "{s.s}", kept in order, spell "{s.t}"? The direct way: for each letter, try skipping it, and using it if it fits. Answers come back from the ends first.',
       steps=[step('if j==len(t)', plan=0, tone='good', where=lambda s: s._branch and first_base115(s, True), title='Target spelled: 1 way', say=base_say115),
              step('if i==len(s)', plan=1, tone='bad', where=lambda s: s._branch and first_base115(s, False), title='Out of letters: 0 ways', say=base_say115),
              step('return count', plan=2, tone='info', title=lambda s: f'"{rest(s.s, s._call.i)}" spells "{s.t[s._call.j:]}" in {s._ret} way' + ('' if s._ret == 1 else 's'),
@@ -2022,6 +2041,16 @@ def board212(s, marks, cur=None):
     return grid('Board (blue: path so far, orange: current cell)', s._args['board'], mark=marks)
 
 
+def longest212(s):
+    """Cells of the longest found word, start first."""
+    b = s._args['board']; word = max(s._result, key=len)
+    todo = [[(r, c)] for r in range(len(b)) for c in range(len(b[0])) if b[r][c] == word[0]]
+    for p in todo:
+        if len(p) == len(word): return p
+        r, c = p[-1]
+        todo += [p + [q] for q in ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)) if 0 <= q[0] < len(b) and 0 <= q[1] < len(b[0]) and q not in p and b[q[0]][q[1]] == word[len(p)]]
+
+
 def view212b(s):
     live = s._phase == 'step'
     b = s._args['board']; words = s._args['words']
@@ -2031,6 +2060,7 @@ def view212b(s):
     if live and s._sub in ('take', 'back', 'last'):
         marks[s.row, s.col] = {'take': 'active', 'back': 'bad', 'last': 'good'}[s._sub]
     if live and s._sub == 'found': marks = {}
+    if s._phase == 'end': marks = {q: 'good' for q in longest212(s)}
     wm = {i: 'good' for i, w in enumerate(words) if w in found}
     if live and s.word not in found: wm[words.index(s.word)] = 'bad' if s._sub == 'none' else 'active'
     return [board212(s, marks), chips('Words to find (green: found)', words, mark=wm)]
@@ -2074,18 +2104,18 @@ def start_trie212(s):
     return root
 
 
-def letters212(root, path):
+def letters212(root, path, found=()):
     """The letter tree without its empty root, one branch per first letter."""
     out = []
     def walk(node, parent, ch, prefix):
         i = len(out)
         on = path and path.startswith(prefix)
-        tok = 'active' if path == prefix else 'info' if on else 'good' if node.get('#') else 'plain'
+        tok = 'active' if path == prefix else 'info' if on else 'good' if prefix in found else 'alt' if node.get('#') else 'plain'
         out.append((i, parent, ch, tok))
         for k, v in node.items():
             if k != '#': walk(v, i, k, prefix + k)
     for k, v in (root or {}).items(): walk(v, None, k, k)
-    return nary('Words as one letter tree (green: word still unfound)', out)
+    return nary('Letter tree (purple: word ends, green: found)', out)
 
 
 def view212f(s):
@@ -2093,12 +2123,13 @@ def view212f(s):
     path = path212(s) if live else []
     marks = {q: 'info' for q in path}
     if live: marks[s.row, s.col] = {'miss': 'bad', 'take': 'active', 'found': 'good', 'back': 'done'}[s._sub]
+    if s._phase == 'end': marks = {q: 'good' for q in longest212(s)}
     root = s.root if s._phase != 'start' and s.root else start_trie212(s)
     p = None
     if live:
         p = ''.join(s._args['board'][r][c] for r, c in path)
         if s._sub == 'miss': p = p[:-1]
-    return [grid('Board (blue: path, orange: current)', s._args['board'], mark=marks, side=True), letters212(root, p)]
+    return [grid('Board (blue: path, orange: current)', s._args['board'], mark=marks, side=True), letters212(root, p, s.answer or [])]
 
 
 def take_say212f(s):
@@ -2152,8 +2183,8 @@ scene(212, 'fast', view=view212f, start='for row in range(rows):', gap=gap212,
       intro='Put all words in one letter tree, then walk the board once.',
       steps=[step('if char not in node', plan=2, tone='bad', where=lambda s: s._branch and s._call.parent == 0, expand=lambda s: ['miss'],
                   title=lambda s: f'Start "{s.char}": no word begins so', say=miss_say212),
-             step('used.add', plan=1, tone='info', expand=lambda s: ['take'], title=lambda s: f'Follow "{s.char}"', say=take_say212f),
-             step('if "#" in child', plan=3, tone='good', where=lambda s: s._branch, expand=lambda s: ['found'], title=lambda s: f'"{s.answer[-1]}" found',
+             step('used.add', plan=1, tone='info', expand=lambda s: ['take'], title=lambda s: f'Look beyond "{spelled212(s)}"' if s._prev._sub == 'found' else f'Follow "{s.char}"', say=take_say212f),
+             step('if "#" in child', plan=3, tone='good', where=lambda s: s._branch, expand=lambda s: ['found'], title=lambda s: f'"{s.char}" completes "{s.answer[-1]}"',
                   say=lambda s: ('A whole word is spelled. Remove its end mark so it counts once, and walk on.' if len(s.answer) == 1 else
                                  f'"{s.answer[-1]}" extends "{s.answer[-2]}" by one letter. The shared part was walked only once.')),
              step('used.remove', plan=1, tone='move', expand=lambda s: ['back'], title=lambda s: f'Leave "{s.char}"', say=back_say212f)],

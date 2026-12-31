@@ -210,6 +210,13 @@ def size_of(v):
     return f'{len(v)} ' + ('entry' if len(v) == 1 else 'entries')
 
 
+def picks(mask, start=0, none='picks nothing', word='picks'):
+    """A bit mask as the positions it selects, which is what a learner needs from it."""
+    if mask is None: return None
+    at = [str(i + start) for i in range(mask.bit_length()) if mask >> i & 1]
+    return f'{word} {", ".join(at)}' if at else none
+
+
 def cards(s, names, **values):
     """Value cards for exactly these code variables, in this order, as 'k:alt left right:good'.
 

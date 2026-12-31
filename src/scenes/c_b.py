@@ -499,7 +499,7 @@ scene(572, 'brute', view=view572b,
                   say=lambda s: cmp_say572(s) if s.a.val == s.b.val else differ_say572(s)),
              step('return a is b', plan=2, before=True, tone='bad', where=lambda s: (s.a is None) != (s.b is None),
                   title='The shapes differ', say=shape_say572)],
-      outro='Found. In the worst case every start compares the whole pattern: tree size × pattern size work.')
+      outro='Found. Every node of the big tree may have to be tried as a start, and each try compares again from the top.')
 
 mark572 = lambda t: '#' if t is None else t
 def head572(s, seen=0, matched=0):
@@ -581,12 +581,13 @@ scene(572, 'fast', view=view572f,
                   say='Each node is written before its children. The "#" marks matter: without them, different shapes could give the same text.'),
              step('serialize(subRoot,pattern)', plan=0, tone='move', where=build572('pattern'), title='Write out the pattern the same way',
                   say='Now the question is whether these items appear next to each other, in order, somewhere in the big text.'),
-             step('matched=0', plan=1, tone='info', where=table572, title='Prepare for mismatches',
-                  say=lambda s: 'Note how much of the pattern start can be reused after a failure. It never repeats here, so all entries are 0.' if not any(s.prefix) else 'For each position, record how much of the pattern start is repeated there, so a failed match can resume instead of restarting.'),
+             step('matched=0', plan=1, tone='info', where=table572, title='Look for repeats inside the pattern',
+                  say=lambda s: 'If the pattern repeated its own beginning, a failed match could continue from there. It never does, so every number is 0.' if not any(s.prefix) else 'For each position, record how much of the pattern start is repeated there, so a failed match can resume instead of restarting.'),
              step('if matched==len(pattern)', plan=2, where=scan572, tone=lambda s: 'good' if s.matched > s._prev._matched572 else 'bad' if s._prev._matched572 else 'info',
                   title=scan_title572, say=scan_say572)],
-      routine={'for index in range(1,len(pattern))': 'fills the fallback table; the Prepare for mismatches step shows and describes the whole table',
+      routine={'for index in range(1,len(pattern))': 'fills the fallback table; the Look for repeats step shows and describes the whole table',
                'while matched and token!=pattern[matched]': 'uses the fallback table on the current item; the mismatch frame names the old match and where it resets'},
+      facts=lambda s: [('token', '# (empty)' if s.token is None else s.token, 'info')] if s._phase == 'step' and s._build572 == 'scan' else [],
       outro='Found. After writing each tree once, the big text was read a single time, and the pointer in it never moved back.')
 
 # ---------------------------------------------------------------- 102 Binary Tree Level Order Traversal
@@ -1128,7 +1129,7 @@ scene(399, 'fast', view=view399f,
       plan=['Pick a unit for each connected group', 'Walk once, writing each name in that unit', 'Same unit: divide the two values', 'Different unit or unknown: −1'],
       intro='Instead of walking for every query, do it once. In each connected group call one variable 1 and express all the others as a multiple of it.',
       steps=[step('potential[start]=1.0', plan=0, tone='move', where=tag399('root'), title=lambda s: f'New group: let {s.start} be the unit',
-                  say=lambda s: f'Choose {s.start} = 1 for this group. Only ratios matter, so any choice gives the same answers.' if s.start == 'a' else f'{s.start} was not reached from a, so it starts a separate group with its own unit.'),
+                  say=lambda s: f'Choose {s.start} = 1 for this group. Any choice gives the same answers. The map potential stores every name measured in this unit.' if s.start == 'a' else f'{s.start} was not reached from a, so it starts a separate group with its own unit.'),
              step('potential[neighbor]=', plan=1, tone='info', where=tag399('walk'), title=lambda s: f'Express {s.neighbor} using {s.start}', calc=walk_calc399, say=walk_say399),
              step('results.append(potential', plan=2, tone='good', where=tag399('query'), title=lambda s: f'{s.a} ÷ {s.b} = {fmt(s.results[-1])}',
                   calc=lambda s: f'{fmt(s.potential[s.a])} ÷ {fmt(s.potential[s.b])}', say=query_say399),
@@ -1391,7 +1392,7 @@ def join_say721(s):
     return f'{s.email} links accounts {s.index} and {s.owner[s.email]}. Hang leader {b} under leader {a}: one arrow is enough to merge two whole groups.'
 scene(721, 'fast', view=view721f,
       plan=['Remember the first account of each email', 'Email seen before: join the two groups', 'Collect each email under its leader'],
-      intro=f'Five accounts, numbered 0 to 4. Read every email once: if it was seen before, the two accounts are one person. Each group is a small tree.',
+      intro=f'Five accounts, numbered 0 to 4. Read every email once: if it was seen before, the two accounts are one person. Each group is a small tree, and the account at its top is the group leader.',
       steps=[step('owner[email]=index', plan=0, tone='info', where=tag721('own'), title=lambda s: f'New email {s.email}', say=own_say721),
              step('size[a]+=size[b]', plan=1, tone='good', where=tag721('join'), title=lambda s: f'{s.email} was seen: join {s.b} under {s.a}',
                   calc=lambda s: f'accounts {s.index} and {s.owner[s.email]} are one person', say=join_say721),
@@ -1532,11 +1533,17 @@ def climbs1631(s):
 def cut_say1631(s):
     last = climbs1631(s)[-1]
     how = f'The last step alone changes height by {last}.' if last >= s.best else f'An earlier step on this route already changed height by {s.effort}.'
-    return how + f' A full path with effort {s.best} is known, so this route cannot improve and is abandoned.'
+    return back1631(s) + how + f' The best full path has effort {s.best}, so drop this route.'
 def extend1631(s):
     if s._branch or (s.row, s.col) == (len(s.heights) - 1, len(s.heights[0]) - 1): return False
     s.__dict__['_kind1631'] = 'extend'; return True
-def extend_say1631(s):
+def back1631(s):
+    p = s._prev
+    if p is None or p._phase != 'step': return ''
+    old, new = cells_of_path(p), cells_of_path(s)
+    return f'Go back to ({new[-2][0]}, {new[-2][1]}) and try another side. ' if len(new) > 1 and old != new[:-1] else ''
+def extend_say1631(s): return back1631(s) + reach_say1631(s)
+def reach_say1631(s):
     if (s.row, s.col) == (0, 0): return 'Start in the top-left corner. Nothing has been climbed, so the effort is 0.'
     last = climbs1631(s)[-1]
     bar = 'No full path is known yet.' if s.best == float('inf') else f'Still under the best, {s.best}, so go on.'
@@ -1557,6 +1564,15 @@ scene(1631, 'brute', view=view1631b,
 def known1631(s):
     d = s.distance
     return [[None if d is None or v == float('inf') else v for v in row] for row in (d or [[None] * len(s.heights[0]) for _ in s.heights])]
+def route1631(s):
+    """A route to the exit that never needs more than the final effort."""
+    h, rows, cols = s.heights, len(s.heights), len(s.heights[0])
+    todo, seen = [[(0, 0)]], {(0, 0)}
+    for path in todo:
+        r, c = path[-1]
+        if path[-1] == (rows - 1, cols - 1): return path
+        for q in ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)):
+            if 0 <= q[0] < rows and 0 <= q[1] < cols and q not in seen and abs(h[r][c] - h[q[0]][q[1]]) <= s._result: seen.add(q); todo.append(path + [q])
 def view1631f(s):
     step_ = s._phase == 'step'
     settled = {}
@@ -1568,8 +1584,11 @@ def view1631f(s):
     if step_ and s.row is not None:
         mark[s.row, s.col] = 'good' if s._kind1631 == 'exit' else 'active'
         if s._kind1631 == 'push': mark[s.r, s.c] = 'info'; arrows = [((s.row, s.col), (s.r, s.c), 'info')]
-    if s._phase == 'end': mark[len(s.heights) - 1, len(s.heights[0]) - 1] = 'good'
-    return [grid('Heights', s.heights, mark=mark, arrows=arrows),
+    route = mark
+    if s._phase == 'end':
+        mark[len(s.heights) - 1, len(s.heights[0]) - 1] = 'good'
+        path = route1631(s); route = {q: 'good' for q in path}; arrows = [(a, b, 'good') for a, b in zip(path, path[1:])]
+    return [grid('Heights', s.heights, mark=route, arrows=arrows),
             grid('Best effort so far (green = final)', known1631(s), mark=mark, axis=False),
             chips('Waiting (effort, cell), smallest first', [f'{e}: ({r},{c})' for e, r, c in sorted(s.heap or [])] if s._phase != 'end' else [], side=True)]
 def pop1631(s):
@@ -1597,7 +1616,7 @@ scene(1631, 'fast', view=view1631f, start='while heap',
              step('return effort', plan=2, tone='good', before=True, where=exit1631, title=lambda s: f'The exit is taken with effort {s.effort}',
                   say='It is the cheapest thing left waiting, so no other route to the exit can do better.')],
       routine={'for r,c in ((row-1': 'checking the sides of one settled cell; the Settle step says that only sides that gain are shown'},
-      outro=lambda s: f'The smallest effort is {s._result}. Each cell was settled at most once, instead of being walked by every possible route.')
+      outro=lambda s: f'The smallest effort is {s._result}. The green path is one route that needs only that. Each cell was settled at most once.')
 
 # ---------------------------------------------------------------- 297 Serialize and Deserialize Binary Tree
 class Shown297:

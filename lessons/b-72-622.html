@@ -349,7 +349,7 @@ linked(p,W){
  if(p.ring!==undefined){ // lead-in plus a real circle
   const r=rows[0],lead=r.slice(0,p.ring),ring=r.slice(p.ring),k=ring.length,g2=Math.min(ga,46),rad=Math.max(k<3?64:k<5?88:96,(nw+44)*k/(2*Math.PI)),cx=6+(lead.length?lead.length*(nw+g2):84)+rad+nw/2,cy=rad*.86+nh/2+36;
   lead.forEach((n,i)=>pos[n.id]=[6+i*(nw+g2)+nw/2,cy]);ring.forEach((n,i)=>{const a=Math.PI+i*2*Math.PI/k;pos[n.id]=[cx+rad*Math.cos(a),cy+rad*.86*Math.sin(a)]});
-  rowW=cx+rad+nw/2+46;y=cy+rad*.86+nh/2+44;ys=[cy];
+  rowW=cx+rad+nw/2+46;y=cy+rad*.86+nh/2+44+(p.sub?16:0);ys=[cy];
  }else rows.forEach((r,j)=>{const [up,rnd,stub]=rises[j],rise=Math.max(up?16+up*9:0,rnd?26+rnd*9:0),dn=Math.max(0,...r.map(n=>(by[n.id]||[]).length+(drop[n.id]||0))),nl=(p.nptr||[]).length&&j===0?1+(p.ln?1:0):0;
   const cy=y+Math.min(rise,70)+nh/2+2;ys.push(cy);r.forEach((n,i)=>pos[n.id]=[left+i*(nw+ga)+nw/2,cy]);
   y=cy+nh/2+Math.max(dn,nl)*17+(dn||nl?18:6)+Math.max(p.sub?16:0,dn||nl?0:stub)+(flds.has('prev')?8:0)+8;rowW=Math.max(rowW,left+r.length*(nw+ga)-ga+44+NB)});

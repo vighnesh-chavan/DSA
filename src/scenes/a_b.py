@@ -1167,6 +1167,7 @@ scene(567, 'brute', view=view, start='for left',
                   title=lambda s: f'Piece "{s.s2[s.left:s.right + 1]}"', say=look567)],
       outro='True. But every piece was copied and sorted, even though neighbouring pieces differ by only two letters.')
 
+def word567(n): return 'ok' if n == 0 else f'{n} missing' if n > 0 else f'{-n} extra'
 def owed567(s, lo, hi):
     part = s.s2[lo:hi + 1]
     letters = sorted(set(s.s1)) + [c for c in dict.fromkeys(part) if c not in s.s1]
@@ -1174,31 +1175,31 @@ def owed567(s, lo, hi):
 def view(s):
     text, l, r = s.s2, s.left, s.right
     if r is None:
-        return [array('text to search', list(text)), mapping('still owed by the window', owed567(s, 0, -1), side=False)]
+        return [array('text to search', list(text)), mapping('What the window still needs', {c: word567(v) for c, v in owed567(s, 0, -1).items()}, side=False)]
     owed = owed567(s, l, r)
     hit = s._phase == 'end' or bool(s._branch)
     tone = 'good' if hit else 'info'
     return [array('text to search', list(text), window=(l, r, tone), mark={j: tone for j in range(l, r + 1)}, ptr=[('left', l, 'info'), ('right', r, 'active')]),
-            mapping('still owed by the window', owed, mark={c: 'good' if v == 0 else 'bad' if v < 0 else 'active' for c, v in owed.items()}, side=False)]
+            mapping('What the window still needs', {c: word567(v) for c, v in owed.items()}, mark={c: 'good' if v == 0 else 'bad' if v < 0 else 'active' for c, v in owed.items()}, side=False)]
 def step567(s):
     l, r, text = s.left, s.right, s.s2
     new = text[r]
     if r == 0:
-        return f'The pattern owes one "a" and one "b". "{new}" pays neither, and counts as a surplus of −1.'
+        return f'The window needs one "a" and one "b". "{new}" is neither of them, so it is one letter too many.'
     if r == 1:
-        return f'"{new}" is surplus too. The window now has full length, with both debts still open.'
+        return f'"{new}" is extra too. The window now has full length, but "a" and "b" are both missing.'
     old = text[l - 1]
     if s._branch:
-        return f'"{new}" comes in as "{old}" leaves, and every entry is zero. The window uses exactly the pattern\'s letters.'
+        return f'"{new}" comes in as "{old}" leaves. Nothing is missing and nothing is extra, so the window uses exactly the pattern\'s letters.'
     if new in s.s1:
-        return f'"{new}" enters and pays off one debt. "{old}" leaves, so its surplus disappears.'
-    return f'"{old}" leaves and "{new}" enters. Still no "a" or "b", so both remain owed.'
+        return f'"{new}" enters, and it is a letter we need. "{old}" leaves, so it is no longer extra.'
+    return f'"{old}" leaves and "{new}" enters. Still no "a" or "b", so both are missing.'
 scene(567, 'fast', view=view, start='left = 0',
-      plan=['Take in the next letter', 'Window too long? Release the oldest', 'Nothing owed or surplus: True'],
-      intro='Think of the pattern as a debt of letters. A window of the same length matches exactly when it settles every debt and brings nothing extra.',
+      plan=['Take in the next letter', 'Window too long? Release the oldest', 'Nothing missing or extra: True'],
+      intro='Slide a window as long as the pattern and note which letters it still misses and which are extra. It matches when nothing is missing and nothing is extra.',
       steps=[step('if right - left + 1 == len(s1) and counts == required', plan=lambda s: 2 if s._branch else 0 if s.right < len(s.s1) else 1,
-                  tone=lambda s: 'good' if s._branch else 'info', title=lambda s: f'Window "{s.s2[s.left:s.right + 1]}"' + (': all settled' if s._branch else ''), say=step567)],
-      gap=lambda s: f'First the pattern "{s.s1}" is counted, one letter at a time. Those counts are the debt.',
+                  tone=lambda s: 'good' if s._branch else 'info', title=lambda s: f'Window "{s.s2[s.left:s.right + 1]}"' + (': it matches' if s._branch else ''), say=step567)],
+      gap=lambda s: f'First the pattern "{s.s1}" is counted, one letter at a time. Those counts are what the window needs.',
       outro=lambda s: f'True, found after reading {s.right + 1} of {len(s.s2)} letters. Each slide changed just two counts.')
 
 # ---------------------------------------------------------------- 152 Maximum Product Subarray
@@ -1291,7 +1292,7 @@ def pick152(s):
     return f'The turn: the smallest, {fmt(pn)}, times {fmt(x)} is {hi}. The worst product ending before has just become the best.'
 scene(152, 'fast', view=view, start='for index',
       plan=['Either start fresh or extend the previous run', 'Keep both the largest and the smallest', 'Track the best largest value'],
-      intro='For each position keep two products of stretches ending there: the largest and the smallest. A negative value swaps their roles, so both are needed.',
+      intro='For each position keep two products of stretches ending there: the largest and the smallest. A negative value swaps their roles, so both are needed. At position 0 both are just the first value.',
       steps=[step('max_product = max(max_product, current_max)', plan=lambda s: 2 if s.index == len(s.nums) - 1 else 1 if s.number < 0 else 0,
                   tone=lambda s: 'good' if s.number != 0 else 'bad', title=lambda s: f'Position {s.index}: largest {fmt(s.current_max)}, smallest {fmt(s.current_min)}', say=pick152)],
       outro=lambda s: f'The answer is {s._result}. One pass with two numbers carried along replaced all the restarts.')

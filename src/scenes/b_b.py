@@ -378,7 +378,7 @@ scene(34, 'fast', view=view, start='def boundary',
                   calc=lambda s: f'{s.nums[s.mid]} {">" if s.strict else "≥"} {s.target}, so R = {s.right}', say=say34f),
              step('first=boundary(False)', plan=0, tone='good', title=lambda s: f'First {s.target} is at position {s.first}',
                   say=lambda s: f'The search closed on position {s.first}, and it really holds {s.target}. Had it not, the answer would be −1 and −1.')],
-      facts=lambda s: [('target', s.target, 'alt'), ('first', s.first, 'good')] if s._phase != 'end' else [],
+      facts=lambda s: [('target', s.target, 'alt'), ('first', s.first, 'good')] + ([('strict', f'{s.strict}: find first {">" if s.strict else "≥"} {s.target}', 'info')] if s.strict is not None and s._call.name == 'boundary' else []) if s._phase != 'end' else [],
       outro=lambda s: f'The first value bigger than {s.target} is at position {s._result[1] + 1}, so the last match is {s._result[1]}. Each search halves the range every time, however long the run is.')
 
 # ---------------------------------------------------------------- 2 Add Two Numbers
@@ -482,10 +482,10 @@ scene(142, 'fast', view=view, start='while fast and',
       intro='Two runners, one twice as fast, must meet if there is a loop. The meeting point is usually not the start, but it holds the clue that finds it.',
       steps=[step('fast=fast.next.next', plan=0, tone=lambda s: 'good' if s.slow == s.fast else 'move',
                   title=lambda s: f'They meet on {fmt(s.slow)}' if s.slow == s.fast else f'slow to {fmt(s.slow)}, fast to {fmt(s.fast)}',
-                  say=lambda s: f'slow has taken {moves142(s)} steps and fast {2 * moves142(s)}. The extra {moves142(s)} steps are exactly one lap of this loop.' if s.slow == s.fast else
+                  say=lambda s: f'slow has taken {moves142(s)} steps and fast {2 * moves142(s)}. The extra {moves142(s)} steps are exactly one lap, because this loop has {moves142(s)} nodes.' if s.slow == s.fast else
                       ['One step against two.', 'slow has just entered the loop, while fast is already ahead inside it.', 'fast has come round the loop and is now behind slow, closing by 1 each round.'][moves142(s) - 1]),
              step('entry=head', plan=1, tone='info', title='Start a new pointer at the head',
-                  say='slow walked from the head to here in a whole number of laps. So from here, walking the head-to-start distance again lands on the start.'),
+                  say='slow is 4 steps from the head, and one lap is also 4. The loop start is 2 steps from the head. So 2 more steps put slow at 2 plus one full lap: the loop start again.'),
              step('slow=slow.next', plan=2, tone=lambda s: 'good' if s.entry == s.slow else 'move', where=lambda s: s.entry is not None,
                   title=lambda s: f'Both reach {fmt(s.slow)}' if s.entry == s.slow else f'entry to {fmt(s.entry)}, slow to {fmt(s.slow)}',
                   say=lambda s: 'They arrive together, and the first place they can share is where the straight part joins the loop.' if s.entry == s.slow else 'Both move one step now. They stay the same distance from the loop start.')],
@@ -773,7 +773,7 @@ scene(287, 'fast', view=view, start='while True',
                       ['Position 0 is never pointed at, since values start at 1. So the walk starts outside any loop.', 'fast takes two arrows each round, slow takes one.',
                        'fast is in the loop already; slow is still on the straight part.', 'slow reaches the place with two incoming arrows.', 'Both are circling now, and fast gains one place each round.'][min(rounds287(s) - 1, 4)]),
              step('entry=0', plan=2, tone='info', title='Start a second pointer at position 0',
-                  say='slow has walked a whole number of laps. So from here, taking as many steps as position 0 needs to reach the loop lands on the loop start.'),
+                  say='slow is 6 steps from position 0, which is two laps of this 3-place loop. The loop start is 4 steps from position 0. So 4 more steps put slow at 4 plus two full laps: the loop start.'),
              step('slow=nums[slow]', plan=3, tone=lambda s: 'good' if s.entry == s.slow else 'move', where=lambda s: s.entry is not None,
                   title=lambda s: f'Both arrive at {s.slow}' if s.entry == s.slow else f'entry to {s.entry}, slow to {s.slow}',
                   say=lambda s: f'They meet where the straight path enters the loop. Position {s.slow} is named twice, so {s.slow} is the repeated value.' if s.entry == s.slow else {2: 'entry walks the straight part while slow goes round the loop. Both now move one arrow at a time.',
@@ -1003,7 +1003,14 @@ def view(s):
     if s._phase == 'step' and s._skip: mark[list(s.nums).index(s.number)] = 'bad'
     return [array('Values: faded ones are already used', s.nums, index=False, mark=mark, side=True), t,
             chips('Permutations recorded', [' '.join(map(str, a)) for a in s.answer or []], empty='none yet', side=True)]
-def say46f(s):
+def freed46(s):
+    old, now = list(s._prev.path or []) if s._prev else [], list(s.path)
+    k = 0
+    while k < min(len(old), len(now)) and old[k] == now[k]: k += 1
+    gone = old[k:]
+    return f'Back up: {" and ".join(map(str, gone[::-1]))} {"is" if len(gone) == 1 else "are"} free again. ' + (f'Put {now[-1]} in slot {len(now)}. ' if len(now) > k else '') if gone and now else ''
+def say46f(s): return freed46(s) + next46(s)
+def next46(s):
     p = s.path
     if not p: return 'All slots are empty, so every value may go first.'
     free = [x for x in s.nums if x not in s.used]
@@ -1014,13 +1021,14 @@ def skip46(k):
         s.__dict__['_skip'] = k
         return s._branch if k else True
     return where
-def say_skip46(s):
+def say_skip46(s): return freed46(s) + skipped46(s)
+def skipped46(s):
     at = s.path.index(s.number) + 1
     n, k, so_far = s.number, len(s.path) + 1, ' '.join(map(str, s.path))
     if n == s.path[-1]: return f'{n} was only just placed in slot {at}. Offering it again for slot {k} would repeat it.'
     return f'{n} has been in use since slot {at}, so {so_far} passes over it for slot {k}.'
 scene(46, 'fast', view=view, start='backtrack()',
-      plan=['Pick an unused value for the next slot', 'Recurse to fill the rest', 'All slots full: record it', 'Release the value and try another'],
+      plan=['Pick an unused value for the next slot', 'Fill the slots after it the same way', 'All slots full: record it', 'Release the value and try another'],
       intro='Never create a repeat in the first place: remember which values are in use and only choose from the others.',
       steps=[step('if number in used', plan=0, tone='bad', where=skip46(True), title=lambda s: f'Skip {s.number}: already used', say=say_skip46),
              step('if len(path)==len(nums)', plan=0, tone='info', where=lambda s: skip46(False)(s) and len(s.path) < len(s.nums),
@@ -1123,6 +1131,7 @@ def view(s):
     return [array('The string', list(text), index=False, mark={i: ('info', 'alt')[sum(c <= i for c in cuts) % 2] for i in range(len(text))} if mask is not None else {}),
             chips('Pieces made by this set of cuts', [f'"{p}"' for p in parts] if live else [], mark={i: 'good' if p == p[::-1] else 'bad' for i, p in enumerate(parts)}, empty='none'),
             chips('All-palindrome splits kept', [pieces131(a) for a in shown], empty='none yet')]
+def cuts_card131(s): return picks(s.mask, 1, none='no cuts', word='cuts after letter')
 def say131(s):
     bad = [p for p in s.parts if p != p[::-1]]
     if not bad: return 'Every piece reads the same both ways, so this split is kept.'
@@ -1134,6 +1143,7 @@ scene(131, 'brute', view=view, start='for mask',
       steps=[step('parts.append(s[start:])', plan=2, tone=lambda s: 'good' if all(p == p[::-1] for p in s.parts) else 'bad',
                   title=lambda s: pieces131(s.parts) + (': all palindromes' if all(p == p[::-1] for p in s.parts) else ': rejected'), say=say131)],
       gap=lambda s: f'All {len(s.s) - 1} gaps are checked left to right: ' + ('cut after letter' + ('s ' if bin(s.mask).count('1') > 1 else ' ') + ', '.join(str(i + 1) for i in range(len(s.s) - 1) if s.mask & (1 << i)) if s.mask else 'no cut anywhere') + '.',
+      facts=lambda s: [('mask', cuts_card131(s), 'alt')] if s._phase == 'step' else [],
       outro=lambda s: f'{len(s._result)} splits. Every set of cuts was built in full, even when its first piece had already failed.')
 
 T131 = 'Pieces chosen from left to right'
@@ -1157,7 +1167,7 @@ def grid131(s):
     rows_head = heads
     if s._phase == 'end' or (searching and s._phase == 'step'):
         at = 0 if s._phase == 'end' else min(s.start, n - 1)
-        rows, rows_head = [rows[at]], [heads[at]]
+        rows, rows_head = [rows[at] if s._phase != 'end' else [None] * n], [heads[at]]
         mark = {(0, c): t for (r, c), t in mark.items() if r == at}
     return grid('Is the stretch a palindrome? row = first, column = last', rows, mark=mark, arrows=arrows,
                 rows_head=rows_head, cols_head=heads, side=True)

@@ -757,7 +757,7 @@ def ladderLength(beginWord,endWord,wordList):
 add(94,"Return the inorder (left, node, right) traversal of a binary tree.",{"root":[1,None,2,3]},[1,3,2],
 ["Empty tree returns an empty list.","The tree need not be a BST."],
 "Use recursive traversal, concatenating left result, root value and right result.",
-"Use an explicit stack: descend left, pop and visit, then move right. Store output once without repeatedly copying lists.",
+"Go left as far as possible, putting nodes on a stack. Take the top node, record it, then do the same with its right side.",
 "O(nh) worst-case time due to concatenation, O(nh) worst-case transient list copies, h height.","O(n) time, O(h) stack excluding output.",
 '''
 def inorderTraversal(root):
@@ -784,7 +784,7 @@ def inorderTraversal(root):
 add(110,"Check whether every node's left and right subtree heights differ by at most one.",{"root":[3,9,20,None,None,15,7]},True,
 ["Empty tree is balanced.","Root balance alone is insufficient."],
 "Compute each node's left and right heights independently, and recursively check both subtrees.",
-"Postorder traversal returns a height or −1 sentinel for imbalance. Propagate −1 without unnecessary work.",
+"Each node reports its height, or −1 when something below it is unbalanced. A node that receives −1 passes it on straight away.",
 "O(nh) time, O(h) stack.","O(n) time, O(h) stack.",
 '''
 def isBalanced(root):
@@ -812,7 +812,7 @@ def isBalanced(root):
             return -1
         return 1+max(left,right)
     return height(root)!=-1
-''',[({"root":[1,2,2,3,3,None,None,4,4]},False),({"root":[]},True)],["Why propagate −1?","An unbalanced descendant makes the entire tree unbalanced, regardless of ancestor height."])
+''',[({"root":[1,2,2,3,3,None,None,4,4]},False),({"root":[]},True)],["Why pass −1 all the way up?","One unbalanced part makes the whole tree unbalanced, whatever the heights above it are."])
 
 add(112,"Check whether any root-to-leaf path has sum equal to targetSum.",{"root":[5,4,8,11,None,13,4,7,2,None,None,None,1],"targetSum":22},True,
 ["The path must finish at a leaf.","Negative values are allowed; sum-based early pruning is unsafe."],
@@ -839,12 +839,12 @@ def hasPathSum(root,targetSum):
             return remaining==0
         return visit(node.left,remaining) or visit(node.right,remaining)
     return visit(root,targetSum)
-''',[({"root":[1,2,3],"targetSum":5},False),({"root":[],"targetSum":0},False)],["Why check remaining only at a leaf?","An internal prefix with correct sum does not represent a complete root-to-leaf path."])
+''',[({"root":[1,2,3],"targetSum":5},False),({"root":[],"targetSum":0},False)],["Why check remaining only at a leaf?","The path must end at a leaf. A matching sum halfway down is not a full path."])
 
 add(226,"Invert a binary tree by swapping the left and right child of every node.",{"root":[4,2,7,1,3,6,9]},[4,7,2,9,6,3,1],
 ["Empty tree stays empty.","A single node stays unchanged."],
 "Construct a separate mirrored tree by recursively allocating nodes with swapped children.",
-"Modify original nodes: swap their child references, then recurse into both resulting subtrees.",
+"At every node, swap the left and the right child, then do the same in both parts below.",
 "O(n) time, O(n) new nodes plus O(h) recursion.","O(n) time, O(h) stack, no new tree nodes.",
 '''
 def invertTree(root):
@@ -862,12 +862,12 @@ def invertTree(root):
     invertTree(root.left)
     invertTree(root.right)
     return root
-''',[({"root":[]},[]),({"root":[2,1,3]},[2,3,1])],["Why invert every node rather than only root?","Mirroring the root swaps entire subtrees, but their internal left/right relationships also need reversing."])
+''',[({"root":[]},[]),({"root":[2,1,3]},[2,3,1])],["Why invert every node rather than only root?","Swapping at the root moves whole sides, but the nodes inside each side still have their old left and right."])
 
 add(572,"Check whether subRoot is structurally identical to some subtree of root.",{"root":[3,4,5,1,2],"subRoot":[4,1,2]},True,
 ["Matching root value alone is insufficient.","Null child positions matter."],
 "At every root node, compare the entire candidate subtree against subRoot recursively.",
-"Serialize both with explicit null markers and token boundaries. Use KMP to search the subRoot token sequence in root's preorder tokens.",
+"Write both trees as text, parent first, and mark every empty child. The small tree is a subtree exactly when its text appears inside the big text. KMP finds it without going back.",
 "O(nm) worst-case time, O(h) stack plus comparison depth; n,m tree sizes.","O(n+m) time and O(n+m) token/prefix storage.",
 '''
 def isSubtree(root,subRoot):
@@ -910,12 +910,12 @@ def isSubtree(root,subRoot):
         if matched==len(pattern):
             return True
     return False
-''',[({"root":[3,4,5,1,2,None,None,None,None,0],"subRoot":[4,1,2]},False)],["Why serialize null markers?","Without them, different structures can yield identical preorder values."])
+''',[({"root":[3,4,5,1,2,None,None,None,None,0],"subRoot":[4,1,2]},False)],["Why mark the empty children?","Without the marks, trees of different shapes could give the same text."])
 
 add(733,"Recolor the four-connected component containing the starting pixel.",{"image":[[1,1,1],[1,1,0],[1,0,1]],"sr":1,"sc":1,"color":2},[[2,2,2],[2,2,0],[2,0,1]],
 ["If the new color equals the old color, return unchanged.","Only four-neighbor pixels of original color participate."],
 "Collect component coordinates by repeatedly scanning for original-color pixels adjacent to already selected coordinates, then recolor.",
-"Flood fill using a stack, recoloring a pixel immediately when discovered so it cannot be visited again.",
+"Start at the given pixel and spread to neighbors of the same old color. Recolor each pixel as soon as it is found, so it is not visited again.",
 "O((RC)²) worst-case time, O(RC) selected storage.","O(RC) time and O(RC) stack; R,C dimensions.",
 '''
 def floodFill(image,sr,sc,color):
@@ -948,12 +948,12 @@ def floodFill(image,sr,sc,color):
                 image[r][c]=color
                 stack.append((r,c))
     return image
-''',[({"image":[[0,0],[0,0]],"sr":0,"sc":0,"color":0},[[0,0],[0,0]])],["Why return immediately if original equals color?","Recoloring would not mark a pixel visited, so neighboring cells could revisit it indefinitely."])
+''',[({"image":[[0,0],[0,0]],"sr":0,"sc":0,"color":0},[[0,0],[0,0]])],["Why stop at once if the old color equals the new color?","Recoloring would not change anything, so visited pixels would look unvisited and the walk would never end."])
 
 add(102,"Return binary tree values grouped by depth from left to right.",{"root":[3,9,20,None,None,15,7]},[[3],[9,20],[15,7]],
 ["Empty tree has no levels.","Nodes in one level are ordered left-to-right."],
 "Compute height, then traverse from root for each target depth.",
-"Use a BFS queue; process exactly the current queue length for each layer before moving to the next.",
+"Visit the tree level by level with a queue. Before each level, note the queue length and take exactly that many nodes.",
 "O(nh) worst-case time, O(h) stack excluding output.","O(n) time, O(w) queue space excluding output.",
 '''
 def levelOrder(root):
@@ -989,12 +989,12 @@ def levelOrder(root):
             if node.right:queue.append(node.right)
         answer.append(level)
     return answer
-''',[({"root":[]},[]),({"root":[1]},[[1]])],["Why snapshot the queue length at the start of a level?","Children enqueued while processing belong to the next level, not the current one."])
+''',[({"root":[]},[]),({"root":[1]},[[1]])],["Why note the queue length at the start of a level?","Children enqueued while processing belong to the next level, not the current one."])
 
 add(235,"Find the lowest common ancestor of two given nodes in a BST.",{"root":[6,2,8,0,4,7,9,None,None,3,5],"p":2,"q":8},6,
 ["One target may be an ancestor of the other.","The two targets exist in the tree."],
 "Use general binary-tree LCA recursion, searching both children and combining found targets.",
-"Use BST order: if both values are below current move left, if both above move right, otherwise current separates them and is the LCA.",
+"In a search tree, if both values are smaller go left; if both are larger go right. Otherwise they part here, so this node is the answer.",
 "O(n) time, O(h) recursion.","O(h) time, O(1) iterative auxiliary space.",
 '''
 def lowestCommonAncestor(root,p,q):
@@ -1015,12 +1015,12 @@ def lowestCommonAncestor(root,p,q):
             node=node.right
         else:
             return node
-''',[({"root":[6,2,8,0,4,7,9,None,None,3,5],"p":2,"q":4},2)],["Why stop when values straddle the current node?","The two targets lie in different branches or one is current; no deeper node can contain both."])
+''',[({"root":[6,2,8,0,4,7,9,None,None,3,5],"p":2,"q":4},2)],["Why stop when the two values lie on different sides?","Any node further down has only one of the two values below it."])
 
 add(547,"Count connected components of cities given a symmetric adjacency matrix.",{"isConnected":[[1,1,0],[1,1,0],[0,0,1]]},2,
 ["Isolated cities count as provinces.","Connections are undirected."],
 "Start from an unassigned city and repeatedly scan remaining cities for a connection to any member of the growing province.",
-"Run DFS from every unvisited city, marking all reachable vertices once. Each city scans its matrix row.",
+"Take a city that has not been visited, count one province, and mark every city that can be reached from it. Repeat with the next unvisited city.",
 "O(n³) worst-case repeated scans, O(n) component state.","O(n²) time for matrix traversal, O(n) visited/stack.",
 '''
 def findCircleNum(isConnected):
@@ -1055,12 +1055,12 @@ def findCircleNum(isConnected):
                     visited.add(neighbor)
                     stack.append(neighbor)
     return provinces
-''',[({"isConnected":[[1,0],[0,1]]},2),({"isConnected":[[1]]},1)],["Why count only when starting an unvisited city?","All cities reached from a prior start are already members of that same province."])
+''',[({"isConnected":[[1,0],[0,1]]},2),({"isConnected":[[1]]},1)],["Why count only when starting from an unvisited city?","All cities reached from a prior start are already members of that same province."])
 
 add(113,"Return all root-to-leaf value paths summing to targetSum.",{"root":[5,4,8,11,None,13,4,7,2,None,None,5,1],"targetSum":22},[[5,4,11,2],[5,8,4,5]],
 ["Paths must end at leaves.","Negative values prevent pruning merely because a prefix exceeds target."],
 "Copy the path at each recursion step, compute sum at leaves, retain matching paths.",
-"Reuse one path list and carry remaining sum while descending. Copy only when a matching leaf is reached and undo choices on return.",
+"Go down with one shared path and the sum still needed. At a matching leaf, save a copy of the path. When going back up, remove the last value.",
 "O(nh) time and O(h²) transient copies excluding output.","O(n+P·h) time, O(h) auxiliary path/stack; P matching paths.",
 '''
 def pathSum(root,targetSum):
@@ -1091,12 +1091,12 @@ def pathSum(root,targetSum):
         path.pop()
     visit(root,targetSum)
     return answer
-''',[({"root":[1,2,3],"targetSum":5},[]),({"root":[1],"targetSum":1},[[1]])],["Why copy path only when storing an answer?","The active list is reused during backtracking; copies preserve successful paths without copying every prefix."])
+''',[({"root":[1,2,3],"targetSum":5},[]),({"root":[1],"targetSum":1},[[1]])],["Why copy path only when storing an answer?","The path keeps changing while other branches are explored. A copy keeps the found path safe."])
 
 add(114,"Flatten a binary tree into a right-only chain in preorder, changing original node links.",{"root":[1,2,5,3,4,None,6]},[1,None,2,None,3,None,4,None,5,None,6],
 ["Every left pointer becomes null.","Empty tree stays empty."],
 "Collect preorder node references using a stack, then link each node's right to the next and clear left.",
-"At each node with a left subtree, find that subtree's rightmost node, attach the original right subtree there, and move the left subtree to the right.",
+"At a node with a left side, find the rightmost node of that side. Attach the old right side below it, then move the left side to the right.",
 "O(n) time, O(n) reference collection.","O(n) time amortized, O(1) space.",
 '''
 def flatten(root):
@@ -1122,12 +1122,12 @@ def flatten(root):
             current.right=current.left
             current.left=None
         current=current.right
-''',[({"root":[]},[]),({"root":[1,2]},[1,None,2])],["Why attach the old right subtree at the rightmost node of the left subtree?","Preorder visits the entire left subtree before the old right subtree."])
+''',[({"root":[]},[]),({"root":[1,2]},[1,None,2])],["Why attach the old right subtree at the rightmost node of the left subtree?","In preorder the whole left side comes before the right side, and its rightmost node is the last one visited."])
 
 add(399,"Evaluate division queries from known equations and ratios; return -1 for unknown relationships.",{"equations":[["a","b"],["b","c"]],"values":[2.0,3.0],"queries":[["a","c"],["b","a"],["a","e"],["a","a"],["x","x"]]},[6.0,0.5,-1.0,1.0,-1.0],
 ["Each equation implies a reciprocal edge.","Unknown variable divided by itself is still unknown.","Inputs are consistent and values nonzero."],
 "For every query, DFS through weighted equation edges, multiplying ratios along one connecting path.",
-"Assign each component a common reference potential by graph traversal. A query in the same component is the quotient of potentials; different components are unrelated.",
+"In each connected group, call one variable the unit and write every other one as a multiple of it. A query divides the two stored numbers; different groups give −1.",
 "O(Q(V+E)) time, O(V+E) space.","O(V+E+Q) expected time, O(V+E) space; V variables, E equations, Q queries.",
 '''
 def calcEquation(equations,values,queries):
@@ -1180,12 +1180,12 @@ def calcEquation(equations,values,queries):
         else:
             results.append(-1.0)
     return results
-''',[({"equations":[["a","b"]],"values":[4.0],"queries":[["b","a"],["a","a"]]},[0.25,1.0])],["Why divide potentials to answer a ratio?","Both values are relative to the same reference variable, so that common factor cancels."])
+''',[({"equations":[["a","b"]],"values":[4.0],"queries":[["b","a"],["a","a"]]},[0.25,1.0])],["Why does dividing the two stored numbers answer a query?","Both are measured in the same unit, so the unit cancels out."])
 
 add(417,"Find cells from which water can flow to both the Pacific and Atlantic oceans.",{"heights":[[1,2,2],[3,2,3],[2,4,5]]},[[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]],
 ["Water travels from a cell to equal or lower neighbors.","Pacific touches top/left; Atlantic touches bottom/right."],
 "Start DFS from each cell and follow downhill/equal moves, recording whether either ocean boundary is reached.",
-"Reverse flow: run multi-source searches from each ocean boundary; move only uphill/equal. Intersect both reachable sets.",
+"Go backwards: start from the cells at each ocean and move only to cells that are equal or higher. Cells reached from both oceans are the answer.",
 "O((RC)²) time, O(RC) space per search.","O(RC) time and O(RC) visited/stack.",
 '''
 def pacificAtlantic(heights):
@@ -1223,12 +1223,12 @@ def pacificAtlantic(heights):
     pacific=reach([(0,c) for c in range(cols)]+[(r,0) for r in range(rows)])
     atlantic=reach([(rows-1,c) for c in range(cols)]+[(r,cols-1) for r in range(rows)])
     return [list(cell) for cell in sorted(pacific&atlantic)]
-''',[({"heights":[[1]]},[[0,0]])],["Why reverse the inequality for ocean traversal?","A cell can flow down to a reachable cell exactly when its height is at least that reachable cell's height."])
+''',[({"heights":[[1]]},[[0,0]])],["Why move uphill when starting from the ocean?","Water flows down to the ocean, so the same way walked backwards goes up or stays level."])
 
 add(695,"Find the greatest area of a four-connected island in a binary grid.",{"grid":[[0,1,0],[1,1,0],[0,0,1]]},3,
 ["An all-water grid has maximum area zero.","Diagonal land is disconnected."],
 "For every land cell, independently traverse its reachable island and measure its area.",
-"Scan once, flood-fill every unvisited island, and track its area while marking visited cells globally.",
+"Look at every cell once. On new land, count all the land connected to it, mark it as visited, and keep the largest count.",
 "O((RC)²) time, O(RC) per-search space.","O(RC) time and O(RC) visited/stack.",
 '''
 def maxAreaOfIsland(grid):
@@ -1269,12 +1269,12 @@ def maxAreaOfIsland(grid):
                         stack.append((nr,nc))
             best=max(best,area)
     return best
-''',[({"grid":[[0,0]]},0),({"grid":[[1,1],[1,1]]},4)],["Why does global visited avoid repeated work?","Every land cell belongs to exactly one connected component and is counted once."])
+''',[({"grid":[[0,0]]},0),({"grid":[[1,1],[1,1]]},4)],["Why does marking visited cells save work?","Each land cell belongs to exactly one island, so it is counted once."])
 
 add(721,"Merge accounts sharing an email, preserving the owner name and sorting each merged email list.",{"accounts":[["John","a@mail.com","b@mail.com"],["John","b@mail.com","c@mail.com"],["Mary","m@mail.com"]]},[["John","a@mail.com","b@mail.com","c@mail.com"],["Mary","m@mail.com"]],
 ["Matching names alone do not imply the same person.","Shared email connections are transitive."],
 "Repeatedly merge account groups with intersecting email sets until no two groups overlap.",
-"Use DSU over account indices. Map each email to its first account and union accounts that share it; gather emails by final representative.",
+"Remember which account first had each email. When an email appears again, join the two accounts into one group. At the end, collect the emails by group.",
 "O(A³E) loose upper bound for repeated pair scans with email sets.","O(E α(A)+E log E) time, O(A+E) space; A accounts, E total email occurrences.",
 '''
 def accountsMerge(accounts):
@@ -1317,12 +1317,12 @@ def accountsMerge(accounts):
     for email,index in owner.items():
         groups.setdefault(find(index),[]).append(email)
     return sorted([[accounts[index][0]]+sorted(emails) for index,emails in groups.items()])
-''',[({"accounts":[["A","a"],["A","b"]]},[["A","a"],["A","b"]])],["Why group by final representative rather than first owner directly?","Later unions can merge two previously separate email-owner groups."])
+''',[({"accounts":[["A","a"],["A","b"]]},[["A","a"],["A","b"]])],["Why use the final group leader and not the first account of the email?","A later email can join two groups that were separate before, so the leader may have changed."])
 
 add(1091,"Find shortest path length in an n×n binary matrix from top-left to bottom-right, using eight directions and zero cells.",{"grid":[[0,1],[1,0]]},2,
 ["Both endpoints must be zero.","Diagonal movement is allowed.","Path length counts cells."],
 "Repeatedly relax distances among all reachable zero cells until no changes remain.",
-"BFS from start; each queue layer adds one step. Mark on enqueue and stop when destination is reached.",
+"Spread out from the start, one step per round. Mark a cell when it enters the queue and stop when the end is reached.",
 "O(n⁴) worst-case time for repeated scans, O(n²) distances.","O(n²) time and space.",
 '''
 def shortestPathBinaryMatrix(grid):
@@ -1364,12 +1364,12 @@ def shortestPathBinaryMatrix(grid):
                     visited.add((r,c))
                     queue.append((r,c,distance+1))
     return -1
-''',[({"grid":[[1,0],[0,0]]},-1),({"grid":[[0]]},1)],["Why can BFS stop at first destination visit?","All edges have equal cost, so BFS visits positions in increasing path length."])
+''',[({"grid":[[1,0],[0,0]]},-1),({"grid":[[0]]},1)],["Why can the search stop when it first reaches the end?","Every move counts the same, and rounds go in order of distance, so the first arrival is the shortest."])
 
 add(1631,"Find a path across a height grid minimizing the largest absolute difference between consecutive cells.",{"heights":[[1,2,2],[3,8,2],[5,3,5]]},2,
 ["Effort is maximum edge difference, not sum.","One cell requires zero effort."],
 "Enumerate every simple path by DFS and keep the smallest maximum edge difference; prune paths already no better than best.",
-"Use Dijkstra with minimax cost: candidate effort is max(previous effort, edge difference). Pop the smallest effort and relax neighbors.",
+"The effort of a route is its largest single step. Always take the waiting cell with the smallest effort and offer its neighbors the larger of that effort and the step. This is Dijkstra’s algorithm.",
 "O(4^(RC)) loose exponential time, O(RC) recursion/visited.","O(RC log(RC)) time, O(RC) distance and heap.",
 '''
 def minimumEffortPath(heights):
@@ -1409,12 +1409,12 @@ def minimumEffortPath(heights):
                 if candidate<distance[r][c]:
                     distance[r][c]=candidate
                     heapq.heappush(heap,(candidate,r,c))
-''',[({"heights":[[1]]},0),({"heights":[[1,2,3],[3,8,4],[5,3,5]]},1)],["Why is Dijkstra still valid for max cost?","Extending a path cannot decrease its maximum edge cost, preserving the greedy ordering property."])
+''',[({"heights":[[1]]},0),({"heights":[[1,2,3],[3,8,4],[5,3,5]]},1)],["Why can the cell with the smallest effort be final?","Going further never makes an effort smaller, so no longer route can beat it."])
 
 add(297,"Serialize a binary tree and reconstruct the same values and shape from the serialized representation.",{"root":[1,2,3,None,None,4,5]},[1,2,3,None,None,4,5],
 ["Explicit null markers preserve shape.","Empty tree serializes and deserializes correctly."],
 "Use a recursive preorder string with null markers; recursively parse by consuming front tokens from a list.",
-"Use preorder tokens and an iterator to consume each token exactly once. Serialize with one shared buffer and reconstruct without front-list deletion.",
+"Write each node before its children and mark every empty child. To rebuild, read the items in the same order, each exactly once.",
 "O(n²) worst-case time due to string concatenation and front removal, O(n+h) storage.","O(n) token-processing time, O(n+h) output tokens/recursion.",
 '''
 def roundTrip(root):
@@ -1455,12 +1455,12 @@ def roundTrip(root):
         node.right=deserialize()
         return node
     return deserialize()
-''',[({"root":[]},[]),({"root":[-1,None,2]},[-1,None,2])],["Why can't preorder values alone restore a general binary tree?","Without null markers the same value order can describe several different branch structures."])
+''',[({"root":[]},[]),({"root":[-1,None,2]},[-1,None,2])],["Why are the values alone not enough to rebuild the tree?","Without the marks for empty children, several different trees give the same list."])
 
 add(815,"Find the minimum number of bus rides to travel from source stop to target stop.",{"routes":[[1,2,7],[3,6,7]],"source":1,"target":6},2,
 ["Source equal to target needs zero buses.","A route can be ridden between any of its stops.","Return -1 when unreachable."],
 "Build an explicit graph of bus routes by comparing route stop sets; BFS among routes containing source until reaching a route containing target.",
-"Map each stop to routes serving it. BFS over stops in ride layers, expanding each route only once; enqueue all its stops.",
+"Remember which routes serve each stop. Go outward one bus ride at a time, and add all stops of a route the first time it is taken.",
 "O(B²L) worst-case connectivity construction, O(B²+S) storage; B buses, L maximum route length, S total stop occurrences.","O(S) expected time, O(S) map/visited space.",
 '''
 def numBusesToDestination(routes,source,target):
@@ -1511,12 +1511,12 @@ def numBusesToDestination(routes,source,target):
                     visited.add(neighbor)
                     queue.append((neighbor,rides+1))
     return -1
-''',[({"routes":[[1,2],[3,4]],"source":1,"target":4},-1),({"routes":[[1,2]],"source":1,"target":1},0)],["Why mark a bus as used globally?","The first time BFS reaches that route is with the fewest rides, so reexpanding it cannot improve any stop."])
+''',[({"routes":[[1,2],[3,4]],"source":1,"target":4},-1),({"routes":[[1,2]],"source":1,"target":1},0)],["Why use each bus route only once?","The first time it is reached is with the fewest rides, so taking it again later cannot help."])
 
 add(827,"Return largest island area achievable by changing at most one zero to one.",{"grid":[[1,0],[0,1]]},3,
 ["A grid already all ones can remain unchanged.","When joining neighbors, count each existing island only once."],
 "Try flipping each zero, compute largest component by flood fill, and restore the cell.",
-"Label each existing island with a unique ID and area. For every zero, sum areas of distinct adjacent IDs plus one.",
+"Give every island a number and store its area. For each water cell, add 1 and the areas of the different islands next to it.",
 "O(n⁴) worst-case time, O(n²) flood-fill storage.","O(n²) time and O(n²) labels/areas; n grid side.",
 '''
 def largestIsland(grid):
@@ -1577,7 +1577,7 @@ def largestIsland(grid):
                 neighbors={labels[r][c] for r,c in ((row-1,col),(row+1,col),(row,col-1),(row,col+1)) if 0<=r<n and 0<=c<n and labels[r][c]}
                 best=max(best,1+sum(areas[i] for i in neighbors))
     return best
-''',[({"grid":[[1,1],[1,1]]},4),({"grid":[[0]]},1)],["Why deduplicate adjacent island IDs?","The same island may touch the flipped cell on multiple sides; its area should be added only once."])
+''',[({"grid":[[1,1],[1,1]]},4),({"grid":[[0]]},1)],["Why count each neighboring island only once?","The same island may touch the flipped cell on multiple sides; its area should be added only once."])
 
 add(108,"Construct a height-balanced BST from a sorted array of unique values.",{"nums":[-10,-3,0,5,9]},[0,-10,5,None,-3,None,9],
 ["An empty array forms an empty tree.","Choose one consistent midpoint convention; different valid balanced BSTs are possible."],

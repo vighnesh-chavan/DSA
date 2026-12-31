@@ -510,7 +510,7 @@ def maxSlidingWindow(nums,k):
 add(496,"For each nums1 value, find its first greater value to the right in nums2, or -1.",{"nums1":[4,1,2],"nums2":[1,3,4,2]},[-1,3,-1],
 ["Values are distinct.","nums1 is a subset of nums2."],
 "Find each requested value in nums2, scan its suffix for first greater value.",
-"Scan nums2 once with a decreasing stack; when a larger value arrives, it resolves smaller earlier values. Store answers in a map.",
+"Keep a stack of values still waiting for something larger. A new larger value answers every smaller one on top. Save the answers in a map.",
 "O(mn) time, O(1) auxiliary excluding output.","O(m+n) expected time, O(n) stack/map.",
 '''
 def nextGreaterElement(nums1,nums2):
@@ -532,12 +532,12 @@ def nextGreaterElement(nums1,nums2):
             greater[stack.pop()]=number
         stack.append(number)
     return [greater.get(number,-1) for number in nums1]
-''',[({"nums1":[2,4],"nums2":[1,2,3,4]},[3,-1])],["Why can stack pop resolved values?","The first bigger arrival is the nearest greater value; later arrivals cannot be nearer."])
+''',[({"nums1":[2,4],"nums2":[1,2,3,4]},[3,-1])],["Why can an answered value leave the stack?","The first bigger arrival is the nearest greater value; later arrivals cannot be nearer."])
 
 add(435,"Remove the fewest intervals so remaining intervals never overlap.",{"intervals":[[1,2],[2,3],[3,4],[1,3]]},1,
 ["Touching endpoints are allowed.","Choose the maximum number of compatible intervals."],
 "Enumerate retained subsets, sort by start and verify adjacent compatibility.",
-"Sort by earliest end and greedily keep each interval starting at or after the previous kept endpoint.",
+"Sort by end time. Keep an interval when it starts at or after the end of the last kept one; otherwise remove it.",
 "O(n·2^n·log n) loose time, O(n) temporary space.","O(n log n) time, O(n) sorted storage.",
 '''
 def eraseOverlapIntervals(intervals):
@@ -556,12 +556,12 @@ def eraseOverlapIntervals(intervals):
             kept+=1
             end=finish
     return len(intervals)-kept
-''',[({"intervals":[[1,2],[1,2],[1,2]]},2),({"intervals":[[1,2],[2,3]]},0)],["Why earliest finish?","It leaves the greatest possible remaining time for future intervals; replacing the first choice by this one cannot hurt."])
+''',[({"intervals":[[1,2],[1,2],[1,2]]},2),({"intervals":[[1,2],[2,3]]},0)],["Why choose the one that ends first?","It leaves the most room for the intervals that follow, so it can never be a worse choice."])
 
 add(503,"Find each element's next strictly greater value in a circular array.",{"nums":[1,2,1]},[2,-1,2],
 ["Wrap around once.","The same index cannot count as a greater answer."],
 "Scan up to n−1 following circular positions for every index.",
-"Scan indices twice using modulo n and a decreasing stack of original unresolved indices; push only during the first pass.",
+"Walk around the circle twice. Keep a stack of positions still waiting for a larger value, and add positions only in the first round.",
 "O(n²) time, O(1) auxiliary excluding output.","O(n) time, O(n) stack.",
 '''
 def nextGreaterElements(nums):
@@ -583,12 +583,12 @@ def nextGreaterElements(nums):
             answer[stack.pop()]=nums[index]
         if step<n:stack.append(index)
     return answer
-''',[({"nums":[1,2,3,4,3]},[2,3,4,-1,4]),({"nums":[2]},[-1])],["Why push only during first pass?","The second pass only resolves earlier indices through wrapping; no additional copies of unresolved indices are needed."])
+''',[({"nums":[1,2,3,4,3]},[2,3,4,-1,4]),({"nums":[2]},[-1])],["Why add positions only in the first round?","The second round only finds answers for positions already waiting. Adding them again would do nothing new."])
 
 add(63,"Count right/down paths from the top-left to bottom-right while avoiding obstacle cells.",{"obstacleGrid":[[0,0,0],[0,1,0],[0,0,0]]},2,
 ["Blocked start or destination yields zero.","An obstacle contributes no paths."],
 "Recursively explore right/down paths, returning zero at blocked or out-of-range cells.",
-"Fill a DP table; blocked cells stay zero, other cells add paths from above and left.",
+"Each open cell gets the paths from above plus the paths from the left. A blocked cell stays at 0.",
 "O(2^(R+C)) loose time, O(R+C) recursion.","O(RC) time and space; one row suffices with compression.",
 '''
 def uniquePathsWithObstacles(obstacleGrid):
@@ -613,7 +613,7 @@ def uniquePathsWithObstacles(obstacleGrid):
 add(64,"Find the minimum sum along a right/down path through a nonnegative grid.",{"grid":[[1,3,1],[1,5,1],[4,2,1]]},7,
 ["Include both endpoint values.","Only right/down moves."],
 "Recursively try both outgoing directions and retain the smaller total.",
-"Build a prefix DP; each cell is its value plus the smaller valid predecessor cost.",
+"The cheapest way into a cell is its own cost plus the cheaper of the cell above and the cell to the left.",
 "O(2^(R+C)) loose time, O(R+C) stack.","O(RC) time and space.",
 '''
 def minPathSum(grid):
@@ -635,12 +635,12 @@ def minPathSum(grid):
             left=dp[row][col-1] if col else float("inf")
             dp[row][col]=grid[row][col]+min(above,left)
     return dp[-1][-1]
-''',[({"grid":[[1,2,3],[4,5,6]]},12),({"grid":[[5]]},5)],["Why represent an absent predecessor as infinity?","It cannot be chosen over a valid path, preserving the minimum recurrence at boundaries."])
+''',[({"grid":[[1,2,3],[4,5,6]]},12),({"grid":[[5]]},5)],["Why treat a missing neighbor as infinity?","It is then never the cheaper choice, so the edge cells need no special rule."])
 
 add(213,"Maximize money robbed from circular houses, where first and last are also adjacent.",{"nums":[2,3,2]},3,
 ["One house is a special case.","First and last cannot both be selected."],
 "Enumerate subsets and reject any selected adjacent pair, including circular adjacency.",
-"Reduce to two linear robbery problems: exclude last or exclude first, then choose the maximum.",
+"The first and last house are neighbors, so a plan leaves out at least one of them. Solve the row without the last house and the row without the first, and take the better.",
 "O(n·2^n) time, O(1) auxiliary.","O(n) time, O(1) extra space.",
 '''
 def rob(nums):
@@ -662,12 +662,12 @@ def rob(nums):
             two_back,previous=previous,current
         return previous
     return max(linear(0,len(nums)-1),linear(1,len(nums)))
-''',[({"nums":[1,2,3,1]},4),({"nums":[1]},1)],["Why are two cases sufficient?","Every valid circular selection excludes at least one of its first and last houses."])
+''',[({"nums":[1,2,3,1]},4),({"nums":[1]},1)],["Why are two cases sufficient?","Every allowed plan leaves out the first house or the last house, so one of the two rows contains it."])
 
 add(279,"Find the fewest perfect squares whose sum equals n.",{"n":12},3,
 ["Squares may repeat.","1 is always available."],
 "Recursively subtract each possible perfect square and return minimum remaining term count.",
-"Use DP for each total, trying every square at most that total.",
+"Solve every total from 1 up. For each total, try every square that fits and take one plus the answer for the rest.",
 "O(sqrt(n)^n) loose search bound, O(n) stack.","O(n√n) time, O(n) space.",
 '''
 def numSquares(n):
@@ -689,12 +689,12 @@ def numSquares(n):
             dp[total]=min(dp[total],1+dp[total-root*root])
             root+=1
     return dp[n]
-''',[({"n":13},2),({"n":1},1)],["Why initialize dp[i]=i?","Using i copies of square 1 always gives a feasible upper bound."])
+''',[({"n":13},2),({"n":1},1)],["Why initialize dp[i]=i?","Using only the square 1 always works, so i is a safe starting answer."])
 
 add(309,"Maximize stock profit with unlimited transactions and a one-day cooldown after selling.",{"prices":[1,2,3,0,2]},3,
 ["Cannot buy on the day after selling.","May choose no transactions."],
 "Branch recursively each day, tracking whether a share is held and skipping the cooldown day after selling.",
-"Maintain three states per day: hold, sold today, and rest. Buy only from previous rest; rest includes previous sold.",
+"At the end of each day only three cases matter: holding, just sold, or resting. Keep the best money for each. Buying is allowed only from resting.",
 "O(2^n) time, O(n) stack.","O(n) time, O(1) states.",
 '''
 def maxProfit(prices):
@@ -712,12 +712,12 @@ def maxProfit(prices):
     for day,price in enumerate(prices):
         hold,sold,rest=max(hold,rest-price),hold+price,max(rest,sold)
     return max(sold,rest)
-''',[({"prices":[1]},0),({"prices":[2,1,4]},3)],["Why can hold use only previous rest?","Previous sold represents a just-completed sale, so buying today would violate cooldown."])
+''',[({"prices":[1]},0),({"prices":[2,1,4]},3)],["Why can we buy only from resting?","The day after a sale is a rest day, so a purchase cannot follow a sale directly."])
 
 add(518,"Count combinations of unlimited coin denominations summing to amount.",{"amount":5,"coins":[1,2,5]},4,
 ["Order of selected coins does not matter.","Amount zero has one empty combination."],
 "Recursively decide how many copies of each denomination to use, then move to the next denomination.",
-"Use 1D DP; iterate coins outside and totals ascending inside to count combinations without counting permutations.",
+"Add one kind of coin at a time. For each amount, add the ways to pay the amount without that coin.",
 "O(product(A/c+1)) loose branching bound, O(C) stack.","O(AC) time, O(A) space; A amount, C coins.",
 '''
 def change(amount,coins):
@@ -736,12 +736,12 @@ def change(amount,coins):
         for total in range(coin,amount+1):
             dp[total]+=dp[total-coin]
     return dp[amount]
-''',[({"amount":3,"coins":[2]},0),({"amount":0,"coins":[1]},1)],["Why iterate coins outside?","Every combination is constructed in denomination order, so permutations of the same coin counts are not repeated."])
+''',[({"amount":3,"coins":[2]},0),({"amount":0,"coins":[1]},1)],["Why handle one coin after the other?","Each combination is then built in one fixed coin order, so 1 + 2 and 2 + 1 are not both counted."])
 
 add(45,"Find the fewest jumps needed to reach the last array index; reachability is guaranteed.",{"nums":[2,3,1,1,4]},2,
 ["The jump length is at most nums[i], not exactly it.","One-element array needs zero jumps."],
 "Recursively try all forward jump lengths and minimize total jumps.",
-"Treat each jump count as a reachable interval. Scan the current interval to compute the next farthest boundary, incrementing jumps at the interval end.",
+"Think in stretches: all positions reachable with one jump, then with two, and so on. While scanning a stretch, note the farthest position it can reach. At its end, count one jump.",
 "O(2^n) time, O(n) recursion.","O(n) time, O(1) space.",
 '''
 def jump(nums):
@@ -758,12 +758,12 @@ def jump(nums):
             jumps+=1
             end=farthest
     return jumps
-''',[({"nums":[2,3,0,1,4]},2),({"nums":[0]},0)],["Why not jump immediately to the farthest index?","The best next jump may land earlier but provide farther reach; scan all indices in the current layer."])
+''',[({"nums":[2,3,0,1,4]},2),({"nums":[0]},0)],["Why not jump immediately to the farthest index?","A nearer landing place may allow a longer next jump, so check every position in the stretch."])
 
 add(134,"Return the starting gas station index for a complete circular trip, or -1.",{"gas":[1,2,3,4,5],"cost":[3,4,5,1,2]},3,
 ["More total cost than total gas makes any trip impossible.","A valid start is unique if it exists."],
 "Try every starting station, simulating up to n steps and rejecting starts when fuel goes negative.",
-"Scan net gas changes. When running tank becomes negative, discard every candidate since current start and restart after this station; total net must be nonnegative.",
+"Keep a running tank. When it drops below zero, no station since the start can work, so start again after this one. If the total gas covers the total cost, that start is the answer.",
 "O(n²) time, O(1) space.","O(n) time, O(1) space.",
 '''
 def canCompleteCircuit(gas,cost):
@@ -787,12 +787,12 @@ def canCompleteCircuit(gas,cost):
             start=index+1
             tank=0
     return start if total>=0 else -1
-''',[({"gas":[2,3,4],"cost":[3,4,3]},-1)],["Why skip every station from start through failure?","All intermediate prefixes from start were nonnegative, so beginning later cannot improve the failed cumulative balance."])
+''',[({"gas":[2,3,4],"cost":[3,4,3]},-1)],["Why skip every station from the start to the failure?","We reached each of them with zero or more gas. Starting there with an empty tank would fail at the same place or earlier."])
 
 add(678,"Check whether a bracket string can be valid when each * can represent (, ) or empty.",{"s":"(*))"},True,
 ["A prefix cannot have more closers than openers.","Star may be unused."],
 "Branch into all three star meanings while tracking balance; reject negative prefixes.",
-"Track minimum and maximum possible unmatched openers. Update range for each symbol, clamp minimum to zero, reject if maximum negative.",
+"Keep the fewest and the most brackets that could be open. An opening bracket raises both, a closing one lowers both, and a star widens the range.",
 "O(3^n) time, O(n) recursion.","O(n) time, O(1) space.",
 '''
 def checkValidString(s):
@@ -815,12 +815,12 @@ def checkValidString(s):
         if high<0:return False
         low=max(0,low)
     return low==0
-''',[({"s":"(*)"},True),({"s":")*"},False)],["Why clamp low to zero?","Negative unmatched-opener counts are invalid, but a larger feasible count in the range may still exist."])
+''',[({"s":"(*)"},True),({"s":")*"},False)],["Why keep the lower number at zero or above?","A negative number of open brackets is not allowed, but a larger number in the range may still work."])
 
 add(763,"Partition a string into as many parts as possible so each letter appears in only one part.",{"s":"ababcbacadefegdehijhklij"},[9,7,8],
 ["Parts are contiguous.","Every occurrence of a letter must stay in one part."],
 "From each new part start, repeatedly extend its end to the last occurrence of every letter encountered.",
-"Precompute last indices in a map. Scan once, extend the current boundary and cut as soon as current index equals it.",
+"Note the last position of every letter. Extend the current part to the last position of each letter in it, and cut when that end is reached.",
 "O(n²) time if last occurrence is repeatedly scanned, O(1) auxiliary excluding result.","O(n) time, O(U) map, U distinct letters.",
 '''
 def partitionLabels(s):
@@ -846,12 +846,12 @@ def partitionLabels(s):
             answer.append(end-start+1)
             start=index+1
     return answer
-''',[({"s":"eccbbbbdec"},[10]),({"s":"abc"},[1,1,1])],["Why cut immediately at the farthest required endpoint?","All letters encountered in the part are fully contained, so an earlier safe cut is impossible and delaying reduces part count."])
+''',[({"s":"eccbbbbdec"},[10]),({"s":"abc"},[1,1,1])],["Why cut as soon as the end is reached?","No letter in the part appears later, so the cut is safe. Waiting longer would only give fewer parts."])
 
 add(1268,"Suggest up to three lexicographically smallest products for each prefix of the search word.",{"products":["mobile","mouse","moneypot","monitor","mousepad"],"searchWord":"mouse"},[["mobile","moneypot","monitor"],["mobile","moneypot","monitor"],["mouse","mousepad"],["mouse","mousepad"],["mouse","mousepad"]],
 ["No matches produces an empty suggestion list.","Each longer prefix has a subset of earlier matches."],
 "Scan all products for each prefix, sort matching names and choose three.",
-"Sort products once. Maintain left/right boundaries of matching products, shrinking both ends as the prefix grows; read first three remaining.",
+"Sort the products. All products with the same beginning then stand next to each other. Move the two ends inward as letters are typed and read the first three.",
 "O(L·N·L+L·N log N) loose time, O(N) storage; L search length.","O(N log N+NL+L) time ignoring string comparison cost, O(N) sorted storage.",
 '''
 def suggestedProducts(products,searchWord):
@@ -873,12 +873,12 @@ def suggestedProducts(products,searchWord):
             right-=1
         answer.append(products[left:min(left+3,right+1)])
     return answer
-''',[({"products":["havana"],"searchWord":"havana"},[["havana"]]*6)],["Why do matching products form a contiguous interval?","Lexicographic order groups all strings sharing a common prefix together."])
+''',[({"products":["havana"],"searchWord":"havana"},[["havana"]]*6)],["Why do matching products stand next to each other?","Alphabetical order keeps words with the same beginning together."])
 
 add(402,"Remove exactly k digits to obtain the smallest possible integer string, without leading zeros.",{"num":"1432219","k":3},"1219",
 ["Removing all digits returns 0.","Leading zeros must be stripped."],
 "Enumerate all kept index combinations of length n−k and compare resulting numbers.",
-"Maintain an increasing digit stack; while current digit is smaller than top and removals remain, pop top. Spend leftover removals from the end.",
+"Keep digits on a stack. When a smaller digit arrives, remove the larger ones before it while removals are left. Use any leftover removals at the end.",
 "O(C(n,k)·n) time, O(n) temporary space.","O(n) time, O(n) stack.",
 '''
 def removeKdigits(num,k):
@@ -898,12 +898,12 @@ def removeKdigits(num,k):
         stack.append(char)
     if k:stack=stack[:-k]
     return "".join(stack).lstrip("0") or "0"
-''',[({"num":"10200","k":1},"200"),({"num":"10","k":2},"0")],["Why remove a larger previous digit before a smaller current digit?","The first differing digit is decisive for equal-length digit strings, so improving the earliest possible position minimizes the number."])
+''',[({"num":"10200","k":1},"200"),({"num":"10","k":2},"0")],["Why remove a larger previous digit before a smaller current digit?","For numbers of the same length, the first digit that differs decides. So make the early digits as small as possible."])
 
 add(907,"Return the sum of minimum values of every nonempty contiguous subarray modulo 10^9+7.",{"arr":[3,1,2,4]},17,
 ["Duplicates require consistent tie-breaking.","Each subarray contributes one minimum value."],
 "Enumerate all start/end pairs and maintain the minimum for each expanding interval.",
-"Use a monotonic stack to find previous strictly smaller and next smaller-or-equal boundaries. Each value contributes arr[i] times its allowable left and right endpoint counts.",
+"For each value, count the subarrays where it is the minimum: how far it can reach left times how far it can reach right. A stack finds both limits. Add value times count.",
 "O(n²) time, O(1) space.","O(n) time, O(n) stack.",
 '''
 def sumSubarrayMins(arr):
@@ -926,12 +926,12 @@ def sumSubarrayMins(arr):
             total+=arr[index]*(index-left)*(right-index)
         if right<n:stack.append(right)
     return total%1000000007
-''',[({"arr":[11,81,94,43,3]},444),({"arr":[2,2]},6)],["Why use asymmetric strictness at boundaries?","Equal minima need a unique owner; one side including equality and the other excluding it prevents double counting."])
+''',[({"arr":[11,81,94,43,3]},444),({"arr":[2,2]},6)],["Why stop at an equal value on one side only?","With equal minimums, each subarray must be counted for exactly one of them."])
 
 add(1143,"Find the length of the longest common subsequence of two strings.",{"text1":"abcde","text2":"ace"},3,
 ["Characters must preserve order but need not be contiguous.","An empty string shares no subsequence."],
 "Recursively compare next letters, matching equal letters or skipping one side.",
-"Use DP over prefix lengths; equal final letters extend diagonal by one, otherwise take max of neighboring prefix states.",
+"Compare two beginnings by their last letters. If they match, take the diagonal answer plus one. Otherwise take the better of dropping one letter from either string.",
 "O(2^(m+n)) loose time, O(m+n) recursion.","O(mn) time and space.",
 '''
 def longestCommonSubsequence(text1,text2):
@@ -951,12 +951,12 @@ def longestCommonSubsequence(text1,text2):
             else:
                 dp[row][col]=max(dp[row-1][col],dp[row][col-1])
     return dp[m][n]
-''',[({"text1":"abc","text2":"def"},0),({"text1":"abc","text2":"abc"},3)],["Why max rather than sum on a mismatch?","The objective is one longest valid subsequence; the two skip options may overlap."])
+''',[({"text1":"abc","text2":"def"},0),({"text1":"abc","text2":"abc"},3)],["Why take the larger and not the sum when letters differ?","We want one longest common subsequence, not the number of them."])
 
 add(10,"Check full-string matching against a regex containing literal letters, dot and star.",{"s":"aab","p":"c*a*b"},True,
 ["Dot matches any single character.","Star repeats the immediately preceding atom zero or more times.","The whole string must match."],
 "Recursively try skipping a star group or consuming one matching character while retaining the group.",
-"Use suffix DP for string index and pattern index. Matching atom consumes one character; star combines skip-group and repeated-consume states.",
+"For each place in the text and the pattern, note whether the rest matches. A star either skips its letter completely, or uses it once and stays for more.",
 "O(2^(m+n)) loose time, O(m+n) recursion.","O(mn) time and space.",
 '''
 def isMatch(s,p):
@@ -980,12 +980,12 @@ def isMatch(s,p):
             else:
                 dp[i][j]=first and dp[i+1][j+1]
     return dp[0][0]
-''',[({"s":"mississippi","p":"mis*is*p*."},False),({"s":"ab","p":".*"},True)],["Why does consuming a star match keep pattern index j?","The same repeated atom may match additional characters; skipping it remains a separate option."])
+''',[({"s":"mississippi","p":"mis*is*p*."},False),({"s":"ab","p":".*"},True)],["Why stay on the same pattern place after a star matches?","The star may match the same letter again."])
 
 add(115,"Count distinct subsequences of s equal to t.",{"s":"rabbbit","t":"rabbit"},3,
 ["Identical letters at distinct positions count as different selections.","Empty target has one subsequence."],
 "Recursively skip or consume each source character if it matches next target character.",
-"Use prefix DP: every source character can be skipped, and matching letters add counts from the previous shorter target prefix.",
+"Each letter of the text can be skipped. If it equals the target letter, it can also be used, so add the ways for one target letter less.",
 "O(2^m) time, O(m) recursion.","O(mn) time and space; m,n string lengths.",
 '''
 def numDistinct(s,t):
@@ -1007,12 +1007,12 @@ def numDistinct(s,t):
             if s[row-1]==t[col-1]:
                 dp[row][col]+=dp[row-1][col-1]
     return dp[m][n]
-''',[({"s":"babgbag","t":"bag"},5),({"s":"a","t":"aa"},0)],["Why add skipping and matching cases?","These selections are disjoint according to whether the current source index is used."])
+''',[({"s":"babgbag","t":"bag"},5),({"s":"a","t":"aa"},0)],["Why add the two cases?","Each way either uses this letter or skips it, never both."])
 
 add(212,"Find all dictionary words that can be formed by four-neighbor board paths without reusing cells.",{"board":[["o","a","a","n"],["e","t","a","e"],["i","h","k","r"],["i","f","l","v"]],"words":["oath","pea","eat","rain"]},["eat","oath"],
 ["Each board path uses each cell at most once.","Return each matched word once."],
 "For every word, perform a separate board DFS with prefix matching.",
-"Build a trie of all words and search board paths once, pruning missing prefixes and removing terminal markers after finding words.",
+"Put all words into one letter tree and walk the board along it. Stop when no word continues with the next letter.",
 "O(W·RC·4^L) loose time, O(L) stack per word.","O(S+RC·4^L) loose time, O(S+L) trie/path; S total word characters, W words, L maximum length.",
 '''
 def findWords(board,words):
@@ -1053,7 +1053,7 @@ def findWords(board,words):
     for row in range(rows):
         for col in range(cols):visit(row,col,root)
     return sorted(answer)
-''',[({"board":[["a","b"],["c","d"]],"words":["ab","ac","abd","aaa"]},["ab","abd","ac"])],["Why use a trie rather than rerun DFS for each word?","Words sharing a prefix share the same grid exploration until their trie paths diverge."])
+''',[({"board":[["a","b"],["c","d"]],"words":["ab","ac","abd","aaa"]},["ab","abd","ac"])],["Why use one letter tree instead of a search for each word?","Words with the same beginning share that part of the walk."])
 
 add(455,"Maximize the number of satisfied children by assigning each cookie to at most one child whose greed it meets.",{"g":[1,2,3],"s":[1,1]},1,
 ["Each child uses at most one cookie.","A cookie must be at least the child's greed."],

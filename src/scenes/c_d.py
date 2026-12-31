@@ -1374,7 +1374,7 @@ scene(886, 'brute', view=view886b, start='for mask',
                   title=lambda s: f'Split {s.mask + 1}: {s.a} and {s.b} clash', say=try886),
              step('if((mask', where=lambda s: not s._branch and [s.a, s.b] == s._args['dislikes'][-1], plan=2, tone='good',
                   title=lambda s: f'Split {s.mask + 1}: no clash', say=try886)],
-      facts=lambda s: [('mask', f'{s.mask:0{s._args["n"]}b}' + (f' (B: {listed([p for p in range(1, s._args["n"] + 1) if side886(s.mask, p)])})' if s.mask else ' (all in A)'), 'alt')] if s._phase == 'step' else [],
+      facts=lambda s: [('mask', f'B: {listed([p for p in range(1, s._args["n"] + 1) if side886(s.mask, p)])}' if s.mask else 'all in A', 'alt')] if s._phase == 'step' else [],
       outro='Found on the 11th of 32 splits. Most splits were hopeless from the start: each dislike pair already forces who must be where.')
 
 def view886f(s):
