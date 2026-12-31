@@ -1038,7 +1038,7 @@ def view(s):
             hm = {i + 1: 'active'}
     return [array('bits', nums, mark=mark, ptr=[('now', i, 'active')] if i is not None and s._phase != 'end' else []),
             array('balance after each position', hist, mark=hm, index=True, heads=heads),
-            mapping('balance → first position (−1 = before the start)', first, value=fmt, mark={s.balance: 'good' if i is not None and first.get(s.balance) != i else 'active'} if i is not None and s._phase != 'end' else {})]
+            mapping('Where each balance was first seen', first, key=lambda b: b if isinstance(b, str) else f'balance {fmt(b)}', value=lambda j: 'start' if j == -1 else f'position {j}', mark={s.balance: 'good' if i is not None and first.get(s.balance) != i else 'active'} if i is not None and s._phase != 'end' else {})]
 def place525(j):
     return 'the start' if j == -1 else f'position {j}'
 def new525(s):

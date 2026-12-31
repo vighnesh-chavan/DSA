@@ -1,4 +1,9 @@
 # Learner test findings (live site, commit e470150)
+
+**Status, 31 December 2026:** the findings below were worked through for all groups, A to E, on all four sheets.
+Left as they are on purpose: long walkthroughs, rows that scroll sideways inside a phone diagram, dry runs with the
+same answer as the example, the small cells in 909, the slanted old link in 21, the close edge labels in 518 and the
+"empty" slots in 230. After the fixes, changed lessons were looked at in sampled steps, not every step.
 ALL | 10,197 step questions use 6 wordings, picked by diagram type; on all 800 walkthroughs the step before "Done" asks what is next although nothing is
 242 F | the tally entry that changes is not highlighted
 49 B | picture never shows the sorted letters of each group, though they are what is compared

@@ -194,11 +194,11 @@ const group=ptr=>{const m={};(ptr||[]).forEach(p=>(m[Array.isArray(p[1])?p[1].jo
 const under=(x,y,ps,d=0)=>ps.length?arrow(x,y+13+d,x,y+1,ps[0][2],{w:2,hl:7})+ps.map((p,j)=>T(Math.max(x,tw(p[0],14)*.6+3),y+28+d+j*17,p[0],{s:14,w:700,c:K(p[2]),halo:1})).join(''):'';
 /* Pointers under a row of columns. Labels that would touch a neighbour drop to a lower line. */
 function pointers(cols,y,W=1e9){
- const taken=[];let out='',rows=0;
+ const taken=[];let out='',txt='',rows=0; /* labels go on top of every arrow, so no arrow crosses a name */
  cols.sort((a,b)=>a[0]-b[0]).forEach(([x,ps])=>{const w=Math.max(...ps.map(q=>tw(q[0],14)))/2+5;let r=0;while(taken.some(t=>t.x+t.w>x-w&&t.x-t.w<x+w&&t.r<r+ps.length&&r<t.r+t.n))r++;
   taken.push({x,w,r,n:ps.length});rows=Math.max(rows,r+ps.length);const d=r*17;
-  out+=arrow(x,y+13+d,x,y+1,ps[0][2],{w:2,hl:7})+ps.map((q,j)=>T(Math.min(W-tw(q[0],14)*.6-3,Math.max(x,tw(q[0],14)*.6+3)),y+28+d+j*17,q[0],{s:14,w:700,c:K(q[2]),halo:1})).join('')});
- return [out,rows];
+  out+=arrow(x,y+13+d,x,y+1,ps[0][2],{w:2,hl:7});txt+=ps.map((q,j)=>T(Math.min(W-tw(q[0],14)*.6-3,Math.max(x,tw(q[0],14)*.6+3)),y+28+d+j*17,q[0],{s:14,w:700,c:K(q[2]),halo:1})).join('')});
+ return [out+txt,rows];
 }
 const tokFill=t=>t&&t!=='plain'&&t!=='dim'?'color-mix(in srgb,'+K(t)+' 20%,var(--cell))':'var(--cell)';
 
@@ -223,7 +223,7 @@ array(p,W,old){
  p.v.forEach((v,i)=>{const t=(p.mark||{})[i],pt=by[i]?.[0]?.[2],c=t||pt,chg=old&&old.v.length&&old.v[i]!==v;
   out+='<g'+(t==='dim'?' opacity=".34"':'')+(chg?' class="chg"':'')+'><rect x="'+(x(i)-cw/2)+'" y="'+y+'" width="'+cw+'" height="'+H+'" rx="9" fill="'+tokFill(t)+'" stroke="'+(c&&c!=='dim'?K(c):'var(--line)')+'" stroke-width="'+(c&&c!=='dim'?2.5:1.5)+'"/>'+T(x(i),y+H/2+fs*.35,v===' '?'␣':v,{s:fs,w:700})+'</g>';
   if(p.idx!==0||heads)out+=T(x(i),y+H+19,heads?heads[i]??'':i,{s:12.5,w:500,c:'var(--muted)',o:t==='dim'?.5:0})});
- arcs.forEach(([a,b,t,s])=>{const h=18+Math.min(34,Math.abs(a-b)*9),mx=(x(a)+x(b))/2;out+=arrow(x(a),y-3,x(b),y-3,t,{q:[mx,y-3-h*1.7],hl:8});if(s)out+=T(mx,y-h-2,s,{s:12.5,w:700,c:K(t),halo:1})});
+ arcs.forEach(([a,b,t,s])=>{const h=18+Math.min(34,Math.abs(a-b)*9),mx=(x(a)+x(b))/2;out+=arrow(x(a),y-3,x(b),y-3,t,{q:[mx,y-3-h*1.7],hl:8,head:!p.plain});if(s)out+=T(mx,y-h-2,s,{s:12.5,w:700,c:K(t),halo:1})});
  const base=y+H+(p.idx!==0||heads?24:4);const [lab,rows]=pointers(Object.entries(by).filter(([i])=>+i>=-ends&&+i<n+ends).map(([i,ps])=>[x(+i),ps]),base,w);out+=lab;
  const f=(p.ptr||[]).filter(q=>q[1]>=0&&q[1]<n).map(q=>x(q[1])),mk=Object.entries(p.mark||{}).filter(([,t])=>t==='active'||t==='good').map(([i])=>x(+i));
  const fx=f.length?f.reduce((a,b)=>a+b)/f.length:mk.length?mk.at(-1):p.win?x(p.win[1]):null;

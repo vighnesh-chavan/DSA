@@ -1019,7 +1019,9 @@ def view(s):
     if at is not None: used[at] = 'good' if s.answer[-1] else 'bad'
     return [array('s', list(text), ptr=[('now', i, 'active')], mark=mark),
             array('order to follow', list(s.order), ptr=[('char', at, 'active')], mark=used),
-            mapping('Letters still to write', {k: v for k, v in (s.counts or {}).items() if k not in ''.join(s.answer or [])}, mark=mm)]
+            mapping('Letters still to write', {k: v for k, v in (s.counts or {}).items() if k not in ''.join(s.answer or [])}, mark=mm),
+            chips('Answer so far', written791(s), mark={len(written791(s)) - 1: 'good'} if written791(s) and s._phase == 'step' and s.answer[-1] else {i: 'good' for i in range(len(written791(s)))} if s._phase == 'end' else {}, empty='nothing yet')]
+def written791(s): return [x for x in s.answer or [] if x]
 def count791(s):
     c = s.char; n = s.counts[c]
     if s.index == 0: return 'Only the number of each letter matters: all copies of a letter will sit together. So count first.'
@@ -1040,7 +1042,7 @@ scene(791, 'fast', view=view, start='for index',
              step('answer.append(char * counts.pop', plan=1, tone=lambda s: 'good' if s.answer[-1] else 'bad',
                   title=lambda s: f'Write "{s.answer[-1]}"' if s.answer[-1] else f'No "{s.char}" to write', say=emit791),
              step('answer.append(char * count)', plan=2, tone='good', title=lambda s: f'Append "{s.answer[-1]}"', say=rest791)],
-      facts=lambda s: [('answer', s.answer or [], 'good')],
+      facts=lambda s: [('answer', ''.join(s.answer or []) or 'empty', 'good')],
       outro=lambda s: f'"{s._result}". One pass to count and one walk over the order, with no sorting.')
 
 # ---------------------------------------------------------------- 12 Integer to Roman
@@ -1187,10 +1189,14 @@ def view38(s, built, kind):
         if s._sub == 'group':
             win = (s.left, s.right - 1, 'active'); out = built(s)
             mark = {len(out) - 1: 'good'} if isinstance(out, list) else {len(out) - 2: 'alt', len(out) - 1: 'good'}
-    elif s._phase == 'end': mark = {}
+        elif kind == 'fast': out = built(s); mark = {i: 'good' for i in range(len(out))}
     ptr = [('left', s.left, 'active'), ('right', s.right, 'info')] if win else []
     return [array('Current term', list(term), window=win, ptr=ptr, ends=True),
-            array('Pieces waiting to be joined' if kind == 'fast' else 'Next term, grown one string at a time', list(out), mark=mark, index=False)]
+            array('Pieces of the next term, joined once at the end' if kind == 'fast' else 'Next term, copied and extended at every step', list(out), mark=mark, index=False)]
+def store38(s, kind):
+    if kind == 'fast': return ' Put it beside the other pieces; nothing is copied.' if len(s.pieces) > 1 else ''
+    old = len(s.next_term) - 2
+    return f' The {old} characters written so far are copied to make room.' if old else ''
 def group38(s):
     k, c = s.right - s.left, s.term[s.left]; n = s.step
     many = 'once' if k == 1 else f'{k} times in a row'
@@ -1198,17 +1204,18 @@ def group38(s):
     if s.left == 0: return f'Now read term {n}, "{s.term}". The first digit "{c}" appears {many}, so write {k} then {c}.'
     if s.right == len(s.term): return f'The last group is "{c}", seen {many}. That finishes term {n + 1}.'
     return f'At position {s.left} the digit changes to "{c}", which appears {many}: write {k}{c}.'
-def next38(s):
+def next38(s, kind):
+    if kind == 'fast': return (f'Join the {len(s.pieces)} pieces in one go' if len(s.pieces) > 1 else 'There is only one piece, so it is the term already') + f': "{s.term}". ' + ('It is the fifth term, which was asked for.' if s.step == 4 else 'Read this term next.')
     return f'"{s.term}" replaces the previous term. ' + ('It is the fifth term, which was asked for.' if s.step == 4 else f'The {["", "second", "third", "fourth"][s.step]} term is read next.')
 def scene38(kind, built, at_group, at_term, intro, outro):
     scene(38, kind, view=lambda s: view38(s, built, kind), start='for step',
           plan=['Start from "1"', 'Read the term as runs of equal digits', 'Write each run as count then digit'],
           intro=intro, outro=outro,
           steps=[step(at_group, plan=2, tone='good', expand=lambda s: ['group'], title=lambda s: f'{s.right - s.left} of "{s.term[s.left]}"',
-                      calc=lambda s: f'write "{s.right - s.left}{s.term[s.left]}"', say=group38),
-                 step(at_term, plan=1, tone='move', expand=lambda s: ['term'], title=lambda s: f'Term {s.step + 1} is "{s.term}"', say=next38)],
+                      calc=lambda s: f'write "{s.right - s.left}{s.term[s.left]}"', say=lambda s: group38(s) + store38(s, kind)),
+                 step(at_term, plan=1, tone='move', expand=lambda s: ['term'], title=lambda s: f'Term {s.step + 1} is "{s.term}"', say=lambda s: next38(s, kind))],
           routine={'while right<len(term) and term[right]': 'scans repeated copies of one digit; the frame highlights the whole run and shows its count'},
-          facts=lambda s: [('pieces' if kind == 'fast' else 'next_term', '–', 'info'), ('left', 'hidden')] if s._sub == 'term' else [])
+          facts=lambda s: [('left', 'hidden')] + ([('next_term', '–', 'info')] if kind == 'brute' else []) if s._sub == 'term' else [])
 scene38('brute', lambda s: s.next_term, 'next_term += str', 'term = next_term',
         'Every term is a spoken description of the one before it: how many of each digit, in order. So build the terms one after another.',
         lambda s: f'"{s._result}". Adding to a growing string can copy it each time, which is the only weakness here.')
@@ -1328,9 +1335,9 @@ def view(s):
         cur = s.scale_index; shown = set(range(cur + 1))
         words = [] if s._sub in ('cut', 'store') else list(s.words)
         groups = list(s.groups)
-    elif s._phase == 'end': shown = {0, 1, 2}; groups = list(s.groups)
+    elif s._phase == 'end': shown = {0, 1, 2}; groups = list(s.groups)[::-1]
     return [table273(s, cur, shown), chips('Words of the current group', words, mark={len(words) - 1: 'good'} if words else {}),
-            chips('Finished groups (smallest scale first)', groups, mark={len(groups) - 1: 'good'} if s._sub == 'store' else {})]
+            chips('Finished groups (turned round at the end)', groups, mark={i: 'good' for i in range(len(groups))} if s._phase == 'end' else {len(groups) - 1: 'good'} if s._sub == 'store' else {})]
 def peel273(s):
     k = s.scale_index
     if k == 0: return f'The remainder after dividing by 1000 is the last three digits, {s.chunk}. Start there; the rest, {s.num}, waits.'
@@ -1354,4 +1361,4 @@ scene(273, 'fast', view=view, start='while num',
              step('groups.append', plan=1, tone='move', expand=lambda s: ['store'], title='Store the finished group',
                   say=lambda s: f'"{s.groups[-1]}" is set aside. ' + ('It was found first but will be read last.' if len(s.groups) == 1 else 'It was found later, so it will be read earlier.'))],
       facts=lambda s: [(n, 'hidden') for n in ('small', 'tens')] + [('words', '–' if s._sub in ('store', 'cut') else f'{len(s.words or [])} entr' + ('y' if len(s.words or []) == 1 else 'ies'), 'alt')],
-      outro=lambda s: f'Reading the stored groups in reverse gives "{s._result}".')
+      outro=lambda s: f'The groups were found from right to left, so turn them round and join them: "{s._result}".')

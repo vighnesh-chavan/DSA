@@ -1197,7 +1197,8 @@ def view787f(s):
     if relax: marks = {(0, s.source): 'info', (1, s.target): 'good' if wins787(s) else 'bad'}
     if committed: marks = {(1, city): 'good' for city in range(s.n) if new[city] < old[city]}
     if s._phase == 'end': marks = {(1, s.dst): 'good'}
-    return [graph787(s, 'Flight prices · trip from 0 to 3', mark={s.source: 'info', s.target: 'active'} if relax else {}, edge_mark={(s.source, s.target): 'active'} if relax else {}),
+    best = [0, 2, 3] if s._phase == 'end' else []
+    return [graph787(s, 'Flight prices · trip from 0 to 3', mark={s.source: 'info', s.target: 'active'} if relax else {v: 'good' for v in best}, edge_mark={(s.source, s.target): 'active'} if relax else {e: 'good' for e in zip(best, best[1:])}),
             grid('Cheapest price to each city', [old, new or [None] * s.n], rows_head=['before round', 'this round'],
                  cols_head=[f'city {i}' for i in range(s.n)], mark=marks)]
 def calc787(s): return f'{fmt(s.distance[s.source])} + {s.price} = {fmt(s.distance[s.source] + s.price)}'
@@ -1231,7 +1232,7 @@ scene(787, 'fast', view=view787f, start='for round_no',
                   say=relax787),
              step('distance=updated', expand=lambda s: ['save'], plan=2, tone='info', title=lambda s: f'Round {s.round_no + 1} done', say=round787)],
       facts=lambda s: cards(s, 'src dst k' if s._phase == 'start' else 'round_no source target price' if s._sub == 'try' else 'k round_no distance updated'),
-      outro=lambda s: f'City {s._args["dst"]} costs {s._result} after {s._args["k"] + 1} rounds. Each round looks at each flight once, with no route enumeration.')
+      outro=lambda s: f'City {s._args["dst"]} costs {s._result} after {s._args["k"] + 1} rounds, by the green route 0 → 2 → 3. Each round looks at each flight once.')
 
 # ---------------------------------------------------------------- 994 Rotting Oranges
 example(994, {'grid': [[2, 1, 1, 0], [1, 1, 0, 1], [0, 1, 1, 1], [0, 0, 1, 2]]}, 3)

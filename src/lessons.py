@@ -2451,7 +2451,7 @@ def compareVersion(version1,version2):
 add(594,"Find the longest subsequence whose maximum and minimum differ by exactly one.",{"nums":[1,3,2,2,5,2,3,7]},5,
 ["All equal values do not qualify.","Values need not be adjacent in the input."],
 "For each candidate lower value, count occurrences of that value and the next integer.",
-"Build a frequency map. Every valid subsequence uses all occurrences of x and x+1; evaluate each consecutive pair of keys.",
+"Count how often each number occurs. For every x that also has x + 1, those two counts together make one candidate. Keep the largest.",
 "O(n²) time, O(1) working space.","O(n) expected time and O(u) extra space, u distinct values.",
 '''
 def findLHS(nums):
@@ -2472,12 +2472,12 @@ def findLHS(nums):
         if number+1 in counts:
             best=max(best,counts[number]+counts[number+1])
     return best
-''',[({"nums":[1,1,1]},0),({"nums":[-1,0,0]},3)],["Why require both values?","The difference must be exactly one, not zero."])
+''',[({"nums":[1,1,1]},0),({"nums":[-1,0,0]},3)],["Why must both x and x + 1 be present?","The largest and smallest number must differ by exactly 1. With only x, the difference is 0."])
 
 add(58,"Return the length of the final word, ignoring trailing spaces.",{"s":"   fly me   to   the moon  "},4,
 ["A single word works.","Leading, trailing and repeated spaces are allowed."],
 "Split the string into words and measure the final one.",
-"Scan backward past trailing spaces, then count letters until a space or the beginning.",
+"Start at the end. Step over trailing spaces, then count letters until the next space or the beginning.",
 "O(n) time and O(n) split storage.","O(n) worst-case time, O(1) extra space.",
 '''
 def lengthOfLastWord(s):
@@ -2493,12 +2493,12 @@ def lengthOfLastWord(s):
         length+=1
         index-=1
     return length
-''',[({"s":"Hello World"},5),({"s":"a   "},1)],["Why begin from the right?","Only the final word matters, so earlier words need not be inspected."])
+''',[({"s":"Hello World"},5),({"s":"a   "},1)],["Why start from the end?","Only the last word matters, so the earlier words never have to be read."])
 
 add(344,"Reverse the input character list in place.",{"s":["h","e","l","l","o"]},["o","l","l","e","h"],
 ["One character is unchanged.","Odd-length strings keep the middle character in place."],
 "Create a reversed copy, then write the copy back into the original list.",
-"Swap the first and last characters, then move the pointers inward until they meet.",
+"Swap the first and last characters, then the next pair inward, until the two pointers meet.",
 "O(n) time, O(n) extra space.","O(n) time, O(1) extra space.",
 '''
 def reverseString(s):
@@ -2511,12 +2511,12 @@ def reverseString(s):
         s[left],s[right]=s[right],s[left]
         left+=1
         right-=1
-''',[({"s":["a"]},["a"]),({"s":["a","b"]},["b","a"])],["What makes the two-pointer solution in-place?","Each swap uses constant temporary storage and writes to the original list."])
+''',[({"s":["a"]},["a"]),({"s":["a","b"]},["b","a"])],["Why is no second list needed?","Each swap only trades two characters inside the same list."])
 
 add(345,"Reverse only vowels, keeping consonants and other characters at their original indices.",{"s":"IceCreAm"},"AceCreIm",
 ["No vowels leaves the string unchanged.","Uppercase and lowercase vowels both count."],
 "Collect all vowels, reverse their order, and replace only vowel positions.",
-"Use two pointers to locate vowels on opposite ends; swap them and advance inward.",
+"Put one pointer at each end. Move each to its next vowel, swap the two vowels, and continue inward.",
 "O(n) time, O(n) auxiliary storage for the character list and vowels.","O(n) time, O(n) space for a mutable character list/output; O(1) additional pointer space.",
 '''
 def reverseVowels(s):
@@ -2542,12 +2542,12 @@ def reverseVowels(s):
             left+=1
             right-=1
     return "".join(chars)
-''',[({"s":"hello"},"holle"),({"s":"rhythm"},"rhythm")],["Why use a list in Python?","Strings are immutable; their individual characters cannot be swapped directly."])
+''',[({"s":"hello"},"holle"),({"s":"rhythm"},"rhythm")],["Why turn the string into a list first?","A Python string cannot be changed. In a list, two letters can simply trade places."])
 
 add(557,"Reverse the characters of each word without reversing word order.",{"s":"Let's take LeetCode contest"},"s'teL ekat edoCteeL tsetnoc",
 ["A one-character word stays unchanged.","Input words are separated by single spaces."],
 "Split into words, reverse each word, and join using spaces.",
-"Scan for word boundaries and reverse each word in a mutable character array with inward swaps. Spaces stay fixed.",
+"Walk through the text. Each time a word ends, reverse just that word with swaps. The spaces stay where they are.",
 "O(n) time, O(n) space for split/output.","O(n) time, O(n) mutable output storage and O(1) extra pointer space; same asymptotic complexity.",
 '''
 def reverseWords(s):
@@ -2569,12 +2569,12 @@ def reverseWords(s):
                 right-=1
             start=index+1
     return "".join(chars)
-''',[({"s":"God Ding"},"doG gniD"),({"s":"a"},"a")],["Why reverse at each space?","It marks a completed word, so its characters can be reversed independently."])
+''',[({"s":"God Ding"},"doG gniD"),({"s":"a"},"a")],["Why reverse when a space is reached?","A space means the word is complete, so its first and last letters are both known."])
 
 add(696,"Count binary substrings with equal-sized adjacent runs of zeros and ones.",{"s":"00110011"},6,
 ["All equal bits produce zero valid substrings.","Each qualifying substring has exactly one transition."],
 "At each start, count the initial run, then pair equal-length prefixes from the next run.",
-"Track lengths of previous and current equal-bit runs. Each neighboring pair contributes the smaller run length.",
+"Split the string into runs of equal digits. Every two neighbouring runs give as many answers as the shorter run is long.",
 "O(n²) worst-case time, O(1) extra space.","O(n) time, O(1) auxiliary space.",
 '''
 def countBinarySubstrings(s):
@@ -2602,12 +2602,12 @@ def countBinarySubstrings(s):
             total+=min(previous,current)
             previous,current=current,1
     return total+min(previous,current)
-''',[({"s":"10101"},4),({"s":"000"},0)],["Why min(previous,current)?","Each length from one through the smaller of adjacent runs creates exactly one valid substring."])
+''',[({"s":"10101"},4),({"s":"000"},0)],["Why use the shorter of two neighbouring runs?","Equal numbers of 0s and 1s are needed around the border, and the shorter run is used up first."])
 
 add(459,"Determine whether a string can be formed by repeating a smaller substring.",{"s":"abab"},True,
 ["Single character cannot be a repetition of a shorter nonempty string.","A period must divide the total length."],
 "Try prefix lengths that divide n, repeat each prefix and compare with the full string.",
-"Use the doubled-string observation: a nontrivial cyclic rotation equals the original exactly when it has a repeating period. Search in doubled string excluding its first and last characters.",
+"Write the string twice in a row. If the original also appears somewhere in the middle, it is made of a repeated piece.",
 "O(n²) conservative time bound, O(n) temporary space.","O(n) extra space. Python substring search is implementation-dependent; O(n²) conservative worst-case bound, efficient in practice. KMP gives guaranteed O(n) time.",
 '''
 def repeatedSubstringPattern(s):
@@ -2622,12 +2622,12 @@ def repeatedSubstringPattern(s):
     doubled=s+s
     interior=doubled[1:-1]
     return s in interior
-''',[({"s":"aba"},False),({"s":"abcabcabc"},True),({"s":"a"},False)],["Why remove the first and last characters of s+s?","They exclude the two trivial occurrences at offsets zero and n."])
+''',[({"s":"aba"},False),({"s":"abcabcabc"},True),({"s":"a"},False)],["Why remove the first and last character of the doubled string?","Otherwise the original is always found at the very start and at the very end, which proves nothing."])
 
 add(13,"Convert a valid Roman numeral to its integer value.",{"s":"MCMXCIV"},1994,
 ["Smaller symbol before a larger one means subtraction.","The input is guaranteed to be a valid Roman numeral."],
 "Replace the six subtractive combinations with equivalent additive sequences, then sum symbol values.",
-"Compare each symbol with the following one; subtract it when smaller, otherwise add it.",
+"Compare each symbol with the one after it. If it is smaller, subtract it; otherwise add it.",
 "O(n) time for six replacement passes, O(n) temporary string space.","O(n) time and O(1) extra space for fixed symbol mapping.",
 '''
 def romanToInt(s):
@@ -2650,12 +2650,12 @@ def romanToInt(s):
         else:
             total+=value
     return total
-''',[({"s":"III"},3),({"s":"LVIII"},58)],["Why compare with the next symbol?","Valid subtractive pairs always put the smaller symbol immediately before the larger."])
+''',[({"s":"III"},3),({"s":"LVIII"},58)],["Why look at the next symbol?","A smaller symbol in front of a larger one means subtract, as in IV = 5 − 1."])
 
 add(409,"Find the maximum length of a palindrome constructible using input letters.",{"s":"abccccdd"},7,
 ["Case-sensitive letters are distinct.","At most one odd-count letter can occupy the center."],
 "Count letters and use the largest even amount from each frequency; add one center if any odd frequency exists.",
-"Track unmatched characters in a set. Every time a letter repeats, pair it with the waiting occurrence and add two. A leftover letter can be the center.",
+"Keep letters without a partner in a set. When the same letter comes again, the two form a pair: add 2. One leftover letter may sit in the middle.",
 "O(n) expected time, O(u) auxiliary space.","O(n) expected time, O(u) space; u distinct characters. The set avoids a separate frequency aggregation pass.",
 '''
 def longestPalindrome(s):
@@ -2677,12 +2677,12 @@ def longestPalindrome(s):
         else:
             unmatched.add(char)
     return length+int(bool(unmatched))
-''',[({"s":"a"},1),({"s":"Aa"},1),({"s":"aabb"},4)],["Why is only one unmatched letter usable?","A palindrome has symmetric pairs and at most one unpaired center."])
+''',[({"s":"a"},1),({"s":"Aa"},1),({"s":"aabb"},4)],["Why can only one letter without a partner be used?","Every other letter needs a twin on the opposite side. Only the middle has no opposite side."])
 
 add(454,"Count tuples selecting one element from each of four arrays whose sum is zero.",{"nums1":[1,2],"nums2":[-2,-1],"nums3":[-1,2],"nums4":[0,2]},2,
 ["Different index selections count separately even if values equal.","No matching combination yields zero."],
 "Enumerate all four index selections and count sums equal to zero.",
-"Count all sums from arrays 1 and 2. For each pair from arrays 3 and 4, find the count of the opposite sum.",
+"Count every sum of A and B. For each pair from C and D, look up how many of those sums cancel it.",
 "O(n⁴) time, O(1) space for n values per array.","O(n²) expected time and O(n²) auxiliary space.",
 '''
 def fourSumCount(nums1,nums2,nums3,nums4):
@@ -2707,12 +2707,12 @@ def fourSumCount(nums1,nums2,nums3,nums4):
             needed=-(c+d)
             total+=counts.get(needed,0)
     return total
-''',[({"nums1":[0],"nums2":[0],"nums3":[0],"nums4":[0]},1)],["Why keep pair-sum counts instead of a set?","Many distinct index pairs may produce the same sum, and every combination counts."])
+''',[({"nums1":[0],"nums2":[0],"nums3":[0],"nums4":[0]},1)],["Why store counts and not just the sums?","Several pairs can give the same sum, and each of them makes a separate answer."])
 
 add(2486,"Find the minimum characters that must be appended to s so t becomes a subsequence.",{"s":"coaching","t":"coding"},4,
 ["If t is already a subsequence, append zero.","If none of t matches, append all of t."],
 "Test target prefixes from longest to shortest for subsequence membership; append the rest of the longest matching prefix.",
-"Scan s greedily matching the next needed character of t. The unmatched suffix is exactly what must be appended.",
+"Walk through s once, always looking for the next letter of t. Whatever part of t is still unmatched must be added.",
 "O(nm) worst-case time, O(1) extra space; n=|s|, m=|t|.","O(n) time and O(1) auxiliary space.",
 '''
 def appendCharacters(s,t):
@@ -2730,12 +2730,12 @@ def appendCharacters(s,t):
         if matched<len(t) and char==t[matched]:
             matched+=1
     return len(t)-matched
-''',[({"s":"abcde","t":"a"},0),({"s":"z","t":"abcde"},5)],["Why match greedily from the beginning?","The earliest match leaves maximal source positions for matching later target characters."])
+''',[({"s":"abcde","t":"a"},0),({"s":"z","t":"abcde"},5)],["Why take the first match every time?","Matching early leaves the most letters of s for the rest of t."])
 
 add(1052,"Maximize satisfied customers by suppressing grumpiness for one contiguous minutes-long period.",{"customers":[1,0,1,2,1,1,7,5],"grumpy":[0,1,0,1,0,1,0,1],"minutes":3},16,
 ["Already-satisfied customers count regardless of the special window.","A full-length window satisfies everyone."],
 "Compute customers already satisfied, then try each suppression window and sum customers newly saved in it.",
-"Use a fixed-size sliding window of newly recoverable customers. Add new grumpy-minute customers and subtract outgoing ones.",
+"First count the customers who are happy anyway. Then slide the calm window along and find where it rescues the most others.",
 "O(n·minutes) time, O(1) extra space.","O(n) time, O(1) extra space.",
 '''
 def maxSatisfied(customers,grumpy,minutes):
@@ -2760,12 +2760,12 @@ def maxSatisfied(customers,grumpy,minutes):
         if right-left+1==minutes:
             best_extra=max(best_extra,extra)
     return baseline+best_extra
-''',[({"customers":[1],"grumpy":[0],"minutes":1},1),({"customers":[2,3],"grumpy":[1,1],"minutes":2},5)],["Why separate baseline and extra?","Customers already satisfied must never be counted twice."])
+''',[({"customers":[1],"grumpy":[0],"minutes":1},1),({"customers":[2,3],"grumpy":[1,1],"minutes":2},5)],["Why count the happy customers separately?","They are happy wherever the window is, so only the rescued ones decide the best place."])
 
 add(1208,"Find the longest substring transformable from s to t without exceeding maxCost.",{"s":"abcd","t":"bcdf","maxCost":3},3,
 ["Equal letters have zero cost.","A single expensive character can force the window to become empty."],
 "Try each start and accumulate character-conversion costs until the limit is exceeded.",
-"Maintain a running window cost. Expand right and shrink from left while cost exceeds the budget.",
+"Slide a window and keep its total cost. When the cost is over the budget, drop characters from the left.",
 "O(n²) time, O(1) auxiliary space.","O(n) time, O(1) auxiliary space.",
 '''
 def equalSubstring(s,t,maxCost):
@@ -2790,12 +2790,12 @@ def equalSubstring(s,t,maxCost):
             left+=1
         best=max(best,right-left+1)
     return best
-''',[({"s":"abcd","t":"cdef","maxCost":3},1),({"s":"a","t":"z","maxCost":0},0)],["Why can we shrink based on total cost?","All character-conversion costs are nonnegative; removing a position cannot increase cost."])
+''',[({"s":"abcd","t":"cdef","maxCost":3},1),({"s":"a","t":"z","maxCost":0},0)],["Why does dropping from the left help?","No cost is negative, so removing a character never makes the total larger."])
 
 add(978,"Find the longest contiguous interval whose comparison signs alternate strictly.",{"arr":[9,4,2,10,7,8,8,1,9]},5,
 ["Equal adjacent numbers break turbulence.","A single element is always turbulent."],
 "Start each candidate, extend while comparison signs are nonzero and alternate.",
-"Track lengths of intervals ending with rising and falling comparisons. A rise extends only a falling run, and vice versa; equality resets both.",
+"Keep two lengths: one for stretches ending in a rise, one for stretches ending in a fall. A rise continues a fall, and a fall continues a rise. Equal numbers reset both.",
 "O(n²) time, O(1) extra space.","O(n) time, O(1) auxiliary space.",
 '''
 def maxTurbulenceSize(arr):
@@ -2822,12 +2822,12 @@ def maxTurbulenceSize(arr):
             rising=falling=1
         best=max(best,rising,falling)
     return best
-''',[({"arr":[4,8,12,16]},2),({"arr":[100]},1),({"arr":[1,1]},1)],["Why keep two lengths?","The next comparison must have the opposite sign to extend the run."])
+''',[({"arr":[4,8,12,16]},2),({"arr":[100]},1),({"arr":[1,1]},1)],["Why keep two lengths?","The next step must go the opposite way, so we need to know which way the last step went."])
 
 add(791,"Reorder s so characters listed in order appear in that relative order; unlisted characters may appear anywhere.",{"order":"cba","s":"abcd"},"cbad",
 ["Order characters absent from s add nothing.","Unlisted characters may appear in any order; shown output is one valid answer."],
 "Sort the characters of s with a custom rank; unlisted characters use a later default rank.",
-"Count characters, then emit each ordered character as many times as it occurs, and append the remaining characters.",
+"Count each letter of s. Walk along the order and write all copies of each letter. Letters not in the order go at the end.",
 "O(n log n) sorting time plus O(m) ranks, O(n+m) storage.","O(n+m) expected time and O(u+n) storage including output; m=|order|, n=|s|, u distinct chars.",
 '''
 def customSortString(order,s):
@@ -2845,12 +2845,12 @@ def customSortString(order,s):
     for char,count in counts.items():
         answer.append(char*count)
     return "".join(answer)
-''',[({"order":"bcafg","s":"abcd"},"bcad"),({"order":"a","s":"aaa"},"aaa")],["Why can counts replace sorting?","Only the order of distinct specified letters matters; all copies are emitted together."])
+''',[({"order":"bcafg","s":"abcd"},"bcad"),({"order":"a","s":"aaa"},"aaa")],["Why is no sorting needed?","The order already says which letter comes next, and all copies of a letter stand together."])
 
 add(12,"Convert an integer from 1 to 3999 into standard Roman numerals.",{"num":1994},"MCMXCIV",
 ["Numbers 4, 9, 40, 90, 400 and 900 use subtractive pairs.","The input range excludes zero."],
 "Use precomputed Roman representations for each decimal digit and place value.",
-"Greedily emit the largest allowed symbol or subtractive pair not exceeding the remaining value; repeat until zero.",
+"Go from the largest value to the smallest. Write a symbol as long as its value still fits, and subtract it.",
 "O(1) fixed input-range time and space, apart from output.","O(1) fixed input-range time and space; more generally proportional to emitted symbols.",
 '''
 def intToRoman(num):
@@ -2871,12 +2871,12 @@ def intToRoman(num):
             answer.append(symbol)
             num-=value
     return "".join(answer)
-''',[({"num":58},"LVIII"),({"num":4},"IV")],["Why include subtractive pairs as symbols?","Greedy selection must choose the conventional subtractive form rather than four or nine repeated symbols."])
+''',[({"num":58},"LVIII"),({"num":4},"IV")],["Why are pairs such as IX and CM in the list?","With them in the list, 9 is written as IX. Without them it would become VIIII."])
 
 add(43,"Multiply two nonnegative decimal strings without converting either whole string to an integer.",{"num1":"123","num2":"456"},"56088",
 ["Multiplication by zero returns string zero.","Carries may propagate across multiple positions."],
 "Generate each grade-school partial product as a shifted digit buffer and add it to a running result digit by digit.",
-"Accumulate each digit multiplication directly into result positions i+j and i+j+1; normalize carry as we go. Skip leading zeros in the result.",
+"Multiply digit by digit, as on paper. Digits i and j add to result places i + j and i + j + 1. Pass the carry to the left.",
 "O(mn+n(m+n)) time for m and n digits, O(m+n) extra space.","O(mn) time and O(m+n) extra space for the output digits.",
 '''
 def multiply(num1,num2):
@@ -2907,12 +2907,12 @@ def multiply(num1,num2):
             answer[left+right+1]=total%10
             answer[left+right]+=total//10
     return "".join(map(str,answer)).lstrip("0")
-''',[({"num1":"2","num2":"3"},"6"),({"num1":"0","num2":"52"},"0"),({"num1":"99","num2":"99"},"9801")],["Why allocate m+n digit positions?","The product of m-digit and n-digit decimal numbers has at most m+n digits."])
+''',[({"num1":"2","num2":"3"},"6"),({"num1":"0","num2":"52"},"0"),({"num1":"99","num2":"99"},"9801")],["Why are m + n result places enough?","A number with m digits times one with n digits never has more than m + n digits. For example, 99 × 99 = 9801."])
 
 add(38,"Generate the nth term of the count-and-say sequence beginning with 1.",{"n":4},"1211",
 ["n=1 returns 1.","Describe consecutive runs only, even if the same digit appears elsewhere."],
 "Repeatedly scan the entire previous term and build descriptions with string concatenation.",
-"Group each contiguous run with start/end pointers and collect descriptions in a list before joining.",
+"Read the current term as runs of equal digits. Write each run as count, then digit. Join all pieces to get the next term.",
 "O(sum Lᵢ²) conservative string concatenation bound, O(max Lᵢ) storage, Lᵢ term lengths.","O(sum Lᵢ) time and O(max Lᵢ) working/output space, Lᵢ term lengths.",
 '''
 def countAndSay(n):
@@ -2942,12 +2942,12 @@ def countAndSay(n):
             left=right
         term="".join(pieces)
     return term
-''',[({"n":1},"1"),({"n":5},"111221")],["Why not count digits across the whole string?","The description preserves consecutive run order."])
+''',[({"n":1},"1"),({"n":5},"111221")],["Why not count each digit over the whole term?","The term is read from left to right, so 1211 is one 1, one 2, two 1s. The order matters."])
 
 add(2444,"Count contiguous subarrays whose minimum equals minK and maximum equals maxK.",{"nums":[1,3,5,2,7,5],"minK":1,"maxK":5},2,
 ["A value outside the allowed range breaks any valid subarray.","If minK=maxK, only runs of that single value qualify."],
 "Extend each starting position, update min/max and count every interval with the required bounds.",
-"Track most recent invalid value and most recent occurrences of both bounds. For each right endpoint, valid starts are after the invalid index and at or before the earlier bound occurrence.",
+"Remember where the last forbidden value was, and where each bound was last seen. For each end, every start after the forbidden value and up to the earlier bound works.",
 "O(n²) time, O(1) auxiliary space.","O(n) time, O(1) auxiliary space.",
 '''
 def countSubarrays(nums,minK,maxK):
@@ -2975,12 +2975,12 @@ def countSubarrays(nums,minK,maxK):
             last_max=right
         total+=max(0,min(last_min,last_max)-last_invalid)
     return total
-''',[({"nums":[1,1,1],"minK":1,"maxK":1},6),({"nums":[2,2],"minK":1,"maxK":2},0)],["Why take the earlier of last_min and last_max?","Every valid start must include both bound occurrences."])
+''',[({"nums":[1,1,1],"minK":1,"maxK":1},6),({"nums":[2,2],"minK":1,"maxK":2},0)],["Why use the earlier of the two last positions?","The stretch must contain both bounds, so it has to start at or before the earlier one."])
 
 add(273,"Convert an integer from 0 to 2³¹−1 into US English words.",{"num":1234567},"One Million Two Hundred Thirty Four Thousand Five Hundred Sixty Seven",
 ["Zero is special.","Skip empty three-digit groups and avoid extra spaces."],
 "Break into three-digit groups from highest scale to lowest, translating each via a helper.",
-"Process successively smaller chunks using divmod from the least-significant end, attaching the scale only to nonzero chunks, then reverse the chunks.",
+"Cut the number into groups of three digits from the right. Say each group, add its scale word, and turn the groups round at the end.",
 "O(d) time, O(d) output storage with d decimal digits; bounded input has at most 10 digits.","O(d) time, O(d) output storage and O(1) bounded chunk state; no asymptotic improvement.",
 '''
 def numberToWords(num):
@@ -3034,7 +3034,7 @@ def numberToWords(num):
             groups.append(" ".join(words))
         scale_index+=1
     return " ".join(reversed(groups))
-''',[({"num":0},"Zero"),({"num":1000},"One Thousand"),({"num":100001},"One Hundred Thousand One")],["Why skip zero chunks?","They contribute no words or scale name in the English representation."])
+''',[({"num":0},"Zero"),({"num":1000},"One Thousand"),({"num":100001},"One Hundred Thousand One")],["Why skip a group of 000?","It is not spoken: 1,000,005 is one million five, with no thousand."])
 
 add(206,"Reverse a singly linked list and return its new head.",{"head":[1,2,3,4,5]},[5,4,3,2,1],
 ["Empty list returns None.","One node remains its own head.","Save the next reference before changing a link."],
@@ -5854,7 +5854,7 @@ def smallestDistancePair(nums,k):
 add(1021,"Remove the outermost parentheses of every primitive balanced group.",{"s":"(()())(())"},"()()()",
 ["A primitive group cannot be split into two nonempty balanced strings.","A single () contributes nothing."],
 "Find each primitive component using balance, slice off its endpoints and join.",
-"Track nesting depth while streaming. Keep an opener only if already inside a group and a closer only if depth remains positive.",
+"Count how many brackets are open. Skip an opening bracket when nothing is open yet, and skip the closing bracket that brings the count back to 0.",
 "O(n) time, O(n) output/temporary storage.","O(n) time, O(1) auxiliary counters excluding output.",
 '''
 def removeOuterParentheses(s):
@@ -5880,12 +5880,12 @@ def removeOuterParentheses(s):
             if depth>0:
                 answer.append(char)
     return "".join(answer)
-''',[({"s":"()()"},""),({"s":"(())"},"()")],["How does depth identify outer parentheses?","Only primitive-group boundaries transition between depth zero and one."])
+''',[({"s":"()()"},""),({"s":"(())"},"()")],["How do you recognise an outer bracket?","The count goes from 0 to 1 when it opens and from 1 to 0 when it closes."])
 
 add(1544,"Remove adjacent pairs that are the same letter in opposite cases until the string is good.",{"s":"leEeetcode"},"leetcode",
 ["Equal case does not qualify.","Deleting a pair can create a new bad pair."],
 "Repeatedly scan for adjacent opposite-case matches, delete the first and restart.",
-"Use a stack. A current character with opposite case of the top cancels both; otherwise push it.",
+"Keep the letters so far on a stack. If the new letter is the top letter in the other case, remove both; otherwise add it.",
 "O(n²) time, O(n) space.","O(n) time, O(n) stack.",
 '''
 def makeGood(s):
@@ -5905,12 +5905,12 @@ def makeGood(s):
         else:
             stack.append(char)
     return "".join(stack)
-''',[({"s":"abBAcC"},""),({"s":"s"},"s")],["Why compare both lowercase equality and actual inequality?","A bad pair must involve the same letter but different cases."])
+''',[({"s":"abBAcC"},""),({"s":"s"},"s")],["Which two neighbours cancel each other?","The same letter once small and once capital, such as a and A. Two equal letters such as a and a stay."])
 
 add(744,"Find the smallest sorted letter strictly greater than target, wrapping to the first letter if none exists.",{"letters":["c","f","j"],"target":"c"},"f",
 ["Equality does not count.","The search wraps after the largest letter."],
 "Scan for the first letter greater than target, otherwise return the first.",
-"Find the upper-bound insertion position using binary search; wrap index modulo array length.",
+"Use binary search for the first letter larger than the target. If there is none, the answer is the first letter of the list.",
 "O(n) time, O(1) space.","O(log n) time, O(1) space.",
 '''
 def nextGreatestLetter(letters,target):
@@ -5928,12 +5928,12 @@ def nextGreatestLetter(letters,target):
         else:
             right=mid
     return letters[left%len(letters)]
-''',[({"letters":["c","f","j"],"target":"j"},"c"),({"letters":["x","x","y","y"],"target":"z"},"x")],["Why use <= in the comparison?","We need a strictly larger letter and must discard equal letters."])
+''',[({"letters":["c","f","j"],"target":"j"},"c"),({"letters":["x","x","y","y"],"target":"z"},"x")],["Why move on when the middle letter equals the target?","The answer must be strictly larger, so an equal letter is not good enough."])
 
 add(1760,"Minimize the largest bag size after at most maxOperations splits.",{"nums":[9],"maxOperations":2},3,
 ["One split creates two positive-sized bags.","For bag size x and limit p, required splits are floor((x−1)/p)."],
 "Try every possible maximum bag size from one until the split count fits the budget.",
-"Binary search the smallest feasible maximum size; required splits never increase as limit grows.",
+"Guess the largest bag size allowed and count the splits it needs. Use binary search for the smallest guess that stays within the allowed operations.",
 "O(nM) time, O(1) space; M maximum bag size.","O(n log M) time, O(1) space.",
 '''
 def minimumSize(nums,maxOperations):
@@ -5952,12 +5952,12 @@ def minimumSize(nums,maxOperations):
         else:
             left=limit+1
     return left
-''',[({"nums":[2,4,8,2],"maxOperations":4},2),({"nums":[7,17],"maxOperations":2},7)],["Why subtract one before floor division?","A bag of size exactly divisible by the limit needs one fewer split than the number of resulting bags."])
+''',[({"nums":[2,4,8,2],"maxOperations":4},2),({"nums":[7,17],"maxOperations":2},7)],["Why is it (balls − 1) ÷ limit?","A bag of 9 with limit 3 becomes 3 bags, and that takes 2 splits: one fewer than the bags."])
 
 add(1942,"Assign arriving friends the smallest available chair number and return the target friend's chair.",{"times":[[1,4],[2,3],[4,6]],"targetFriend":1},1,
 ["Chairs freed at the same time as an arrival are available.","Arrival times are distinct."],
 "Sort arrivals and track departure times for each chair. Scan chairs from zero until finding a free one.",
-"Use a min-heap of occupied chairs ordered by departure and a min-heap of freed chair numbers. Release finished chairs before assigning the smallest free one, or allocate a new number.",
+"Keep taken chairs ordered by leaving time and free chairs ordered by number. When a friend arrives, first free the chairs of those who left, then give the lowest free one.",
 "O(n²+n log n) time, O(n) space.","O(n log n) time, O(n) heaps.",
 '''
 def smallestChair(times,targetFriend):
@@ -5992,12 +5992,12 @@ def smallestChair(times,targetFriend):
         heapq.heappush(occupied,(leave,chair))
         if friend==targetFriend:
             return chair
-''',[({"times":[[3,10],[1,5],[2,6]],"targetFriend":0},2),({"times":[[1,2],[2,3]],"targetFriend":1},0)],["Why free chairs before assigning the arriving friend?","A chair whose occupant leaves at or before this arrival is available immediately."])
+''',[({"times":[[3,10],[1,5],[2,6]],"targetFriend":0},2),({"times":[[1,2],[2,3]],"targetFriend":1},0)],["Why free chairs before seating the new friend?","Someone leaving at exactly this time has already given up the chair, and it may be the lowest one."])
 
 add(237,"Delete the given non-tail node without access to the list head. The input index identifies the node supplied to the function.",{"head":[4,5,1,9],"index":1},[4,1,9],
 ["The supplied node is guaranteed not to be the tail.","The physical predecessor is unavailable."],
 "Shift all following values one position left, then remove the final node. This is valid but unnecessarily scans the suffix.",
-"Copy the immediate successor's value into the supplied node and bypass that successor.",
+"Copy the value of the next node into this one, then skip the next node.",
 "O(n) time for remaining suffix, O(1) auxiliary space.","O(1) time and space.",
 '''
 def deleteNode(node):
@@ -6011,12 +6011,12 @@ def deleteNode(node):
 def deleteNode(node):
     node.val=node.next.val
     node.next=node.next.next
-''',[({"head":[4,5,1,9],"index":2},[4,5,9]),({"head":[1,2],"index":0},[2])],["Why is this impossible for the tail under the same rules?","Without its predecessor you cannot redirect any incoming link to null."])
+''',[({"head":[4,5,1,9],"index":2},[4,5,9]),({"head":[1,2],"index":0},[2])],["Why does this not work for the last node?","It has no next node to copy from, and we cannot reach the node before it."])
 
 add(385,"Deserialize a string representing a nested list of integers, including negative values.",{"s":"[123,[456,[789]]]"},[123,[456,[789]]],
 ["The root may itself be a single integer.","Empty lists and negative numbers are valid."],
 "Recursively identify top-level comma-separated pieces by tracking bracket depth, then parse each piece.",
-"Scan tokens once with a stack of active nested lists and a pending integer string. Append completed integers; push new lists and pop their context on closing brackets.",
+"Read the text once. An opening bracket starts a new list on the stack, a closing bracket finishes it, and finished numbers go into the list on top.",
 "O(n²) worst-case time/space from recursive substring copies; O(d) calls.","O(n) token-processing time, O(d) stack plus output and current number; d nesting depth.",
 '''
 def deserialize(s):
@@ -6061,12 +6061,12 @@ def deserialize(s):
         else:
             number+=char
     return root
-''',[({"s":"324"},324),({"s":"[[],[-1,2]]"},[[],[-1,2]])],["Why append a child list as soon as its opener appears?","The reference stays attached to its parent while later tokens fill the child."])
+''',[({"s":"324"},324),({"s":"[[],[-1,2]]"},[[],[-1,2]])],["Why put the inner list into the outer one as soon as it opens?","Its place is already known then. It can be filled afterwards, because it is the same list."])
 
 add(2187,"Find the earliest integer time for buses to finish at least totalTrips trips collectively.",{"time":[1,2,3],"totalTrips":5},3,
 ["Each bus works independently.","Time can be large; the upper bound uses the fastest bus alone."],
 "Try time values from one upward until sum(t//bus_time) reaches totalTrips.",
-"Binary search the earliest feasible time between one and fastest bus time times totalTrips.",
+"Guess a time and count the trips finished by then. Use binary search for the earliest time with enough trips.",
 "O(nT) time, O(1) space; T=min(time)*totalTrips upper bound.","O(n log T) time, O(1) space.",
 '''
 def minimumTime(time,totalTrips):
@@ -6085,12 +6085,12 @@ def minimumTime(time,totalTrips):
         else:
             left=candidate+1
     return left
-''',[({"time":[2],"totalTrips":1},2),({"time":[2,3],"totalTrips":4},6)],["Why is min(time)*totalTrips a valid upper bound?","Even if every other bus did nothing, the fastest bus can complete all required trips by then."])
+''',[({"time":[2],"totalTrips":1},2),({"time":[2,3],"totalTrips":4},6)],["Why is fastest bus time × trips needed late enough?","By then the fastest bus alone has made all the trips."])
 
 add(47,"Generate all unique permutations of an array that may contain duplicate numbers.",{"nums":[1,1,2]},[[1,1,2],[1,2,1],[2,1,1]],
 ["Duplicate values are indistinguishable in the output.","Use each occurrence once."],
 "Generate permutations of all positions and deduplicate tuples in a set.",
-"Maintain remaining frequency counts. At each position choose a value with positive count, decrement it, recurse, then restore the count.",
+"Count the copies of each number. For each slot, try each different number that still has a copy left, go on, then give the copy back.",
 "O(n·n!) time, O(n·U) output/set space; U distinct permutations.","O(n·U·u) loose bound; U distinct permutations, u distinct values, O(n+u) path/counts excluding output.",
 '''
 def permuteUnique(nums):
@@ -6120,12 +6120,12 @@ def permuteUnique(nums):
             counts[number]+=1
     backtrack()
     return answer
-''',[({"nums":[1,2,3]},[[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]),({"nums":[2,2]},[[2,2]])],["Why does using frequencies avoid duplicate branches?","At a given position there is only one choice for a value, no matter how many identical copies remain."])
+''',[({"nums":[1,2,3]},[[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]),({"nums":[2,2]},[[2,2]])],["Why does this never build the same ordering twice?","Each slot offers a value only once, even when several copies of it are left."])
 
 add(93,"Restore all valid IPv4 addresses by inserting three dots in a digit string.",{"s":"25525511135"},["255.255.11.135","255.255.111.35"],
 ["Each segment is 0–255.","Leading zero is invalid unless the segment is exactly zero.","Four segments must consume every character."],
 "Try all triples of cut positions and validate the four pieces.",
-"Backtrack selecting 1–3 digit pieces. Reject invalid numeric or leading-zero segments immediately; prune when remaining characters cannot fill remaining segment slots.",
+"Cut off 1, 2 or 3 digits at a time. Stop as soon as a piece is over 255, starts with an extra 0, or leaves too many or too few digits.",
 "O(n³) candidate cuts (n≤12 for valid output), O(n) temporary pieces.","O(3^4) bounded search for four sections, O(1) path excluding output.",
 '''
 def restoreIpAddresses(s):
@@ -6161,12 +6161,12 @@ def restoreIpAddresses(s):
             path.pop()
     backtrack(0)
     return answer
-''',[({"s":"0000"},["0.0.0.0"]),({"s":"101023"},["1.0.10.23","1.0.102.3","10.1.0.23","10.10.2.3","101.0.2.3"])],["Why prune remaining digits using slots and 3*slots?","Each remaining IPv4 segment needs one to three digits, so any outside count is impossible."])
+''',[({"s":"0000"},["0.0.0.0"]),({"s":"101023"},["1.0.10.23","1.0.102.3","10.1.0.23","10.10.2.3","101.0.2.3"])],["When are too many or too few digits left?","Every remaining piece needs 1 to 3 digits. Two pieces, for example, need 2 to 6 digits."])
 
 add(216,"Find combinations of k distinct numbers from 1 to 9 whose sum is n.",{"k":3,"n":9},[[1,2,6],[1,3,5],[2,3,4]],
 ["Each number is used at most once.","Numbers are limited to 1–9."],
 "Enumerate all subsets of nine numbers, keep exactly k entries with the required sum.",
-"Backtrack in increasing order, prune when chosen value exceeds remaining sum or too few numbers remain.",
+"Pick numbers in increasing order and keep track of what is still missing. Go back when the next number is already too large.",
 "O(9·2^9) time, O(9) temporary space excluding output.","O(k·C(9,k)) bounded search, O(k) stack/path excluding output.",
 '''
 def combinationSum3(k,n):
@@ -6195,12 +6195,12 @@ def combinationSum3(k,n):
             path.pop()
     backtrack(1,n)
     return answer
-''',[({"k":3,"n":7},[[1,2,4]]),({"k":4,"n":1},[])],["Why choose numbers in increasing order?","It ensures each set of numbers is generated once and never reuses an occurrence."])
+''',[({"k":3,"n":7},[[1,2,4]]),({"k":4,"n":1},[])],["Why pick the numbers in increasing order?","Then 1, 2, 5 is built only once, and never again as 5, 2, 1."])
 
 add(1353,"Attend the maximum number of events, at most one per day, within each event's inclusive start/end interval.",{"events":[[1,2],[2,3],[3,4]]},3,
 ["An event can be attended on any day in its interval.","Overlapping intervals do not imply only one can be attended."],
 "Sort by end day and assign each event to its earliest unused day, scanning occupied days.",
-"Sort by start day. Jump to the next arrival when no events are waiting; push active end days into a min-heap, discard expired events, attend the earliest-ending one and advance one day.",
+"Go through the days. Keep the events that have started, remove those that are over, and attend the one that ends soonest.",
 "O(n log n+n²) time, O(n) space.","O(n log n) time, O(n) heap and sorted storage.",
 '''
 def maxEvents(events):
@@ -6231,12 +6231,12 @@ def maxEvents(events):
             answer+=1
             day+=1
     return answer
-''',[({"events":[[1,2],[2,3],[3,4],[1,2]]},4),({"events":[[1,1],[1,1]]},1)],["Why attend the earliest-ending available event?","It has the least flexibility; attending it leaves events with later deadlines available for later days."])
+''',[({"events":[[1,2],[2,3],[3,4],[1,2]]},4),({"events":[[1,1],[1,1]]},1)],["Why attend the event that ends soonest?","It has the fewest days left. The others can still be attended later."])
 
 add(1642,"Find the farthest reachable building using bricks and ladders to climb positive height differences.",{"heights":[4,2,7,6,9,14,12],"bricks":5,"ladders":1},4,
 ["Downhill and flat moves are free.","A ladder covers any positive climb."],
 "For each prefix, collect climbs and sort them; allocate ladders to the largest climbs and bricks to the rest. Stop on the first unaffordable prefix.",
-"Keep a min-heap of ladder-funded climbs. Whenever more than ladders are stored, pay bricks for the smallest climb. Stop when bricks become negative.",
+"Give every climb a ladder first. When there are more climbs than ladders, pay for the smallest of them with bricks. Stop when the bricks run out.",
 "O(n² log n) time, O(n) temporary space.","O(n log(ladders+1)) time, O(ladders) heap space; O(n) for zero ladders.",
 '''
 def furthestBuilding(heights,bricks,ladders):
@@ -6264,12 +6264,12 @@ def furthestBuilding(heights,bricks,ladders):
         if bricks<0:
             return index-1
     return len(heights)-1
-''',[({"heights":[4,12,2,7,3,18,20,3,19],"bricks":10,"ladders":2},7),({"heights":[5,4,3],"bricks":0,"ladders":0},2)],["Why assign ladders to the largest climbs?","Replacing a ladder on a smaller climb with one on a larger climb can only reduce brick usage."])
+''',[({"heights":[4,12,2,7,3,18,20,3,19],"bricks":10,"ladders":2},7),({"heights":[5,4,3],"bricks":0,"ladders":0},2)],["Why use the ladders for the largest climbs?","A ladder covers any height, so it saves the most bricks on the largest climb."])
 
 add(1801,"Match buy and sell orders by price and return the total remaining backlog amount modulo 10^9+7.",{"orders":[[10,5,0],[15,2,1],[25,1,1],[30,4,0]]},6,
 ["Buy matches lowest sell price <= buy price.","Sell matches highest buy price >= sell price.","Partial fills retain leftover amounts."],
 "Keep lists of unmatched buy and sell orders. For each new order repeatedly scan for the best compatible opposing price and fill the minimum amount.",
-"Use a max-heap of buy prices and min-heap of sell prices; match compatible top orders, reinserting partially filled orders and storing any incoming remainder.",
+"Keep waiting buys with the highest price on top and waiting sells with the lowest price on top. Match each new order with the top of the other side, and store what is left over.",
 "O(n²) time for repeated best-price scans with O(n) total fill events, O(n) storage.","O(n log n) time, O(n) heap storage; each match removes at least one order.",
 '''
 def getNumberOfBacklogOrders(orders):
@@ -6313,12 +6313,12 @@ def getNumberOfBacklogOrders(orders):
         if amount:
             heapq.heappush(own,(-price if kind==0 else price,amount))
     return sum(amount for _,amount in buys+sells)%1000000007
-''',[({"orders":[[7,1000000000,1],[15,3,0],[5,999999995,0],[5,1,1]]},999999984)],["Why use different heap orderings for buys and sells?","A buyer prefers the cheapest available sell, and a seller matches the highest-priced buy."])
+''',[({"orders":[[7,1000000000,1],[15,3,0],[5,999999995,0],[5,1,1]]},999999984)],["Why are the two sides ordered in opposite ways?","A buyer wants the cheapest sell. A seller wants the buyer who pays most."])
 
 add(1834,"Return the order in which a single CPU processes tasks by shortest duration, then smallest original index, among available tasks.",{"tasks":[[1,2],[2,4],[3,2],[4,1]]},[0,2,3,1],
 ["Tasks cannot be preempted.","CPU jumps to the next arrival when no tasks are ready.","Tie-break by original index."],
 "At each completion scan all unfinished tasks, choose the smallest duration/index among arrived tasks, or jump to earliest remaining arrival.",
-"Sort by enqueue time and insert arrived tasks into a min-heap of duration/index. Pop the next task and advance current time by its duration.",
+"Add the tasks that have arrived to a heap. Run the shortest one, move the clock to its end, and repeat.",
 "O(n²) time, O(n) unfinished storage.","O(n log n) time, O(n) heap and sorted storage.",
 '''
 def getOrder(tasks):
@@ -6353,12 +6353,12 @@ def getOrder(tasks):
         time+=duration
         answer.append(index)
     return answer
-''',[({"tasks":[[7,10],[7,12],[7,5],[7,4],[7,2]]},[4,3,2,0,1])],["Why does the heap sort by duration and index rather than arrival?","Arrival only decides eligibility; once eligible the CPU selects shortest processing time with index tie-break."])
+''',[({"tasks":[[7,10],[7,12],[7,5],[7,4],[7,2]]},[4,3,2,0,1])],["Why is the arrival time not used to choose a task?","It only decides whether a task may run yet. Among the waiting tasks, the shortest goes first, then the lower number."])
 
 add(2208,"Find the minimum number of operations to reduce the sum by at least half, halving one value per operation.",{"nums":[5,19,8,1]},3,
 ["A value can be halved repeatedly.","Fractions are allowed."],
 "Repeatedly scan the current array for the largest value and halve it until the reduction target is reached.",
-"Use a max-heap; each operation halves the largest current value, contributing the greatest possible immediate reduction.",
+"Always halve the largest number, and put the half back. Stop when the total has dropped to half.",
 "O(n·p) time, O(n) storage; p operations.","O(n+p log n) time, O(n) heap space.",
 '''
 def halveArray(nums):
@@ -6386,12 +6386,12 @@ def halveArray(nums):
         heapq.heappush(heap,-half)
         operations+=1
     return operations
-''',[({"nums":[3,8,20]},3),({"nums":[1]},1)],["Why choose the largest available value?","Halving it achieves the largest remaining reduction, and each number's possible future reductions decrease geometrically."])
+''',[({"nums":[3,8,20]},3),({"nums":[1]},1)],["Why halve the largest number?","Half of the largest number is the most that one step can take away."])
 
 add(154,"Find the minimum in a rotated nondecreasing array that may contain duplicates.",{"nums":[2,2,2,0,1]},0,
 ["All values can be equal.","Duplicate boundaries may obscure the pivot."],
 "Scan every value and keep the smallest.",
-"Compare midpoint with right endpoint. If greater, move left past mid; if smaller, keep mid; if equal, discard rightmost since an equal copy remains.",
+"Compare the middle with the right end. Larger: the minimum is to the right. Smaller: it is the middle or to the left. Equal: drop only the right end.",
 "O(n) time, O(1) space.","O(log n) when informative comparisons dominate, O(n) worst-case time with duplicates, O(1) space.",
 '''
 def findMin(nums):
@@ -6411,14 +6411,14 @@ def findMin(nums):
         else:
             right-=1
     return nums[left]
-''',[({"nums":[1,3,5]},1),({"nums":[2,2,2]},2)],["Why is it safe to remove right when values are equal?","If right is a minimum, mid has the same value, so a minimum remains in the retained interval."])
+''',[({"nums":[1,3,5]},1),({"nums":[2,2,2]},2)],["Why is dropping the right end safe when both are equal?","The middle holds the same value, so a copy of it is still in the range."])
 
 _SOLUTION=[list(x) for x in ["534678912","672195348","198342567","859761423","426853791","713924856","961537284","287419635","345286179"]]
 _SUDOKU=[list(x) for x in ["53.678912","672195348","198342567","859761423","4268.3791","713924856","961537284","287419635","34528617."]]
 add(37,"Fill a 9×9 Sudoku board so every row, column and 3×3 box contains digits 1–9 exactly once.",{"board":_SUDOKU},_SOLUTION,
 ["The supplied puzzle has a unique solution.","Dots denote empty cells.","Do not change given digits."],
 "Fill the first empty cell recursively. For each candidate, scan its entire row, column and box; try legal digits and undo choices if they fail.",
-"Create row, column and box sets of used digits. Choose the empty cell with fewest legal candidates, place candidates, update sets and backtrack when necessary.",
+"Track which digits each row, column and box already has. Fill the empty cell with the fewest possible digits, and go back when a cell has none.",
 "O(9^E) worst-case time for E empty cells, O(E) recursion space.","O(9^E) worst-case time (pruning improves practical search), O(E+81) space.",
 '''
 def solveSudoku(board):
@@ -6480,12 +6480,12 @@ def solveSudoku(board):
         empty.append(cell)
         return False
     solve()
-''',[({"board":_SOLUTION},_SOLUTION)],["Why choose the cell with the fewest legal digits?","It exposes contradictions earlier and reduces the branching factor, without discarding any valid solution."])
+''',[({"board":_SOLUTION},_SOLUTION)],["Why choose the cell with the fewest possible digits?","There are fewer guesses to make there, and a dead end shows up sooner."])
 
 add(52,"Count all valid arrangements of n queens on an n×n board.",{"n":4},2,
 ["Each row and column must contain one queen.","Diagonal conflicts are forbidden."],
 "Enumerate every column permutation and check whether any two queens share a diagonal.",
-"Use bitmasks to represent occupied columns and attacked diagonals at the next row; select available bits recursively and count complete arrangements.",
+"Place one queen per row. Remember the taken columns and diagonals, and try only the safe columns of the next row.",
 "O(n!·n²) time, O(n) auxiliary space.","O(n!) search-node upper bound for permutations, O(n) recursion stack; bit operations assume fixed-width n.",
 '''
 def totalNQueens(n):
@@ -6517,12 +6517,12 @@ def totalNQueens(n):
             path.pop()
         return count
     return search(0,0,0)
-''',[({"n":1},1),({"n":3},0)],["Why shift diagonal masks on descent?","An attacked diagonal moves one column left or right when proceeding to the next row."])
+''',[({"n":1},1),({"n":3},0)],["Why do the diagonal marks move by one column in each new row?","A diagonal goes one column sideways for every row it goes down."])
 
 add(2402,"Schedule meetings into numbered rooms; choose smallest free room, or delay until the earliest room frees. Return the most-used room, smallest index on ties.",{"n":2,"meetings":[[0,10],[1,5],[2,7],[3,4]]},0,
 ["Meeting duration is preserved when delayed.","Meetings are processed by original start time.","Room number breaks equal availability or usage ties."],
 "Sort meetings by start, scan every room for available ones. If none free, scan for the earliest end time and smallest room index.",
-"Keep a min-heap of free room numbers and a min-heap of (end time, room). Release rooms before assigning each meeting, or pop earliest ending room and delay.",
+"Keep free rooms ordered by number and busy rooms ordered by finishing time. Use the lowest free room. If there is none, wait for the room that finishes first.",
 "O(m log m+mn) time, O(n+m) sorting/storage; m meetings, n rooms.","O(m log m+(m+n)log(n+1)) time, O(n+m) sorting and room storage.",
 '''
 def mostBooked(n,meetings):
@@ -6554,7 +6554,7 @@ def mostBooked(n,meetings):
         heapq.heappush(busy,(finish,room))
         counts[room]+=1
     return counts.index(max(counts))
-''',[({"n":3,"meetings":[[1,20],[2,10],[3,5],[4,9],[6,8]]},1),({"n":1,"meetings":[[0,5],[1,2]]},0)],["Why use time then room number in the busy heap?","A delayed meeting must choose the earliest released room; simultaneous releases are broken by smallest room number."])
+''',[({"n":3,"meetings":[[1,20],[2,10],[3,5],[4,9],[6,8]]},1),({"n":1,"meetings":[[0,5],[1,2]]},0)],["What happens when two rooms finish at the same time?","The one with the lower number is used, as the rules say."])
 
 # Later roadmap sheets register their lessons into this central catalog.
 import lessons_trees

@@ -3045,7 +3045,7 @@ def maxProbability(n,edges,succProb,start_node,end_node):
 add(637,"Return the average of node values at each level.",{"root":[3,9,20,None,None,15,7]},[3.0,14.5,11.0],
 ["Values may be negative.","Use floating-point division."],
 "Collect each level's full value list using BFS and compute its average.",
-"Use DFS with one running sum and count per depth, then divide corresponding sums by counts.",
+"Walk through the tree once. For each level keep a sum and a count, then divide.",
 "O(n) time, O(n) temporary values and queue.","O(n) time, O(h) sums/counts and recursion; h tree height.",
 '''
 def averageOfLevels(root):
@@ -3075,12 +3075,12 @@ def averageOfLevels(root):
         visit(node.right,depth+1)
     visit(root,0)
     return [total/count for total,count in zip(totals,counts)]
-''',[({"root":[1]},[1.0]),({"root":[1,-2,-4]},[1.0,-3.0])],["Why track count separately from sum?","Different levels contain different numbers of nodes, so their denominators differ."])
+''',[({"root":[1]},[1.0]),({"root":[1,-2,-4]},[1.0,-3.0])],["Why keep a count for each level?","Levels hold different numbers of nodes, and the average needs that number."])
 
 add(783,"Find the minimum difference between the values of any two distinct nodes in a BST.",{"root":[4,2,6,1,3]},1,
 ["There are at least two nodes.","Inorder values are ascending."],
 "Collect node values, sort and compare all consecutive gaps.",
-"Traverse inorder directly, tracking previous value and minimum gap without a separate array.",
+"Visit the search tree in sorted order. Compare each value with the one just before it and keep the smallest gap.",
 "O(n log n) time, O(n) collection.","O(n) time, O(h) recursion stack.",
 '''
 def minDiffInBST(root):
@@ -3107,12 +3107,12 @@ def minDiffInBST(root):
         visit(node.right)
     visit(root)
     return best
-''',[({"root":[1,None,3]},2)],["Why use only consecutive values?","Any nonconsecutive difference includes all intervening adjacent gaps."])
+''',[({"root":[1,None,3]},2)],["Why compare only neighbours in sorted order?","Values further apart in the order have at least one more gap between them, so their difference is larger."])
 
 add(513,"Return the value of the leftmost node on the deepest tree level.",{"root":[1,2,3,4,None,5,6,None,None,7]},7,
 ["The root is valid for a single-node tree.","A deepest node may lie in the right subtree."],
 "Collect each level's full values with BFS, then take the first value of the last level.",
-"DFS left before right, updating answer only when entering a strictly deeper level.",
+"Visit the left side before the right. Whenever a new deepest level is reached, its first node becomes the answer.",
 "O(n) time, O(n) temporary level storage.","O(n) time, O(h) recursion stack.",
 '''
 def findBottomLeftValue(root):
@@ -3142,12 +3142,12 @@ def findBottomLeftValue(root):
         visit(node.right,depth+1)
     visit(root,0)
     return answer
-''',[({"root":[2,1,3]},1),({"root":[1]},1)],["Why not replace answer at equal depth?","The first node at each depth is leftmost under left-first DFS."])
+''',[({"root":[2,1,3]},1),({"root":[1]},1)],["Why not change the answer for a node on the same level?","The left side is visited first, so the first node seen on a level is the leftmost one."])
 
 add(669,"Trim a BST to retain only values in the inclusive range [low,high], preserving relative structure.",{"root":[3,0,4,None,2,None,None,1],"low":1,"high":3},[3,2,None,1],
 ["The root may be discarded.","An entire subtree may lie outside the interval."],
 "Recursively trim both children before deciding whether to retain the current node.",
-"Use BST ordering to prune: if node value is below low discard its entire left subtree, and if above high discard its entire right subtree.",
+"If a node is too small, it goes together with its left side, and its right side takes over. If it is too large, the other way round.",
 "O(n) time, O(h) recursion.","O(n) worst-case time, O(h) recursion; can avoid many out-of-range nodes.",
 '''
 def trimBST(root,low,high):
@@ -3165,12 +3165,12 @@ def trimBST(root,low,high):
     root.left=trimBST(root.left,low,high)
     root.right=trimBST(root.right,low,high)
     return root
-''',[({"root":[1,0,2],"low":1,"high":2},[1,None,2]),({"root":[1],"low":2,"high":3},[])],["Why can the entire left branch be discarded when current is below low?","Every left-subtree value is smaller than current, hence also below low."])
+''',[({"root":[1,0,2],"low":1,"high":2},[1,None,2]),({"root":[1],"low":2,"high":3},[])],["Why can the whole left side go when a node is too small?","Everything on its left is even smaller."])
 
 add(959,"Count planar regions formed by slash and backslash barriers in an n×n grid.",{"grid":[" /","/ "]},2,
 ["Spaces contain no internal barrier.","Slash and backslash have different diagonal orientation."],
 "Expand every cell to a 3×3 raster and mark diagonal barrier pixels. Count four-connected unblocked areas using DFS.",
-"Split each cell into four triangles. Union triangles not separated by its slash and union touching triangles in neighboring cells; count distinct representatives.",
+"Cut every cell into four triangles. Join triangles with no slash between them, and join touching triangles of neighbouring cells. Count the groups.",
 "O(n²) time and O(9n²) raster storage.","O(n² α(n²)) amortized time, O(4n²) DSU storage; compact geometric representation.",
 '''
 def regionsBySlashes(grid):
@@ -3222,12 +3222,12 @@ def regionsBySlashes(grid):
             if row+1<n:union(cell+2,cell+4*n)
             if col+1<n:union(cell+1,cell+7)
     return count
-''',[({"grid":[" "]},1),({"grid":["/"]},2),({"grid":["\\"]},2)],["Why split into four triangles?","Each slash separates two pairs of side-adjacent triangles, and neighboring cells connect through corresponding sides."])
+''',[({"grid":[" "]},1),({"grid":["/"]},2),({"grid":["\\"]},2)],["Why four triangles?","Both kinds of slash run along the borders between them, so a slash never cuts a triangle in two."])
 
 add(1129,"Find shortest paths from node 0 with strictly alternating red and blue directed edges.",{"n":3,"redEdges":[[0,1],[1,2]],"blueEdges":[]},[0,1,-1],
 ["Either color can be first.","A vertex may need different distances depending on previous edge color."],
 "Relax both last-color distance states for each edge repeatedly until no changes remain.",
-"BFS over (vertex,lastColor), following only edges of opposite color. Start node 0 with both possible previous colors.",
+"Search outward from node 0. For each node also remember the colour of the last edge, and follow only edges of the other colour.",
 "O(VE) time, O(V) distance states.","O(V+E) time and space.",
 '''
 def shortestAlternatingPaths(n,redEdges,blueEdges):
@@ -3259,12 +3259,12 @@ def shortestAlternatingPaths(n,redEdges,blueEdges):
                 distance[neighbor][color]=distance[node][last]+1
                 queue.append((neighbor,color))
     return [min((d for d in row if d>=0),default=-1) for row in distance]
-''',[({"n":3,"redEdges":[[0,1]],"blueEdges":[[1,2]]},[0,1,2])],["Why track last edge color in visited state?","Reaching the same vertex by a different color changes which edges are allowed next."])
+''',[({"n":3,"redEdges":[[0,1]],"blueEdges":[[1,2]]},[0,1,2])],["Why remember the colour as well as the node?","Arriving by red allows only blue edges next, and arriving by blue only red ones. The same node can lead to different places."])
 
 add(1334,"Find the city with fewest other cities reachable within distanceThreshold, choosing the greatest index on ties.",{"n":4,"edges":[[0,1,3],[1,2,1],[1,3,4],[2,3,1]],"distanceThreshold":4},3,
 ["Distances use weighted shortest paths.","Exclude the starting city itself.","Choose larger ID on tied counts."],
 "Run Floyd-Warshall all-pairs shortest paths, then count reachable cities per source.",
-"Run threshold-pruned Dijkstra from each source, skipping tentative distances exceeding threshold.",
+"From each city find the shortest distances, but drop any route longer than the limit. Count the cities reached.",
 "O(V³) time, O(V²) distance matrix.","O(V(V+E)log(V+E)) time, O(V+E) working graph/heap; can be faster for sparse graphs or small thresholds.",
 '''
 def findTheCity(n,edges,distanceThreshold):
@@ -3303,12 +3303,12 @@ def findTheCity(n,edges,distanceThreshold):
             best_count=count
             answer=source
     return answer
-''',[({"n":2,"edges":[[0,1,5]],"distanceThreshold":3},1)],["Why can Dijkstra skip candidates beyond threshold?","All weights are nonnegative, so extending an already-too-long path cannot produce an in-threshold distance."])
+''',[({"n":2,"edges":[[0,1,5]],"distanceThreshold":3},1)],["Why can a route over the limit be dropped at once?","Roads have no negative length, so going on can only make it longer."])
 
 add(1462,"Answer whether one course is a direct or indirect prerequisite of another.",{"numCourses":3,"prerequisites":[[1,2],[1,0],[2,0]],"queries":[[1,0],[1,2],[0,1]]},[True,True,False],
 ["Queries ask directed reachability.","The prerequisite graph is acyclic.","Indirect paths count."],
 "Build adjacency lists and run one DFS per query.",
-"Use a transitive closure table; for every intermediate course, propagate reachability from source through intermediate to target.",
+"Fill a table of which course comes before which. Let one more course in between at a time: if a comes before k and k before b, then a comes before b.",
 "O(Q(V+E)) time, O(V+E) graph/visited.","O(V³+Q) time, O(V²) closure table; faster queries after preprocessing.",
 '''
 def checkIfPrerequisite(numCourses,prerequisites,queries):
@@ -3335,12 +3335,12 @@ def checkIfPrerequisite(numCourses,prerequisites,queries):
                 for b in range(numCourses):
                     reach[a][b]=reach[a][b] or reach[via][b]
     return [reach[a][b] for a,b in queries]
-''',[({"numCourses":2,"prerequisites":[],"queries":[[0,1],[1,0]]},[False,False])],["Why does the closure iterate over intermediate vertices outermost?","It maintains the invariant that paths may use only previously processed intermediates."])
+''',[({"numCourses":2,"prerequisites":[],"queries":[[0,1],[1,0]]},[False,False])],["What does the table give us?","Every question becomes one look at the table, with no new search."])
 
 add(1557,"Find the smallest set of starting vertices from which all vertices in a DAG are reachable.",{"n":6,"edges":[[0,1],[0,2],[2,5],[3,4],[4,2]]},[0,3],
 ["The graph is acyclic.","All zero-indegree vertices must be included."],
 "For every vertex, check every edge to determine whether it has any incoming edge.",
-"Mark all destination vertices during one edge scan; return all unmarked vertices.",
+"Look at every arrow and mark the node it points to. The nodes never marked are the answer.",
 "O(VE) time, O(V) output.","O(V+E) time, O(V) incoming flags.",
 '''
 def findSmallestSetOfVertices(n,edges):
@@ -3359,12 +3359,12 @@ def findSmallestSetOfVertices(n,edges):
     for a,b in edges:
         incoming[b]=True
     return [node for node in range(n) if not incoming[node]]
-''',[({"n":3,"edges":[]},[0,1,2]),({"n":3,"edges":[[0,1],[1,2]]},[0])],["Why are zero-indegree vertices sufficient in a DAG?","Following incoming edges backward must eventually reach a source; no cycle can prevent termination."])
+''',[({"n":3,"edges":[]},[0,1,2]),({"n":3,"edges":[[0,1],[1,2]]},[0])],["Why are the nodes with no incoming arrow enough?","From any other node, follow the arrows backward. There are no circles, so you must end at a node with no incoming arrow."])
 
 add(1722,"Minimize Hamming distance between source and target after arbitrary allowed index swaps.",{"source":[1,2,3,4],"target":[2,1,4,5],"allowedSwaps":[[0,1],[2,3]]},1,
 ["Swaps connect index positions transitively.","Values can repeat.","Within a connected index component, any permutation is possible."],
 "Build swap graph, find the connected indices of each source position, and greedily find an unmatched target occurrence in its component.",
-"Union allowed swaps into index components; build a frequency map of source values per component, then consume matching target values.",
+"Join positions that can be swapped into groups. Count the source values in each group, then let each target position take a matching value from its group.",
 "O(n(n+E+n)) worst-case repeated component searches, O(n+E) space.","O((n+E)α(n)) expected time, O(n) frequency/DSU storage.",
 '''
 def minimumHammingDistance(source,target,allowedSwaps):
@@ -3412,12 +3412,12 @@ def minimumHammingDistance(source,target,allowedSwaps):
         if counts.get(key,0):counts[key]-=1
         else:distance+=1
     return distance
-''',[({"source":[1,2,3,4],"target":[1,3,2,4],"allowedSwaps":[]},2)],["Why frequencies rather than matching individual swap sequences?","Every permutation inside a connected component is achievable, so only the multiplicities of each value determine matches."])
+''',[({"source":[1,2,3,4],"target":[1,3,2,4],"allowedSwaps":[]},2)],["Why is the order inside a group not important?","With enough swaps, the values of a group can be put in any order."])
 
 add(2115,"Find recipes that can be prepared from initial supplies and other completed recipes.",{"recipes":["bread","sandwich","burger"],"ingredients":[["yeast","flour"],["bread","meat"],["sandwich","bread","meat"]],"supplies":["yeast","flour","meat"]},["bread","burger","sandwich"],
 ["An ingredient may be another recipe.","A missing or cyclic ingredient can prevent preparation."],
 "Repeatedly scan recipes and add any whose ingredients are all currently available until no further recipe becomes possible.",
-"Build ingredient-to-dependent-recipe edges and remaining ingredient counts. BFS from supplies, decrementing counts until recipes unlock.",
+"For each recipe count the ingredients still missing. When something becomes available, lower the count of each recipe that uses it. At 0 the recipe is made and becomes available too.",
 "O(RI) worst-case repeated scanning; R recipes, I total ingredient occurrences.","O(I+R+S) graph/queue time plus output sorting, O(I+R+S) space.",
 '''
 def findAllRecipes(recipes,ingredients,supplies):
@@ -3450,12 +3450,12 @@ def findAllRecipes(recipes,ingredients,supplies):
                 answer.append(recipe)
                 queue.append(recipe)
     return sorted(answer)
-''',[({"recipes":["bread"],"ingredients":[["yeast","flour"]],"supplies":["yeast"]},[])],["Why count ingredients rather than waiting for repeated rescans?","Each ingredient availability event updates only recipes that depend on it."])
+''',[({"recipes":["bread"],"ingredients":[["yeast","flour"]],"supplies":["yeast"]},[])],["What does counting save us?","We never read the whole recipe list again. An ingredient only touches the recipes that use it."])
 
 add(2316,"Count unordered pairs of distinct graph vertices that cannot reach each other.",{"n":7,"edges":[[0,2],[0,5],[2,4],[1,6],[5,4]]},14,
 ["Vertices within a component are reachable.","Count each unordered pair once."],
 "Find each component size, then for every pair of components multiply their sizes and sum.",
-"Traverse components, accumulating previously processed vertex count. A new component of size s contributes s*previous vertices.",
+"Find the connected groups one after another. Each new group of size s adds s × (nodes in earlier groups) pairs.",
 "O(V+E+C²) time, O(V+E) graph and sizes; C components.","O(V+E) time, O(V+E) graph/visited.",
 '''
 def countPairs(n,edges):
@@ -3492,12 +3492,12 @@ def countPairs(n,edges):
         answer+=processed*size
         processed+=size
     return answer
-''',[({"n":3,"edges":[]},3),({"n":3,"edges":[[0,1],[1,2]]},0)],["Why multiply processed by size?","Every vertex in the new component is disconnected from every previously processed vertex, and each pair is counted once."])
+''',[({"n":3,"edges":[]},3),({"n":3,"edges":[[0,1],[1,2]]},0)],["Why multiply by the nodes of earlier groups?","Every node of the new group is cut off from each of them, and this way each pair is counted once."])
 
 add(847,"Find the shortest walk visiting every vertex of a connected undirected graph, allowing revisits.",{"graph":[[1,2,3],[0],[0],[0]]},4,
 ["You can start/end anywhere.","Visiting a vertex again is allowed.","Track visited set in state."],
 "Run a separate BFS of (vertex, visited mask) from each start and retain the shortest complete walk.",
-"Use multi-source BFS over the same state graph, initially starting at every vertex with its own one-bit mask.",
+"Search outward from all nodes at once. For each walk remember where it stands and which nodes it has seen. The first walk that has seen all is the shortest.",
 "O(n³·2^n) loose bound for n starts in dense graph, O(n·2^n) visited states.","O(n²·2^n) worst-case edge transitions, O(n·2^n) state storage.",
 '''
 def shortestPathLength(graph):
@@ -3530,12 +3530,12 @@ def shortestPathLength(graph):
             if state not in seen:
                 seen.add(state)
                 queue.append((*state,distance+1))
-''',[({"graph":[[]]},0),({"graph":[[1],[0,2],[1]]},2)],["Why cannot we mark just the vertex visited?","A walk reaching the same vertex with a larger visited set may be much closer to covering all nodes."])
+''',[({"graph":[[]]},0),({"graph":[[1],[0,2],[1]]},2)],["Why is it not enough to remember the node alone?","Coming back to a node with more nodes seen is real progress, so it must be allowed."])
 
 add(924,"Remove one initially infected node to minimize final malware spread, choosing the smallest index on ties.",{"graph":[[1,1,0],[1,1,0],[0,0,1]],"initial":[0,1]},0,
 ["Removing a node from initial does not remove it physically from graph.","A component remains infected if at least one initial infection remains."],
 "Try every initially infected node removal and simulate spread from all other infected nodes via graph traversal.",
-"Compute connected components and their sizes, count initial infections per component. Removing an infection saves its entire component only if it is the sole infection there.",
+"Find the connected groups. Removing a node helps only if it is the only infected node in its group. Choose the one with the largest group.",
 "O(I V²) time for matrix traversals, O(V) visited; I initially infected.","O(V²+I) time and O(V) component data for adjacency matrix.",
 '''
 def minMalwareSpread(graph,initial):
@@ -3578,12 +3578,12 @@ def minMalwareSpread(graph,initial):
         if infected[label]==1 and sizes[label]>saved:
             saved=sizes[label];answer=node
     return answer
-''',[({"graph":[[1,0,0],[0,1,0],[0,0,1]],"initial":[0,2]},0),({"graph":[[1,1,0],[1,1,0],[0,0,1]],"initial":[0,2]},0)],["Why does a component with two initial infections gain nothing from removing one?","The remaining infection eventually spreads to every vertex in that connected component."])
+''',[({"graph":[[1,0,0],[0,1,0],[0,0,1]],"initial":[0,2]},0),({"graph":[[1,1,0],[1,1,0],[0,0,1]],"initial":[0,2]},0)],["Why does removing one of two infected nodes in a group not help?","The other one still infects the whole group."])
 
 add(1192,"Find all bridges in an undirected connected network: edges whose removal disconnects the graph.",{"n":4,"connections":[[0,1],[1,2],[2,0],[1,3]]},[[1,3]],
 ["Edges on cycles are not bridges.","Return each bridge once."],
 "Remove each edge conceptually, run DFS from one endpoint and check whether its other endpoint is still reachable.",
-"Tarjan DFS records discovery time and low-link value. A tree edge parent→child is a bridge if child's low exceeds parent's discovery time.",
+"Number the nodes in the order they are visited. For each node find the earliest number its part can still reach by another route. If that is later than the parent, the edge is critical.",
 "O(E(V+E)) time, O(V+E) adjacency.","O(V+E) time and space.",
 '''
 def criticalConnections(n,connections):
@@ -3622,12 +3622,12 @@ def criticalConnections(n,connections):
                 low[node]=min(low[node],discovery[neighbor])
     visit(0,-1)
     return sorted(answer)
-''',[({"n":2,"connections":[[0,1]]},[[0,1]]),({"n":3,"connections":[[0,1],[1,2],[2,0]]},[])],["Why compare low[child] > discovery[parent]?","The child subtree has no back edge reaching the parent or any ancestor, so this edge is its only connection."])
+''',[({"n":2,"connections":[[0,1]]},[[0,1]]),({"n":3,"connections":[[0,1],[1,2],[2,0]]},[])],["What does it mean when a child cannot reach the parent or anything earlier another way?","The edge between them is the only connection, so cutting it separates the network."])
 
 add(1368,"Find minimum arrow changes required for a path from top-left to bottom-right of a directional grid.",{"grid":[[1,1,3],[3,2,2],[1,1,4]]},0,
 ["Directions 1=right, 2=left, 3=down, 4=up.","Following a cell's current arrow costs zero; another direction costs one."],
 "Use repeated relaxation over all grid edges until distances stabilize.",
-"Use 0–1 BFS: push zero-cost transitions to front of deque and one-cost transitions to back.",
+"Following the arrow of a cell is free, any other direction costs 1. Put free moves at the front of the queue and moves that cost 1 at the back.",
 "O((RC)²) worst-case time, O(RC) distance table.","O(RC) time and space because each grid cell has at most four edges.",
 '''
 def minCost(grid):
@@ -3668,12 +3668,12 @@ def minCost(grid):
                     distance[r][c]=candidate
                     if edge_cost:queue.append((candidate,r,c))
                     else:queue.appendleft((candidate,r,c))
-''',[({"grid":[[1,2],[4,3]]},1),({"grid":[[1]]},0)],["Why place zero-cost edges at the front?","They have the current shortest distance; one-cost transitions belong to the next distance layer."])
+''',[({"grid":[[1,2],[4,3]]},1),({"grid":[[1]]},0)],["Why do free moves go to the front?","They do not raise the cost, so those cells must be handled before any cell that costs 1 more."])
 
 add(1579,"Remove as many edges as possible while both Alice (types 1/3) and Bob (types 2/3) still have connected graphs.",{"n":4,"edges":[[3,1,2],[3,2,3],[1,1,3],[1,2,4],[1,1,2],[2,3,4]]},2,
 ["Type 3 is shared by both users.","If either cannot be fully connected return -1."],
 "Enumerate retained-edge subsets, test reachability for Alice and Bob, and minimize retained count.",
-"Use two DSUs. First add type-3 edges that merge both components, then add necessary exclusive edges. Every edge not used is removable.",
+"Add the shared edges first, then the edges of Alice and Bob. Keep an edge only if it joins two separate groups. All others can be removed.",
 "O(2^E(V+E)) time, O(V+E) working graph/selection.","O(E α(V)) time, O(V) two DSUs.",
 '''
 def maxNumEdgesToRemove(n,edges):
@@ -3723,12 +3723,12 @@ def maxNumEdgesToRemove(n,edges):
         elif kind==2 and union(bob,a,b):
             used+=1;bob_components-=1
     return len(edges)-used if alice_components==bob_components==1 else -1
-''',[({"n":4,"edges":[[3,1,2],[3,3,4],[1,1,3],[2,2,4]]},0),({"n":4,"edges":[[3,1,2],[1,1,3],[2,2,4]]},-1)],["Why process shared edges first?","Each necessary shared edge joins components for both users at once, replacing as many as two exclusive connections."])
+''',[({"n":4,"edges":[[3,1,2],[3,3,4],[1,1,3],[2,2,4]]},0),({"n":4,"edges":[[3,1,2],[1,1,3],[2,2,4]]},-1)],["Why add the shared edges first?","One shared edge connects something for both people at once. It would take two private edges to do the same."])
 
 add(1697,"For each query, determine whether two vertices connect using only edges strictly lighter than the query limit.",{"n":3,"edgeList":[[0,1,2],[1,2,4],[2,0,8],[1,0,16]],"queries":[[0,1,2],[0,2,5]]},[False,True],
 ["Edge weight must be strictly less than limit.","Query answers must preserve original order."],
 "For every query run a traversal, ignoring edges whose weight is at least the limit.",
-"Sort edges by weight and queries by limit. Union all edges below each current limit; answer connectivity and restore original query order.",
+"Sort the edges by length and the questions by limit. Before each question, join all edges shorter than its limit, then check whether both nodes are in one group.",
 "O(Q(V+E)) time, O(V+E) graph/visited.","O(E log E+Q log Q+(E+Q)α(V)) time, O(V+E+Q) sorted arrays and DSU.",
 '''
 def distanceLimitedPathsExist(n,edgeList,queries):
@@ -3768,12 +3768,12 @@ def distanceLimitedPathsExist(n,edgeList,queries):
             cursor+=1
         answer[index]=find(a)==find(b)
     return answer
-''',[({"n":2,"edgeList":[[0,1,5]],"queries":[[0,1,6],[0,1,5]]},[True,False])],["Why sort queries by increasing limit?","As limits increase, previously eligible edges remain eligible, so DSU updates can be reused monotonically."])
+''',[({"n":2,"edgeList":[[0,1,5]],"queries":[[0,1,6],[0,1,5]]},[True,False])],["Why answer the questions from the smallest limit up?","An edge allowed for a small limit is allowed for every larger one, so joined groups never have to be split."])
 
 add(2050,"Compute minimum total months to complete courses with prerequisite edges and individual durations, allowing parallel study.",{"n":3,"relations":[[1,3],[2,3]],"time":[3,2,5]},8,
 ["A course begins only after every prerequisite finishes.","Independent courses can run in parallel."],
 "Repeatedly scan unscheduled courses and compute finish time once all prerequisites have known finish times.",
-"Topological BFS tracks each dependent's maximum predecessor finish time, scheduling it when indegree becomes zero.",
+"Take the courses in an order that respects the prerequisites. A course starts when its latest prerequisite ends.",
 "O(V(V+E)) repeated-scan time, O(V+E) space.","O(V+E) time and space.",
 '''
 def minimumTime(n,relations,time):
@@ -3802,12 +3802,12 @@ def minimumTime(n,relations,time):
             indegree[neighbor]-=1
             if indegree[neighbor]==0:queue.append(neighbor)
     return max(finish)
-''',[({"n":1,"relations":[],"time":[5]},5)],["Why take maximum of predecessor finish times?","Prerequisites execute concurrently, but this course must wait for the latest one."])
+''',[({"n":1,"relations":[],"time":[5]},5)],["Why use the latest finishing time?","The prerequisites run side by side, but all of them must be done, so the slowest one decides."])
 
 add(2092,"Find everyone knowing a secret after all meetings; sharing is instantaneous within meetings at the same time.",{"n":6,"meetings":[[1,2,5],[2,3,8],[1,5,10]],"firstPerson":1},[0,1,2,3,5],
 ["Meetings are processed chronologically.","At the same timestamp, chains can transmit instantly.","Earlier missed meetings cannot transmit retroactively."],
 "Group meetings by timestamp. Repeatedly scan each time group and spread until no new person learns.",
-"Group by time, build temporary adjacency among participants, and BFS from those already informed, propagating only within this time group.",
+"Handle meetings with the same time together. Within one time, spread the secret from everyone who knows it already.",
 "O(M²+M log M) worst-case repeated scans, O(n+M) storage.","O(M log M+M+n) time, O(n+M) group graph and known set.",
 '''
 def findAllPeople(n,meetings,firstPerson):
@@ -3842,4 +3842,4 @@ def findAllPeople(n,meetings,firstPerson):
                     known.add(neighbor)
                     queue.append(neighbor)
     return sorted(known)
-''',[({"n":4,"meetings":[[3,1,3],[1,2,2],[0,3,3]],"firstPerson":3},[0,1,3]),({"n":5,"meetings":[[2,3,1],[1,2,1],[3,4,1]],"firstPerson":1},[0,1,2,3,4])],["Why group equal timestamps before spreading?","A person informed at that timestamp can immediately relay the secret through another simultaneous meeting, regardless of input order."])
+''',[({"n":4,"meetings":[[3,1,3],[1,2,2],[0,3,3]],"firstPerson":3},[0,1,3]),({"n":5,"meetings":[[2,3,1],[1,2,1],[3,4,1]],"firstPerson":1},[0,1,2,3,4])],["Why handle equal times together?","A person can hear the secret and pass it on in another meeting at the same moment, whatever the order in the list."])

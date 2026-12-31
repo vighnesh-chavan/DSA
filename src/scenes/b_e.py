@@ -228,7 +228,7 @@ def view(s):
         if ops1760(s, m) <= s.maxOperations: b = m
         else: a = m + 1
     if end: tested[s._result] = 'good'
-    return view1760(s, lim, (l, r), tested, [('low', None if end else l, 'info'), ('high', None if end else r, 'alt'), ('answer', s._result if end else None, 'good')])
+    return view1760(s, lim, (l, r), tested, [('left', None if end else l, 'info'), ('right', None if end else r, 'alt'), ('answer', s._result if end else None, 'good')])
 scene(1760, 'fast', view=view, start='while left<right',
       plan=['Try the middle limit', 'Affordable: the answer is this or lower', 'Too costly: the answer is higher'],
       intro=lambda s: f'A bigger limit never needs more splits. So the limits read "too costly, too costly, …, affordable, affordable", and binary search can find where that flips, between 1 and {max(s.nums)}.',
@@ -236,13 +236,13 @@ scene(1760, 'fast', view=view, start='while left<right',
                   calc=lambda s: ' + '.join(str((x - 1) // s.limit) for x in s.nums) + f' = {s.operations}',
                   say=lambda s: f'{s.limit} is halfway between {s.left} and {s.right}. Count how many splits are needed so that no bag holds more than {s.limit}.'),
              step('right=limit', plan=1, tone='good', title=lambda s: f'{s.operations} splits fit: keep {s.limit} and below',
-                  calc=lambda s: f'{s.operations} ≤ {s.maxOperations}, so high = {s.right}',
+                  calc=lambda s: f'{s.operations} ≤ {s.maxOperations}, so right = {s.right}',
                   say=lambda s: f'Limit {s.limit} is affordable. Any larger limit is also affordable but worse, so everything above {s.limit} is dropped.'),
              step('left=limit+1', plan=2, tone='bad', title=lambda s: f'{s.operations} splits is too many: drop {s.limit} and below',
                   calc=lambda s: f'{s.operations} > {s.maxOperations}, so left = {s.left}',
                   say=lambda s: f'Smaller limits need at least as many splits as {s.limit} does, so none of them fit the budget either.')],
       facts=lambda s: [('maxOperations', s._args['maxOperations'], 'alt')],
-      outro=lambda s: f'Low and high meet at {s._result}, the first affordable limit. Four limits were counted instead of five, and the gap widens fast with large bags.')
+      outro=lambda s: f'Left and right meet at {s._result}, the first affordable limit. Four limits were counted instead of five, and the gap widens fast with large bags.')
 
 # ---------------------------------------------------------------- 1942 The Number of the Smallest Unoccupied Chair
 def order1942(s): return sorted((a, b, i) for i, (a, b) in enumerate(s.times))
@@ -386,6 +386,9 @@ def say385(s):
         if c == '-': return 'This minus sign sits inside the inner list. This call only passes over it, and the inner call will read it again.'
         if text[s.index - 1] == '-': return f'"{c}" completes a negative number inside the inner list. Here only the depth matters, not the value.'
         return f'"{c}" comes after the inner comma but still inside the brackets, so it is left for the inner call too.'
+    inner = text != s._args['s']
+    if s.index == s.start and s.index == 1 and inner: return f'A new call now works on "{text}" only, so positions start again from 0 in this shorter text. Its first item starts at "{c}".'
+    if s.index == s.start and s.index > 1 and text[s.index - 2] == ']': return f'Back in the call for the outer list, which goes on after its comma. The next item starts at "{c}".'
     if s.index == s.start:
         if c == '-': return 'The next item starts with a minus sign, which will be part of its number.'
         return f'A new item of this list starts at "{c}". It runs until the next comma at depth 0, or the closing bracket.'
@@ -493,7 +496,7 @@ def view(s):
         m = (a + b) // 2; ok = sum(trips2187(s, m)) >= s.totalTrips; mark[m] = 'good' if ok else 'bad'
         if m == t and not end: break
         a, b = (a, m) if ok else (m + 1, b)
-    return panels2187(s, t, [('answer', t, 'good')] if end else [('low', l, 'info'), ('high', r, 'alt')], None if end else (l, r), mark)
+    return panels2187(s, t, [('answer', t, 'good')] if end else [('left', l, 'info'), ('right', r, 'alt')], None if end else (l, r), mark)
 trip_calc = lambda s: ' + '.join(map(str, trips2187(s, s.candidate))) + f' = {s.trips}'
 scene(2187, 'fast', view=view, start='while left<right',
       plan=['Check the middle time', 'Enough trips: answer is this or earlier', 'Too few: answer is strictly later'],
@@ -507,7 +510,7 @@ scene(2187, 'fast', view=view, start='while left<right',
                   calc=lambda s: f'{s.trips} < {s.totalTrips}',
                   say=lambda s: f'Even by time {s.candidate} only {s.trips} trips are done. Earlier times can only have fewer, so all of them are out.')],
       facts=lambda s: [('totalTrips', s._args['totalTrips'], 'alt')],
-      outro=lambda s: f'Low and high meet at {s._result}. Five checks covered {min(s.time) * s.totalTrips} possible times.')
+      outro=lambda s: f'Left and right meet at {s._result}. Five checks covered {min(s.time) * s.totalTrips} possible times.')
 
 # ---------------------------------------------------------------- 47 Permutations II
 def view(s):
@@ -520,9 +523,9 @@ def view(s):
     for i, x in enumerate(s.nums): letters.append('ABCDEF'[list(s.nums[:i]).count(x)] if list(s.nums).count(x) > 1 else '')
     kept = [' '.join(map(str, p)) for p in sorted(s.unique or [])]
     cur = ' '.join(str(s.nums[i]) for i in order) if order else None
-    return [array('This ordering (A and B tell the equal numbers apart)', [f'{s.nums[i]}{letters[i]}' for i in order] if order else ['?'] * n, index=False,
+    return [array('This ordering (A and B tell the equal numbers apart)', [f'{s.nums[i]}{letters[i]}' for i in order or range(n)], index=False,
                   mark={j: 'active' for j in range(n)} if order else {}),
-            chips('Different orderings kept', kept, mark={kept.index(cur): 'good' if len(s.unique) > len((s._prev.unique if s._prev else None) or []) else 'bad'} if cur in kept else {}, empty='none yet')]
+            chips('Different orderings kept', kept, mark={i: 'good' for i in range(len(kept))} if end else {kept.index(cur): 'good' if len(s.unique) > len((s._prev.unique if s._prev else None) or []) else 'bad'} if cur in kept else {}, empty='none yet')]
 new47 = lambda s: len(s.unique) > len((s._prev.unique or []) if s._prev else [])
 scene(47, 'brute', view=view, start='for choices',
       plan=['Generate every ordering of the positions', 'Put each one in a set', 'The set silently drops repeats'],
@@ -539,7 +542,7 @@ def view(s):
     counts = s.counts or {}
     return [calltree('Partial orderings tried (each box is the path so far)', s, name=lambda c: text47(c.path) or 'empty', only='backtrack'),
             mapping('Copies still unused', counts, mark={s.number: 'bad' if s._branch and counts[s.number] == 0 else 'active'} if s.number in counts and s._phase == 'step' else {}),
-            chips('Orderings saved', [text47(p) for p in s.answer or []], side=True, empty='none yet')]
+            chips('Orderings saved', [text47(p) for p in s.answer or []], mark={i: 'good' for i in range(len(s.answer or []))} if s._phase == 'end' else {}, side=True, empty='none yet')]
 def undo47(s): return f'Take {s.number} back'
 scene(47, 'fast', view=view, start='backtrack()',
       routine={'for number in sorted': 'counts the copies once before the search; the table of unused copies shows the result'},
@@ -659,16 +662,12 @@ def view(s):
     return [array('Numbers 1 to 9: the highlighted ones are in this set', list(range(1, 10)), index=False, mark={x - 1: 'good' if ok else 'active' for x in sub}),
             chips('Sets with the right sum', [plus216(a) for a in found], empty='none yet')]
 def gap216(s):
-    first = s._gap[0][1]['mask']
-    last = 511 if s._phase == 'end' else s._gap[-1][1]['mask']
-    which = f'Pattern {first} does' if first == last else f'Patterns {first} to {last} do'
-    return f'{which} not switch on exactly {s.k} numbers, so no sum was taken.'
+    return f'The patterns in between do not switch on exactly {s.k} numbers, so no sum was taken.'
 scene(216, 'brute', view=view, start='for mask', condense=(9, 3), gap=gap216,
       plan=['Walk every on/off pattern of 1 to 9', 'Keep only patterns with k numbers', 'Keep those whose sum is right'],
       intro=lambda s: f'Choose {s.k} different numbers from 1 to 9 that add to {s.n}. The direct way: look at all 512 subsets and filter them by size, then by sum.',
       steps=[step('if sum(subset)==n', plan=2, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'{plus216(s.subset)} = {sum(s.subset)}',
-                  calc=lambda s: f'pattern {s.mask} of 511',
                   say=lambda s: (f'Right size and right sum, so this set is saved.' if s._branch else
                                  f'Three numbers, but the sum is {abs(sum(s.subset) - s.n)} {"above" if sum(s.subset) > s.n else "below"} {s.n}.'))],
       facts=lambda s: [('k', s._args['k'], 'alt'), ('n', s._args['n'], 'alt'), ('mask', picks(s.mask or 0, 1), 'info'), saved_count(s)],
@@ -869,7 +868,7 @@ scene(1642, 'fast', view=view, start='for index',
 # ---------------------------------------------------------------- 1801 Number of Orders in the Backlog
 example(1801, {'orders': [[10, 5, 0], [15, 2, 1], [25, 1, 1], [30, 4, 0], [10, 3, 1]]}, 3)
 side1801 = ['buy', 'sell']
-def view(s):
+def view1801(s, order):
     live = s._phase == 'step'
     cur = next((i for i, o in enumerate(s.orders) if o[0] == s.price and o[2] == s.kind), None) if live else None
     buys = [list(x) for x in s.buys or []]; sells = [list(x) for x in s.sells or []]
@@ -878,30 +877,35 @@ def view(s):
     best_b = max(range(len(buys)), key=lambda i: buys[i][0]) if buys else None
     best_s = min(range(len(sells)), key=lambda i: sells[i][0]) if sells else None
     return [ops('Orders, one at a time (amount @ price)', [f'{side1801[k]} {a} @ {p}' for p, a, k in s.orders], current=cur if live else (len(s.orders) if s._phase == 'end' else None)),
-            chips('Unfilled buys (best: highest price)', [f'{a} @ {p}' for p, a in buys], mark={best_b: 'info'} if buys else {}, empty='none'),
-            chips('Unfilled sells (best: lowest price)', [f'{a} @ {p}' for p, a in sells], mark={best_s: 'alt'} if sells else {}, empty='none')]
+            chips(f'Waiting buys, {order} (best: highest price)', [f'{a} @ {p}' for p, a in buys], mark={best_b: 'info'} if buys else {}, empty='none'),
+            chips(f'Waiting sells, {order} (best: lowest price)', [f'{a} @ {p}' for p, a in sells], mark={best_s: 'alt'} if sells else {}, empty='none')]
 other1801 = lambda s: side1801[1 - s.kind]
 fill_title = lambda s: f'Trade {s.filled} at price {s.other_price}'
+def looked1801(s, heap, gone=0):
+    """How this method found the best waiting order: a search for one, the top of a heap for the other."""
+    if heap: return f'It sat on top of the {other1801(s)} heap. '
+    n = len(s.sells if s.kind == 0 else s.buys) + gone
+    return f'Found by reading through all {n} waiting {other1801(s)}s. ' if n > 1 else f'Only one {other1801(s)} is waiting, so it is the best. '
 def nocross(s): return (f'The best sell asks {s.other_price}, more than this buyer pays.' if s.kind == 0 else f'The best buyer offers {s.other_price}, less than this seller asks.') + ' No other one can be better.'
 rest_say = lambda s: (f'There is no {other1801(s)} waiting to match, so ' if not (s.sells if s.kind == 0 else s.buys) else 'No price agrees, so ') + f'{s.amount} unit{"s" if s.amount > 1 else ""} {"wait" if s.amount > 1 else "waits"} in the {side1801[s.kind]} backlog.'
 total1801 = lambda s: ('units waiting', sum(x[1] for x in (s.buys or [])) + sum(x[1] for x in (s.sells or [])), 'good')
-def steps1801(used_up, partial, rest):
+def steps1801(used_up, partial, rest, heap):
     return [step('if (kind==0 and other_price>price)', where=lambda s: s._branch, plan=1, tone='bad',
-                 title=lambda s: f'{side1801[s.kind].title()} at {s.price}: no deal', calc=lambda s: f'{side1801[s.kind]} {s.price} against {other1801(s)} {s.other_price}', say=nocross),
+                 title=lambda s: f'{side1801[s.kind].title()} at {s.price}: no deal', calc=lambda s: f'{side1801[s.kind]} {s.price} against {other1801(s)} {s.other_price}', say=lambda s: looked1801(s, heap) + nocross(s)),
             step(used_up, where=lambda s: s.other_amount == 0, plan=2, tone='good', title=fill_title,
                  calc=lambda s: f'{s.amount} of the incoming order left',
-                 say=lambda s: f'The waiting {other1801(s)} at {s.other_price} is used up and removed.' + (' The incoming order still has units, so look at the next best.' if s.amount else ' The incoming order is filled too.')),
+                 say=lambda s: looked1801(s, heap, 1) + f'The waiting {other1801(s)} at {s.other_price} is used up and removed.' + (' The incoming order still has units, so look at the next best.' if s.amount else ' The incoming order is filled too.')),
             step(partial, plan=2, tone='good', title=fill_title, calc=lambda s: f'{s.other_amount} left waiting at {s.other_price}',
-                 say=lambda s: f'The incoming {side1801[s.kind]} is completely filled. The waiting {other1801(s)} keeps the {s.other_amount} unit{"s" if s.other_amount > 1 else ""} not traded.'),
+                 say=lambda s: looked1801(s, heap) + f'The incoming {side1801[s.kind]} is completely filled. The waiting {other1801(s)} keeps the {s.other_amount} unit{"s" if s.other_amount > 1 else ""} not traded.'),
             step(rest, plan=3, tone='move', title=lambda s: f'{side1801[s.kind].title()} {s.amount} @ {s.price} waits', say=rest_say)]
 plan1801 = ['Look at the best order on the other side', 'Prices must cross, else stop', 'Trade as much as both allow', 'Leftover units join the backlog']
 intro1801 = 'A buy takes the cheapest waiting sell priced at or below it. A sell takes the highest waiting buy priced at or above it. The rest waits.'
-scene(1801, 'brute', view=view, start='for price', plan=plan1801, intro=intro1801 + ' Find the best one by searching the whole list.',
-      steps=steps1801('opposite.pop(index)', 'opposite[index][1]=other_amount', 'own.append'),
+scene(1801, 'brute', view=lambda s: view1801(s, 'in arrival order'), start='for price', plan=plan1801, intro=intro1801 + ' Find the best one by searching the whole list.',
+      steps=steps1801('opposite.pop(index)', 'opposite[index][1]=other_amount', 'own.append', False),
       facts=lambda s: [('buys', f'{len((s.buys or []))} entr' + ('y' if len((s.buys or [])) == 1 else 'ies'), 'info'), ('sells', f'{len((s.sells or []))} entr' + ('y' if len((s.sells or [])) == 1 else 'ies'), 'info'), ('own', 'hidden'), ('opposite', 'hidden')],
       outro=lambda s: f'{s._result} unit{"s" if s._result != 1 else ""} remain. Finding the best price meant scanning the whole backlog before every single trade.')
-scene(1801, 'fast', view=view, start='for price', plan=plan1801, intro=intro1801 + ' Keep each backlog in a heap so the best order is always on top.',
-      steps=steps1801('if other_amount:', 'heapq.heappush(opposite', 'heapq.heappush(own'),
+scene(1801, 'fast', view=lambda s: view1801(s, 'as a heap'), start='for price', plan=plan1801, intro=intro1801 + ' Keep each backlog in a heap so the best order is always on top.',
+      steps=steps1801('if other_amount:', 'heapq.heappush(opposite', 'heapq.heappush(own', True),
       facts=lambda s: [('own', 'hidden'), ('opposite', 'hidden')],
       outro=lambda s: f'{s._result} units remain. The best price was always on top, so no trade needed a full scan.')
 
@@ -1189,17 +1193,18 @@ def say52f(s):
     k, f = len(s.path), free52(s)
     last = list((s._prev.path if s._prev else None) or [])
     back = f'Back up: row {k - 1}\'s queen is now in column {s.path[-1]}. ' if k and s._prev and len(last) >= k else ''
+    if k and not back: back = f'Put a queen in row {k - 1}, column {s.path[-1]}. '
     if not k: return 'The board is empty, so every column is open. Each is tried in turn, one branch per column.'
     where = ', '.join(str(c) for c in s.path)
     if not f: return back + f'Queens at columns {where} attack all of row {k}. Nothing below can fix that, so give this branch up.'
     return back + f'With {"a queen at column" if k == 1 else "queens at columns"} {where}, only {"column" if len(f) == 1 else "columns"} {" and ".join(map(str, f))} {"is" if len(f) == 1 else "are"} safe in row {k}.'
 scene(52, 'fast', view=view, start='return search(0,0,0)',
       plan=['Work out which columns are safe in this row', 'Place a queen on one of them, go down', 'No safe column: lift a queen and back up', 'All rows filled: count one solution'],
-      intro='Fill the board one row at a time and check before placing, not after. Three records say which columns and diagonals are taken, so the safe squares of the next row are found at once.',
+      intro='Fill the board one row at a time and check before placing, not after. The cards list the columns that are taken, straight down or along a diagonal, so the safe squares of the next row are found at once.',
       steps=[step('available=', plan=lambda s: 0 if free52(s) else 2, tone=lambda s: 'info' if free52(s) else 'bad', title=title52, say=say52f),
              step('if columns==full', where=lambda s: s._branch, plan=3, tone='good', title=lambda s: f'All {s.n} rows filled',
-                  calc=lambda s: f'columns {" ".join(str(c) for c in s.path)}', say=lambda s: 'Every row has a queen and each was safe when placed, so this board counts.')],
-      facts=lambda s: [(n, format(s[n], 'b').zfill(s._args['n']), 'info') for n in ('columns', 'descending', 'ascending', 'available') if s.has(n)],
+                  calc=lambda s: f'columns {" ".join(str(c) for c in s.path)}', say=lambda s: f'Put the last queen in column {s.path[-1]}. Every queen was safe when placed, so this board counts.')],
+      facts=lambda s: [(n, ', '.join(str(c) for c in range(s._args['n']) if s[n] >> c & 1) or 'none', 'info') for n in ('columns', 'descending', 'ascending', 'available') if s.has(n)],
       outro=lambda s: f'{s._result} solutions. A clash in an early row cuts off every board beneath it.')
 
 # ---------------------------------------------------------------- 2402 Meeting Rooms III

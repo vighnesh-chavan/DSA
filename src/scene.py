@@ -319,16 +319,16 @@ def span(a, b, token='info'):
     return {i: token for i in range(a, b + 1)}
 
 
-def array(label, values, ptr=None, mark=None, window=None, arcs=None, index=True, ends=False, side=False, small=False, heads=None):
+def array(label, values, ptr=None, mark=None, window=None, arcs=None, index=True, ends=False, side=False, small=False, heads=None, plain=False):
     """Row of cells. ptr=[(name, index, token)], mark={index: token},
-    window=(l, r, token?) shaded band, arcs=[(i, j, token, text?)],
+    window=(l, r, token?) shaded band, arcs=[(i, j, token, text?)], plain=True draws them without arrowheads,
     ends=True reserves slots for pointers at -1 and n, heads=custom index labels."""
     values = list(values if values is not None else [])
     win = None
     if window and window[0] is not None and window[1] is not None and window[0] <= window[1]:
         win = [window[0], window[1], window[2] if len(window) > 2 else 'info']
     return _panel('array', label, side, v=[fmt(x) if x is not None else '' for x in values], ptr=_ptrs(ptr), mark=_marks(mark, str),
-                  win=win, arcs=[[a, b, t[0] if t else 'info', fmt(t[1]) if len(t) > 1 else ''] for a, b, *t in arcs or []],
+                  win=win, arcs=[[a, b, t[0] if t else 'info', fmt(t[1]) if len(t) > 1 else ''] for a, b, *t in arcs or []], plain=1 if plain else None,
                   idx=None if index else 0, ends=1 if ends else None, small=1 if small else None,
                   heads=[fmt(h) for h in heads] if heads is not None else None)
 

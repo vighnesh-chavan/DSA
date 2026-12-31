@@ -289,7 +289,7 @@ def keep669(s):
     return f'{r.val} is between {s.low} and {s.high} and nothing hangs below it now, so it stays as a leaf.'
 scene(669, 'brute', view=view669b, start='if not root',
       plan=['Trim both subtrees first', 'Too small: hand up the right side', 'Too large: hand up the left side', 'In range: keep the node'],
-      intro=lambda s: f'Only values from {s.low} to {s.high} may stay. This version trims every subtree first, then judges the node above it.',
+      intro=lambda s: f'Only values from {s.low} to {s.high} may stay. This version trims both sides of a node before judging the node itself, so the first one judged is at the very bottom left: 1.',
       steps=[step('if root.val<low', where=lambda s: s._branch, plan=1, tone='bad', title=lambda s: f'{s.root.val} is too small', calc=lambda s: f'{s.root.val} < {s.low}', say=low669),
              step('if root.val>high', where=lambda s: s._branch, plan=2, tone='bad', title=lambda s: f'{s.root.val} is too large', calc=lambda s: f'{s.root.val} > {s.high}', say=high669),
              step('return root', plan=3, tone='good', title=lambda s: f'Keep {s.root.val}', calc=lambda s: f'{s.low} ≤ {s.root.val} ≤ {s.high}', say=keep669)],
@@ -710,6 +710,7 @@ def view1462f(s):
     ans = {}
     if s._sub is not None:
         a, b = qs[s._sub]; mark = {(a, b): 'good' if r[a][b] else 'bad'}; gm = {a: 'active', b: 'active'}
+    if end: mark = {(a, b): 'good' if r[a][b] else 'bad' for a, b in qs}
     return [graph1462(s, mark=gm, height=100, side=True),
             grid('Is row before column?', cells, mark=mark, rows_head=range(5), cols_head=range(5), axis=False)]
 def facts1462(s):
@@ -733,8 +734,8 @@ scene(1462, 'fast', view=view1462f, start='for via', gap=lambda s: 'Pairs with n
              step('return [reach', before=True, expand=lambda s: range(len(s.queries)), plan=2, tone=lambda s: 'good' if s.reach[s.queries[s._sub][0]][s.queries[s._sub][1]] else 'bad',
                   title=lambda s: f'Look up {s.queries[s._sub][0]} before {s.queries[s._sub][1]}',
                   say=lambda s: ['Row 0, column 4 is ticked. No walking.', 'Row 4 has no tick at all: nothing comes after course 4.', 'Row 3, column 2 was ticked when chains through course 1 were allowed.', 'Row 0, column 3 is empty. No arrow ever points into 3.'][s._sub])],
-      facts=lambda s: [('=a', s.queries[s._sub][0], 'info'), ('=b', s.queries[s._sub][1], 'info')] if s._sub is not None else [],
-      outro='The table costs more to build once, but every later question is a single lookup.')
+      facts=lambda s: [('=a', s.queries[s._sub][0], 'info'), ('=b', s.queries[s._sub][1], 'info')] if s._sub is not None else facts1462(s) if s._phase == 'end' else [],
+      outro='The coloured cells answer the four questions: green yes, red no. Building the table takes work once, then every question is a single lookup.')
 
 # ---------------------------------------------------------------- 1557 Minimum Number of Vertices to Reach All Nodes
 POS1557 = {0: (0, .2), 1: (.4, 0), 2: (.45, .6), 3: (0, 1), 4: (.3, 1), 5: (.9, .6)}
@@ -823,7 +824,7 @@ def view1722b(s):
         if s.found is True: tm[s.node] = 'good'; sm[s.index] = 'good'
         elif s._branch: sm[s.index] = 'bad'
         elif s._branch is None and s.node is not None and s.seen: tm[s.node] = 'active'
-    return [array('source (arcs = allowed swaps)', src, mark=sm, arcs=[(a, b, 'info') for a, b in swaps]),
+    return [array('source (arcs = allowed swaps)', src, mark=sm, arcs=[(a, b, 'info') for a, b in swaps], plain=True),
             array('target (green = just claimed, faded green = used)', tgt, mark=tm)]
 def try1722(s):
     g = group1722(s, s.index); v = s.number
@@ -877,7 +878,7 @@ def view1722f(s):
         for r in multi:
             members = [i for i in range(5) if roots[i] == r]
             rows.append([listed(members), listed([v for (k, v), c in s.counts.items() if k == r for _ in range(c)])])
-    return [array('source (same colour = same swap group)', src, mark=sm, arcs=[(a, b, 'info') for a, b in s._args['allowedSwaps']]),
+    return [array('source (same colour = same swap group)', src, mark=sm, arcs=[(a, b, 'info') for a, b in s._args['allowedSwaps']], plain=True),
             array('target (green = supplied, red = mismatch)', tgt, mark=tm),
             table('Unused values per group', ['positions', 'values'], rows, side=True)]
 def join1722(s):
@@ -911,7 +912,7 @@ def view2115b(s):
     rows, mark = [], {}
     for i, (r, needs) in enumerate(zip(s._args['recipes'], s._args['ingredients'])):
         miss = [x for x in needs if x not in have]
-        status = 'made' if r in have else ('' if s._phase == 'start' else 'missing ' + ', '.join(miss) if miss else '')
+        status = 'made' if r in have else ('' if s._phase == 'start' else 'missing ' + ', '.join(miss) if miss and (end or i < s._n) else '')
         rows.append([r, ', '.join(needs), status])
         if r in have: mark[i] = 'good'
         if live and r == s.recipe: mark[i] = ('good' if s._branch is None else 'active') if r in have else 'bad'
@@ -938,7 +939,7 @@ scene(2115, 'brute', view=view2115b, start='while changed',
       steps=[step('if recipe not in answer', where=lambda s: not s._branch, plan=0, tone=lambda s: 'info' if s.recipe in s.answer else 'bad', title=lambda s: f'{s.recipe.capitalize()} is already made' if s.recipe in s.answer else f'Cannot make {s.recipe} yet', say=no2115),
              step('available.add', plan=1, tone='good', title=lambda s: f'Make {s.recipe}',
                   say=lambda s: {'bun': 'Yeast and flour are both supplies, so a bun can be made. It now counts as available.', 'burger': 'In the second pass bun exists, and meat was a supply: burger becomes possible.', 'meal': 'Only in the third pass is the burger there for the meal.'}[s.recipe])],
-      facts=lambda s: [('answer', None if s.answer is None else count_e(len(s.answer)), 'good')] + [('needs', 'hidden', 'info')],
+      facts=lambda s: [('answer', None if s.answer is None else count_e(len(s.answer)), 'good')] + [('needs', 'hidden', 'info')] + ([('changed', True, 'info')] if s._phase == 'step' and s._branch is None else []),
       outro='Bun, meal and burger can be made. The order of the list forced several passes, rechecking recipes that had not moved.')
 
 N2115 = ['yeast', 'flour', 'eggs', 'meat', 'bun', 'cake', 'burger', 'meal']
@@ -1072,7 +1073,7 @@ def layers847(g, starts):
         layers.append(new)
     return walk, layers
 seen847 = lambda m: [i for i in range(4) if m >> i & 1]
-state847 = lambda st2: f'at {st2[0]}: ' + ''.join(map(str, seen847(st2[1])))
+state847 = lambda st2: f'at {st2[0]}, seen ' + ' '.join(map(str, seen847(st2[1])))
 def walkmarks847(path):
     mark = {n: 'good' for n in path}; mark[path[-1]] = 'active'
     return mark, {(a, b): 'info' for a, b in zip(path, path[1:])}
@@ -1144,8 +1145,9 @@ def view847f(s):
             mark[s.neighbor] = em[s.node, s.neighbor] = tone
     if end:
         path = winner847(g, range(4)); em = walkmarks847(path)[1]; mark = {n: 'good' for n in range(4)}
+        states = [state847((path[-1], 15))]; smark = {0: 'good'}
     return [graph847(s, mark, em), chips('One walk, step by step', arrow847(path), empty='not started'),
-            chips('All states at this walk length (node: seen)', states, mark=smark, empty='none yet')]
+            chips('All walks of this length: where each stands, what it has seen', states, mark=smark, empty='none yet')]
 scene(847, 'fast', view=view847f, start='while queue',
       plan=['Start from every node at once', 'Expand walks one length at a time', 'First state that has seen all wins'],
       intro='Separate searches repeat each other. Since the start is free, put every start into one breadth-first search.',

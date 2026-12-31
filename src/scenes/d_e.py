@@ -263,7 +263,7 @@ def factors264(x):
     return steps, x
 def view(s):
     n = s._init.n
-    c = s.candidate if s._phase == 'step' else None
+    c = s.candidate if s._phase == 'step' else s._result if s._phase == 'end' else None
     found = [x for x in range(1, (s.candidate or 0) + 1) if factors264(x)[1] == 1]
     divs, rest = factors264(c) if c else ([], None)
     return [array('Ugly numbers found, in order', found + [''] * (n - len(found)), mark={len(found) - 1: 'good'} if c and rest == 1 else {}),
@@ -320,7 +320,7 @@ def pick264(s):
     return f'×{win[0]} offers {v}, smaller than {rest}. {tail}'
 scene(264, 'fast', view=view, start='while len(values)<n',
       plan=['Offer the next ×2, ×3 and ×5 products', 'Append the smallest', 'Advance every pointer that offered it'],
-      intro='Do not test integers. Build ugly numbers from earlier ones: keep one pointer per prime, marking the earliest number not yet multiplied by it.',
+      intro='Do not test integers. Build ugly numbers from earlier ones. The first one is 1 by definition, so it is already in the list. One pointer per prime marks the earliest number not yet multiplied by it.',
       steps=[step('if next_value==c', plan=lambda s: 2 if sum(x == s.values[-1] for x in cands264(s)[1]) > 1 else 1, tone='good',
                   title=lambda s: f'Add {s.values[-1]} as ugly number {len(s.values)}',
                   calc=lambda s: f'smallest of {", ".join(map(str, cands264(s)[1]))} is {s.values[-1]}', say=pick264)],
@@ -451,24 +451,25 @@ def view(s):
     cur = s.word if s._phase == 'step' else None
     built = set(s.buildable or ()) - {''}
     k = words.index(s.word) if cur is not None else (len(words) if s._phase == 'end' else -1)
-    state = {w: 'good' for w in built}
+    state = {w: 'info' if s._phase == 'end' else 'good' for w in built}
     state.update({w: 'bad' for j, w in enumerate(words) if j <= k and w not in built})
     if s._phase == 'end': state[s._result] = 'good'
-    return [tree720(s, state, cur)]
+    return [chips('Words sorted in dictionary order', words, mark={**{j: 'done' for j in range(max(k, 0) if cur is not None else 0)}, **({k: 'active'} if cur is not None else {words.index(s._result): 'good'} if s._phase == 'end' else {})}),
+            tree720(s, state, cur)]
 def add720(s):
     w, old = s.word, s._prev.best or ''
-    if len(w) == 1: return 'The empty string counts as built, so a one-letter word can always be started.'
-    if len(w) == 2: return f'Its parent "{w[:-1]}" is already buildable, so one lookup proves every shorter prefix.'
-    if len(w) == 3: return f'"{w[:-1]}" is marked buildable, so "{w}" is too. It becomes the longest so far.'
+    if len(w) == 1: return 'A one-letter word can always be built.'
+    if len(w) == 2: return f'Its parent "{w[:-1]}" can be built, so this word can too.'
+    if len(w) == 3: return f'"{w[:-1]}" can be built, so "{w}" can too: the longest so far.'
     if len(w) > len(old) and len(w) == 4: return f'The chain keeps growing by one letter: "{w}" now leads.'
     if len(w) > len(old): return f'"{w}" extends "{w[:-1]}", giving length {len(w)}: the new best.'
     return f'"{w}" is buildable too, but not longer than "{old}". Sorted order means the earlier word wins the tie.'
 def miss720(s): return f'"{s.word[:-1]}" was never marked buildable, so "{s.word}" hangs on a missing step. No need to check anything shorter.'
 scene(720, 'fast', view=view, start='for word in sorted',
       plan=['Sort the words', 'Buildable if the word minus its last letter is', 'Keep only a strictly longer word'],
-      intro='In dictionary order a prefix always comes before the longer word. So each word only needs to ask about its parent in the prefix tree.',
+      intro='Sort the words first. Then each word only asks about the word without its last letter: its parent in the tree.',
       steps=[step('if len(word)>len(best):best=word', plan=lambda s: 2 if s.best == s.word else 1, tone=lambda s: 'good',
-                  title=lambda s: f'"{s.word}" is buildable', calc=lambda s: f'parent "{s.word[:-1]}" is buildable', say=add720),
+                  title=lambda s: f'"{s.word}" is buildable', say=add720),
              step('if word[:-1] in buildable', plan=1, tone='bad', where=lambda s: not s._branch, title=lambda s: f'"{s.word}" is cut off', say=miss720)],
       outro=lambda s: f'The answer is "{s._result}". Each word needed a single parent lookup after sorting.')
 
@@ -961,6 +962,7 @@ def solved765(row):
 def try765(s):
     k = s.index; stay = s.seats[k] if s['position'] == k + 1 else s.seats[k + 1]
     side = 'left' if s['position'] == k + 1 else 'right'
+    if side == 'right': return f'Go back: undo the swaps, so seats {k} and {k + 1} hold {s.seats[k]} and {s.seats[k + 1]} again. Now keep the right person, {stay}, and bring in partner {s.partner}.'
     return f'Seats {k} and {k + 1} hold {s.seats[k]} and {s.seats[k + 1]}, not a couple. Try keeping the {side} person, {stay}, and swapping partner {s.partner} in beside them.'
 def used765(s): return sum(1 for c in chain765(s) if name765({x.id: x for x in s._calls}, c).startswith('swap'))
 def chain765(s):
@@ -976,7 +978,7 @@ def best765(s):
     return f'At seats {k} and {k + 1}, the two repairs cost {1 + kids[0]} and {1 + kids[1]} swaps counted from here. Keep the smaller, {s._ret}.'
 scene(765, 'brute', view=view, start='return visit(row,0)',
       plan=['Find the next pair of seats that is wrong', 'Try both ways of repairing it', 'Keep whichever needs fewer swaps'],
-      intro='Each person 2m belongs with 2m + 1. A wrong pair can be repaired in two ways: move in the partner of the left person, or of the right one. Try both.',
+      intro='0 and 1 are a couple, 2 and 3, and so on. A wrong pair can be repaired in two ways: bring in the partner of the left person or of the right one. Try both.',
       steps=[step('candidate[position],candidate[other]=', plan=1, tone='move', title=lambda s: f'Bring {s.partner} to seat {s["position"]}',
                   calc=lambda s: f'swap {s.seats[s["position"]]} with {s.partner}', say=try765),
              step('if index==len(seats)', where=lambda s: bool(s._branch), plan=0, tone='good', title='All couples together', calc=lambda s: f'{used765(s)} swaps used', say=done765),
@@ -1065,7 +1067,7 @@ def price857(s):
     return f'Rate {fmt(s.ratio)} is much higher and quality {s.total} cannot make up for it: {fmt(s.total * s.ratio)} loses to {fmt(s.best)}.'
 scene(857, 'fast', view=view, start='for ratio,q in workers',
       plan=['Sort by wage per quality', 'Each worker in turn sets the group rate', 'Drop the largest quality when too many', 'Price the group and keep the cheapest'],
-      intro=lambda s: f'If one worker sets the rate, anyone with a lower rate can join. Among them, the best are those with the smallest quality. Sort by rate and keep {s._init.k}.',
+      intro=lambda s: f'If one worker sets the rate, anyone with a lower rate can join. Among them, the best are those with the smallest quality. So the table lists the workers sorted by rate, lowest first, and we keep {s._init.k}.',
       steps=[step('if len(heap)>k', before=True, where=lambda s: len(s.heap) < s._init.k, plan=1, tone='info', title=lambda s: f'Add quality {s.q}',
                   calc=lambda s: f'total quality {s.total}', say=lambda s: f'One worker is not yet a group of {s._init.k}. Keep quality {s.q} and move to the next rate.'),
              step('total+=heapq.heappop(heap)', plan=2, tone='bad', title=lambda s: f'Drop quality {dropped857(s)}', calc=lambda s: f'total quality {s.total}', say=drop857),
@@ -1259,7 +1261,7 @@ def view(s):
     h = s._init.heights; n = len(h); step_ = s._phase == 'step'
     i = s.index if step_ else None
     kept = list(s.stack or []) if s._phase != 'start' else []
-    mark = {h.index(v): 'info' for v in kept}
+    mark = {h.index(v): 'info' for v in kept} if step_ else {}
     if i is not None: mark[i] = 'active'
     shown = [s.answer[k] if s._phase == 'end' or (i is not None and k >= i) else '' for k in range(n)]
     return [bars('Heights (read from right to left)', h, ptr=[('now', i, 'active')], mark=mark),
@@ -1313,14 +1315,16 @@ def sums2281(s):
 def view(s):
     h = s._init.strength; n = len(h); step_ = s._phase == 'step'
     pop = step_ and s._sub == 'pop'
-    pre, dbl = s.prefix, s.double
+    pre, dbl = list(s.prefix or []), list(s.double or [])
+    pre += [None] * (n + 2 - len(pre)); dbl = (dbl if s._sub != 'pre' else []); dbl += [None] * (n + 2 - len(dbl))
     mark, gm, win = {}, {}, None
     if pop:
         win = (s.left + 1, s.right - 1, 'info'); mark = {s.index: 'good'}
         gm = {(1, s.right + 1): 'active', (1, s.index + 1): 'alt', (1, s.left + 1): 'info'}
+    elif s._sub in ('pre', 'dbl'): gm = {(0 if s._sub == 'pre' else 1, k): 'good' for k in range(n + 1 + (s._sub == 'dbl'))}
     elif step_: mark = {s.right: 'active'}
-    return [array('Strengths (when settling: green is weakest inside the blue range)', h, ptr=[('next', s.right if step_ and s.right < n else None, 'active')], window=win, mark=mark),
-            grid('Running totals, then running totals of those', [list(pre) + [None], list(dbl)], mark=gm, rows_head=['prefix', 'double'], cols_head=list(range(n + 2))),
+    return [array('Strengths (when settling: green is weakest inside the blue range)', h, ptr=[('next', s.right if step_ and s.right is not None and s.right < n else None, 'active')], window=win, mark=mark),
+            grid('Running totals, then running totals of those', [pre, dbl], mark=gm, rows_head=['prefix', 'double'], cols_head=list(range(n + 2))),
             stack('Waiting for something weaker (position: strength)', [k for k in s.stack or [] if k < n] if s._phase != 'start' else [], show=lambda k: f'{k}: {h[k]}')]
 def own2281(s):
     h = s._init.strength; i, l, r = s.index, s.left, s.right
@@ -1336,14 +1340,27 @@ def push2281(s):
     if r == 0: return 'Its groups cannot be listed yet: that needs the first weaker wizard to its right. So let position 0 wait.'
     if len(s.stack) == 1: return f'Everything waiting has been settled. Position {r} now waits alone for something weaker.'
     return f'{h[r]} is stronger than the {h[s.stack[-2]]} below it, so nothing is settled yet. It waits for something weaker.'
-def totals2281(s):
-    return f'The running totals {", ".join(map(str, s.prefix))} were filled from the strengths, then their running totals {", ".join(map(str, s.double))}.'
-scene(2281, 'fast', view=view, start='for right', gap=totals2281,
+def adds2281(values):
+    out, t = [], 0
+    for v in values: out.append(f'{t} + {v} = {t + v}'); t += v
+    return ', '.join(out)
+def entries2281(s):
+    d, i, l, r = s.double, s.index, s.left, s.right
+    return f'({d[r + 1]} − {d[i + 1]}) × {i - l} − ({d[i + 1]} − {d[l + 1]}) × {r - i} = {s.ranges}, then × {s.strength[i]} = {s.strength[i] * s.ranges}'
+def sums_say2281(s):
+    v = sums2281(s)
+    return f' Their sums: {" + ".join(map(str, v))} = {s.ranges}.' if len(v) > 1 else ''
+scene(2281, 'fast', view=view, start='prefix=[0]',
+      routine={'for value in strength': 'the step shows every addition', 'for value in prefix': 'the step shows every addition'},
       plan=['Let each wizard wait for a weaker one', 'Then count the groups where it is weakest', 'Add their sums at once, times its strength'],
       intro='Turn it around: for each wizard, add up all groups in which it is the weakest. Totals of running totals give that sum without listing the groups.',
-      steps=[step('total=(total+strength[index]*ranges)', plan=2, tone='good', expand=lambda s: ['pop'],
+      steps=[step('double=[0]', before=True, expand=lambda s: ['pre'], plan=0, tone='info', title='Running totals of the strengths', calc=lambda s: adds2281(s.strength),
+                  say='Add the strengths one by one and write down each total, starting from 0. Two of these totals subtracted give the sum of any group.'),
+             step('stack=[]', before=True, expand=lambda s: ['dbl'], plan=0, tone='info', title='Running totals of the running totals', calc=lambda s: adds2281(s.prefix),
+                  say='Do the same once more, on the row above. Now two of these entries subtracted give many group sums added together.'),
+             step('total=(total+strength[index]*ranges)', plan=2, tone='good', expand=lambda s: ['pop'],
                   title=lambda s: f'Settle position {s.index} (strength {s.strength[s.index]})',
-                  calc=lambda s: f'{s.strength[s.index]} × ({" + ".join(map(str, sums2281(s)))}) = {s.strength[s.index] * s.ranges}', say=own2281),
+                  calc=entries2281, say=lambda s: own2281(s) + sums_say2281(s)),
              step('stack.append(right)', where=lambda s: s.right < len(s.strength), plan=0, tone='move', title=lambda s: f'Position {s.right} waits', say=push2281)],
       outro=lambda s: f'The total is {s._result}. Each position was settled once, using three table entries instead of walking through its groups.')
 
@@ -1412,7 +1429,7 @@ def set2355(s):
     return f'Shelf {p} holds too few to keep descending, so the run starts just after it. Its own best, {s.dp[p]}, can be added: it stays below.'
 scene(2355, 'fast', view=view, start='for index',
       plan=['Take as much as possible from each last shelf', 'Skip earlier shelves that never restrict', 'Add the best total at the shelf that does'],
-      intro='A run ending here goes down by one per shelf, until a shelf is too small. Shelf j is too small when books minus position is smaller than here.',
+      intro='A run ending here goes down by one per shelf, until a shelf is too small. Going down one per shelf keeps books − position the same, so a shelf where that number is smaller is too small to keep up.',
       steps=[step('stack.pop()', before=True, plan=1, tone='bad', title=lambda s: f'Shelf {s.stack[-1]} is no obstacle', calc=lambda s: f'{s._init.books[s.stack[-1]] - s.stack[-1]} ≥ {s.value - s.index}', say=pop2355),
              step('dp[index]=segment', plan=2, tone='good', expand=lambda s: ['set'], title=lambda s: f'Best ending at shelf {s.index}: {s.dp[s.index]}',
                   calc=lambda s: f'{s.segment} from this run' + (f' + {s.dp[s.previous]} before it' if s.previous >= 0 else '') + f' = {s.dp[s.index]}', say=set2355)],
@@ -1425,7 +1442,7 @@ def view(s):
     a = s._init.nums; n = len(a); step_ = s._phase == 'step'
     i = s.index if step_ else None; p = s.previous if step_ else None
     dp = list(s.dp or a)
-    shown = [dp[k] if s._phase == 'end' or (i is not None and (k < i or k == i and s._sub != 'expire')) else '' for k in range(n)]
+    shown = [dp[k] if s._phase == 'end' or k == 0 or (i is not None and (k < i or k == i and s._sub != 'expire')) else '' for k in range(n)]
     mark = {} if i is None else {i: 'active', p: 'info'}
     return [array('Numbers', a, ptr=[('here', i, 'active'), ('from', p, 'info')], mark=mark),
             array('Best sum of a choice ending at each position', shown, mark={dp.index(max(dp)): 'good'} if s._phase == 'end' else mark, arcs=[(p, i, 'info')] if p is not None else [])]
@@ -1439,7 +1456,7 @@ def brute1425(s):
 scene(1425, 'brute', view=view, start='for index,number',
       gap=lambda s: f'Position 0 has no earlier position, so its best sum stays {fmt(s._init.nums[0])}.',
       plan=['Take a position as the last one chosen', 'Try every earlier position within reach', 'Keep the best sum'],
-      intro=lambda s: f'Choose numbers in order, with at most {s._init.k} steps between neighbours. For each last choice, try every possible previous one.',
+      intro=lambda s: f'Choose numbers in order, with at most {s._init.k} steps between neighbours. For each last choice, try every possible previous one. Position 0 has nothing before it, so its best sum is just {fmt(s._init.nums[0])}.',
       steps=[step('dp[index]=max', plan=lambda s: 2 if s.dp[s.index] == s.number + s.dp[s.previous] else 1, tone='info',
                   title=lambda s: f'Position {s.index} from {s.previous}', calc=lambda s: f'{fmt(s.number)} + {fmt(s.dp[s.previous])} = {fmt(s.number + s.dp[s.previous])}', say=brute1425)],
       facts=lambda s: [('k', s._init.k, 'info')],

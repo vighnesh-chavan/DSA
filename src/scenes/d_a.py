@@ -459,6 +459,11 @@ scene(198, 'fast', view=view, start='for index',
 
 
 # ---------------------------------------------------------------- 300 Longest Increasing Subsequence
+def chain300(nums):
+    """Positions of one longest rising chain, to mark in the last picture."""
+    best = []
+    for i, x in enumerate(nums): best.append(max((best[j] for j in range(i) if nums[j] < x), key=len, default=[]) + [i])
+    return max(best, key=len, default=[])
 def lis_dp(s):
     n = len(s.nums); r = s.right
     if s.dp is None: return [None] * n
@@ -467,10 +472,10 @@ def lis_dp(s):
 def view(s):
     step_ = s._phase == 'step'; l, r = (s.left, s.right) if step_ else (None, None)
     smaller = step_ and s.nums[l] < s.nums[r]
-    return [array('Numbers', s.nums, ptr=[('from', l, 'info'), ('to', r, 'active')], arcs=[(l, r, 'good' if smaller else 'bad')] if step_ else []),
-            array('Longest increasing run that ends at each number', lis_dp(s), ptr=[('from', l, 'info'), ('to', r, 'active')],
+    return [array('Numbers', s.nums, mark={i: 'good' for i in chain300(s.nums)} if s._phase == 'end' else {}, ptr=[('from', l, 'info'), ('to', r, 'active')], arcs=[(l, r, 'good' if smaller else 'bad')] if step_ else []),
+            array('Longest rising chain that ends at each number', lis_dp(s), ptr=[('from', l, 'info'), ('to', r, 'active')],
                   mark={i: 'good' for i, v in enumerate(s.dp) if v == max(s.dp)} if s._phase == 'end' else {})]
-lis_say = lambda s: (f'{s.nums[s.left]} is smaller, so {s.nums[s.right]} can follow its run of {s.dp[s.left]}.' if s.nums[s.left] < s.nums[s.right]
+lis_say = lambda s: (f'{s.nums[s.left]} is smaller, so {s.nums[s.right]} can follow its chain of {s.dp[s.left]}.' if s.nums[s.left] < s.nums[s.right]
                      else f'{s.nums[s.left]} is not smaller than {s.nums[s.right]}, so {s.nums[s.right]} cannot follow it.')
 def grow_say(s):
     a, b, run = s.nums[s.left], s.nums[s.right], s.dp[s.left] + 1
@@ -480,36 +485,36 @@ def grow_say(s):
 def smaller_say(s):
     a, b = s.nums[s.left], s.nums[s.right]
     last = s.left == s.right - 1
-    if last and not any(x < b for x in s.nums[:s.right]): return f'No earlier number is below {b}, so its best run stays 1: just itself.'
-    if last: return f'The last check for {b}: {a} is too big, so the run ending in {b} stays {s.dp[s.right]}.'
-    if s.right == 2: return f'{a} is not below {b}, so no run ending in {a} can take it.'
+    if last and not any(x < b for x in s.nums[:s.right]): return f'No earlier number is below {b}, so its best chain stays 1: just itself.'
+    if last: return f'The last check for {b}: {a} is too big, so the chain ending in {b} stays {s.dp[s.right]}.'
+    if s.right == 2: return f'{a} is not below {b}, so no chain ending in {a} can take it.'
     if s._prev.right == s.right and s._prev.left is not None and s.nums[s._prev.left] >= b: return f'{a} is too big for {b} as well.'
-    return f'A run must rise, and {a} is not below {b}.'
+    return f'A chain must rise, and {a} is not below {b}.'
 scene(300, 'brute', view=view, start='for right',
-      gap=lambda s: f'{s.nums[0]} was taken first. Nothing comes before it, so its best run is 1: just itself.',
-      plan=['Choose where a run ends', 'Look at every earlier number', 'Smaller? It can be extended by one'],
-      intro='A run may skip numbers but must keep rising. For each number, find the longest run that ends with it by checking every earlier number.',
-      steps=[step('dp[right]=max', plan=2, tone='good', title=lambda s: f'{s.nums[s.left]} → {s.nums[s.right]}: run of {s.dp[s.right]}',
+      gap=lambda s: f'{s.nums[0]} was taken first. Nothing comes before it, so its best chain is 1: just itself.',
+      plan=['Choose where a chain ends', 'Look at every earlier number', 'Smaller? It can be extended by one'],
+      intro='A chain may skip numbers but must keep rising. For each number, find the longest chain that ends with it by checking every earlier number.',
+      steps=[step('dp[right]=max', plan=2, tone='good', title=lambda s: f'{s.nums[s.left]} → {s.nums[s.right]}: chain of {s.dp[s.right]}',
                   calc=lambda s: f'best for {s.nums[s.right]} = max(current, {s.dp[s.left]} + 1) = {s.dp[s.right]}', say=grow_say),
              step('if nums[left]<nums[right]', plan=1, tone='bad', where=lambda s: not s._branch,
                   title=lambda s: f'{s.nums[s.left]} cannot come before {s.nums[s.right]}', say=smaller_say)],
-      outro=lambda s: f'The longest rising run has {s._result} numbers. Every number was compared with every earlier one.')
+      outro=lambda s: f'The longest rising chain has {s._result} numbers; one such chain is green. Every number was compared with every earlier one.')
 
 def view(s):
     n = len(s.nums); i = s.index if s._phase == 'step' else None
     tails = list(s.tails or [])
-    return [array('Numbers, read left to right', s.nums, ptr=[('now', i, 'active')], mark={k: 'dim' for k in range(i or 0)}),
-            array('Smallest possible last number for each run length', tails + [None] * (n - len(tails)), heads=[f'len {k + 1}' for k in range(n)],
+    return [array('Numbers, read left to right', s.nums, ptr=[('now', i, 'active')], mark={k: 'good' for k in chain300(s.nums)} if s._phase == 'end' else {k: 'dim' for k in range(i or 0)}),
+            array('Smallest possible last number for each chain length', tails + [None] * (n - len(tails)), heads=[f'len {k + 1}' for k in range(n)],
                   ptr=[('new', s.position, 'good')] if i is not None else [], mark={s.position: 'good'} if i is not None else {})]
 scene(300, 'fast', view=view, start='for index',
-      plan=['Find the first stored end that is not smaller', 'None: the longest run grows by one', 'Otherwise replace it with the smaller end'],
-      intro='For each run length, remember only the smallest number such a run can end with. A smaller end is easier to extend, so it is always the better one.',
-      steps=[step('tails.append', plan=1, tone='good', title=lambda s: f'{s.number} extends the longest run to {len(s.tails)}',
-                  say=lambda s: f'No run has been stored yet, so {s.number} starts one.' if len(s.tails) == 1 else f'{s.number} is larger than {s.tails[-2]}, the ' + ('only' if len(s.tails) == 2 else 'largest') + f' stored end, so a run of {len(s.tails)} now exists.'),
+      plan=['Find the first stored end that is not smaller', 'None: the longest chain grows by one', 'Otherwise replace it with the smaller end'],
+      intro='For each chain length, remember only the smallest number such a chain can end with. A smaller end is easier to extend, so it is always the better one.',
+      steps=[step('tails.append', plan=1, tone='good', title=lambda s: f'{s.number} extends the longest chain to {len(s.tails)}',
+                  say=lambda s: f'No chain has been stored yet, so {s.number} starts one.' if len(s.tails) == 1 else f'{s.number} is larger than {s.tails[-2]}, the ' + ('only' if len(s.tails) == 2 else 'largest') + f' stored end, so a chain of {len(s.tails)} now exists.'),
              step('tails[position]=number', plan=2, tone='move', title=lambda s: f'{s.number} is a better end for length {s.position + 1}',
                   calc=lambda s: f'{s._prev.tails[s.position]} → {s.number}',
-                  say=lambda s: f'A run of length {s.position + 1} can now end in {s.number} instead of {s._prev.tails[s.position]}. The longest length does not change.')],
-      outro=lambda s: f'{s._result} lengths were reached, so the answer is {s._result}. The stored ends are not necessarily one real run; only how many there are matters.')
+                  say=lambda s: f'A chain of length {s.position + 1} can now end in {s.number} instead of {s._prev.tails[s.position]}. The longest length does not change.')],
+      outro=lambda s: f'{s._result} lengths were reached, so the answer is {s._result}. The stored ends need not form a real chain; only how many there are matters. One real chain is green above.')
 
 
 # ---------------------------------------------------------------- 322 Coin Change
