@@ -291,7 +291,7 @@ def view(s):
     if smashed and appended is False and heavy != s.second: mark = {len(work) - 1: 'info'}
     if s._phase == 'end': mark = {0: 'good'} if work else {}
     return [array('Stones', work, mark=mark, index=False),
-            chips('The two being smashed', [heavy, s.second] if smashed else [], mark={0: 'bad', 1: 'bad'}, empty='none')]
+            chips('The two heaviest (red: being smashed)', [heavy, s.second] if smashed else [work[-1], work[-2]] if s._phase == 'step' and len(work) > 1 else [], mark={0: 'bad', 1: 'bad'} if smashed else {0: 'active', 1: 'active'}, empty='none')]
 scene(1046, 'brute', view=view, start='while len(work)>1',
       plan=['Sort all the stones', 'Smash the two heaviest', 'Put any leftover piece back', 'Stop when one stone or none remains'],
       intro='Every turn needs the two heaviest stones. The direct way: sort the whole pile each time, then take the last two.',
@@ -476,7 +476,7 @@ def view(s):
     if cur is not None: mark[cur] = 'good' if s.best == cur else 'bad' if s.right == cur - 1 else 'active'
     if s._phase == 'end': mark[s._result] = 'good'
     track = track1552(s, balls)
-    if step_ and s.right >= s.mid and s.left <= s.mid and s.basket not in balls:
+    if step_ and s.right >= s.mid and s.left <= s.mid and s._sub != 'guess' and s.basket not in balls:
         track = numline('Track: dots are baskets, arrows are balls', pos[0], pos[-1], mark={p: 'good' if p in balls else 'info' for p in pos},
                         ptr=[('ball', p, 'good') for p in balls] + [('try', s.basket, 'active')])
     return [track, numline('Minimum gap to test (blue is still open)', 1, pos[-1] - pos[0], window=(lo, hi), mark=mark,
@@ -484,7 +484,10 @@ def view(s):
 scene(1552, 'fast', view=view, start='while left<=right',
       plan=['Guess a minimum gap', 'Place balls greedily, leftmost first', 'All balls fit? Try a bigger gap', 'Too few fit? Try a smaller gap'],
       intro='Turn it around: for a chosen gap, can all the balls be placed at least that far apart? If a gap works, every smaller gap works too, so binary search the gap.',
-      steps=[step('placed.append(basket)', plan=1, tone='good', before=True,
+      steps=[step('placed=[position[0]]', plan=0, tone='info', expand=lambda s: ['guess'], title=lambda s: f'Guess gap {s.mid}',
+                  calc=lambda s: f'middle of {s.left} to {s.right}' if s.left < s.right else f'only {s.left} is left',
+                  say=lambda s: (f'The outer baskets are {s.right} apart, so the gap is from 1 to {s.right}. ' if s.right == s.position[-1] - s.position[0] else '') + f'Can {s.m} balls stay at least {s.mid} apart? Put the first ball in the first basket, {s.placed[0]}.'),
+             step('placed.append(basket)', plan=1, tone='good', before=True,
                   title=lambda s: f'Test gap {s.mid}: basket {s.basket} is far enough',
                   calc=lambda s: f'{s.basket} − {s.placed[-1]} = {s.basket - s.placed[-1]} ≥ {s.mid}',
                   say=lambda s: 'Take it. Placing each ball as early as possible leaves the most room for the rest.' if len(s.placed) == 1 and s.right == s.position[-1] - s.position[0] else
@@ -808,7 +811,7 @@ def view(s):
                   mark={i: 'active'} if i is not None else {})]
 scene(856, 'fast', view=view, start='for index',
       plan=['An opening bracket goes one level deeper', 'A closing bracket comes back up', 'Closes "()"? Add 1, doubled per open bracket'],
-      intro='Every point comes from a "()" pair. Each bracket wrapped around it doubles that 1. So a "()" at depth d is worth 2 to the power d, and only the depth is needed.',
+      intro='Every point comes from a "()" pair. Each bracket wrapped around it doubles that 1. So only the number of brackets still open around a "()" is needed: that is its depth.',
       steps=[step('depth+=1', plan=0, tone='info', title=lambda s: f'Open: depth {s.depth}',
                   say=lambda s: 'The outermost bracket. Whatever is inside will be doubled once.' if s.index == 0 else
                       f'Back down to depth {s.depth}: a second group inside the same outer bracket.' if s.s[s.index - 1] == ')' else
@@ -984,6 +987,7 @@ def view(s):
         mark.update({(r, c): 'bad' for r in range(s.row + 1, n) for c in range(n) if m[r][c] > mid})
         if (s.count or 0) > (s._prev.count or 0): mark.update({(r, s.col): 'good' for r in range(s.row + 1)})
         elif s.row >= 0: mark[s.row, s.col] = 'active'
+    elif s._sub == 'guess': mark = {}
     elif mid is not None: mark = {(r, c): 'good' if m[r][c] <= mid else 'bad' for r in range(n) for c in range(n)}
     elif s._phase == 'end': mark = {(r, c): 'good' for r in range(n) for c in range(n) if m[r][c] == s._result}
     return [grid('Matrix (green: at most the guess; red: larger)', m, mark=mark, axis=False),
@@ -993,7 +997,10 @@ def view(s):
 scene(378, 'fast', view=view, start='while left<right',
       plan=['Guess a middle value', 'Count entries ≤ the guess with a staircase walk', 'Fewer than k? The answer is larger', 'Otherwise the guess or something smaller'],
       intro=lambda s: f'Search over values, not positions. For any guess, walk from the bottom-left corner to count the entries at most the guess. The answer is the smallest value whose count reaches {s.k}.',
-      steps=[step('count+=row+1', plan=1, tone='good', expand=lambda s: ['walk'], title=lambda s: f'{s.matrix[s.row][s.col]} ≤ {s.mid}: add {s.row + 1}',
+      steps=[step('count=0', plan=0, tone='info', expand=lambda s: ['guess'], title=lambda s: f'Guess the value {s.mid}',
+                  calc=lambda s: f'({s.left} + {s.right}) ÷ 2' + ('' if (s.left + s.right) % 2 == 0 else ', rounded down') + f' = {s.mid}',
+                  say=lambda s: f'The answer lies from {s.left} to {s.right}, so guess the middle. How many entries are at most {s.mid}? Start counting at the bottom-left corner.'),
+             step('count+=row+1', plan=1, tone='good', expand=lambda s: ['walk'], title=lambda s: f'{s.matrix[s.row][s.col]} ≤ {s.mid}: add {s.row + 1}',
                   calc=lambda s: f'count = {s.count}',
                   say=lambda s: (f'{s.matrix[s.row][s.col]} is in the top row, so its column adds just 1.' if s.row == 0 else
                       f'{s.matrix[s.row][s.col]} is at most {s.mid}, so ' + ('both entries' if s.row == 1 else f'all {s.row + 1} entries') + ' from it upward are too.') +
@@ -1032,19 +1039,23 @@ scene(719, 'brute', view=view, start='for left',
       outro='But every pair was built and stored just to read off one distance.')
 
 def view(s):
-    top = max(s.nums) - min(s.nums); step_ = s._phase == 'step'
+    top = max(s.nums) - min(s.nums); step_ = s._phase == 'step' and s.mid is not None
     low, high = s.low if s.low is not None else 0, s.high if s.high is not None else top
     counting = s._sub == 'count'
     mid = s.mid if step_ else None
     mark = {s.right: 'active'} if counting else {}
-    return [array('Sorted numbers (window: partners for the right end)', s.nums, mark=mark,
+    return [array('Numbers (window: partners for the right end)', s.nums, mark=mark,
                   window=(s.left, s.right) if counting else None, ptr=[('left', s.left, 'info'), ('right', s.right, 'active')] if counting else []),
             numline('Possible answer distances (blue still open)', 0, top, window=(low, high), mark={mid: 'active'} if step_ else {s._result: 'good'} if s._phase == 'end' else {},
                     ptr=[('limit', mid, 'active')] if step_ else [('answer', s._result, 'good')] if s._phase == 'end' else [])]
-scene(719, 'fast', view=view, start='while low<high',
+scene(719, 'fast', view=view, start='nums=sorted',
       plan=['Guess a distance limit', 'Count pairs within it using a window', 'Fewer than k? Go larger', 'Otherwise keep it and go smaller'],
       intro=lambda s: f'Do not list distances. Guess a limit and count the pairs within it: in sorted order, a sliding window does that in one pass. Then binary search for the smallest limit with at least {s.k} pairs.',
-      steps=[step('left+=1', plan=1, tone='bad', expand=lambda s: ['count'],
+      steps=[step('nums=sorted', plan=0, tone='move', title='Sort the numbers', say='Now the partners close enough to a number always stand right before it, so one window can hold them.'),
+             step('count=0', plan=0, tone='info', expand=lambda s: ['guess'], title=lambda s: f'Guess the limit {s.mid}',
+                  calc=lambda s: f'({s.low} + {s.high}) ÷ 2' + ('' if (s.low + s.high) % 2 == 0 else ', rounded down') + f' = {s.mid}',
+                  say=lambda s: f'The answer lies from {s.low} to {s.high}, so guess the middle. How many pairs are at most {s.mid} apart?'),
+             step('left+=1', plan=1, tone='bad', expand=lambda s: ['count'],
                   title=lambda s: f'Exclude {s.nums[s.left - 1]} for right end {s.number}',
                   calc=lambda s: f'{s.number} − {s.nums[s.left - 1]} > {s.mid}',
                   say=lambda s: f'Move the left end to {s.nums[s.left]}. The removed endpoint is too far from {s.number} and will also be too far from later right ends.'),
@@ -1053,6 +1064,7 @@ scene(719, 'fast', view=view, start='while low<high',
                   calc=lambda s: f'{s.nums[s.right]} − {s.nums[s.left]} = {s.nums[s.right] - s.nums[s.left]} ≤ {s.mid}; count {s.count}',
                   say=lambda s: f'Counting for limit {s.mid} starts at {s.nums[0]}, which has nothing on its left to pair with.' if s.right == 0 else
                       f'The window contains only {s.number}, so it adds no pair.' if s.left == s.right else
+                      f'{s.number} pairs with {s.nums[s.left]}, the only other number in the window.' if s.right - s.left == 1 else
                       f'{s.number} pairs with every earlier number in the window, from {s.nums[s.left]} through {s.nums[s.right - 1]}.'),
              step('low=mid+1', plan=2, tone='bad', title=lambda s: f'Limit {s.mid}: only {s.count} pairs', calc=lambda s: f'{s.count} < {s.k}: keep {s.low} to {s.high}',
                   say=lambda s: f'Distance number {s.k} must be larger than {s.mid}.'),

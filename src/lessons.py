@@ -1834,7 +1834,7 @@ def convert(s,numRows):
 add(290,"Determine whether each pattern character corresponds to exactly one distinct word in s.",{"pattern":"abba","s":"dog cat cat dog"},True,
 ["Different lengths fail.","Two pattern symbols cannot share one word."],
 "Compare equality relationships between every pair of pattern positions and words.",
-"Track a bidirectional mapping; reject conflicts in either direction.",
+"Keep two maps, from letter to word and from word to letter. If one of them already holds a different partner, the answer is False.",
 "O(n²) word comparisons, O(n) space for split words.","O(n) expected map operations, O(n) space plus word processing; n words. Character hashing/comparison cost depends on word lengths.",
 '''
 def wordPattern(pattern,s):
@@ -1861,12 +1861,12 @@ def wordPattern(pattern,s):
         forward[char]=word
         backward[word]=char
     return True
-''',[({"pattern":"abba","s":"dog cat cat fish"},False),({"pattern":"aaaa","s":"dog cat cat dog"},False)],["What does a backward mapping guarantee?","No two pattern characters can map to the same word."])
+''',[({"pattern":"abba","s":"dog cat cat fish"},False),({"pattern":"aaaa","s":"dog cat cat dog"},False)],["What does the map from word to letter prevent?","Two different letters getting the same word."])
 
 add(844,"Compare the final text after interpreting # as backspace.",{"s":"ab#c","t":"ad#c"},True,
 ["Backspacing an empty text has no effect.","Several consecutive backspaces may delete everything."],
 "Simulate typed text with two stacks, popping on backspace when nonempty.",
-"Scan backwards with skip counters. A # skips the next surviving character to its left. Compare unskipped characters directly without storing the edited texts.",
+"Read both texts from the end. Each # means skip the next letter that is still there. Compare the letters that are left, one by one.",
 "O(n+m) time, O(n+m) extra space.","O(n+m) time, O(1) auxiliary space; n,m string lengths.",
 '''
 def backspaceCompare(s,t):
@@ -1909,12 +1909,12 @@ def backspaceCompare(s,t):
         left-=1
         right-=1
     return True
-''',[({"s":"ab##","t":"c#d#"},True),({"s":"a#c","t":"b"},False)],["Why scan backward?","We know how many earlier characters are erased before inspecting them."])
+''',[({"s":"ab##","t":"c#d#"},True),({"s":"a#c","t":"b"},False)],["Why read from the end?","A # comes after the letter it deletes, so from the end you already know what to skip."])
 
 add(349,"Return unique values present in both arrays.",{"nums1":[1,2,2,1],"nums2":[2,2]},[2],
 ["Duplicate matches appear once.","Disjoint arrays return an empty list."],
 "Scan both arrays for matches, avoiding repeated output.",
-"Build a set of the first array, then consume each matched value from the set so it cannot be emitted twice.",
+"Put the first array in a set. For each value of the second array that is in the set, take it as an answer and remove it from the set.",
 "O(nm) worst-case time, O(r) result space.","O(n+m) expected time, O(n) auxiliary space; n,m array lengths.",
 '''
 def intersection(nums1,nums2):
@@ -1935,12 +1935,12 @@ def intersection(nums1,nums2):
             answer.append(number)
             available.remove(number)
     return answer
-''',[({"nums1":[1],"nums2":[2]},[]),({"nums1":[4,4],"nums2":[4,4]},[4])],["Why remove matched values?","It enforces uniqueness without a separate output set."])
+''',[({"nums1":[1],"nums2":[2]},[]),({"nums1":[4,4],"nums2":[4,4]},[4])],["Why remove a value once it matched?","So a repeat cannot add it to the answer again."])
 
 add(350,"Return elements common to both arrays, respecting the smaller multiplicity in each.",{"nums1":[1,2,2,1],"nums2":[2,2]},[2,2],
 ["Repeated values should appear min(count1,count2) times.","Disjoint arrays return empty."],
 "Use a mutable copy of nums2 and remove one occurrence per matched value.",
-"Count one array, then consume a frequency for each matching value in the other.",
+"Count the values of the first array. Each value of the second array that still has a count left joins the answer and uses up one.",
 "O(nm) time, O(m) copied array space.","O(n+m) expected time, O(u) auxiliary space for u unique values of nums1.",
 '''
 def intersect(nums1,nums2):
@@ -1962,12 +1962,12 @@ def intersect(nums1,nums2):
             counts[number]-=1
             answer.append(number)
     return answer
-''',[({"nums1":[1,1,1],"nums2":[1]},[1]),({"nums1":[1],"nums2":[2]},[])],["Why a map rather than set?","We must preserve and consume multiplicity."])
+''',[({"nums1":[1,1,1],"nums2":[1]},[1]),({"nums1":[1],"nums2":[2]},[])],["Why count instead of using a set?","A value that is twice in both arrays must appear twice in the answer."])
 
 add(448,"Find values missing from 1 through n in an n-element array with values restricted to that range.",{"nums":[4,3,2,7,8,2,3,1]},[5,6],
 ["Duplicates indicate missing positions.","No missing values returns empty."],
 "Test each candidate value against the entire array.",
-"Use index number-1 as a marker, negate its value to record that number appeared. Read numbers with still-positive markers. Use absolute values when retrieving numbers from already marked cells.",
+"For each number, make the value at position number − 1 negative. That marks the number as seen. Positions still positive show the missing numbers.",
 "O(n²) time, O(1) auxiliary space excluding result.","O(n) time, O(1) auxiliary space excluding result; input is restored after marking in this version.",
 '''
 def findDisappearedNumbers(nums):
@@ -1988,12 +1988,12 @@ def findDisappearedNumbers(nums):
             answer.append(index+1)
         nums[index]=abs(number)
     return answer
-''',[({"nums":[1,1]},[2]),({"nums":[1,2]},[])],["Why use -abs rather than multiplying by -1?","A duplicate must leave its marker negative, not toggle it back to positive."])
+''',[({"nums":[1,1]},[2]),({"nums":[1,2]},[])],["Why must a repeated number not flip the sign again?","The mark would turn positive again, and the number would look missing."])
 
 add(27,"Remove all occurrences of val in place and return the kept count; only the first k positions matter.",{"nums":[3,2,2,3],"val":3},[2,[2,2]],
 ["Every value removed → k=0.","No match leaves all values kept."],
 "Build a new list of kept values and copy it into the front of nums.",
-"Use read and write pointers. Write values not equal to val into the next available prefix slot.",
+"Read every value. If it should stay, write it to the next free place at the front.",
 "O(n) time, O(n) auxiliary space.","O(n) time, O(1) auxiliary space.",
 '''
 def removeElement(nums,val):
@@ -2011,12 +2011,12 @@ def removeElement(nums,val):
             nums[write]=nums[read]
             write+=1
     return write
-''',[({"nums":[1,1],"val":1},[0,[]]),({"nums":[],"val":2},[0,[]])],["What does write represent?","The next free slot in the prefix, also the count of kept values."])
+''',[({"nums":[1,1],"val":1},[0,[]]),({"nums":[],"val":2},[0,[]])],["What does write show?","The next free place, which is also how many values were kept."])
 
 add(66,"Add one to a nonnegative integer represented by decimal digits.",{"digits":[1,2,9]},[1,3,0],
 ["All nines require a leading 1.","No carry means only the last digit changes."],
 "Build a Python integer from all digits, add one and extract decimal digits. This is simple but relies on big integers.",
-"Propagate carry right to left. Convert each 9 to zero; increment the first non-nine and stop. If all were nine, prepend 1.",
+"Start at the last digit. A 9 becomes 0 and the 1 moves left. Any other digit grows by one and the work is done. If all were 9, put a 1 in front.",
 "O(n) digit iterations, but arbitrary-precision arithmetic may cost superlinear time; O(n) integer/result storage.","O(n) time, O(1) auxiliary space excluding output (new leading digit case).",
 '''
 def plusOne(digits):
@@ -2038,12 +2038,12 @@ def plusOne(digits):
             return digits
         digits[index]=0
     return [1]+digits
-''',[({"digits":[9,9]},[1,0,0]),({"digits":[0]},[1])],["When can we stop carrying?","At the first digit below 9: increment it and no additional carry remains."])
+''',[({"digits":[9,9]},[1,0,0]),({"digits":[0]},[1])],["When can you stop?","At the first digit that is not 9: it grows by one and nothing is carried."])
 
 add(67,"Add two binary strings and return their binary sum.",{"a":"1010","b":"1011"},"10101",
 ["Different lengths require treating absent bits as zero.","A final carry may add an extra digit."],
 "Convert both values to integers, add and format in base two; this relies on arbitrary precision.",
-"Add from right to left with a carry. Append total modulo two and carry total divided by two. Reverse output at the end.",
+"Add the digits from the right with a carry. Write the total’s remainder by 2 and carry the rest. Turn the result around at the end.",
 "O(n+m) bit conversion/addition for Python power-of-two bases, O(n+m) big integer/output storage.","O(max(n,m)) time, O(max(n,m)) output buffer space; fixed-size carry.",
 '''
 def addBinary(a,b):
@@ -2067,12 +2067,12 @@ def addBinary(a,b):
         answer.append(str(total%2))
         carry=total//2
     return "".join(reversed(answer))
-''',[({"a":"0","b":"0"},"0"),({"a":"11","b":"1"},"100")],["Why is carry total//2?","Each binary position has base 2; the quotient moves to the next higher bit."])
+''',[({"a":"0","b":"0"},"0"),({"a":"11","b":"1"},"100")],["When is the carry 1?","When the total of the column is 2 or 3, because one binary digit only holds 0 or 1."])
 
 add(2461,"Return maximum sum of a length-k subarray containing k distinct values, or zero if none.",{"nums":[1,5,4,2,9,9,9],"k":3},15,
 ["Duplicate-containing windows are invalid.","If k=1, every individual value qualifies."],
 "Check every length-k slice for distinctness and sum.",
-"Maintain a length-k window with frequencies and running sum. A full window is distinct exactly when it has k keys.",
+"Slide a window of k numbers. Keep its sum and a count for each value. It is valid when it holds k different values.",
 "O(nk) expected time, O(k) auxiliary space.","O(n) expected time and O(k) auxiliary space.",
 '''
 def maximumSubarraySum(nums,k):
@@ -2102,12 +2102,12 @@ def maximumSubarraySum(nums,k):
         if right-left+1==k and len(counts)==k:
             best=max(best,current_sum)
     return best
-''',[({"nums":[4,4,4],"k":3},0),({"nums":[1,9],"k":1},9)],["Why require len(counts)==k?","The window has k positions; k distinct keys means every position is unique."])
+''',[({"nums":[4,4,4],"k":3},0),({"nums":[1,9],"k":1},9)],["Why do k different values mean no repeats?","The window has only k places, so each place holds a different value."])
 
 add(1438,"Find the longest contiguous interval with max minus min at most limit.",{"nums":[10,1,2,4,7,2],"limit":5},4,
 ["Limit zero permits only equal values in a valid window.","A single value always qualifies."],
 "Extend each start, maintaining its minimum and maximum; stop when the difference exceeds limit.",
-"Maintain decreasing and increasing deques of indices for the current maximum and minimum. Each new index removes dominated candidates from the back. If invalid, shrink left and expire indices from the front.",
+"Keep one window and two queues, one for its possible highest values and one for its possible lowest. If the two front values differ too much, move the left end.",
 "O(n²) time, O(1) extra space.","O(n) amortized time and O(n) auxiliary space for deques.",
 '''
 def longestSubarray(nums,limit):
@@ -2142,12 +2142,12 @@ def longestSubarray(nums,limit):
             left+=1
         best=max(best,right-left+1)
     return best
-''',[({"nums":[8,2,4,7],"limit":4},2),({"nums":[4,2,2,2,4,4,2,2],"limit":0},3)],["Why can a smaller max-deque tail be discarded?","The new larger value remains in the window at least as long and is a better maximum."])
+''',[({"nums":[8,2,4,7],"limit":4},2),({"nums":[4,2,2,2,4,4,2,2],"limit":0},3)],["Why can a smaller, older value leave the high queue?","The new value is larger and stays in the window longer, so the old one can never be the highest again."])
 
 add(1423,"Pick exactly k cards from either end of an array to maximize total points.",{"cardPoints":[1,2,3,4,5,6,1],"k":3},12,
 ["k=n requires every card.","Picking only from one side is allowed."],
 "Try every split of k picks between the left and right ends, recomputing sums.",
-"Start by taking k left cards. Exchange one selected left card for one right card per iteration. This evaluates all k+1 splits with a running score.",
+"Take k cards from the left. Then give back one left card at a time and take one from the right instead. Keep the best total.",
 "O(k²) time, O(k) slice space.","O(k) time, O(1) extra space.",
 '''
 def maxScore(cardPoints,k):
@@ -2169,12 +2169,12 @@ def maxScore(cardPoints,k):
         current_sum+=cardPoints[right]-cardPoints[left]
         best=max(best,current_sum)
     return best
-''',[({"cardPoints":[2,2,2],"k":2},4),({"cardPoints":[9,7,7,9,7,7,9],"k":7},55)],["Why do k+1 splits cover all possible picks?","Picking from ends always leaves a contiguous middle segment; only the number picked from each end matters."])
+''',[({"cardPoints":[2,2,2],"k":2},4),({"cardPoints":[9,7,7,9,7,7,9],"k":7},55)],["Why does this cover every way to pick?","Only the number of cards taken from the left matters. The rest must come from the right."])
 
 add(1358,"Count substrings of a string containing at least one each of a, b and c.",{"s":"abcabc"},10,
 ["A string missing any one required character gives zero.","Repeated letters can be present in valid substrings."],
 "Expand every possible start and count windows once all three letters have appeared.",
-"Track the last seen index of each required character. For an ending index, every start at or before the minimum of those indices includes all three.",
+"Remember where a, b and c were last seen. At each position, every start up to the earliest of the three gives a valid piece.",
 "O(n²) time, O(1) extra space.","O(n) time, O(1) auxiliary space.",
 '''
 def numberOfSubstrings(s):
@@ -2195,12 +2195,12 @@ def numberOfSubstrings(s):
         earliest=min(last_seen.values())
         total+=earliest+1
     return total
-''',[({"s":"aaacb"},3),({"s":"abc"},1)],["Why add earliest+1?","Valid starts are the indices 0 through the smallest of the three latest occurrences."])
+''',[({"s":"aaacb"},3),({"s":"abc"},1)],["Why add earliest + 1?","The valid starts are positions 0 to earliest, and that is earliest + 1 of them."])
 
 add(1456,"Return the maximum number of vowels in any substring of exactly length k.",{"s":"abciiidef","k":3},3,
 ["No vowels yields zero.","If every character in a window is a vowel, the answer is k."],
 "Count vowels separately in every length-k window.",
-"Maintain a vowel count; each slide adds the new right vowel (if any) and subtracts the outgoing left vowel.",
+"Slide a window of k letters. Add one if the new letter is a vowel, subtract one if the leaving letter is. Keep the highest count.",
 "O(nk) time and O(k) slice space.","O(n) time and O(1) auxiliary space.",
 '''
 def maxVowels(s,k):
@@ -2224,12 +2224,12 @@ def maxVowels(s,k):
         if right-left+1==k:
             best=max(best,count)
     return best
-''',[({"s":"rhythms","k":4},0),({"s":"aeiou","k":2},2)],["Why check full window length?","The task requires exactly k positions, not arbitrary-length windows."])
+''',[({"s":"rhythms","k":4},0),({"s":"aeiou","k":2},2)],["Why wait until the window is full?","The question asks for exactly k letters."])
 
-add(1493,"Find longest nonempty-or-zero run of ones after deleting exactly one element.",{"nums":[1,1,0,1]},3,
+add(1493,"Delete exactly one element. Find the longest unbroken run of ones that is left (0 if there is none).",{"nums":[1,1,0,1]},3,
 ["All ones: must delete one, so answer n-1.","All zeros: answer 0."],
 "Try every deletion, scan the remaining array for longest run of ones.",
-"Maintain a window with at most one zero. Deleting exactly one element leaves window length minus one, whether the removed element is zero or one.",
+"Find the longest window with at most one zero. One element must be deleted, so its score is its length minus 1.",
 "O(n²) time and O(n) slice storage.","O(n) time, O(1) auxiliary space.",
 '''
 def longestSubarray(nums):
@@ -2255,12 +2255,12 @@ def longestSubarray(nums):
             left+=1
         best=max(best,right-left)
     return best
-''',[({"nums":[1,1,1]},2),({"nums":[0,0]},0)],["Why use right-left instead of right-left+1?","The window length includes the element that must be deleted."])
+''',[({"nums":[1,1,1]},2),({"nums":[0,0]},0)],["Why subtract 1 even if there is no zero?","Exactly one element must be deleted, even if it is a 1."])
 
 add(1838,"With at most k increment operations, maximize the frequency of a value.",{"nums":[1,2,4],"k":5},3,
 ["Only increments allowed, not decrements.","k=0 means maximum original frequency."],
 "Sort, choose each right endpoint as target and sum cost to raise each preceding candidate group to that value.",
-"After sorting, maintain a window ending at target nums[right]. Required increments equal target*window_length minus window_sum. Shrink when cost exceeds k; keep largest feasible window.",
+"Sort the numbers. Raise every number in a window to the largest one in it. If that costs more than k, move the left end.",
 "O(n²) scan time plus O(n log n) sorting, O(n) sorted copy.","O(n log n) sorting plus O(n) window; O(n) sorted copy.",
 '''
 def maxFrequency(nums,k):
@@ -2287,12 +2287,12 @@ def maxFrequency(nums,k):
             left+=1
         best=max(best,right-left+1)
     return best
-''',[({"nums":[1,4,8,13],"k":5},2),({"nums":[3,9,6],"k":2},1)],["Why select a contiguous sorted group?","For a fixed target, closer smaller values cost less to raise than farther smaller values."])
+''',[({"nums":[1,4,8,13],"k":5},2),({"nums":[3,9,6],"k":2},1)],["Why use neighbors in sorted order?","The numbers just below the target cost the least to raise."])
 
 add(240,"Search a matrix whose rows and columns are each sorted ascending, without requiring globally sorted row-major order.",{"matrix":[[1,4,7],[2,5,8],[3,6,9]],"target":6},True,
 ["Unlike LC 74, row-major values may not be globally sorted.","One row or column works too."],
 "Inspect every cell for the target.",
-"Start at top-right. If current value exceeds target, discard its column (all values below are at least current). If smaller, discard its row (all values to the left are smaller).",
+"Start at the top-right corner. If the value is too large, leave its column. If it is too small, leave its row.",
 "O(mn) time and O(1) auxiliary space.","O(m+n) time, O(1) auxiliary space.",
 '''
 def searchMatrix(matrix,target):
@@ -2313,12 +2313,12 @@ def searchMatrix(matrix,target):
         else:
             row+=1
     return False
-''',[({"matrix":[[1,4],[2,5]],"target":3},False),({"matrix":[[7]],"target":7},True)],["Why start at the top-right?","One direction decreases values and the other increases, allowing elimination after each comparison."])
+''',[({"matrix":[[1,4],[2,5]],"target":3},False),({"matrix":[[7]],"target":7},True)],["Why start in the top-right corner?","Left is always smaller and down is always larger, so every comparison removes a row or a column."])
 
 add(229,"Return all values occurring strictly more than floor(n/3) times.",{"nums":[1,1,1,3,3,2,2,2]},[1,2],
 ["At most two qualifying values can exist.","Candidate verification is necessary; majority is not guaranteed."],
 "Count all distinct values and filter those above the threshold.",
-"Generalized Boyer–Moore keeps two candidates and cancels triples of different values. Any strict n/3 majority survives cancellations. Verify both survivors with a second scan.",
+"Keep two candidates with counts. A value that matches neither lowers both counts. Then count both candidates again to check them.",
 "O(n) expected time, O(n) auxiliary space for frequencies.","O(n) time, O(1) auxiliary space excluding at most two results.",
 '''
 def majorityElement(nums):
@@ -2347,12 +2347,12 @@ def majorityElement(nums):
         if candidate is not None and nums.count(candidate)>len(nums)//3:
             answer.append(candidate)
     return sorted(answer)
-''',[({"nums":[3,2,3]},[3]),({"nums":[1,2]},[1,2])],["Why at most two majority candidates?","Three values each occurring more than n/3 times would require more than n positions."])
+''',[({"nums":[3,2,3]},[3]),({"nums":[1,2]},[1,2])],["Why are two candidates enough?","Three values that each fill more than a third would need more places than the array has."])
 
 add(930,"Count binary subarrays with sum exactly goal.",{"nums":[1,0,1,0,1],"goal":2},4,
 ["Goal zero counts all-zero nonempty subarrays.","Overlapping valid intervals count independently."],
 "Extend every starting index and count matches.",
-"Use prefix-sum counts. At current prefix P, all earlier prefixes P-goal identify valid nonempty intervals. Seed count of zero for starting-at-zero intervals.",
+"Keep the running sum and count how often each sum was seen. Every earlier sum equal to current sum minus goal gives one piece.",
 "O(n²) time and O(1) auxiliary space.","O(n) expected time, O(n) auxiliary space. An at-most-window difference also gives O(1) extra space for binary inputs.",
 '''
 def numSubarraysWithSum(nums,goal):
@@ -2375,12 +2375,12 @@ def numSubarraysWithSum(nums,goal):
         total+=prefix_counts.get(required_sum,0)
         prefix_counts[prefix_sum]=prefix_counts.get(prefix_sum,0)+1
     return total
-''',[({"nums":[0,0,0],"goal":0},6),({"nums":[1,1],"goal":3},0)],["Why not use a plain exact-sum variable sliding window?","Zeros allow multiple matching starts for one ending; the prefix counts account for all of them."])
+''',[({"nums":[0,0,0],"goal":0},6),({"nums":[1,1],"goal":3},0)],["Why start with one sum of 0?","It stands for the empty front, so pieces that start at position 0 are counted."])
 
 add(443,"Compress consecutive equal characters in place, writing count digits after groups longer than one; return compressed length.",{"chars":["a","a","b","b","c","c","c"]},[6,["a","2","b","2","c","3"]],
 ["Single occurrences omit the digit 1.","Counts with multiple digits must occupy individual character slots."],
 "Scan runs into a separate buffer and copy the compressed prefix back.",
-"Use read to identify run boundaries and write to emit one char plus any count digits into the array prefix. Compressed length cannot exceed original group length.",
+"Find where each group of equal letters ends. Write the letter, then its count if it is more than 1, at the front of the same array.",
 "O(n) time, O(n) extra buffer space.","O(n) time, O(log n) transient count-string space; constant with bounded LeetCode input length. No second array.",
 '''
 def compress(chars):
@@ -2413,12 +2413,12 @@ def compress(chars):
                 chars[write]=digit
                 write+=1
     return write
-''',[({"chars":["a"]},[1,["a"]]),({"chars":["b"]*12},[3,["b","1","2"]])],["Why is writing into the original array safe?","A run of length c compresses to at most c positions, so write never passes unprocessed read."])
+''',[({"chars":["a"]},[1,["a"]]),({"chars":["b"]*12},[3,["b","1","2"]])],["Why is it safe to write into the same array?","A group never gets longer when compressed, so writing never reaches unread letters."])
 
 add(165,"Compare numerical revision components of version strings and return -1, 0 or 1.",{"version1":"1.01","version2":"1.001"},0,
 ["Leading zeros in components are ignored.","Missing trailing components count as zero."],
 "Split versions into components, pad missing ones with zero and compare numerically.",
-"Scan one component at a time using two indices and accumulate digits to avoid storing all split strings.",
+"Read one number from each version up to the next dot and compare them. A missing number counts as 0.",
 "O(n+m) character processing, O(n+m) space for component lists.","O(n+m) character processing, O(1) auxiliary space for bounded component integers; n,m lengths.",
 '''
 def compareVersion(version1,version2):
@@ -2446,7 +2446,7 @@ def compareVersion(version1,version2):
         left+=1
         right+=1
     return 0
-''',[({"version1":"1.0","version2":"1.0.0"},0),({"version1":"0.1","version2":"1.1"},-1)],["Why compare revisions numerically rather than lexicographically?","A string such as 10 sorts before 2 lexicographically, but ten is numerically greater."])
+''',[({"version1":"1.0","version2":"1.0.0"},0),({"version1":"0.1","version2":"1.1"},-1)],["Why compare numbers and not text?","As text, 10 comes before 2. As a number, it is larger."])
 
 add(594,"Find the longest subsequence whose maximum and minimum differ by exactly one.",{"nums":[1,3,2,2,5,2,3,7]},5,
 ["All equal values do not qualify.","Values need not be adjacent in the input."],
@@ -5187,7 +5187,7 @@ def solveNQueens(n):
 add(203,"Remove all linked-list nodes having the target value.",{"head":[1,2,6,3,4,5,6],"val":6},[1,2,3,4,5],
 ["Target can occur at head, tail or consecutively.","All nodes may be removed."],
 "Collect references to nodes not equal to val and reconnect them in original order.",
-"Use a dummy predecessor. If its next contains val, bypass it; otherwise move predecessor forward.",
+"Start at a dummy node before the head. If the next node has the value, link past it. Otherwise move on.",
 "O(n) time, O(n) auxiliary references.","O(n) time, O(1) space.",
 '''
 def removeElements(head,val):
@@ -5211,12 +5211,12 @@ def removeElements(head,val):
         else:
             previous=previous.next
     return dummy.next
-''',[({"head":[7,7,7],"val":7},[]),({"head":[],"val":1},[])],["Why keep previous after a deletion?","Its new next might also need removal."])
+''',[({"head":[7,7,7],"val":7},[]),({"head":[],"val":1},[])],["Why stay in place after removing a node?","The new next node may have to go as well."])
 
 add(1047,"Repeatedly remove adjacent equal character pairs until no pair remains.",{"s":"abbaca"},"ca",
 ["Removals can create new adjacent equal pairs.","The result may be empty."],
 "Repeatedly scan for the first adjacent duplicate pair and delete it, restarting after each removal.",
-"Use a stack of surviving letters. If current matches top, pop; otherwise push current.",
+"Keep the letters that are left on a stack. If the new letter equals the top one, remove both. Otherwise put it on top.",
 "O(n²) time for repeated scans and string copying, O(n) space.","O(n) time, O(n) space.",
 '''
 def removeDuplicates(s):
@@ -5236,12 +5236,12 @@ def removeDuplicates(s):
         else:
             stack.append(char)
     return "".join(stack)
-''',[({"s":"azxxzy"},"ay"),({"s":"aa"},"")],["Why is the stack enough to handle cascading removals?","After popping a pair, the top is exactly the last surviving character, so the next input sees the new adjacency."])
+''',[({"s":"azxxzy"},"ay"),({"s":"aa"},"")],["Why does the stack find pairs that only form later?","After a pair is gone, the letter before it is on top again and meets the next letter."])
 
 add(933,"For each increasing timestamp t, count calls within [t−3000,t].",{"times":[1,100,3001,3002]},[1,2,3,3],
 ["Both endpoints are inclusive.","Timestamps arrive in increasing order."],
 "Append every timestamp and scan all stored timestamps to count the valid range.",
-"Keep a queue of active timestamps. Append the new time, pop expired timestamps from the front, then return queue length.",
+"Keep the calls in a queue. Add the new one, remove calls that are too old from the front, and count what is left.",
 "O(n²) total time, O(n) storage for n calls.","O(n) total time; O(w) active queue storage, w is maximum calls within the window.",
 '''
 def recentCalls(times):
@@ -5262,12 +5262,12 @@ def recentCalls(times):
             queue.popleft()
         results.append(len(queue))
     return results
-''',[({"times":[1,3001,3002]},[1,2,2]),({"times":[10]},[1])],["Why remove from the front only?","Timestamps are in increasing order, so expired calls form a prefix."])
+''',[({"times":[1,3001,3002]},[1,2,2]),({"times":[10]},[1])],["Why remove only from the front?","Calls arrive in order of time, so the oldest are always in front."])
 
 add(1539,"Find the kth positive integer absent from a strictly increasing positive array.",{"arr":[2,3,4,7,11],"k":5},9,
 ["Missing values can appear before the first or after the last number.","k starts from one."],
 "Walk positive integers, advancing an array pointer whenever a value exists. Count absent values until k.",
-"At index i, arr[i]−(i+1) values are missing before arr[i]. Binary search the first index whose missing count reaches k; answer is index+k.",
+"At position i, arr[i] − (i + 1) numbers are missing so far. Binary search the first position where at least k are missing. The answer is that position plus k.",
 "O(n+k) time, O(1) space.","O(log n) time, O(1) space.",
 '''
 def findKthPositive(arr,k):
@@ -5293,12 +5293,12 @@ def findKthPositive(arr,k):
         else:
             right=mid
     return left+k
-''',[({"arr":[1,2,3,4],"k":2},6),({"arr":[5],"k":1},1)],["Why answer left+k?","Exactly left present positive integers precede the kth missing value, so its numerical position is the sum."])
+''',[({"arr":[1,2,3,4],"k":2},6),({"arr":[5],"k":1},1)],["Why is the answer left + k?","Below the answer there are left numbers of the array and k − 1 missing ones."])
 
 add(703,"After each stream insertion, report the kth largest value including duplicates.",{"k":3,"nums":[4,5,8,2],"adds":[3,5,10,9,4]},[4,5,5,8,8],
 ["Duplicates count separately.","Each queried stream contains at least k elements."],
 "Store all stream values; after each new value sort a copy and read the kth largest.",
-"Initialize a min-heap of the largest k values. For each addition, push it, discard the smallest if over capacity, and return the root.",
+"Keep only the k largest values in a heap with the smallest on top. Add each new value, and if there are more than k, remove the smallest. The top is the answer.",
 "O(a·(n+a) log(n+a)) time, O(n+a) storage, n initial, a additions.","O((n+a) log k) time, O(k) auxiliary heap; O(1) per root query.",
 '''
 def kthLargest(k,nums,adds):
@@ -5324,12 +5324,12 @@ def kthLargest(k,nums,adds):
             heapq.heappop(heap)
         results.append(heap[0])
     return results
-''',[({"k":1,"nums":[],"adds":[-3,0,-2]},[-3,0,0])],["Why discard the heap minimum?","Only the largest k values matter; after inserting a candidate, exactly the smallest of k+1 is irrelevant."])
+''',[({"k":1,"nums":[],"adds":[-3,0,-2]},[-3,0,0])],["Why can the smallest be thrown away?","There are k larger values, so it can never be the k-th largest again."])
 
 add(1046,"Smash the two heaviest stones until at most one remains, returning its weight or zero.",{"stones":[2,7,4,1,8,1]},1,
 ["Equal stones destroy each other.","A remaining stone is returned unchanged."],
 "Repeatedly sort the stones descending, remove the top two, and insert their nonzero difference.",
-"Use a max-heap represented by negative values; pop two heaviest, push their difference if nonzero.",
+"Keep the stones in a heap with the heaviest on top. Take out two and put back the difference if there is one.",
 "O(n² log n) time, O(n) storage.","O(n log n) time, O(n) heap; n stones.",
 '''
 def lastStoneWeight(stones):
@@ -5352,12 +5352,12 @@ def lastStoneWeight(stones):
         if heaviest!=second:
             heapq.heappush(heap,-(heaviest-second))
     return -heap[0] if heap else 0
-''',[({"stones":[2,2]},0),({"stones":[1]},1)],["Why does the number of heap operations remain O(n)?","Each smash consumes at least one stone permanently."])
+''',[({"stones":[2,2]},0),({"stones":[1]},1)],["Why does this always come to an end?","Every smash leaves at least one stone less."])
 
 add(946,"Determine whether a target pop sequence is possible under the given push sequence.",{"pushed":[1,2,3,4,5],"popped":[4,5,3,2,1]},True,
 ["Values are distinct and both sequences contain the same values.","Only the top can be popped."],
 "Enumerate push/pop choices recursively, allowing a pop only if the top equals the next requested value; backtrack if needed.",
-"Greedily push each input and pop repeatedly whenever top equals the next requested value.",
+"Push the values one by one. After each push, pop as long as the top is the next value to be popped. All is fine if the stack ends empty.",
 "O(2^(2n)·n) loose time bound for exploring operation choices, O(n) recursion/path excluding copied results.","O(n) time, O(n) stack.",
 '''
 def validateStackSequences(pushed,popped):
@@ -5387,12 +5387,12 @@ def validateStackSequences(pushed,popped):
             stack.pop()
             pop_index+=1
     return pop_index==len(popped)
-''',[({"pushed":[1,2,3,4,5],"popped":[4,3,5,1,2]},False),({"pushed":[1],"popped":[1]},True)],["Why pop immediately when the top matches?","That is the required next output; delaying it by pushing more elements cannot create a better valid order."])
+''',[({"pushed":[1,2,3,4,5],"popped":[4,3,5,1,2]},False),({"pushed":[1],"popped":[1]},True)],["Why pop at once when the top matches?","It must come out next. Another push would only cover it."])
 
 add(1472,"Support browser visit, back and forward history operations.",{"homepage":"leetcode.com","operations":[["visit","google.com"],["visit","facebook.com"],["visit","youtube.com"],["back",1],["back",1],["forward",1],["visit","linkedin.com"],["forward",2],["back",2],["back",7]]},[None,None,None,"facebook.com","google.com","facebook.com",None,"linkedin.com","google.com","leetcode.com"],
 ["Visiting a new page clears forward history.","Back or forward stops at the relevant boundary."],
 "Keep back and forward stacks; move one page per requested step and clear the forward stack when visiting.",
-"Maintain an array with current index and logical end. Visiting writes or appends at current+1 and truncates the logical forward range; back/forward clamp the index.",
+"Keep the pages in a list with the current position. A new visit goes right after it and cuts off the forward pages. Back and forward only move the position.",
 "O(s) per back/forward, O(f) to clear forward history, O(n) space; s steps, f forward pages.","O(1) amortized visit and O(1) navigation, O(n) space for maximum history capacity.",
 '''
 def simulate_history(homepage,operations):
@@ -5436,12 +5436,12 @@ def simulate_history(homepage,operations):
             current=min(end,current+value)
             results.append(history[current])
     return results
-''',[({"homepage":"a","operations":[["back",2],["visit","b"],["back",1],["forward",3]]},["a",None,"a","b"])],["Why track logical end separately from list length?","Old forward entries may remain physically allocated after a visit but are no longer reachable."])
+''',[({"homepage":"a","operations":[["back",2],["visit","b"],["back",1],["forward",3]]},["a",None,"a","b"])],["Why does a visit cut off the forward pages?","After opening a new page, a browser has nothing to go forward to."])
 
 add(1552,"Place m balls in baskets to maximize the minimum pairwise distance.",{"position":[1,2,3,4,7],"m":3},3,
 ["Each basket holds at most one ball.","m is at least two and does not exceed the number of baskets."],
 "Try every m-basket combination and find the largest minimum adjacent separation in sorted order.",
-"Sort baskets. For a candidate distance greedily place balls as early as possible; binary search the maximum feasible minimum distance.",
+"Guess a gap and place each ball in the first basket that is far enough. If all balls fit, try a larger gap, otherwise a smaller one.",
 "O(n log n + C(n,m)·m) time, O(n+m) auxiliary space.","O(n log n+n log D) time, O(n) sorted storage; D=max position-min position.",
 '''
 def maxDistance(position,m):
@@ -5469,12 +5469,12 @@ def maxDistance(position,m):
         else:
             right=mid-1
     return best
-''',[({"position":[5,4,3,2,1,1000000000],"m":2},999999999),({"position":[1,2,3],"m":3},1)],["Why greedily place the earliest available ball?","An earlier placement leaves at least as many options for subsequent balls as any later placement."])
+''',[({"position":[5,4,3,2,1,1000000000],"m":2},999999999),({"position":[1,2,3],"m":3},1)],["Why take the first basket that is far enough?","It leaves the most room for the balls that follow."])
 
 add(147,"Sort a singly linked list using insertion sort.",{"head":[4,2,1,3]},[1,2,3,4],
 ["Empty and single-node lists are sorted.","Repeated and negative values are valid."],
 "Store nodes in a reference list and perform insertion sort by adjacent swaps, then reconnect.",
-"Build a sorted linked prefix under a dummy node. If current is already at least the sorted tail, advance; otherwise detach it and insert it at the correct position.",
+"Keep the front of the list sorted. If the next node is not smaller than the last sorted one, it stays. Otherwise take it out and link it in where it belongs.",
 "O(n²) time, O(n) auxiliary references.","O(n²) worst-case time, O(n) best case for already sorted lists, O(1) extra space.",
 '''
 def insertionSortList(head):
@@ -5510,12 +5510,12 @@ def insertionSortList(head):
             current.next=previous.next
             previous.next=current
     return dummy.next
-''',[({"head":[-1,5,3,4,0]},[-1,0,3,4,5]),({"head":[]},[])],["Why keep sorted_tail when moving a node earlier?","The end of the sorted prefix does not advance; its new next is the next unsorted node."])
+''',[({"head":[-1,5,3,4,0]},[-1,0,3,4,5]),({"head":[]},[])],["Why does the last sorted node stay the same when a node moves forward?","The moved node lands before it, so it is still the largest."])
 
 add(328,"Place nodes at odd positions first, followed by even-positioned nodes, preserving order within each group.",{"head":[1,2,3,4,5]},[1,3,5,2,4],
 ["Position parity is one-based, not value parity.","Zero, one or two nodes need no change."],
 "Collect node references into two arrays by position, concatenate odd then even and reconnect.",
-"Maintain odd and even tails, each advancing two original links. Preserve the even head, and join the last odd node to it.",
+"Build two chains, one from the odd places and one from the even places. Then link the end of the odd chain to the start of the even chain.",
 "O(n) time, O(n) references.","O(n) time, O(1) space.",
 '''
 def oddEvenList(head):
@@ -5546,12 +5546,12 @@ def oddEvenList(head):
         even=even.next
     odd.next=even_head
     return head
-''',[({"head":[2,1,3,5,6,4,7]},[2,3,6,7,1,5,4]),({"head":[]},[])],["Why save even_head?","The even pointer advances, but the final odd tail must connect to the start of the even chain."])
+''',[({"head":[2,1,3,5,6,4,7]},[2,3,6,7,1,5,4]),({"head":[]},[])],["Why remember the first even node?","The odd chain must be linked to it at the end."])
 
 add(622,"Implement a circular queue with fixed capacity k.",{"k":3,"operations":[["enQueue",1],["enQueue",2],["enQueue",3],["enQueue",4],["Rear"],["isFull"],["deQueue"],["enQueue",4],["Rear"]]},[True,True,True,False,3,True,True,True,4],
 ["Cannot add when full or remove when empty.","Front and rear return -1 when empty.","Wrap around after reaching the physical end."],
 "Use a bounded array list; remove by shifting remaining entries left.",
-"Use a fixed array with front and size. Insert at (front+size) modulo k; advance front modulo k on removal.",
+"Use a fixed row of k places. Remember where the front is and how many places are used. After the last place, continue at the first.",
 "O(k) dequeue, O(1) other operations amortized, O(k) space.","O(1) per operation, O(k) fixed storage.",
 '''
 def simulate_queue(k,operations):
@@ -5608,12 +5608,12 @@ def simulate_queue(k,operations):
         else:
             results.append(size==k)
     return results
-''',[({"k":1,"operations":[["Front"],["deQueue"],["enQueue",9],["Rear"],["deQueue"],["isEmpty"]]},[-1,False,True,9,True,True])],["Why use size instead of comparing front and rear?","A circular buffer can have the same front and insertion index when empty or full; size distinguishes them."])
+''',[({"k":1,"operations":[["Front"],["deQueue"],["enQueue",9],["Rear"],["deQueue"],["isEmpty"]]},[-1,False,True,9,True,True])],["Why remember the size?","With front and back alone, a full queue and an empty one can look the same."])
 
 add(1209,"Repeatedly remove groups of k adjacent equal characters until no group remains.",{"s":"deeedbbcccbdaa","k":3},"aa",
 ["Removals can create new matching runs.","The result may be empty."],
 "Repeatedly scan runs and delete k identical adjacent letters, restarting after every deletion.",
-"Maintain a stack of character/count pairs. Increment the top run on a match; remove it immediately at count k.",
+"Keep a stack of letters with counts. The same letter raises the count on top. When the count reaches k, remove the group.",
 "O(n²) time for scans and string copying, O(n) space.","O(n) time, O(n) stack.",
 '''
 def removeDuplicates(s,k):
@@ -5637,12 +5637,12 @@ def removeDuplicates(s,k):
         if stack[-1][1]==k:
             stack.pop()
     return "".join(char*count for char,count in stack)
-''',[({"s":"abcd","k":2},"abcd"),({"s":"pbbcggttciiippooaais","k":2},"ps")],["Why remove at exactly k?","Every run reaching k immediately disappears; the surviving stack represents the fully reduced prefix."])
+''',[({"s":"abcd","k":2},"abcd"),({"s":"pbbcggttciiippooaais","k":2},"ps")],["Why keep counts on the stack?","When a group disappears, the group below can grow further with its old count."])
 
 add(341,"Iterate over nested lists of integers in their original left-to-right order.",{"nestedList":[[1,1],2,[1,1]]},[1,1,2,1,1],
 ["Nested empty lists contribute no values.","A nested list can be arbitrarily deep."],
 "Flatten everything into an array using depth-first traversal during initialization, then serve each value in order.",
-"Maintain a stack of iterators. A lazy traversal advances the top iterator, pushes an iterator for nested lists, and yields integers as requested.",
+"Keep a stack of the lists that are open, each with its place. Take the next item: a number is returned, a list is opened on top.",
 "O(N) initialization, O(1) next, O(N) space plus recursion; N total entries.","O(N) total traversal, O(d) stack for nesting depth d, excluding collected demonstration output.",
 '''
 def flatten(nestedList):
@@ -5671,12 +5671,12 @@ def flatten(nestedList):
         else:
             stack.append((item,0))
     return answer
-''',[({"nestedList":[1,[4,[6]]]},[1,4,6]),({"nestedList":[[],[[]]]},[])],["Why is the stack approach lazy?","Its state stores only the current traversal path and next indices; an iterator can pause after emitting one integer."])
+''',[({"nestedList":[1,[4,[6]]]},[1,4,6]),({"nestedList":[[],[[]]]},[])],["Why does this not need to unpack everything at the start?","The stack remembers where to go on, so one number is found at a time."])
 
 add(856,"Compute the score of a balanced parenthesis string: ()=1, AB=A+B, (A)=2A.",{"s":"(()(()))"},6,
 ["Sibling groups add scores.","Every enclosing pair doubles an inner score."],
 "Repeatedly reduce innermost parentheses to numerical scores, using a token list and replacing the group by its score.",
-"Track nesting depth. Each primitive () contributes 2^depth after its closing bracket; add these contributions.",
+"Count how many brackets are open. Each () is worth 1, doubled once for every bracket around it. Add these up.",
 "O(n²) time for repeated scans and list replacement, O(n) space.","O(n) time, O(1) extra space under bounded integer sizes.",
 '''
 def scoreOfParentheses(s):
@@ -5702,12 +5702,12 @@ def scoreOfParentheses(s):
             if s[index-1]=="(":
                 score+=1<<depth
     return score
-''',[({"s":"()"},1),({"s":"()()"},2),({"s":"(())"},2)],["Why add score only for immediate () pairs?","They are the primitive leaves of the expression; all wrapping pairs merely multiply these contributions."])
+''',[({"s":"()"},1),({"s":"()()"},2),({"s":"(())"},2)],["Why add points only at ()?","All other brackets only double what is inside them."])
 
 add(1283,"Find the smallest positive divisor such that the sum of rounded-up divisions does not exceed threshold.",{"nums":[1,2,5,9],"threshold":6},5,
 ["Each positive value contributes at least one.","A feasible divisor is guaranteed."],
 "Try divisors from one to maximum value until the ceiling sum fits.",
-"Binary search the first feasible divisor: the sum never increases as divisor increases.",
+"A larger divisor never makes the sum larger. So binary search the smallest divisor whose sum is within the limit.",
 "O(nM) time, O(1) space; M=max(nums).","O(n log M) time, O(1) space.",
 '''
 def smallestDivisor(nums,threshold):
@@ -5726,12 +5726,12 @@ def smallestDivisor(nums,threshold):
         else:
             left=divisor+1
     return left
-''',[({"nums":[44,22,33,11,1],"threshold":5},44),({"nums":[2,3,5,7,11],"threshold":11},3)],["Why not use floor division directly?","Each fractional quotient must round upward; adding divisor-1 before integer division implements the ceiling for positive integers."])
+''',[({"nums":[44,22,33,11,1],"threshold":5},44),({"nums":[2,3,5,7,11],"threshold":11},3)],["Why is the divisor just before the answer no good?","It is smaller, so its sum is still above the limit."])
 
 add(77,"Return all size-k combinations of numbers from 1 through n.",{"n":4,"k":2},[[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]],
 ["Order within a combination is irrelevant.","k can equal n."],
 "Enumerate all subsets by bitmask and retain those with exactly k elements; sort the output.",
-"Backtrack in increasing order, stop when path has k numbers, and bound the loop so enough numbers remain to fill the path.",
+"Pick numbers in rising order. When k are picked, save them. Then take the last one back and try the next.",
 "O(n·2^n) time, O(n) auxiliary space excluding output.","O(k·C(n,k)) time including output, O(k) recursion/path excluding results.",
 '''
 def combine(n,k):
@@ -5755,12 +5755,12 @@ def combine(n,k):
             path.pop()
     backtrack(1)
     return answer
-''',[({"n":1,"k":1},[[1]]),({"n":4,"k":4},[[1,2,3,4]])],["Why bound the last choice at n-needed+1?","Choosing any larger number leaves too few larger values to complete the k selections."])
+''',[({"n":1,"k":1},[[1]]),({"n":4,"k":4},[[1,2,3,4]])],["Why stop before the largest numbers when many are still needed?","Not enough larger numbers would be left to fill the group."])
 
 add(373,"Return k pairs (one from each sorted array) with the smallest sums.",{"nums1":[1,7,11],"nums2":[2,4,6],"k":3},[[1,2],[1,4],[1,6]],
 ["Duplicate values represent different index pairs.","Each row of pair sums is ascending."],
 "Build every pair with its sum; sort by sum and index tie-breakers, then take k.",
-"Treat each nums1 value as a sorted row of sums. Put the first pair from up to k rows into a min-heap; pop smallest and push the next pair in that same row.",
+"Start each number of the first list with the smallest number of the second. Always take the pair with the smallest sum from the heap and add the next pair of the same row.",
 "O(mn log(mn)) time, O(mn) storage.","O(k log(min(m,k)+1)+min(m,k)) time, O(min(m,k)) heap excluding output.",
 '''
 def kSmallestPairs(nums1,nums2,k):
@@ -5784,12 +5784,12 @@ def kSmallestPairs(nums1,nums2,k):
         if right+1<len(nums2):
             heapq.heappush(heap,(nums1[left]+nums2[right+1],left,right+1))
     return answer
-''',[({"nums1":[1,1,2],"nums2":[1,2,3],"k":2},[[1,1],[1,1]])],["Why does the heap need only the first pair per active row?","Later pairs in the same row cannot beat its current first unconsumed pair."])
+''',[({"nums1":[1,1,2],"nums2":[1,2,3],"k":2},[[1,1],[1,1]])],["Why is one waiting pair per row enough?","Later pairs in the same row are never smaller."])
 
 add(378,"Find the kth smallest entry in a square matrix sorted along rows and columns.",{"matrix":[[1,5,9],[10,11,13],[12,13,15]],"k":8},13,
 ["Duplicates count individually.","k is one-based."],
 "Flatten all entries, sort, then read position k−1.",
-"Binary search the value range. Count entries <= mid using a staircase starting at bottom-left: if the cell fits, all above it fit; otherwise move up.",
+"Guess a value and count the entries that are not larger, walking from the bottom-left corner. Fewer than k: guess higher. Otherwise: guess lower.",
 "O(n² log n) time, O(n²) extra storage.","O(n log(R+1)) time, O(1) auxiliary space; n side length, R=max−min.",
 '''
 def kthSmallest(matrix,k):
@@ -5817,12 +5817,12 @@ def kthSmallest(matrix,k):
         else:
             right=mid
     return left
-''',[({"matrix":[[-5]],"k":1},-5),({"matrix":[[1,2],[2,3]],"k":3},2)],["Why can binary search return an exact matrix value even though mid may be absent?","The count changes only at actual entries, so the smallest value with count at least k is an entry."])
+''',[({"matrix":[[-5]],"k":1},-5),({"matrix":[[1,2],[2,3]],"k":3},2)],["Why is the final value always in the matrix?","The count only changes at values in the matrix, so the first value that reaches k is one of them."])
 
 add(719,"Find the kth smallest absolute difference among distinct index pairs.",{"nums":[1,3,1],"k":1},0,
 ["Repeated values give distance zero.","Count distinct index pairs, not unique distance values."],
 "Compute every pair distance, sort, and choose position k−1.",
-"Sort nums. Binary search the smallest distance d with at least k pairs of difference <=d; count those pairs using a moving left boundary.",
+"Sort the numbers. Guess a distance and count the pairs that are at most that far apart with a window. Fewer than k: guess larger. Otherwise: guess smaller.",
 "O(n² log n) time, O(n²) distance storage.","O(n log n+n log(D+1)) time, O(n) sorted storage; D=max−min.",
 '''
 def smallestDistancePair(nums,k):
@@ -5849,7 +5849,7 @@ def smallestDistancePair(nums,k):
         else:
             high=mid
     return low
-''',[({"nums":[1,1,1],"k":2},0),({"nums":[1,6,1],"k":3},5)],["Why add right-left for each right endpoint?","All earlier indices from left through right-1 lie within the allowed distance in sorted order."])
+''',[({"nums":[1,1,1],"k":2},0),({"nums":[1,6,1],"k":3},5)],["Why add right − left for each right end?","Every number in the window before the right end is close enough to form a pair with it."])
 
 add(1021,"Remove the outermost parentheses of every primitive balanced group.",{"s":"(()())(())"},"()()()",
 ["A primitive group cannot be split into two nonempty balanced strings.","A single () contributes nothing."],

@@ -2332,7 +2332,7 @@ def shortestPath(grid,k):
 add(222,"Count nodes in a complete binary tree, whose last level is filled left to right.",{"root":[1,2,3,4,5,6]},6,
 ["A complete tree need not be perfect.","Empty tree has zero nodes."],
 "Visit every node and sum counts of its children plus one.",
-"Measure leftmost and rightmost heights. Equal heights prove a perfect subtree and its node count is 2^h−1; otherwise recurse into both subtrees.",
+"Measure the depth along the left edge and the right edge. If they are equal, the tree is full and its size can be calculated. If not, count both sides.",
 "O(n) time, O(h) recursion.","O(log² n) time, O(log n) recursion for complete trees.",
 '''
 def countNodes(root):
@@ -2354,12 +2354,12 @@ def countNodes(root):
     if left_height==right_height:
         return (1<<left_height)-1
     return 1+countNodes(root.left)+countNodes(root.right)
-''',[({"root":[]},0),({"root":[1,2,3]},3)],["Why does equal extreme height imply perfection here?","Completeness fills last-level positions from the left; reaching the rightmost position proves no missing positions."])
+''',[({"root":[]},0),({"root":[1,2,3]},3)],["Why does an equal depth mean the tree is full?","The last level fills from the left. If it reaches the far right, no node is missing."])
 
 add(404,"Sum values of leaves that are a left child of their parent.",{"root":[3,9,20,None,None,15,7]},24,
 ["Root alone is not a left leaf.","Only childless nodes qualify."],
 "Traverse all nodes and collect each qualifying left-child leaf into a list, then sum it.",
-"Recursive DFS carries whether the current node is a left child; a leaf contributes only if the flag is true.",
+"Visit all nodes and tell each child whether it is a left child. Add a value only if the node is a left child and has no children.",
 "O(n) time, O(n) leaf collection plus O(h) traversal.","O(n) time, O(h) recursion stack.",
 '''
 def sumOfLeftLeaves(root):
@@ -2382,12 +2382,12 @@ def sumOfLeftLeaves(root):
             return node.val if is_left else 0
         return visit(node.left,True)+visit(node.right,False)
     return visit(root,False)
-''',[({"root":[1]},0),({"root":[1,2,3]},2)],["Why use a flag rather than inspecting the node's position after reaching it?","The child relation belongs to the parent, so passing the flag retains that information locally."])
+''',[({"root":[1]},0),({"root":[1,2,3]},2)],["Why tell the child which side it is on?","A node cannot see that by itself. Only its parent knows."])
 
 add(501,"Return all most frequent values in a BST that may contain duplicates.",{"root":[1,None,2,2]},[2],
 ["Several values can tie for maximum frequency.","Equal values occur consecutively in inorder traversal."],
 "Traverse all nodes and build a frequency map, then return all keys with maximal count.",
-"Read inorder values while tracking current run length, previous value, and best run; reset answers on a new maximum and append on ties.",
+"Visit the tree in sorted order, so equal values come one after another. Count each run and keep the values with the longest one.",
 "O(n) expected time, O(n) frequency map plus O(h) stack.","O(n) time, O(h) recursion excluding result; constant run counters.",
 '''
 def findMode(root):
@@ -2421,12 +2421,12 @@ def findMode(root):
         visit(node.right)
     visit(root)
     return answer
-''',[({"root":[0]},[0]),({"root":[2,1,3]},[1,2,3])],["Why does inorder produce frequency runs?","BST ordering ensures equal values are contiguous in the sorted value sequence."])
+''',[({"root":[0]},[0]),({"root":[2,1,3]},[1,2,3])],["Why do equal values come one after another?","Visiting left, node, right in a search tree gives the values in sorted order."])
 
 add(530,"Find the minimum absolute difference between any two distinct nodes in a BST.",{"root":[4,2,6,1,3]},1,
 ["At least two nodes exist.","The closest pair must be consecutive in sorted order."],
 "Collect all node values and compare every pair.",
-"Traverse inorder, compare each value to its previous sorted value, and keep the smallest difference.",
+"Visit the tree in sorted order and compare each value with the one before. Keep the smallest difference.",
 "O(n²) time, O(n) collection.","O(n) time, O(h) recursion and constant counters.",
 '''
 def getMinimumDifference(root):
@@ -2456,12 +2456,12 @@ def getMinimumDifference(root):
         visit(node.right)
     visit(root)
     return best
-''',[({"root":[1,0,48,None,None,12,49]},1)],["Why need only compare adjacent sorted values?","The difference between nonadjacent values is a sum of nonnegative adjacent gaps and cannot be smaller than all of them."])
+''',[({"root":[1,0,48,None,None,12,49]},1)],["Why compare only neighbors in sorted order?","Any other value is at least as far away as the neighbor in between."])
 
 add(617,"Merge two binary trees by summing overlapping nodes and retaining nonoverlapping branches.",{"root1":[1,3,2,5],"root2":[2,1,3,None,4,None,7]},[3,4,5,5,4,None,7],
 ["Either root may be empty.","Missing nodes contribute zero."],
 "Allocate a completely new tree, recursively summing values of corresponding nodes.",
-"Merge into the first tree in place; if one branch is absent return the other directly, otherwise add values and recurse.",
+"Walk both trees together. Where both have a node, add the values. Where only one has a node, use its whole branch.",
 "O(n+m) time and O(n+m) new node storage.","O(min(n,m)) overlapping processing plus boundary calls, O(h) recursion; h overlap depth. Reuses input branches.",
 '''
 def mergeTrees(root1,root2):
@@ -2479,12 +2479,12 @@ def mergeTrees(root1,root2):
     root1.left=mergeTrees(root1.left,root2.left)
     root1.right=mergeTrees(root1.right,root2.right)
     return root1
-''',[({"root1":[1],"root2":[1,2]},[2,2]),({"root1":[],"root2":[2]},[2])],["When is reusing a branch valid?","When its counterpart is empty, the entire branch remains unchanged in the merged result."])
+''',[({"root1":[1],"root2":[1,2]},[2,2]),({"root1":[],"root2":[2]},[2])],["When can a whole branch be reused?","When the other tree has nothing there, so nothing has to be added."])
 
 add(653,"Determine whether two distinct nodes in a BST sum to k.",{"root":[5,3,6,2,4,None,7],"k":9},True,
 ["The same node cannot be used twice.","Values may be negative."],
 "Collect all values and try every distinct pair.",
-"Use DFS with a hash set of earlier values; check k minus current before inserting current.",
+"Visit all nodes and keep the values seen. For each value, check whether k minus the value was seen before.",
 "O(n²) time, O(n) collected values.","O(n) expected time, O(n) hash set plus O(h) stack.",
 '''
 def findTarget(root,k):
@@ -2513,12 +2513,12 @@ def findTarget(root,k):
         if node.left:stack.append(node.left)
         if node.right:stack.append(node.right)
     return False
-''',[({"root":[5,3,6,2,4,None,7],"k":28},False),({"root":[1],"k":2},False)],["Why check complement before inserting?","It prevents the current node from matching itself."])
+''',[({"root":[5,3,6,2,4,None,7],"k":28},False),({"root":[1],"k":2},False)],["Why check before storing the value?","Otherwise a node could be paired with itself."])
 
 add(700,"Find the node containing val in a BST and return the subtree rooted at that node.",{"root":[4,2,7,1,3],"val":2},[2,1,3],
 ["Missing value returns null.","A matching node may be the root."],
 "Run ordinary DFS ignoring the BST ordering, stopping when a value matches.",
-"At each node, compare val with node value; follow only left or right as dictated by BST order.",
+"Compare the value with the node. Smaller: go left. Larger: go right. Equal: found.",
 "O(n) time, O(h) DFS stack.","O(h) time, O(1) iterative space.",
 '''
 def searchBST(root,val):
@@ -2538,12 +2538,12 @@ def searchBST(root,val):
             return node
         node=node.left if val<node.val else node.right
     return None
-''',[({"root":[4,2,7,1,3],"val":5},[]),({"root":[1],"val":1},[1])],["Why discard the other subtree?","BST value ranges guarantee the target cannot occur in the wrong branch."])
+''',[({"root":[4,2,7,1,3],"val":5},[]),({"root":[1],"val":1},[1])],["Why can the other side be ignored?","All its values lie on the wrong side of the node."])
 
 add(106,"Reconstruct a tree from unique-value inorder and postorder traversals.",{"inorder":[9,3,15,20,7],"postorder":[9,15,7,20,3]},[3,9,20,None,None,15,7],
 ["Postorder ends with root.","Inorder splits left and right subtrees."],
 "Use last postorder value as root, locate it in inorder, recursively slice traversals for child subtrees.",
-"Map inorder positions and consume postorder backward, building right before left with index bounds.",
+"The last value of postorder is the root. Its place in inorder splits the values into left and right. Build the right side first, then the left.",
 "O(n²) worst-case slicing/search time and transient copies.","O(n) time, O(n) map and O(h) recursion.",
 '''
 def buildTree(inorder,postorder):
@@ -2570,12 +2570,12 @@ def buildTree(inorder,postorder):
         root.left=build(left,split-1)
         return root
     return build(0,len(inorder)-1)
-''',[({"inorder":[-1],"postorder":[-1]},[-1]),({"inorder":[2,1],"postorder":[2,1]},[1,2])],["Why build the right subtree first when reading backwards?","Reversed postorder is root, right, left."])
+''',[({"inorder":[-1],"postorder":[-1]},[-1]),({"inorder":[2,1],"postorder":[2,1]},[1,2])],["Why build the right side first?","Read from the end, postorder gives the root, then the right side, then the left."])
 
 add(449,"Serialize and deserialize a BST compactly while preserving its shape.",{"root":[2,1,3]},[2,1,3],
 ["Strict BST ordering allows omission of null markers.","An empty tree must round-trip."],
 "Serialize preorder with null markers like a generic binary tree, then reconstruct token-by-token.",
-"Serialize only preorder values. Reconstruct with a shared cursor and exclusive BST bounds, consuming a value only if it fits the current subtree.",
+"Save only the values in the order root, left, right. When reading back, a value belongs to a side only if it lies within the allowed limits.",
 "O(n) time, O(n) tokens plus O(h) stack.","O(n) time, O(n) values plus O(h) recursion; uses fewer tokens for strict BSTs.",
 '''
 def roundTrip(root):
@@ -2618,12 +2618,12 @@ def roundTrip(root):
         node.right=decode(value,upper)
         return node
     return decode(-float("inf"),float("inf"))
-''',[({"root":[]},[]),({"root":[4,2,6,1,3,5,7]},[4,2,6,1,3,5,7])],["Why can null markers be omitted for a BST?","The exclusive value bounds determine whether the next preorder value belongs to the current subtree."])
+''',[({"root":[]},[]),({"root":[4,2,6,1,3,5,7]},[4,2,6,1,3,5,7])],["Why do empty places not have to be saved?","The limits already tell whether the next value belongs here or higher up."])
 
 add(515,"Return the largest node value on every binary tree level.",{"root":[1,3,2,5,3,None,9]},[1,3,9],
 ["Negative values require initializing maxima correctly.","Empty tree returns an empty list."],
 "Collect all values at every depth using BFS, then compute the maximum of each level list.",
-"DFS updates the answer for each depth directly, creating a new entry at the first visit and taking max on subsequent visits.",
+"Walk the tree and carry the row number. The first value of a row is stored, and later ones replace it only if they are larger.",
 "O(n) time, O(n) temporary level values plus queue.","O(n) time, O(h) recursion excluding answer.",
 '''
 def largestValues(root):
@@ -2653,12 +2653,12 @@ def largestValues(root):
         visit(node.right,depth+1)
     visit(root,0)
     return answer
-''',[({"root":[-1,-2,-3]},[-1,-2]),({"root":[]},[])],["Why initialize the maximum using a real node value?","Starting from zero would incorrectly dominate levels containing only negative numbers."])
+''',[({"root":[-1,-2,-3]},[-1,-2]),({"root":[]},[])],["Why start with a real value and not with 0?","A row may hold only negative numbers, and 0 would wrongly win."])
 
 add(538,"Convert a BST so each node's value becomes its original value plus all original greater values.",{"root":[4,1,6,0,2,5,7,None,None,None,3,None,None,None,8]},[30,36,21,36,35,26,15,None,None,None,33,None,None,None,8],
 ["Values are unique.","The original tree shape is preserved."],
 "Collect all node references and original values; for each node sum every original value at least as large as its own.",
-"Reverse inorder visits values descending. Accumulate a running sum and replace each visited value by that total.",
+"Visit the tree from the largest value to the smallest and keep a running sum. Each node gets the sum so far, including its own value.",
 "O(n²) time, O(n) original-value storage.","O(n) time, O(h) recursion stack.",
 '''
 def convertBST(root):
@@ -2685,12 +2685,12 @@ def convertBST(root):
         visit(node.left)
     visit(root)
     return root
-''',[({"root":[0,None,1]},[1,None,1]),({"root":[]},[])],["Why reverse inorder?","It visits every greater value before the current value so the running sum is exactly the required total."])
+''',[({"root":[0,None,1]},[1,None,1]),({"root":[]},[])],["Why visit the right side first?","All larger values must be added before the node gets its sum."])
 
 add(117,"Populate every node's next pointer for an arbitrary binary tree.",{"root":[1,2,3,4,5,None,7]},[1,"#",2,3,"#",4,5,7,"#"],
 ["Missing children may occur anywhere.","Each level ends with next=null."],
 "BFS each level and connect consecutive nodes using a queue.",
-"Walk the current level along next links while building the next level with a dummy node and tail, skipping missing children.",
+"Walk along one level using its next links. Attach each child you meet to the end of the chain for the level below.",
 "O(n) time, O(w) queue space.","O(n) time, O(1) auxiliary space apart from temporary dummy nodes.",
 '''
 def connect(root):
@@ -2723,12 +2723,12 @@ def connect(root):
         tail.next=None
         level=dummy.next
     return root
-''',[({"root":[]},[]),({"root":[1,None,2,3]},[1,"#",2,"#",3,"#"])],["How does this differ from the perfect-tree solution?","It constructs each next-level chain by appending existing children, so gaps do not break the connection."])
+''',[({"root":[]},[]),({"root":[1,None,2,3]},[1,"#",2,"#",3,"#"])],["Why do missing children not matter?","Only children that exist join the chain, so gaps are skipped."])
 
 add(433,"Find the minimum single-character mutations from startGene to endGene using only genes in bank.",{"startGene":"AACCGGTT","endGene":"AAACGGTA","bank":["AACCGGTA","AACCGCTA","AAACGGTA"]},2,
 ["A mutation changes exactly one character.","End gene must be in bank unless start already equals end."],
 "Build a graph by comparing every pair of bank/start genes for exactly one differing character, then BFS.",
-"Generate eight-position mutations using the four DNA bases during BFS, using a set for bank membership.",
+"Search outward from the start gene. Change one letter at a time and keep the result only if it is in the bank and not used yet.",
 "O(B²L) time and O(B²) edge storage; B genes, L length.","O(BL²) time for string construction, O(BL) bank/queue storage.",
 '''
 def minMutation(startGene,endGene,bank):
@@ -2764,12 +2764,12 @@ def minMutation(startGene,endGene,bank):
                     remaining.remove(candidate)
                     queue.append((candidate,steps+1))
     return -1
-''',[({"startGene":"AACCGGTT","endGene":"AACCGGTA","bank":["AACCGGTA"]},1),({"startGene":"AACCGGTT","endGene":"AACCGGTA","bank":[]},-1)],["Why use BFS?","Each mutation costs exactly one step; BFS explores by shortest number of steps."])
+''',[({"startGene":"AACCGGTT","endGene":"AACCGGTA","bank":["AACCGGTA"]},1),({"startGene":"AACCGGTT","endGene":"AACCGGTA","bank":[]},-1)],["Why is the first time you reach the end gene the best?","The search handles all genes 1 step away, then 2, and so on."])
 
 add(841,"Determine if every room can be visited starting in room 0, using keys found inside rooms.",{"rooms":[[1],[2],[3],[]]},True,
 ["A key can be reused but revisits add no new access.","Some rooms may be unreachable."],
 "Repeatedly scan all already accessible rooms and add their keys until no new room unlocks.",
-"DFS from room 0, mark each newly unlocked room and explore its keys once.",
+"Start in room 0. Enter every room you have a key for and collect its keys. At the end, check that every room was entered.",
 "O(V(V+E)) loose repeated-scan time, O(V) access set.","O(V+E) time, O(V) visited/stack.",
 '''
 def canVisitAllRooms(rooms):
@@ -2792,12 +2792,12 @@ def canVisitAllRooms(rooms):
                 visited.add(key)
                 stack.append(key)
     return len(visited)==len(rooms)
-''',[({"rooms":[[1,3],[3,0,1],[2],[0]]},False),({"rooms":[[]]},True)],["Why only process each room once?","It provides the same fixed set of keys on every visit."])
+''',[({"rooms":[[1,3],[3,0,1],[2],[0]]},False),({"rooms":[[]]},True)],["Why enter each room only once?","Its keys never change, so a second visit brings nothing."])
 
 add(886,"Determine whether n people can be divided into two groups so each dislike pair is separated.",{"n":4,"dislikes":[[1,2],[1,3],[2,4]]},True,
 ["The conflict graph may be disconnected.","An odd cycle prevents two-coloring."],
 "Try all binary group assignments and verify every dislike pair crosses groups.",
-"Build an undirected conflict graph and BFS two-color every disconnected component, rejecting conflicting colors.",
+"Put a person in one group and everyone they dislike in the other, and go on from there. If two people who dislike each other are in the same group, it is not possible.",
 "O(2^n(n+E)) time, O(n) assignment state.","O(n+E) time and space.",
 '''
 def possibleBipartition(n,dislikes):
@@ -2829,12 +2829,12 @@ def possibleBipartition(n,dislikes):
                 elif color[neighbor]==color[node]:
                     return False
     return True
-''',[({"n":3,"dislikes":[[1,2],[1,3],[2,3]]},False),({"n":1,"dislikes":[]},True)],["Why does an odd cycle fail?","Alternating two colors around an odd number of edges returns to the start with the opposite required color."])
+''',[({"n":3,"dislikes":[[1,2],[1,3],[2,3]]},False),({"n":1,"dislikes":[]},True)],["Why start again for people not reached yet?","They have no link to the people already placed and must be checked too."])
 
 add(909,"Find minimum dice rolls to reach the last square of a snakes-and-ladders board.",{"board":[[-1,-1,-1],[-1,9,8],[-1,-1,-1]]},1,
 ["Numbering alternates left-to-right and right-to-left from the bottom.","Apply at most one snake or ladder per roll."],
 "Convert square numbers to coordinates, repeatedly relax all reachable dice transitions until distances stabilize.",
-"BFS numbered squares, exploring up to six destinations per roll and applying a single board jump; mark destination states as visited.",
+"Search outward by number of rolls. From each square try the six results, follow a snake or ladder at once, and skip squares already reached.",
 "O(n⁴) worst-case relaxation time, O(n²) distance storage.","O(n²) time and space for BFS; n board side.",
 '''
 def snakesAndLadders(board):
@@ -2876,12 +2876,12 @@ def snakesAndLadders(board):
                 visited.add(target)
                 queue.append((target,rolls+1))
     return -1
-''',[({"board":[[-1,-1],[-1,-1]]},1)],["Why BFS after applying a jump instead of counting each jump separately?","A snake or ladder is part of the dice roll and incurs no extra move."])
+''',[({"board":[[-1,-1],[-1,-1]]},1)],["Why is following a ladder not an extra roll?","It happens as part of the same move."])
 
 add(990,"Determine whether equality and inequality equations between lowercase letters are simultaneously satisfiable.",{"equations":["a==b","b==c","a!=c"]},False,
 ["Equality is transitive.","Process equality constraints before inequalities."],
 "Construct an equality graph and run connectivity search for each inequality; connected endpoints contradict inequality.",
-"Union all equal variables via DSU, then reject any inequality whose endpoints have equal representatives.",
+"First put all variables that are equal into the same group. Then check every != statement: if both sides are in one group, the answer is False.",
 "O(E(V+E)) worst-case time, O(V+E) graph storage; V≤26.","O(E α(V)) time, O(V) DSU storage.",
 '''
 def equationsPossible(equations):
@@ -2919,12 +2919,12 @@ def equationsPossible(equations):
             a,b=ord(equation[0])-97,ord(equation[3])-97
             if find(a)==find(b):return False
     return True
-''',[({"equations":["b==a","a==b"]},True),({"equations":["a!=a"]},False)],["Why not test inequalities as they arrive?","Later equalities may indirectly merge previously separate variables and introduce a contradiction."])
+''',[({"equations":["b==a","a==b"]},True),({"equations":["a!=a"]},False)],["Why handle all equal statements first?","A later one could still join two groups and break an earlier != statement."])
 
 add(1254,"Count islands of zero cells completely surrounded by ones and not touching the grid boundary.",{"grid":[[1,1,1,1,1],[1,0,0,1,1],[1,0,1,0,1],[1,1,1,0,1],[1,1,1,1,1]]},2,
 ["Here zero is land and one is water.","A component touching any boundary is open."],
 "Discover each zero component and inspect all its coordinates for boundary contact.",
-"First flood-fill all boundary-connected zeros, marking them as open. Then flood-fill each remaining zero island and count it.",
+"Turn all land connected to the edge into water. Every island still left is closed, so count those.",
 "O(RC) time, O(RC) visited/component space.","O(RC) time, O(RC) stack/visited; separates open and closed regions conceptually.",
 '''
 def closedIsland(grid):
@@ -2968,12 +2968,12 @@ def closedIsland(grid):
                 count+=1
                 fill(row,col)
     return count
-''',[({"grid":[[0,0],[0,0]]},0),({"grid":[[1,1,1],[1,0,1],[1,1,1]]},1)],["Why remove boundary-connected land first?","Any component reachable from a boundary zero cannot be a closed island."])
+''',[({"grid":[[0,0],[0,0]]},0),({"grid":[[1,1,1],[1,0,1],[1,1,1]]},1)],["Why remove the land at the edge first?","Those islands can never be closed, and without them no more edge checks are needed."])
 
 add(1376,"Compute minutes needed to inform every employee in a management tree.",{"n":6,"headID":2,"manager":[2,2,-1,2,2,2],"informTime":[0,0,1,0,0,0]},1,
 ["A manager informs all direct reports simultaneously.","The longest weighted chain determines total time."],
 "For each employee, follow managers back to the head and sum their notification times.",
-"Build manager-to-report adjacency lists. DFS/BFS from head, carrying arrival time and adding the current manager's informTime to each report.",
+"List the direct reports of every manager. Go down from the head and add each manager’s time on the way. The largest time is the answer.",
 "O(nh) time, O(1) per chain; h management depth.","O(n) time, O(n) adjacency/stack.",
 '''
 def numOfMinutes(n,headID,manager,informTime):
@@ -3000,12 +3000,12 @@ def numOfMinutes(n,headID,manager,informTime):
         for report in reports[employee]:
             stack.append((report,minutes+informTime[employee]))
     return best
-''',[({"n":1,"headID":0,"manager":[-1],"informTime":[0]},0)],["Why use the maximum, not sum of all manager times?","Different branches inform employees concurrently."])
+''',[({"n":1,"headID":0,"manager":[-1],"informTime":[0]},0)],["Why take the largest time and not the sum?","Different branches are informed at the same time."])
 
 add(1514,"Find the maximum probability of reaching an end vertex using undirected edges with success probabilities.",{"n":3,"edges":[[0,1],[1,2],[0,2]],"succProb":[0.5,0.5,0.2],"start_node":0,"end_node":2},0.25,
 ["Path probability is product of edge probabilities.","Unreachable target has probability zero."],
 "Relax best probabilities along every undirected edge for up to n−1 passes.",
-"Use max-priority Dijkstra: pop the highest current probability, relax neighbors by multiplying edge probabilities, stop when destination is finalized.",
+"Always take the waiting node with the highest chance. Multiply by the chance of each line to its neighbors and keep improvements. Stop at the target.",
 "O(VE) time, O(V) probability storage.","O((V+E)log(V+E)) time, O(V+E) adjacency and heap.",
 '''
 def maxProbability(n,edges,succProb,start_node,end_node):
@@ -3040,7 +3040,7 @@ def maxProbability(n,edges,succProb,start_node,end_node):
                 best[neighbor]=candidate
                 heapq.heappush(heap,(-candidate,neighbor))
     return 0.0
-''',[({"n":3,"edges":[[0,1]],"succProb":[0.5],"start_node":0,"end_node":2},0.0)],["Why can the highest-probability state be finalized?","Multiplying by edge probabilities at most one cannot increase a path's probability."])
+''',[({"n":3,"edges":[[0,1]],"succProb":[0.5],"start_node":0,"end_node":2},0.0)],["Why is the highest waiting chance final?","Multiplying by a chance never makes it larger, so no detour can beat it."])
 
 add(637,"Return the average of node values at each level.",{"root":[3,9,20,None,None,15,7]},[3.0,14.5,11.0],
 ["Values may be negative.","Use floating-point division."],

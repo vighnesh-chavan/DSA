@@ -154,7 +154,7 @@ def gap1254f(s):
 scene(1254, 'brute', view=view1254b, start='for row in range', gap=gap1254b,
       routine={'for nr,nc': 'checking the four neighbours of one cell; the visit step says what new land touches it'},
       plan=['Find land not visited yet', 'Walk its whole island', 'Count it only if no cell was on the edge'],
-      intro='An island is closed when water surrounds it on every side. So explore each island completely, and watch whether any of its cells sits on the edge of the grid.',
+      intro='0 is land and 1 is water. An island is closed when water surrounds it on every side. So explore each island completely, and watch whether any of its cells sits on the edge of the grid.',
       steps=[step('closed=True', plan=0, tone='info', title=lambda s: f'New island at {cell1254((s.row, s.col))}',
                   say=lambda s: 'Scanning row by row finds unvisited land. Assume this island is closed until one of its cells proves otherwise.' if not s.count else f'Land not visited before, so this is another island. {s.count} closed so far.'),
              step('if r in', plan=1, tone=lambda s: 'bad' if edge1254(s._init.grid, s.r, s.c) else 'move',
@@ -196,7 +196,7 @@ def start1254(s):
 scene(1254, 'fast', view=view1254f, start='for row in range', gap=gap1254f,
       routine={'for nr,nc': 'checking the four neighbours of one cell; every newly flooded neighbour gets its own step'},
       plan=['Flood every island that touches the edge', 'Scan again: each island left is closed', 'Count it and flood it'],
-      intro='An island that reaches the edge can never be closed. Remove all of those first, and every island that survives must be closed, with no flag to keep.',
+      intro='0 is land and 1 is water. An island that reaches the edge can never be closed. Remove all of those first, and every island that survives must be closed, with no flag to keep.',
       steps=[step('grid[row][col]=1', plan=lambda s: 2 if s.count is not None else 0, tone=lambda s: 'good' if s.count is not None else 'bad',
                   title=lambda s: f'Island {s.count}: closed' if s.count is not None else f'Edge land at {cell1254((s.row, s.col))}', say=start1254),
              step('grid[nr][nc]=1', plan=lambda s: 2 if s.count is not None else 0, tone='move',
@@ -270,7 +270,7 @@ def full222(s):
     k, n = s.left_height, s._call.root
     hidden = count222(n) - 1
     if not hidden: return f'A full tree with 1 level holds 1 node: {fmt(n)} itself.'
-    return f'A full tree with {k} levels holds 2 to the power {k}, minus 1. The {hidden} ' + ('node' if hidden == 1 else 'nodes') + f' below {fmt(n)} are counted without being entered.'
+    return f'Each full level holds twice as many nodes as the one above, so {k} levels hold {" + ".join(str(2 ** i) for i in range(k))}. The {hidden} ' + ('node' if hidden == 1 else 'nodes') + f' below {fmt(n)} are counted without being entered.'
 
 scene(222, 'fast', view=view222f, start='if not root',
       gap=lambda s: f'From {fmt(s._call.root)}, one walk followed left children and one right children, a node at a time, counting levels.',
@@ -279,7 +279,7 @@ scene(222, 'fast', view=view222f, start='if not root',
       steps=[step('if left_height==right_height', plan=0, tone=lambda s: 'good' if s._branch else 'info',
                   title=lambda s: f'At {fmt(s._call.root)}: edge depths {s.left_height} and {s.right_height}', say=measure222),
              step('return (1<<left_height)-1', plan=1, tone='good', title=lambda s: f'Subtree of {fmt(s._call.root)} holds {s._ret}',
-                  calc=lambda s: f'2^{s.left_height} − 1 = {s._ret}', say=full222),
+                  calc=lambda s: ' + '.join(str(2 ** i) for i in range(s.left_height)) + (f' = {s._ret}' if s.left_height > 1 else ' node'), say=full222),
              step('return 1+countNodes', plan=2, tone='move', title=lambda s: f'Subtree of {fmt(s._call.root)} holds {s._ret}',
                   calc=lambda s: f'1 + {count222(s._call.root.left)} + {count222(s._call.root.right)} = {s._ret}',
                   say=lambda s: 'Add the root to its two sides. Only the nodes on the uneven boundary ever needed splitting.' if s._call.root.val == 1 else f'Both children of {fmt(s._call.root)} are settled, so their totals plus 1 give this subtree.' if s._call.root.left and s._call.root.right else f'{fmt(s._call.root)} has only one child, and it is settled. Its total plus 1 gives this subtree.')],
@@ -921,7 +921,7 @@ def view515b(s):
     if cur is not None: marks[cur] = 'active'
     return [tree('Tree · blue = waiting in the queue', root, ptr=[('here', cur, 'active')] if cur is not None else [], mark=marks),
             queue('Queue', q, show=lambda n: n.val),
-            chips('Values of this row', values if s._phase == 'step' else [], side=True)]
+            chips('Values of this row (at Done: largest of each row)', s._result if s._phase == 'end' else values if s._phase == 'step' else [], mark={i: 'good' for i in range(len(answer))} if s._phase == 'end' else {}, side=True)]
 
 def take515(s):
     v = s.values
@@ -1113,7 +1113,7 @@ def circle_pos(n): return layout(range(n), [], 'circle')
 
 # ---------------------------------------------------------------- 433 Minimum Genetic Mutation
 example(433, {'startGene': 'AACCGGTT', 'endGene': 'AAACGCTA', 'bank': ['AACCGGTC', 'AACCGGTA', 'AACCGCTA', 'AAACGGTA', 'AAACGCTA']}, 3)
-POS433 = [(0.02, .55), (.17, .02), (.36, .55), (.68, .2), (.68, .9), (.98, .55)]
+POS433 = [(0.02, .8), (.17, .02), (.36, .8), (.68, .2), (.68, .9), (.98, .55)]
 differ433 = lambda a, b: [i for i in range(len(a)) if a[i] != b[i]]
 
 def genes433(s): return list(dict.fromkeys([s._args['startGene']] + s._args['bank']))
@@ -1748,7 +1748,7 @@ def view1514brute(s):
         else:
             mark.update({s.a: 'info', s.b: 'info'}); emark[s.a, s.b] = 'active'
     if s._phase == 'end': mark = {v: 'good' for v in range(5)}; emark = {e: 'good' for e in ((0, 1), (1, 2), (2, 3), (3, 4))}
-    return [net1514(s, 'Line = success chance · under node = best so far', mark, emark, best, [('a', s.a, 'active'), ('b', s.b, 'active')] if s._phase == 'step' else ())]
+    return [net1514(s, 'Line = success chance · beside node = best so far', mark, emark, best, [('a', s.a, 'active'), ('b', s.b, 'active')] if s._phase == 'step' else ())]
 
 def relax1514(s):
     u, v = direction(s); old = s._prev.best or [1.0, 0, 0, 0, 0]
@@ -1776,7 +1776,7 @@ scene(1514, 'brute', view=view1514brute, start='for _ in range',
              step('best[a]=best[b]*probability', plan=1, tone='good', title=lambda s: f'Pass {s["_"] + 1}: improve node {direction(s)[1]}', calc=calc1514, say=relax1514),
              step('if best[b]*probability>best[a]', plan=0, tone='info', where=lambda s: not s._branch and fresh1514(s),
                   title=lambda s: f'Pass {s["_"] + 1}: line {s.a}–{s.b} changes nothing', say=same1514)],
-      outro=lambda s: f'The best chance is {fmt(s._result)}, along 0, 1, 2, 3, 4. 4 passes over all 7 lines were run, mostly re-checking lines that could not help.')
+      outro=lambda s: f'The best chance is {s._result} (shown rounded to {fmt(s._result)}), along 0, 1, 2, 3, 4. 4 passes over all 7 lines were run, mostly re-checking lines that could not help.')
 
 def view1514f(s):
     best = s.best or [1.0, 0.0, 0.0, 0.0, 0.0]
@@ -1791,7 +1791,7 @@ def view1514f(s):
         elif s.neighbor is not None and s._vars.get('candidate') is not None and s._branch is None:
             mark[s.neighbor] = 'good'; emark[s.node, s.neighbor] = 'good'
     if s._phase == 'end': mark = {v: 'good' for v in range(5)}; emark = {e: 'good' for e in ((0, 1), (1, 2), (2, 3), (3, 4))}
-    return [net1514(s, 'Line = success chance · under node = best so far', mark, emark, best, () if s._phase != 'step' else [('node', s.node, 'active')] + ([('neighbor', s.neighbor, 'info')] if emark else [])),
+    return [net1514(s, 'Line = success chance · beside node = best so far', mark, emark, best, () if s._phase != 'step' else [('node', s.node, 'active')] + ([('neighbor', s.neighbor, 'info')] if emark else [])),
             chips('Waiting, most likely first', [f'node {v}: {fmt(p)}' for p, v in heap_])]
 
 def chain1514(s):
@@ -1824,4 +1824,4 @@ scene(1514, 'fast', view=view1514f, start='while heap',
              step('heapq.heappush', plan=1, tone='move', title=lambda s: f'Better route to node {s.neighbor}',
                   calc=lambda s: f'{fmt(s.probability)} × {fmt(s.candidate / s.probability)} = {fmt(s.candidate)}', say=push1514)],
       facts=lambda s: [('negative', 'hidden', 'info'), ('graph', 'hidden', 'info'), ('edge_probability', 'hidden', 'info'), ('best', 'hidden', 'info')],
-      outro=lambda s: f'{fmt(s._result)}, along 0, 1, 2, 3, 4. The longest route wins because its lines are strong, and the search stopped as soon as node 4 was taken.')
+      outro=lambda s: f'{s._result} (shown rounded to {fmt(s._result)}), along 0, 1, 2, 3, 4. The longest route wins because its lines are strong, and the search stopped as soon as node 4 was taken.')

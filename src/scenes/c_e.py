@@ -410,7 +410,9 @@ def view959f(s):
     big = [g for g in groups.values() if len(g) > 1]
     mark = {i: TINTS959[k % 5] for k, g in enumerate(big) for i in g}
     edges = [(a, b) for a, b in used + spare]
-    return [graph('Four triangles per cell (T, R, B, L); colour = same region', range(16), edges, pos=pos959(), height=340,
+    here = {(s.row, s.col): 'active'} if s._phase == 'step' else {}
+    return [grid('Input', [list(r) for r in s.grid], mark=here, axis=False, cell=34, side=True),
+            graph('T, R, B, L = the 4 sides. Same colour = one region', range(16), edges, pos=pos959(), height=255,
                   names={i: PARTS959[i % 4][0].upper() for i in range(16)}, mark=mark,
                   edge_mark={**{e: 'info' for e in used}, **{e: 'bad' for e in spare}})]
 def inside959(s):
@@ -440,7 +442,8 @@ POS1129 = {0: (0, .55), 1: (.38, 0), 3: (.38, 1), 2: (.72, .15), 4: (1, .55)}
 COL1129 = ['red', 'blue']
 def edges1129(s): return [(a, b, 'R') for a, b in s._args['redEdges']] + [(a, b, 'B') for a, b in s._args['blueEdges']]
 def graph1129(s, mark=None, edge_mark=None):
-    return graph('Arrows: R = red, B = blue', range(5), edges1129(s), directed=True, pos=POS1129, height=178, mark=mark, edge_mark=edge_mark)
+    tones = {**{(a, b): 'bad' for a, b in s._args['redEdges']}, **{(a, b): 'info' for a, b in s._args['blueEdges']}}
+    return graph('R = red arrow, B = blue arrow (orange: being tried)', range(5), edges1129(s), directed=True, pos=POS1129, height=178, mark=mark, edge_mark={**tones, **(edge_mark or {})})
 def num1129(v): return '–' if v == float('inf') or v < 0 else fmt(v)
 def table1129(s, col=None, final=False):
     rows = [[num1129(d[c]) for d in s.distance] for c in (0, 1)] + [[s._result[i] if final else None for i in range(5)]]
@@ -492,7 +495,7 @@ def view1129f(s):
         mark[s.node] = 'active'
         if s._sub in ('route', 'seen'):
             tone = 'good' if s._sub == 'route' else 'bad'
-            em[s.node, s.neighbor] = tone
+            em[s.node, s.neighbor] = 'active'
             mark[s.neighbor] = tone
     if end: mark = {4: 'bad'}
     return [graph1129(s, mark=mark, edge_mark=em),

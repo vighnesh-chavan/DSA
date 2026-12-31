@@ -410,17 +410,19 @@ def view(s):
     used = {}
     ans = s._result if done else list(s.answer) if s.answer else [0] * n
     order = s.order or sorted(range(n), key=lambda i: -b[i])
-    k = order.index(s.index) if s._phase == 'step' else (n if done else 0)
+    live = s._phase == 'step' and s.index is not None
+    k = order.index(s.index) if live else (n if done else 0)
     lo = s.left if s.left is not None else 0; hi = s.right if s.right is not None else n - 1
-    shown = ['' if not done and i not in order[:k + (1 if s._phase == 'step' else 0)] else ans[i] for i in range(n)]
-    pick = values.index(ans[s.index]) if s._phase == 'step' else None
+    shown = ['' if not done and i not in order[:k + (1 if live else 0)] else ans[i] for i in range(n)]
+    pick = values.index(ans[s.index]) if live else None
     vmark = {i: 'dim' for i in range(n) if i < lo or i > hi}
     if pick is not None: vmark[pick] = 'good' if ans[s.index] > b[s.index] else 'bad'
     if done: vmark = {i: 'dim' for i in range(n)}
     bm = {(1, i): 'done' for i in order[:k]}
-    if s._phase == 'step': bm[1, s.index] = 'active'; bm[0, s.index] = 'good' if ans[s.index] > b[s.index] else 'bad'
+    if live: bm[1, s.index] = 'active'; bm[0, s.index] = 'good' if ans[s.index] > b[s.index] else 'bad'
     if done: bm = {(0, i): 'good' if ans[i] > b[i] else 'bad' for i in range(n)}
-    return [array('Our values, sorted (faded: already used)', values, ptr=[('smallest', lo if not done and lo <= hi else None, 'info'), ('largest', hi if not done and hi >= lo else None, 'alt')], mark=vmark),
+    if s._phase == 'start': values = list(s._args['nums1']); lo = None
+    return [array('Our values (faded: already used)', values, ptr=[('smallest', lo if not done and lo is not None and lo <= hi else None, 'info'), ('largest', hi if not done and lo is not None and hi >= lo else None, 'alt')], mark=vmark),
             grid('Each nums2 position and the value given to it', [[x if x != '' else None for x in shown], b], rows_head=['ours', 'nums2'], mark=bm)]
 def fast870(s):
     b = s.nums2[s.index]; v = s.answer[s.index]
@@ -429,10 +431,12 @@ def fast870(s):
         if s.right < 0 or s.index == s.order[-1]: return f'The last value, {v}, meets the last target, {b}, and wins.'
         return f'Our largest, {v}, beats {b}. {b} is the toughest target left, so spend the largest on it.'
     return f'Even our largest, {best}, cannot beat {b}. This place is lost anyway, so give away the smallest value, {v}.'
-scene(870, 'fast', view=view, start='for index in order',
+scene(870, 'fast', view=view, start='values=sorted',
       plan=['Sort our values', 'Take their targets from hardest down', 'Beat it with our largest if possible', 'Otherwise throw away our smallest'],
       intro='Handle the hardest target first. If our best value cannot beat it, nothing can, so use that place to get rid of our weakest value.',
-      steps=[step('left+=1', plan=3, tone='bad', title=lambda s: f'Sacrifice {s.answer[s.index]} on {s.nums2[s.index]}', say=fast870,
+      steps=[step('order=sorted', plan=0, tone='move', title='Sort our values, rank the targets',
+                  say=lambda s: f'Our values in order: {", ".join(map(str, s["values"]))}. The targets from hardest to easiest: {", ".join(str(s.nums2[i]) for i in s.order)}. They are handled in that order.'),
+             step('left+=1', plan=3, tone='bad', title=lambda s: f'Sacrifice {s.answer[s.index]} on {s.nums2[s.index]}', say=fast870,
                   calc=lambda s: f'largest left ≤ {s.nums2[s.index]}'),
              step('right-=1', plan=2, tone='good', title=lambda s: f'Use {s.answer[s.index]} to beat {s.nums2[s.index]}', say=fast870,
                   calc=lambda s: f'{s.answer[s.index]} > {s.nums2[s.index]}')],
@@ -708,7 +712,7 @@ def push2104(s):
     return f'{v} does not close {u}, so it waits on top of it.'
 scene(2104, 'fast', view=view, start='def contribution',
       plan=['Total every piece\'s largest value', 'A value closes the ones it beats', 'Count the pieces each one rules', 'Do the same for smallest, subtract'],
-      intro='The answer equals the sum of all largest values minus the sum of all smallest values. For each number, count the pieces where it rules instead of listing them.',
+      intro='Add the largest value of every piece, then subtract the smallest of every piece. A number is the largest until a larger one stands on its left or right. So count the pieces between those two walls.',
       steps=[step('total+=nums[index]', expand=lambda s: ['pop'], plan=2, tone='good', title=lambda s: f'{s.nums[s.index]} is {"largest" if big2104(s) else "smallest"} in {(s.index - s.left) * (s.right - s.index)} piece' + ('s' if (s.index - s.left) * (s.right - s.index) > 1 else ''),
                   calc=lambda s: f'{s.nums[s.index]} × {s.index - s.left} × {s.right - s.index} = {s.nums[s.index] * (s.index - s.left) * (s.right - s.index)}', say=pop2104),
              step('stack.append', where=lambda s: s.right < len(s.nums), expand=lambda s: ['push'], plan=lambda s: 1 if big2104(s) else 3, tone='info',
@@ -894,6 +898,15 @@ def paths174(s):
         if c + 1 < len(d[0]): walk(r, c + 1, moves + '→', total, low)
     walk(0, 0, '', 0, 0)
     return out
+def route174(moves):
+    """Cells of a finished route written as arrows."""
+    r = c = 0; out = [(0, 0)]
+    for m in moves:
+        if m == '↓': r += 1
+        elif m == '→': c += 1
+        out.append((r, c))
+    return out
+def best174(s): return route174(min(paths174(s), key=lambda x: x[2])[0])
 def count174(s):
     if s._phase == 'end': return len(paths174(s))
     return sum(1 for c in s._calls if c.name == 'visit' and c.args['row'] == 2 and c.args['col'] == 2)
@@ -905,7 +918,7 @@ def view(s):
     if len(done) > 4:
         top = min(done, key=lambda r: r[2])
         shown = [top] + [r for r in done if r != top][-3:]
-    return [grid('Dungeon (top-left to bottom-right)', s._args['dungeon'], mark={c: 'info' for c in cells}),
+    return [grid('Dungeon (top-left to bottom-right)', s._args['dungeon'], mark={c: 'good' for c in best174(s)} if s._phase == 'end' else {c: 'info' for c in cells}),
             table('Cheapest and latest routes', ['moves', 'lowest total', 'health needed'], shown, mark={i: 'good' for i, r in enumerate(shown) if r[2] == best}, side=True)]
 def brute174(s):
     d = s._args['dungeon']; total, lows = 0, []
@@ -936,7 +949,7 @@ def view(s):
                 best = s.dp[a][b] == min(s.dp[r + 1][c], s.dp[r][c + 1])
                 mark[a, b] = 'good' if best else 'info'; arrows.append(((r, c), (a, b), 'good' if best else 'info'))
     if s._phase == 'end': mark = {(0, 0): 'good'}
-    return [grid('Dungeon', s._args['dungeon'], mark={(r, c): 'active'} if step_ else {}),
+    return [grid('Dungeon', s._args['dungeon'], mark={(r, c): 'active'} if step_ else {p: 'good' for p in best174(s)} if s._phase == 'end' else {}),
             grid('Health needed on entering each room', shown174(s), mark=mark, arrows=arrows, side=True)]
 def fast174(s):
     r, c, v = s.row, s.col, s.dungeon[s.row][s.col]
@@ -953,7 +966,7 @@ scene(174, 'fast', view=view, start='for row',
                   tone='good', title=lambda s: ('Centre' if s.row == s.col == 1 else f'{["Top", "Middle", "Bottom"][s.row]} {["left", "middle", "right"][s.col]}') + f' room: {s.dp[s.row][s.col]}',
                   calc=lambda s: f'max(1, {min(s.dp[s.row + 1][s.col], s.dp[s.row][s.col + 1])} − {"(" + fmt(s.dungeon[s.row][s.col]) + ")" if s.dungeon[s.row][s.col] < 0 else s.dungeon[s.row][s.col]}) = {s.dp[s.row][s.col]}', say=fast174)],
       facts=lambda s: [('rows', 'hidden'), ('cols', 'hidden'), ('dp', f'{len(s.dp)} × {len(s.dp[0])} values' if s.dp else None, 'alt')],
-      outro=lambda s: f'Start with {s._result} health. Each room was solved once from the rooms after it.')
+      outro=lambda s: f'Start with {s._result} health and take the green route. Each room was solved once from the rooms after it.')
 
 # ---------------------------------------------------------------- 188 Stock IV
 example(188, {'k': 2, 'prices': [2, 6, 1, 3]}, 6)
@@ -986,6 +999,7 @@ def brute188(s):
     wait = best188(p, d + 1, left, held); price = p[d]
     act = price + best188(p, d + 1, left - 1, False) if held else -price + best188(p, d + 1, left, True)
     verb = 'Selling' if held else 'Buying'
+    if s._prev._phase == 'start': return f'Waiting is tried first, day after day, and that leads straight to the last day. A share bought now can never be sold, so stay out: 0.'
     if d == len(p) - 1:
         return f'Last day with a share: selling earns {price}, waiting earns 0.' if held else f'A share bought on the last day can never be sold, so it is best to stay out: 0.'
     if act > wait: return f'{verb} at {price} leads to {fmt(act)}, waiting gives {fmt(wait)}. {verb} wins.'
@@ -1086,7 +1100,7 @@ def coins312(s):
 def brute312(s):
     now, rest = coins312(s); total = now + rest
     r = list(s._call.args['remaining'])
-    if len(r) == 1: return f'The last balloon {s.value} has no neighbours left, so both sides count as 1.'
+    if len(r) == 1: return f'To judge bursting {s._args["nums"][0]} first, the row after it must be solved, and so on. That leads down to one balloon, {s.value}. It has no neighbours, so both sides count as 1.'
     lead = f'Bursting {s.value} first pays {now}, and the rest can earn {rest}: {total}.'
     if s.index == 0: return lead + ' It is the first option here.'
     before = max((r[j - 1] if j else 1) * r[j] * (r[j + 1] if j + 1 < len(r) else 1) + best312(r[:j] + r[j + 1:]) for j in range(s.index))
@@ -1292,8 +1306,9 @@ def view(s):
     word = s.word if step_ else None
     cuts = starts472(s) if step_ and s._sub == 'piece' else []
     if step_ and s._sub == 'done' and word in s.answer: cuts = split472(word, ws)
+    if s._phase == 'end': word = s._result[0]; cuts = split472(word, ws)
     end = cuts[-1] if cuts else 0
-    k = ws.index(word) if word else None
+    k = ws.index(word) if word and step_ else None
     found = s._result if s._phase == 'end' else list(s.answer or [])
     return [array('Words (green: built from others)', ws, ptr=[('testing', k, 'active')], mark={**{i: 'good' for i, w in enumerate(ws) if w in found}, **({k: 'active'} if step_ and word not in found else {})}, index=False),
             array('Letters of the word (green: covered by pieces)', list(word or ''), mark={i: 'good' for i in range(end)}, index=False),
@@ -1329,8 +1344,8 @@ scene(472, 'brute', view=view, start='for word',
       outro=lambda s: f'Answer: {", ".join(s._result)}. The same leftover text can be searched repeatedly for one word.')
 
 def view(s):
-    step_ = s._phase == 'step'; word = s.word if step_ else ''
-    dp = list(s.dp) if step_ and s.dp else []
+    step_ = s._phase == 'step'; word = (s.word or '') if s._phase != 'start' else ''
+    dp = list(s.dp) if s._phase != 'start' and s.dp else []
     end = s.end if s._sub == 'reach' else None
     start = s.start if s._sub == 'reach' else None
     mark = {i: 'good' for i in range(len(dp)) if dp[i]}
@@ -1418,7 +1433,7 @@ def view(s):
     if s._sub == 'merge': lm = {i: 'done' for i in range(len(L))}; rm = {i: 'done' for i in range(len(R))}
     return [array('Running sums, starting with 0 (band: this half)', prefix, window=(rng[0], rng[1] - 1, 'info') if rng else None),
             array('Earlier sums (left half, sorted)', L, mark=lm, index=False),
-            array('Later sums (right half, sorted)', R, mark=rm, ptr=ptr, ends=True)]
+            array('Later sums (right half, sorted; high = first one too large)', R, mark=rm, ptr=ptr, ends=True)]
 def count327(s):
     x, lo, hi = s.value, s.lower, s.upper; got = s.right[s.low:s.high]
     want = f'{fmt(x + lo)} to {fmt(x + hi)}'
@@ -1430,11 +1445,20 @@ def merge327(s):
     return f'All crossing pairs are counted. Merge into {listing(m)}, sorted, ready for the level above.'
 def gap_merge(s):
     if s._gap[0][0].startswith('for number'): return 'The running sums were first built one number at a time. They are the top row.'
+    if any('high' in v or 'low' in v for _, v in s._gap): return 'The borders moved right past later sums until the first one that is too large.'
     return 'The two halves were merged one value at a time, always taking the smaller front value.'
+def split_step(first, noun):
+    """One step per split into halves; `first` is the lead-in of the first split."""
+    half = lambda s: (s._call.args['values'][:s.mid], s._call.args['values'][s.mid:])
+    whole = lambda s: s._prev._phase == 'start'
+    return step('mid=len(values)//2', plan=lambda s: 1 if noun == 'sums' else 0, tone='info', title=lambda s: f'Split {listing(s._call.args["values"])}',
+                calc=lambda s: f'{listing(half(s)[0])} and {listing(half(s)[1])}',
+                say=lambda s: (first(s) if whole(s) else '') + ('A half with one value needs no work, so go straight to the pairs across the middle.' if len(s._call.args['values']) == 2 else f'Solve the left half, then the right half, then count the pairs across the middle.'))
 scene(327, 'fast', view=view, start='return visit(prefix)',
       plan=['Turn pieces into differences of sums', 'Split in halves and solve each', 'Count pairs that cross the middle', 'Merge so the half is sorted'],
       intro='A piece\'s sum is a later running sum minus an earlier one. So count pairs of running sums whose difference is in bounds, using sorted halves.',
-      steps=[step('count+=high-low', expand=lambda s: ['count'], plan=2, tone=lambda s: 'good' if s.high > s.low else 'info',
+      steps=[split_step(lambda s: 'The running sums of the numbers, starting with 0, are in the top row. ', 'sums'),
+             step('count+=high-low', expand=lambda s: ['count'], plan=2, tone=lambda s: 'good' if s.high > s.low else 'info',
                   title=lambda s: f'Start at sum {fmt(s.value)}: {s.high - s.low} found',
                   calc=lambda s: f'{fmt(s.lower)} ≤ later − {"(" + fmt(s.value) + ")" if s.value < 0 else s.value} ≤ {s.upper}', say=count327),
              step('return count,merged', expand=lambda s: ['merge'], plan=3, tone='move', title=lambda s: f'Merge: {s.count} counted in this half', say=merge327)],
@@ -1475,7 +1499,7 @@ def view(s):
     if s._sub == 'merge': lm = {i: 'done' for i in range(len(L))}; rm = {i: 'done' for i in range(len(R))}
     return [array('Numbers in original order (band: this half)', a, window=(rng[0], rng[1] - 1, 'info') if rng else None),
             array('Earlier numbers (left half, sorted)', L, mark=lm, index=False),
-            array('Later numbers (right half, sorted)', R, mark=rm, ptr=ptr, ends=True)]
+            array('Later numbers (right half, sorted; j = first one that does not pair)', R, mark=rm, ptr=ptr, ends=True)]
 def count493(s):
     v, j, R = s.value, s.j, s.right
     if not j: return f'{v} is not more than twice the smallest later value, {R[0]}. Nothing to count.'
@@ -1490,9 +1514,10 @@ def merge493(s):
 scene(493, 'fast', view=view,
       plan=['Split in halves and solve each', 'For each left value, move a border', 'Everything before the border pairs', 'Merge so the half is sorted'],
       intro='Pairs lie inside the left half, inside the right half, or across. Sorting a half keeps every across pair, and lets one border count them.',
-      steps=[step('count+=j', expand=lambda s: ['count'], plan=lambda s: 2 if s.j else 1, tone=lambda s: 'good' if s.j else 'info',
+      steps=[split_step(lambda s: '', 'numbers'),
+             step('count+=j', expand=lambda s: ['count'], plan=lambda s: 2 if s.j else 1, tone=lambda s: 'good' if s.j else 'info',
                   title=lambda s: f'Value {s.value}: {s.j} later partner' + ('' if s.j == 1 else 's'), calc=lambda s: f'count + {s.j} = {s.count}', say=count493),
              step('return count,merged', expand=lambda s: ['merge'], plan=3, tone='move', title=lambda s: f'Merge: {s.count} found in this half', say=merge493)],
-      gap=lambda s: 'The two halves were merged one value at a time, always taking the smaller front value.',
+      gap=lambda s: 'The border j moved right past every later number that pairs.' if any('value' in v for _, v in s._gap) else 'The two halves were merged one value at a time, always taking the smaller front value.',
       facts=lambda s: [('left', count_dd(s.left), 'alt'), ('right', count_dd(s.right), 'alt'), ('values', 'hidden'), ('mid', 'hidden'), ('a', 'hidden'), ('b', 'hidden')] + ([('=count', s.count, 'good')] if stepping(s) else []) + ([('=value', s.value, 'active'), ('=j', s.j, 'info')] if s._sub == 'count' else [('value', 'hidden'), ('j', 'hidden')]),
       outro=lambda s: f'{s._result} reverse pairs. The border never moves back, so each half is read once.')

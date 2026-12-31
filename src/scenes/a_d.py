@@ -161,7 +161,7 @@ scene(844, 'fast', view=view844f, start='while left>=0 or right>=0',
 def view349b(s):
     end = s._phase == 'end'
     i, r = (None, None) if end else (s.left, s.right)
-    found = not end and s._branch and s._sub == 'found'
+    found = s._sub == 'found'
     dup = s._sub == 'dup'
     if dup: r = None
     mk2 = {k: 'dim' for k in range(r if r is not None else 0)}
@@ -686,7 +686,7 @@ def enter1438(s):
     if gap1438(s) > s.limit: return f'{n} joins. The front values now differ by more than {s.limit}, so the window must shrink from the left.'
     if len(s.max_indices) == 1: return f'{n} beats every earlier high candidate. They are older and smaller, so they can never be the highest again: drop them.'
     if len(s.min_indices) == 1: return f'{n} is lower than everything waiting in the low queue, which is therefore cleared down to {n}.'
-    return f'{n} removes candidates it dominates and lines up behind the rest, ready for when the fronts leave.'
+    return f'{n} pushes out the waiting values it makes useless and lines up behind the rest, ready for when the fronts leave.'
 def gap1438f(s):
     low = [s.nums[i] for i in reversed(s._prev.min_indices) if i not in s.min_indices]
     high = [s.nums[i] for i in reversed(s._prev.max_indices) if i not in s.max_indices]

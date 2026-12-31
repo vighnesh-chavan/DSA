@@ -922,8 +922,8 @@ WHY.update({
     719: ("The distance of every pair is measured and sorted.",
           "If at least k pairs have a distance of at most mid, the answer is mid or smaller. Otherwise it is larger. In sorted order, if left is too far from right, it is also too far from every later number. So left never has to go back while counting."),
 })
-PUZZLE.update({349: {'fast': 3}, 1438: {'fast': 10}, 229: {'fast': 6}, 1472: {'fast': 5}, 1552: {'fast': 6},
-               378: {'brute': 5, 'fast': 12}, 1838: {'brute': 15}, 1047: {'brute': 3}})
+PUZZLE.update({349: {'fast': 3}, 1438: {'fast': 10}, 229: {'fast': 6}, 1472: {'fast': 5}, 1552: {'fast': 7},
+               378: {'brute': 5, 'fast': 14}, 1838: {'brute': 15}, 1047: {'brute': 3}})
 
 # Group D, sheet C
 DRY.update({
@@ -1057,7 +1057,7 @@ WHY.update({
           "Every pair is split between a left and a right half exactly once, and sorting inside a half does not change which side a number is on. The left numbers rise, so all right numbers that were small enough before still are. So the pointer never has to go back."),
 })
 PUZZLE.update({404: {'brute': 3}, 501: {'fast': 6}, 433: {'fast': 9}, 909: {'fast': 5}, 990: {'fast': 5}, 731: {'fast': 7},
-               677: {'fast': 9}, 1019: {'fast': 6}, 962: {'fast': 11}, 493: {'fast': 8}, 327: {'fast': 5}, 630: {'fast': 7},
+               677: {'fast': 9}, 1019: {'fast': 6}, 962: {'fast': 11}, 493: {'fast': 12}, 327: {'fast': 9}, 630: {'fast': 7},
                140: {'fast': 10}})
 
 

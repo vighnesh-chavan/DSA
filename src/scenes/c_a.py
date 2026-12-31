@@ -1063,10 +1063,13 @@ def graph743(s, label, mark=None, edge=None, token='active'):
     d = s.distance
     sub = {v: f'time {fmt(d[v])}' if d else 'time ∞' for v in range(1, 5)}
     return graph(label, range(1, 5), [tuple(e) for e in s._args['times']], directed=True, pos=POS743, height=220, mark=mark, sub=sub, edge_mark={edge: token} if edge else {})
+def last743(s):
+    """At the end, single out the node the signal reaches last."""
+    return {v: 'good' if s.distance[v] == s._result else 'done' for v in range(1, 5)} if s._phase == 'end' else {}
 def view743b(s):
     e = (s.source, s.target) if s._phase == 'step' and s._sub is None else None
     good = e and s.distance[s.target] == s.candidate and s._branch is not False
-    return [graph743(s, 'Signal starts at node 1 · best known arrival times', mark={s.source: 'info', s.target: 'good' if good else 'bad'} if e else {}, edge=e, token='good' if good else 'bad')]
+    return [graph743(s, 'Signal starts at node 1 · best known arrival times', mark={s.source: 'info', s.target: 'good' if good else 'bad'} if e else last743(s), edge=e, token='good' if good else 'bad')]
 def calc743(s): return f'{fmt(s.distance[s.source])} + {s.weight} = {fmt(s.candidate)}'
 def grouped743(s): return f'First all {len(s._args["times"])} links are read and grouped by the node they leave from.'
 def new743(s):
@@ -1103,7 +1106,7 @@ def view743f(s):
     d = s.distance or []
     waiting = {(c, v) for c, v in s.heap or []}
     done = {v: 'done' for v in range(1, 5) if d and d[v] != float('inf') and (d[v], v) not in waiting}
-    mark = dict(done)
+    mark = {**done, **last743(s)}
     if step_ and s.node is not None: mark[s.node] = 'active'
     if step_ and s._prev is not None and s._prev.node == s.node and s._prev.cost == s.cost and s.cost != d[s.node]: mark[s.node] = 'bad'
     edge = (s.node, s.neighbor) if s._tag in ('save', 'push') else None
