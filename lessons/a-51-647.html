@@ -62,7 +62,96 @@ summary{cursor:pointer;font-weight:650}
 .pill{font-size:.78rem;border:1px solid var(--border);border-radius:99px;padding:3px 10px}.pill.done{color:var(--green)}.check{width:22px;height:22px;min-height:0;accent-color:var(--green)}
 footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 @media(max-width:500px){.list li{gap:8px}.toolbar button,.tabs button{padding:8px 11px}}
-</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-52-523.html">Next: Continuous Subarray Sum →</a></nav><header><div class="eyebrow">A. Basics · Group C · Sr no. 51 · LC #647</div><h1>Palindromic Substrings</h1><p class="muted">Medium · Strings / Two Pointers</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Count all palindromic substrings by their positions.</p><div class="example"><b>Input</b><code>{&quot;s&quot;: &quot;abaab&quot;}</code><b>Output</b><code>8</code></div><p><a href="https://leetcode.com/problems/palindromic-substrings/">Practice on LeetCode</a></p><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section><h2>Edge cases</h2><ul><li>Duplicate text in different locations counts separately.</li><li>Every individual character is a palindrome.</li></ul></section><section><h2>Brute force</h2><h3>Thought process</h3><p>Test every possible substring by comparing it with its reverse.</p><h3>Python implementation</h3><pre><code>def countSubstrings(s):
+
+/* Active study stages; all content remains in the offline lesson. */
+.study-stage{scroll-margin-top:12px}
+.study-stage details{background:var(--bg);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:10px 14px}
+.study-stage summary{color:var(--text);padding:3px 0}
+.study-stage details[open]>summary{margin-bottom:10px}
+.study-stage ol,.study-stage ul{padding-left:22px;margin:6px 0 10px}
+.study-stage li+li{margin-top:4px}
+.study-stage textarea{display:block;width:100%;min-height:76px;resize:vertical;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;font:inherit}
+.study-stage textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.study-stage label{display:block;margin:12px 0 6px;font-weight:650}
+.study-case{display:block;padding:10px 12px;border-radius:10px;border:1px solid var(--border);overflow-wrap:anywhere;background:var(--bg)}
+.study-case code{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.study-why-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.study-reason{min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.study-reason h3{margin:4px 0 6px}
+.study-reason .eyebrow{color:var(--accent)}
+#study-source .code-part{background:var(--surface)}
+#study-source .code-part pre{background:var(--bg)}
+#study-predict,.ask{display:inline;font-weight:700;color:var(--accent)}
+@media(max-width:700px){.study-why-grid{grid-template-columns:1fr;gap:10px}.study-stage details{padding:10px 12px}}
+
+/* Active recall practice */
+#study-practice .study-practice-card{border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:clamp(12px,2vw,20px);margin-top:14px;min-width:0}
+#study-practice .study-practice-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#study-practice .study-practice-header h3{margin:0}
+#study-practice .study-practice-header small{font-variant-numeric:tabular-nums}
+#study-practice .study-puzzle-view{display:grid;align-items:start;min-width:0;overflow:hidden}
+#study-practice #study-puzzle-current{border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:10px;margin:12px 0;min-width:0}
+#study-practice .study-puzzle-state{margin:10px 0 0;color:var(--muted);font-size:.95rem}
+#study-practice textarea{display:block;width:100%;resize:vertical;min-height:72px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:9px 12px;font:inherit;margin:4px 0 10px}
+#study-practice .study-practice-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#study-practice .study-practice-actions button{flex:1;min-width:max-content}
+#study-practice .study-practice-answer{background:var(--surface);border-left:3px solid var(--k-good);padding:12px;border-radius:8px;margin-top:12px;min-width:0;overflow-wrap:anywhere}
+#study-practice .study-practice-answer h4{margin:0 0 8px;color:var(--green)}
+#study-practice .study-practice-answer p:last-child{margin-bottom:0}
+#study-practice .study-practice-answer ol{margin:0;padding-left:1.4em}
+#study-practice .study-flashcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+#study-practice #study-flash-kind{color:var(--accent);font-weight:650}
+#study-practice #study-flash-question{font-size:1.05rem;font-weight:650;margin:6px 0}
+#study-practice #study-puzzle-reveal,#study-practice #study-flash-reveal{background:var(--active);border-color:var(--accent)}
+@media(max-width:500px){#study-practice .study-practice-actions button{flex-basis:100%;min-width:0}}
+</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-52-523.html">Next: Continuous Subarray Sum →</a></nav><header><div class="eyebrow">A. Basics · Group C · Sr no. 51 · LC #647</div><h1>Palindromic Substrings</h1><p class="muted">Medium · Strings / Two Pointers</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Count all palindromic substrings by their positions.</p><div class="example"><b>Input</b><code>{&quot;s&quot;: &quot;abaab&quot;}</code><b>Output</b><code>8</code></div><p><a href="https://leetcode.com/problems/palindromic-substrings/">Practice on LeetCode</a></p><section class="study-stage" id="study-intuition"><h2>Reveal the intuition</h2><details id="study-intuition-brute"><summary>Brute force</summary><p>Count every substring that is a palindrome; equal text at different positions counts separately. The direct way tests all of them.</p><ol><li>Take every substring</li><li>Read it both ways</li><li>Count it if the two readings match</li></ol></details><details id="study-intuition-fast"><summary>Optimized approach</summary><p>Every palindrome has a middle: a letter, or the gap between two letters. Grow outward from each of the 9 middles while the two ends match.</p><ol><li>Pick each possible middle</li><li>Compare the two letters around it</li><li>Match: count one and grow outward</li></ol></details></section><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section class="study-stage" id="study-dry-run"><h2>Dry-run a different input</h2><p>Dry-run the optimized approach and predict the output.</p><div class="study-case"><strong>Input</strong><code id="study-dry-run-input">{&quot;s&quot;: &quot;abba&quot;}</code></div><label for="study-dry-run-notes">Your dry-run notes (optional)</label><textarea id="study-dry-run-notes" rows="3" placeholder="Initial state → next move → updated values → answer"></textarea><details id="study-dry-run-answer"><summary>Reveal expected output</summary><div class="study-case"><code id="study-dry-run-expected">6</code></div></details></section>
+<section id="study-practice" aria-labelledby="study-practice-heading">
+  <h2 id="study-practice-heading">Prediction puzzles &amp; flashcards</h2>
+  <article class="study-practice-card" aria-labelledby="study-puzzle-heading">
+    <div class="study-practice-header">
+      <h3 id="study-puzzle-heading">Predict the next operation</h3>
+      <small id="study-puzzle-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Predict the next state and why.</p>
+    <div id="study-puzzle-current">
+      <div id="study-puzzle-view" class="study-puzzle-view"></div>
+      <div id="study-puzzle-facts" class="facts"></div>
+      <p class="study-puzzle-state"><b>Current state:</b> <span id="study-puzzle-context"></span></p>
+    </div>
+    <label for="study-puzzle-prediction"><b>Your prediction</b> (think aloud or write it down)</label>
+    <textarea id="study-puzzle-prediction" rows="2" placeholder="What changes next? Why?"></textarea>
+    <div id="study-puzzle-answer" class="study-practice-answer" hidden>
+      <h4 id="study-puzzle-result-title"></h4>
+      <div id="study-puzzle-result" class="study-puzzle-view"></div>
+      <div id="study-puzzle-result-facts" class="facts"></div>
+      <p id="study-puzzle-result-calc" class="calc"></p>
+      <p id="study-puzzle-result-why"></p>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-puzzle-reveal" type="button" aria-controls="study-puzzle-answer" aria-expanded="false">Reveal next state</button>
+      <button id="study-puzzle-reset" type="button">Try again</button>
+      <button id="study-puzzle-switch" type="button">Try optimized puzzle →</button>
+    </div>
+  </article>
+  <article class="study-practice-card" aria-labelledby="study-flash-heading">
+    <div class="study-practice-header">
+      <h3 id="study-flash-heading">Active-recall flashcards</h3>
+      <small id="study-flash-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Recall the answer before revealing it.</p>
+    <div class="study-flashcard">
+      <small id="study-flash-kind"></small>
+      <p id="study-flash-question" tabindex="-1"></p>
+      <div id="study-flash-answer" class="study-practice-answer" hidden></div>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-flash-prev" type="button">← Previous</button>
+      <button id="study-flash-reveal" type="button" aria-controls="study-flash-answer" aria-expanded="false">Reveal answer</button>
+      <button id="study-flash-next" type="button">Next card →</button>
+    </div>
+  </article>
+</section>
+<section class="study-stage" id="study-why"><h2>Why the algorithm works</h2><div class="study-why-grid"><div class="study-reason"><h3>Brute force</h3><p id="study-why-brute">Every start and end is tested once, so every palindrome is counted once.</p></div><div class="study-reason"><h3>Optimized approach</h3><p id="study-why-fast">Every palindrome has exactly one centre: a letter or the gap between two letters. Removing its two outer letters leaves a smaller palindrome with the same centre. So once the outer letters differ, no larger one from this centre can work.</p></div></div></section><section><h2>Edge cases</h2><ul><li>Duplicate text in different locations counts separately.</li><li>Every individual character is a palindrome.</li></ul></section><section class="study-stage" id="study-source"><h2>Python solutions</h2><details id="study-source-brute"><summary>Brute force — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Test every possible substring by comparing it with its reverse.</p><h3>Python implementation</h3><pre><code>def countSubstrings(s):
     total = 0
     for left in range(len(s)):
         for right in range(left,len(s)):
@@ -74,7 +163,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
     for left in range(len(s)):
         for right in range(left,len(s)):</code></pre><p>These two loops name every substring by its first and last position.</p></details><details class="code-part" open><summary>Part 2 · lines 5–5</summary><pre><code>            candidate = s[left:right+1]</code></pre><p>The slice stops before its second bound, so + 1 is needed to include right.</p></details><details class="code-part" open><summary>Part 3 · lines 6–8</summary><pre><code>            if candidate == candidate[::-1]:
                 total += 1
-    return total</code></pre><p>Reversing the text checks it from scratch, even if its middle was already known to be a palindrome.</p></details><h3>Complexity</h3><p>O(n³) time, O(n) temporary slice space.</p></section><section><h2>Optimized approach</h2><h3>Thought process</h3><p>Expand around every character and every gap. Each successful matched expansion adds exactly one distinct palindrome.</p><h3>Python implementation</h3><pre><code>def countSubstrings(s):
+    return total</code></pre><p>Reversing the text checks it from scratch, even if its middle was already known to be a palindrome.</p></details><h3>Complexity</h3><p>O(n³) time, O(n) temporary slice space.</p></details><details id="study-source-fast"><summary>Optimized approach — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Expand around every character and every gap. Each successful matched expansion adds exactly one distinct palindrome.</p><h3>Python implementation</h3><pre><code>def countSubstrings(s):
     total = 0
     for center in range(len(s)):
         for offset in (0,1):
@@ -90,7 +179,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
                 total += 1
                 left -= 1
                 right += 1
-    return total</code></pre><p>Equal outer letters around a palindrome make a longer palindrome. Count it and widen by one on each side. At the first mismatch no wider text around this middle can work.</p></details><h3>Complexity</h3><p>O(n²) time and O(1) auxiliary space.</p></section><section><h2>Test cases</h2><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;s&quot;: &quot;abaab&quot;}</code></td><td><code>8</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;s&quot;: &quot;aaa&quot;}</code></td><td><code>6</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;s&quot;: &quot;abc&quot;}</code></td><td><code>3</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;s&quot;: &quot;aba&quot;}</code></td><td><code>4</code></td><td class="answer">Pass</td></tr></tbody></table></div></section><section><h2>Interview check</h2><p>Why do we count each successful expansion?</p><details><summary>Reveal answer</summary><p>Every expansion has a unique center and radius, hence a unique substring position.</p></details></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-52-523.html">Next: Continuous Subarray Sum →</a></nav></main><script>"use strict";
+    return total</code></pre><p>Equal outer letters around a palindrome make a longer palindrome. Count it and widen by one on each side. At the first mismatch no wider text around this middle can work.</p></details><h3>Complexity</h3><p>O(n²) time and O(1) auxiliary space.</p></details></section><section class="study-stage"><h2>Test cases</h2><details id="study-tests"><summary>Reveal verified test cases</summary><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;s&quot;: &quot;abaab&quot;}</code></td><td><code>8</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;s&quot;: &quot;aaa&quot;}</code></td><td><code>6</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;s&quot;: &quot;abc&quot;}</code></td><td><code>3</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;s&quot;: &quot;aba&quot;}</code></td><td><code>4</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;s&quot;: &quot;abba&quot;}</code></td><td><code>6</code></td><td class="answer">Pass</td></tr></tbody></table></div></details></section><section><h2>Interview check</h2><p>Why do we count each successful expansion?</p><details><summary>Reveal answer</summary><p>Every expansion has a unique center and radius, hence a unique substring position.</p></details></section><section class="study-stage" id="study-implement"><h2>Implement it independently</h2><p>Solve it from memory and test your solution.</p><p><a href="https://leetcode.com/problems/palindromic-substrings/">Write and submit your own solution on LeetCode</a></p></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="a-52-523.html">Next: Continuous Subarray Sum →</a></nav></main><script>"use strict";
 const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function theme(){const root=document.documentElement,light=root.dataset.theme==="light";root.dataset.theme=light?"dark":"light";$("theme").textContent=light?"☀":"☾";$("theme").setAttribute("aria-label",light?"Switch to light theme":"Switch to dark theme")}
@@ -352,6 +441,30 @@ function stage(frame,W,prev){
  const one=(p,w,s)=>'<div class="panel panel-'+p.t+'"><div class="cap">'+esc(p.label)+'</div>'+draw[p.t](p,w,old(p),s)+'</div>';
  return '<div class="cols'+(split?' split':'')+'"><div class="main">'+main.map(p=>one(p,mw,false)).join('')+'</div>'+(side.length?'<div class="side">'+side.map(p=>one(p,sw,split)).join('')+'</div>':'')+'</div>';
 }
+
+/* Ask for a mental prediction from the currently visible state, never the
+   unseen next state. Next still advances the real authored frame. The question
+   may only use room the explanation already has: it is shortened or left out
+   rather than making the walkthrough taller than the screen. */
+function askPrediction(f,data,i,room){
+ const p=$('story').querySelector('.now p');if(!p)return;
+ const ask=document.createElement('span');ask.id='study-predict';p.append(' ',ask);
+ for(const text of [studyPrediction(f,data,i),i===0?'First move?':'What next?']){ask.textContent=text;if($('story').offsetHeight<=room)return}
+ ask.remove();
+}
+function studyPrediction(f,data,i){
+ const last=data.frames.length-1;
+ if(i===last)return 'Can you explain the result?';
+ if(i===0)return 'What is your first move?';
+ const kinds=new Set(f.view.map(p=>p.t));
+ if(['linked','pairs'].some(t=>kinds.has(t)))return 'Next pointer or link change?';
+ if(['tree','nary','graph'].some(t=>kinds.has(t)))return 'Which node or value is next?';
+ if(['map','stack','heap','queue'].some(t=>kinds.has(t)))return 'What changes in storage next?';
+ if(['grid','matrix','table'].some(t=>kinds.has(t)))return 'What cell or value changes next?';
+ if(['array','bars','numline','lane'].some(t=>kinds.has(t)))return 'Which position or value is next?';
+ return 'What happens next, and why?';
+}
+
 function story(f,data,i){
  const n=data.plan.length,facts=f.facts||[];
  return (facts.length?'<div class="facts">'+facts.map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+'</div>':'')
@@ -359,7 +472,7 @@ function story(f,data,i){
  +'<ol class="plan" aria-label="Algorithm outline">'+data.plan.map((t,k)=>'<li value="'+(k+1)+'"'+(k===f.plan?' class="on" aria-current="step"':'')+'>'+esc(t)+'</li>').join('')+'</ol></div>';
 }
 function lesson(data){
- let mode='brute',pos=0,width=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
+ let mode='brute',pos=0,width=0,room=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
  const W=()=>Math.max(260,Math.floor(($('visual').clientWidth||900)));
  function aim(){for(const s of $('visual').querySelectorAll('.scroll')){if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;const o=s.dataset.op&&s.querySelector('.now');if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}}}
  /* One node size per panel for the whole walkthrough: the largest that fits every frame. */
@@ -374,12 +487,12 @@ function lesson(data){
   const w=W(),fs=now(),gap=Math.ceil(fs.length/70);width=w;fit(fs,w);$('visual').style.minHeight=$('story').style.minHeight='';
   const m=$('measure');m.style.width=$('visual').clientWidth+'px';let a=0,b=0;
   const each=(make)=>{let h=0;for(let i=0;i<fs.length;i+=gap){m.innerHTML=make(fs[i],i);h=Math.max(h,m.offsetHeight)}m.innerHTML=make(fs.at(-1),fs.length-1);h=Math.max(h,m.offsetHeight);m.innerHTML='';return h};
-  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';$('story').style.minHeight=b+'px';
+  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';const asked=each((f,i)=>story(f,data[mode],i).replace(/<\/p><\/div>(?=<ol)/,' <span class="ask">'+studyPrediction(f,data[mode],i)+'</span></p></div>')),top=$('visual').getBoundingClientRect().top-$('walk').getBoundingClientRect().top;room=Math.max(b,Math.min(asked,Math.floor(window.innerHeight-top-a-document.querySelector('.dock').offsetHeight)-3));$('story').style.minHeight=room+'px';
  }
  function render(){
   const fs=now(),f=fs[pos],last=fs.length-1;
   $('brute').setAttribute('aria-pressed',mode==='brute');$('fast').setAttribute('aria-pressed',mode==='fast');
-  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);aim();
+  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);askPrediction(f,data[mode],pos,room);aim();
   $('step').textContent='Step '+(pos+1)+' of '+fs.length;$('progress').max=last;$('progress').value=pos;$('progress').style.setProperty('--at',last?pos/last*100+'%':'100%');
   $('prev').disabled=pos===0;$('next').disabled=pos===last;$('reset').disabled=pos===0;
   if($('historyBox').open)history();
@@ -394,5 +507,98 @@ function lesson(data){
  let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(W()!==width){reserve();render()}},120)});
  pick('brute');
 }
+
+/* Active recall uses authored adjacent scenes, never a parallel algorithm. */
+(function(){
+ const practice={"puzzles": [{"before": {"title": "\"baa\" at 1 to 3: no", "say": "It opens with \"b\" but closes with \"a\". One comparison at the ends settles it.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 1, "info"], ["right", 3, "active"]], "win": [1, 3, "bad"]}, {"t": "chips", "label": "Palindromes counted (by where they sit)", "side": false, "v": ["a", "aba", "b"], "empty": "none yet"}], "tone": "bad", "plan": 1, "facts": [["total", "3", "good"], ["left", "1", "info"], ["right", "3", "info"], ["candidate", "baa", "info"]]}, "after": {"title": "\"baab\" at 1 to 4: count it", "say": "\"baab\" reads the same backwards, so it counts. Checking it compared its letters all over again.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 1, "info"], ["right", 4, "active"]], "win": [1, 4, "good"]}, {"t": "chips", "label": "Palindromes counted (by where they sit)", "side": false, "v": ["a", "aba", "b", "baab"], "mark": {"3": "good"}, "empty": "none yet"}], "tone": "good", "plan": 2, "facts": [["total", "4", "good"], ["left", "1", "info"], ["right", "4", "info"], ["candidate", "baab", "info"]]}, "step": 9, "total": 17, "label": "Brute force"}, {"before": {"title": "Count \"a\"", "say": "The single letter \"a\" is the smallest palindrome here. It can grow no further: \"b\" and \"a\" differ.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 1, "info"], ["right", 3, "active"]], "win": [2, 2, "good"], "ends": 1}, {"t": "chips", "label": "Palindromes counted", "side": false, "v": ["a", "b", "aba", "a"], "mark": {"3": "good"}, "empty": "none yet"}], "calc": "total = 4", "tone": "good", "plan": 2, "facts": [["total", "4", "info"], ["center", "2", "info"], ["offset", "0", "info"], ["left", "1", "info"], ["right", "3", "info"]]}, "after": {"title": "Count \"aa\"", "say": "Two equal letters give \"aa\", centred between them. The next letters outward are both \"b\", so it grows again.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 1, "info"], ["right", 4, "active"]], "win": [2, 3, "good"], "ends": 1}, {"t": "chips", "label": "Palindromes counted", "side": false, "v": ["a", "b", "aba", "a", "aa"], "mark": {"4": "good"}, "empty": "none yet"}], "calc": "total = 5", "tone": "good", "plan": 2, "facts": [["total", "5", "info"], ["center", "2", "info"], ["offset", "1", "info"], ["left", "1", "info"], ["right", "4", "info"]]}, "step": 7, "total": 14, "label": "Optimized"}], "flash": [{"kind": "Key idea", "question": "What is the key idea behind the optimized approach to Palindromic Substrings?", "answer": "Expand around every character and every gap. Each successful matched expansion adds exactly one distinct palindrome."}, {"kind": "Brute force", "question": "Can you explain the brute force algorithm for Palindromic Substrings, in order, without code?", "answer": ["Take every substring", "Read it both ways", "Count it if the two readings match"]}, {"kind": "Optimized", "question": "Can you explain the optimized algorithm for Palindromic Substrings, in order, without code?", "answer": ["Pick each possible middle", "Compare the two letters around it", "Match: count one and grow outward"]}, {"kind": "Interview check", "question": "Why do we count each successful expansion?", "answer": "Every expansion has a unique center and radius, hence a unique substring position."}]};
+ const puzzleView=$('study-puzzle-view'),prediction=$('study-puzzle-prediction'),
+       puzzleAnswer=$('study-puzzle-answer'),puzzleReveal=$('study-puzzle-reveal'),
+       flashAnswer=$('study-flash-answer'),flashReveal=$('study-flash-reveal');
+ let puzzleIndex=0,cardIndex=0;
+ const current=()=>practice.puzzles[puzzleIndex];
+ function paint(el,frame,previous){
+   const w=Math.max(260,Math.floor(el.clientWidth||260));
+   // Fit N-ary scenes at native text size, as the walkthrough does.
+   for(const p of frame.view){
+     if(p.t==='nary'&&p.nodes.length){
+       const inner=p.side&&w>=820?240:w>=820&&frame.view.some(q=>q.side)?w-268:w;
+       let k=0;while(k<NARY.length-1&&!draw.nary({...p,size:k,probe:1},inner))k++;
+       p.size=k;
+     }
+   }
+   el.innerHTML=stage(frame,w,previous);
+   for(const s of el.querySelectorAll('.scroll')){
+     if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;
+     const o=s.dataset.op&&s.querySelector('.now');
+     if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}
+   }
+ }
+ function facts(el,frame){
+   el.innerHTML=(frame.facts||[]).map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
+ }
+ function paintPuzzle(){
+   const p=current();
+   paint(puzzleView,p.before);
+   facts($('study-puzzle-facts'),p.before);
+   $('study-puzzle-context').textContent=p.before.title;
+   if(!puzzleAnswer.hidden){
+     paint($('study-puzzle-result'),p.after,p.before);
+     facts($('study-puzzle-result-facts'),p.after);
+   }
+ }
+ function resetPuzzle(){
+   const p=current();
+   prediction.value='';
+   puzzleAnswer.hidden=true;puzzleReveal.disabled=false;
+   puzzleReveal.setAttribute('aria-expanded','false');
+   $('study-puzzle-result-title').textContent='';
+   $('study-puzzle-result').replaceChildren();$('study-puzzle-result-facts').replaceChildren();
+   $('study-puzzle-result-calc').textContent='';$('study-puzzle-result-why').textContent='';
+   $('study-puzzle-progress').textContent=p.label+' · State '+p.step+' of '+p.total;
+   $('study-puzzle-switch').textContent=puzzleIndex===0?'Try optimized puzzle →':'← Try '+practice.puzzles[0].label.toLowerCase()+' puzzle';
+   paintPuzzle();
+ }
+ puzzleReveal.onclick=()=>{
+   const p=current();
+   puzzleAnswer.hidden=false;puzzleReveal.disabled=true;puzzleReveal.setAttribute('aria-expanded','true');
+   $('study-puzzle-result-title').textContent='Actual next state: '+p.after.title;
+   $('study-puzzle-result-calc').textContent=p.after.calc||'';
+   $('study-puzzle-result-why').textContent=(p.after.gap?'In between, not drawn: '+p.after.gap+' ':'')+(p.after.skipped?p.after.skipped+' similar steps skipped. ':'')+p.after.say;
+   paintPuzzle();
+   $('study-puzzle-result-title').tabIndex=-1;
+   $('study-puzzle-result-title').focus({preventScroll:true});
+ };
+ $('study-puzzle-reset').onclick=()=>{resetPuzzle();prediction.focus({preventScroll:true})};
+ $('study-puzzle-switch').onclick=()=>{puzzleIndex=1-puzzleIndex;resetPuzzle()};
+ function showCard(){
+   const c=practice.flash[cardIndex];
+   $('study-flash-progress').textContent='Card '+(cardIndex+1)+' of '+practice.flash.length;
+   $('study-flash-kind').textContent=c.kind;
+   $('study-flash-question').textContent=c.question;
+   flashAnswer.hidden=true;flashAnswer.replaceChildren();
+   flashReveal.textContent='Reveal answer';flashReveal.setAttribute('aria-expanded','false');
+   $('study-flash-prev').disabled=cardIndex===0;
+   $('study-flash-next').disabled=cardIndex===practice.flash.length-1;
+ }
+ flashReveal.onclick=()=>{
+   const c=practice.flash[cardIndex],show=flashAnswer.hidden;
+   flashAnswer.hidden=!show;
+   flashReveal.textContent=show?'Hide answer':'Reveal answer';
+   flashReveal.setAttribute('aria-expanded',String(show));
+   flashAnswer.replaceChildren();
+   if(!show)return;
+   if(Array.isArray(c.answer)){
+     const ol=document.createElement('ol');
+     for(const step of c.answer){const li=document.createElement('li');li.textContent=step;ol.append(li)}
+     flashAnswer.append(ol);
+   }else{
+     const p=document.createElement('p');p.textContent=c.answer;flashAnswer.append(p);
+   }
+ };
+ $('study-flash-prev').onclick=()=>{if(cardIndex>0){cardIndex--;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ $('study-flash-next').onclick=()=>{if(cardIndex<practice.flash.length-1){cardIndex++;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(paintPuzzle,120)});
+ resetPuzzle();showCard();
+})();
 
 lesson({"brute": {"plan": ["Take every substring", "Read it both ways", "Count it if the two readings match"], "frames": [{"title": "Start", "say": "Count every substring that is a palindrome; equal text at different positions counts separately. The direct way tests all of them.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"]}, {"t": "chips", "label": "Palindromes counted (by where they sit)", "side": false, "v": [], "empty": "none yet"}], "facts": []}, {"title": "\"a\" at 0 to 0: count it", "say": "A single letter always reads the same both ways.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 0, "info"], ["right", 0, "active"]], "win": [0, 0, "good"]}, {"t": "chips", "label": "Palindromes counted (by where they sit)", "side": false, "v": ["a"], "mark": {"0": "good"}, "empty": "none yet"}], "tone": "good", "plan": 2, "facts": [["total", "1", "good"], ["left", "0", "info"], ["right", "0", "info"], ["candidate", "a", "info"]]}, {"title": "\"ab\" at 0 to 1: no", "say": "Two different letters, \"a\" then \"b\": reversed, they swap places.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 0, "info"], ["right", 1, "active"]], "win": [0, 1, "bad"]}, {"t": "chips", "label": "Palindromes counted (by where they sit)", "side": false, "v": ["a"], "empty": "none yet"}], "tone": "bad", "plan": 1, "facts": [["total", "1", "good"], ["left", "0", "info"], ["right", "1", "info"], ["candidate", "ab", "info"]]}, {"title": "\"aba\" at 0 to 2: count it", "say": "\"aba\" reads the same backwards, so it counts. Checking it compared its letters all over again.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 0, "info"], ["right", 2, "active"]], "win": [0, 2, "good"]}, {"t": "chips", "label": "Palindromes counted (by where they sit)", "side": false, "v": ["a", "aba"], "mark": {"1": "good"}, "empty": "none yet"}], "tone": "good", "plan": 2, "facts": [["total", "2", "good"], ["left", "0", "info"], ["right", "2", "info"], ["candidate", "aba", "info"]]}, {"title": "\"abaa\" at 0 to 3: no", "say": "The ends match, but inside them \"ba\" is not a palindrome, so neither is \"abaa\".", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 0, "info"], ["right", 3, "active"]], "win": [0, 3, "bad"]}, {"t": "chips", "label": "Palindromes counted (by where they sit)", "side": false, "v": ["a", "aba"], "empty": "none yet"}], "tone": "bad", "plan": 1, "facts": [["total", "2", "good"], ["left", "0", "info"], ["right", "3", "info"], ["candidate", "abaa", "info"]]}, {"title": "\"abaab\" at 0 to 4: no", "say": "The whole text starts with \"a\" and finishes with \"b\", so it does not read back the same.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 0, "info"], ["right", 4, "active"]], "win": [0, 4, "bad"]}, {"t": "chips", "label": "Palindromes counted (by where they sit)", "side": false, "v": ["a", "aba"], "empty": "none yet"}], "tone": "bad", "plan": 1, "facts": [["total", "2", "good"], ["left", "0", "info"], ["right", "4", "info"], ["candidate", "abaab", "info"]]}, {"title": "\"b\" at 1 to 1: count it", "say": "Start moves to position 1. \"b\" alone counts. It is the first \"b\" met.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 1, "info"], ["right", 1, "active"]], "win": [1, 1, "good"]}, {"t": "chips", "label": "Palindromes counted (by where they sit)", "side": false, "v": ["a", "aba", "b"], "mark": {"2": "good"}, "empty": "none yet"}], "tone": "good", "plan": 2, "facts": [["total", "3", "good"], ["left", "1", "info"], ["right", "1", "info"], ["candidate", "b", "info"]]}, {"title": "\"ba\" at 1 to 2: no", "say": "Two different letters, \"b\" then \"a\": reversed, they swap places.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 1, "info"], ["right", 2, "active"]], "win": [1, 2, "bad"]}, {"t": "chips", "label": "Palindromes counted (by where they sit)", "side": false, "v": ["a", "aba", "b"], "empty": "none yet"}], "tone": "bad", "plan": 1, "facts": [["total", "3", "good"], ["left", "1", "info"], ["right", "2", "info"], ["candidate", "ba", "info"]]}, {"title": "\"baa\" at 1 to 3: no", "say": "It opens with \"b\" but closes with \"a\". One comparison at the ends settles it.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 1, "info"], ["right", 3, "active"]], "win": [1, 3, "bad"]}, {"t": "chips", "label": "Palindromes counted (by where they sit)", "side": false, "v": ["a", "aba", "b"], "empty": "none yet"}], "tone": "bad", "plan": 1, "facts": [["total", "3", "good"], ["left", "1", "info"], ["right", "3", "info"], ["candidate", "baa", "info"]]}, {"title": "\"baab\" at 1 to 4: count it", "say": "\"baab\" reads the same backwards, so it counts. Checking it compared its letters all over again.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 1, "info"], ["right", 4, "active"]], "win": [1, 4, "good"]}, {"t": "chips", "label": "Palindromes counted (by where they sit)", "side": false, "v": ["a", "aba", "b", "baab"], "mark": {"3": "good"}, "empty": "none yet"}], "tone": "good", "plan": 2, "facts": [["total", "4", "good"], ["left", "1", "info"], ["right", "4", "info"], ["candidate", "baab", "info"]]}, {"title": "\"a\" at 2 to 2: count it", "say": "Start moves to position 2. \"a\" alone counts, even though an equal \"a\" was counted earlier: the position is different.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 2, "info"], ["right", 2, "active"]], "win": [2, 2, "good"]}, {"t": "chips", "label": "Palindromes counted (by where they sit)", "side": false, "v": ["a", "aba", "b", "baab", "a"], "mark": {"4": "good"}, "empty": "none yet"}], "tone": "good", "plan": 2, "facts": [["total", "5", "good"], ["left", "2", "info"], ["right", "2", "info"], ["candidate", "a", "info"]]}, {"title": "\"aa\" at 2 to 3: count it", "say": "Both letters are \"a\", so \"aa\" mirrors itself.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 2, "info"], ["right", 3, "active"]], "win": [2, 3, "good"]}, {"t": "chips", "label": "Palindromes counted (by where they sit)", "side": false, "v": ["a", "aba", "b", "baab", "a", "aa"], "mark": {"5": "good"}, "empty": "none yet"}], "tone": "good", "plan": 2, "facts": [["total", "6", "good"], ["left", "2", "info"], ["right", "3", "info"], ["candidate", "aa", "info"]]}, {"title": "\"aab\" at 2 to 4: no", "say": "The first and last letters already disagree, so the inside does not matter.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 2, "info"], ["right", 4, "active"]], "win": [2, 4, "bad"]}, {"t": "chips", "label": "Palindromes counted (by where they sit)", "side": false, "v": ["a", "aba", "b", "baab", "a", "aa"], "empty": "none yet"}], "tone": "bad", "plan": 1, "facts": [["total", "6", "good"], ["left", "2", "info"], ["right", "4", "info"], ["candidate", "aab", "info"]]}, {"title": "\"a\" at 3 to 3: count it", "say": "Start moves to position 3. \"a\" alone counts, even though an equal \"a\" was counted earlier: the position is different.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 3, "info"], ["right", 3, "active"]], "win": [3, 3, "good"]}, {"t": "chips", "label": "Palindromes counted (by where they sit)", "side": false, "v": ["a", "aba", "b", "baab", "a", "aa", "a"], "mark": {"6": "good"}, "empty": "none yet"}], "tone": "good", "plan": 2, "facts": [["total", "7", "good"], ["left", "3", "info"], ["right", "3", "info"], ["candidate", "a", "info"]]}, {"title": "\"ab\" at 3 to 4: no", "say": "Two different letters, \"a\" then \"b\": reversed, they swap places.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 3, "info"], ["right", 4, "active"]], "win": [3, 4, "bad"]}, {"t": "chips", "label": "Palindromes counted (by where they sit)", "side": false, "v": ["a", "aba", "b", "baab", "a", "aa", "a"], "empty": "none yet"}], "tone": "bad", "plan": 1, "facts": [["total", "7", "good"], ["left", "3", "info"], ["right", "4", "info"], ["candidate", "ab", "info"]]}, {"title": "\"b\" at 4 to 4: count it", "say": "Start moves to position 4. \"b\" alone counts, even though an equal \"b\" was counted earlier: the position is different.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 4, "info"], ["right", 4, "active"]], "win": [4, 4, "good"]}, {"t": "chips", "label": "Palindromes counted (by where they sit)", "side": false, "v": ["a", "aba", "b", "baab", "a", "aa", "a", "b"], "mark": {"7": "good"}, "empty": "none yet"}], "tone": "good", "plan": 2, "facts": [["total", "8", "good"], ["left", "4", "info"], ["right", "4", "info"], ["candidate", "b", "info"]]}, {"title": "Done", "say": "8 palindromes. Each test started over, although a longer palindrome is just a shorter one with a matching letter on each side.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"]}, {"t": "chips", "label": "Palindromes counted (by where they sit)", "side": false, "v": ["a", "aba", "b", "baab", "a", "aa", "a", "b"], "empty": "none yet"}], "tone": "good", "facts": [["Answer", "8", "good"]]}]}, "fast": {"plan": ["Pick each possible middle", "Compare the two letters around it", "Match: count one and grow outward"], "frames": [{"title": "Start", "say": "Every palindrome has a middle: a letter, or the gap between two letters. Grow outward from each of the 9 middles while the two ends match.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ends": 1}, {"t": "chips", "label": "Palindromes counted", "side": false, "v": [], "empty": "none yet"}], "facts": []}, {"title": "Count \"a\"", "say": "The single letter \"a\" is the smallest palindrome here. It can grow no further: the edge of the text is reached.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", -1, "info"], ["right", 1, "active"]], "win": [0, 0, "good"], "ends": 1}, {"t": "chips", "label": "Palindromes counted", "side": false, "v": ["a"], "mark": {"0": "good"}, "empty": "none yet"}], "calc": "total = 1", "tone": "good", "plan": 2, "facts": [["total", "1", "info"], ["center", "0", "info"], ["offset", "0", "info"], ["left", "−1", "info"], ["right", "1", "info"]]}, {"title": "No match between 0 and 1", "say": "\"a\" and \"b\" differ, so nothing of even length is centred between them.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 0, "info"], ["right", 1, "active"]], "mark": {"0": "bad", "1": "bad"}, "ends": 1}, {"t": "chips", "label": "Palindromes counted", "side": false, "v": ["a"], "empty": "none yet"}], "tone": "bad", "plan": 1, "facts": [["total", "1", "info"], ["center", "0", "info"], ["offset", "1", "info"], ["left", "0", "info"], ["right", "1", "info"]]}, {"title": "Count \"b\"", "say": "The single letter \"b\" is the smallest palindrome here. The next letters outward are both \"a\", so it grows again.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 0, "info"], ["right", 2, "active"]], "win": [1, 1, "good"], "ends": 1}, {"t": "chips", "label": "Palindromes counted", "side": false, "v": ["a", "b"], "mark": {"1": "good"}, "empty": "none yet"}], "calc": "total = 2", "tone": "good", "plan": 2, "facts": [["total", "2", "info"], ["center", "1", "info"], ["offset", "0", "info"], ["left", "0", "info"], ["right", "2", "info"]]}, {"title": "Count \"aba\"", "say": "A matching \"a\" on each side makes \"aba\". It can grow no further: the edge of the text is reached.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", -1, "info"], ["right", 3, "active"]], "win": [0, 2, "good"], "ends": 1}, {"t": "chips", "label": "Palindromes counted", "side": false, "v": ["a", "b", "aba"], "mark": {"2": "good"}, "empty": "none yet"}], "calc": "total = 3", "tone": "good", "plan": 2, "facts": [["total", "3", "info"], ["center", "1", "info"], ["offset", "0", "info"], ["left", "−1", "info"], ["right", "3", "info"]]}, {"title": "No match between 1 and 2", "say": "\"b\" and \"a\" differ, so nothing of even length is centred between them.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 1, "info"], ["right", 2, "active"]], "mark": {"1": "bad", "2": "bad"}, "ends": 1}, {"t": "chips", "label": "Palindromes counted", "side": false, "v": ["a", "b", "aba"], "empty": "none yet"}], "tone": "bad", "plan": 1, "facts": [["total", "3", "info"], ["center", "1", "info"], ["offset", "1", "info"], ["left", "1", "info"], ["right", "2", "info"]]}, {"title": "Count \"a\"", "say": "The single letter \"a\" is the smallest palindrome here. It can grow no further: \"b\" and \"a\" differ.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 1, "info"], ["right", 3, "active"]], "win": [2, 2, "good"], "ends": 1}, {"t": "chips", "label": "Palindromes counted", "side": false, "v": ["a", "b", "aba", "a"], "mark": {"3": "good"}, "empty": "none yet"}], "calc": "total = 4", "tone": "good", "plan": 2, "facts": [["total", "4", "info"], ["center", "2", "info"], ["offset", "0", "info"], ["left", "1", "info"], ["right", "3", "info"]]}, {"title": "Count \"aa\"", "say": "Two equal letters give \"aa\", centred between them. The next letters outward are both \"b\", so it grows again.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 1, "info"], ["right", 4, "active"]], "win": [2, 3, "good"], "ends": 1}, {"t": "chips", "label": "Palindromes counted", "side": false, "v": ["a", "b", "aba", "a", "aa"], "mark": {"4": "good"}, "empty": "none yet"}], "calc": "total = 5", "tone": "good", "plan": 2, "facts": [["total", "5", "info"], ["center", "2", "info"], ["offset", "1", "info"], ["left", "1", "info"], ["right", "4", "info"]]}, {"title": "Count \"baab\"", "say": "A matching \"b\" on each side makes \"baab\". It can grow no further: the edge of the text is reached.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 0, "info"], ["right", 5, "active"]], "win": [1, 4, "good"], "ends": 1}, {"t": "chips", "label": "Palindromes counted", "side": false, "v": ["a", "b", "aba", "a", "aa", "baab"], "mark": {"5": "good"}, "empty": "none yet"}], "calc": "total = 6", "tone": "good", "plan": 2, "facts": [["total", "6", "info"], ["center", "2", "info"], ["offset", "1", "info"], ["left", "0", "info"], ["right", "5", "info"]]}, {"title": "Count \"a\"", "say": "The single letter \"a\" is the smallest palindrome here. It can grow no further: \"a\" and \"b\" differ.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 2, "info"], ["right", 4, "active"]], "win": [3, 3, "good"], "ends": 1}, {"t": "chips", "label": "Palindromes counted", "side": false, "v": ["a", "b", "aba", "a", "aa", "baab", "a"], "mark": {"6": "good"}, "empty": "none yet"}], "calc": "total = 7", "tone": "good", "plan": 2, "facts": [["total", "7", "info"], ["center", "3", "info"], ["offset", "0", "info"], ["left", "2", "info"], ["right", "4", "info"]]}, {"title": "No match between 3 and 4", "say": "\"a\" and \"b\" differ, so nothing of even length is centred between them.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 3, "info"], ["right", 4, "active"]], "mark": {"3": "bad", "4": "bad"}, "ends": 1}, {"t": "chips", "label": "Palindromes counted", "side": false, "v": ["a", "b", "aba", "a", "aa", "baab", "a"], "empty": "none yet"}], "tone": "bad", "plan": 1, "facts": [["total", "7", "info"], ["center", "3", "info"], ["offset", "1", "info"], ["left", "3", "info"], ["right", "4", "info"]]}, {"title": "Count \"b\"", "say": "The single letter \"b\" is the smallest palindrome here. It can grow no further: the edge of the text is reached.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 3, "info"], ["right", 5, "active"]], "win": [4, 4, "good"], "ends": 1}, {"t": "chips", "label": "Palindromes counted", "side": false, "v": ["a", "b", "aba", "a", "aa", "baab", "a", "b"], "mark": {"7": "good"}, "empty": "none yet"}], "calc": "total = 8", "tone": "good", "plan": 2, "facts": [["total", "8", "info"], ["center", "4", "info"], ["offset", "0", "info"], ["left", "3", "info"], ["right", "5", "info"]]}, {"title": "No match between 4 and 5", "say": "There is no letter after the last one, so no even-length palindrome is centred here.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ptr": [["left", 4, "info"], ["right", 5, "active"]], "mark": {"4": "bad"}, "ends": 1}, {"t": "chips", "label": "Palindromes counted", "side": false, "v": ["a", "b", "aba", "a", "aa", "baab", "a", "b"], "empty": "none yet"}], "tone": "bad", "plan": 1, "facts": [["total", "8", "info"], ["center", "4", "info"], ["offset", "1", "info"], ["left", "4", "info"], ["right", "5", "info"]]}, {"title": "Done", "say": "8 palindromes. Each comparison either counted one or closed a middle, so no palindrome was re-read from scratch.", "view": [{"t": "array", "label": "s", "side": false, "v": ["a", "b", "a", "a", "b"], "ends": 1}, {"t": "chips", "label": "Palindromes counted", "side": false, "v": ["a", "b", "aba", "a", "aa", "baab", "a", "b"], "empty": "none yet"}], "tone": "good", "facts": [["Answer", "8", "good"]]}]}});</script></body></html>

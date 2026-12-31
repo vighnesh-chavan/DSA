@@ -62,7 +62,96 @@ summary{cursor:pointer;font-weight:650}
 .pill{font-size:.78rem;border:1px solid var(--border);border-radius:99px;padding:3px 10px}.pill.done{color:var(--green)}.check{width:22px;height:22px;min-height:0;accent-color:var(--green)}
 footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 @media(max-width:500px){.list li{gap:8px}.toolbar button,.tabs button{padding:8px 11px}}
-</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="b-49-1249.html">Next: Minimum Remove to Make Valid Parentheses →</a></nav><header><div class="eyebrow">B. Intermediate · Group C · Sr no. 48 · LC #71</div><h1>Simplify Path</h1><p class="muted">Medium · Stack</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Simplify an absolute Unix path by removing redundant separators, current and parent components.</p><div class="example"><b>Input</b><code>{&quot;path&quot;: &quot;/a/./b/../../../c//d&quot;}</code><b>Output</b><code>&quot;/c/d&quot;</code></div><p><a href="https://leetcode.com/problems/simplify-path/">Practice on LeetCode</a></p><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section><h2>Edge cases</h2><ul><li>Repeated slashes collapse.</li><li>Parent steps cannot go above root.</li><li>Names like ... are ordinary directory names.</li></ul></section><section><h2>Brute force</h2><h3>Thought process</h3><p>Split the path into components and repeatedly delete empty, dot, or parent-plus-predecessor components.</p><h3>Python implementation</h3><pre><code>def simplifyPath(path):
+
+/* Active study stages; all content remains in the offline lesson. */
+.study-stage{scroll-margin-top:12px}
+.study-stage details{background:var(--bg);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:10px 14px}
+.study-stage summary{color:var(--text);padding:3px 0}
+.study-stage details[open]>summary{margin-bottom:10px}
+.study-stage ol,.study-stage ul{padding-left:22px;margin:6px 0 10px}
+.study-stage li+li{margin-top:4px}
+.study-stage textarea{display:block;width:100%;min-height:76px;resize:vertical;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;font:inherit}
+.study-stage textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.study-stage label{display:block;margin:12px 0 6px;font-weight:650}
+.study-case{display:block;padding:10px 12px;border-radius:10px;border:1px solid var(--border);overflow-wrap:anywhere;background:var(--bg)}
+.study-case code{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.study-why-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.study-reason{min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.study-reason h3{margin:4px 0 6px}
+.study-reason .eyebrow{color:var(--accent)}
+#study-source .code-part{background:var(--surface)}
+#study-source .code-part pre{background:var(--bg)}
+#study-predict,.ask{display:inline;font-weight:700;color:var(--accent)}
+@media(max-width:700px){.study-why-grid{grid-template-columns:1fr;gap:10px}.study-stage details{padding:10px 12px}}
+
+/* Active recall practice */
+#study-practice .study-practice-card{border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:clamp(12px,2vw,20px);margin-top:14px;min-width:0}
+#study-practice .study-practice-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#study-practice .study-practice-header h3{margin:0}
+#study-practice .study-practice-header small{font-variant-numeric:tabular-nums}
+#study-practice .study-puzzle-view{display:grid;align-items:start;min-width:0;overflow:hidden}
+#study-practice #study-puzzle-current{border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:10px;margin:12px 0;min-width:0}
+#study-practice .study-puzzle-state{margin:10px 0 0;color:var(--muted);font-size:.95rem}
+#study-practice textarea{display:block;width:100%;resize:vertical;min-height:72px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:9px 12px;font:inherit;margin:4px 0 10px}
+#study-practice .study-practice-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#study-practice .study-practice-actions button{flex:1;min-width:max-content}
+#study-practice .study-practice-answer{background:var(--surface);border-left:3px solid var(--k-good);padding:12px;border-radius:8px;margin-top:12px;min-width:0;overflow-wrap:anywhere}
+#study-practice .study-practice-answer h4{margin:0 0 8px;color:var(--green)}
+#study-practice .study-practice-answer p:last-child{margin-bottom:0}
+#study-practice .study-practice-answer ol{margin:0;padding-left:1.4em}
+#study-practice .study-flashcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+#study-practice #study-flash-kind{color:var(--accent);font-weight:650}
+#study-practice #study-flash-question{font-size:1.05rem;font-weight:650;margin:6px 0}
+#study-practice #study-puzzle-reveal,#study-practice #study-flash-reveal{background:var(--active);border-color:var(--accent)}
+@media(max-width:500px){#study-practice .study-practice-actions button{flex-basis:100%;min-width:0}}
+</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="b-49-1249.html">Next: Minimum Remove to Make Valid Parentheses →</a></nav><header><div class="eyebrow">B. Intermediate · Group C · Sr no. 48 · LC #71</div><h1>Simplify Path</h1><p class="muted">Medium · Stack</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Simplify an absolute Unix path by removing redundant separators, current and parent components.</p><div class="example"><b>Input</b><code>{&quot;path&quot;: &quot;/a/./b/../../../c//d&quot;}</code><b>Output</b><code>&quot;/c/d&quot;</code></div><p><a href="https://leetcode.com/problems/simplify-path/">Practice on LeetCode</a></p><section class="study-stage" id="study-intuition"><h2>Reveal the intuition</h2><details id="study-intuition-brute"><summary>Brute force</summary><p>Split the path at each slash, then edit that list in place: delete the pieces that do nothing, and let each &quot;..&quot; also delete the folder before it.</p><ol><li>Walk the pieces of the path</li><li>Delete empty pieces and single dots</li><li>Delete two dots and the folder before them</li><li>Keep every real name</li></ol></details><details id="study-intuition-fast"><summary>Optimized approach</summary><p>A path is a walk through folders, and &quot;..&quot; always undoes the latest one still open. Undoing the latest thing first is exactly what a stack does.</p><ol><li>Read one piece at a time</li><li>Empty or &quot;.&quot; changes nothing</li><li>&quot;..&quot; leaves the latest folder</li><li>A name enters a new folder</li></ol></details></section><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section class="study-stage" id="study-dry-run"><h2>Dry-run a different input</h2><p>Dry-run the optimized approach and predict the output.</p><div class="study-case"><strong>Input</strong><code id="study-dry-run-input">{&quot;path&quot;: &quot;/x/../y//./z/..&quot;}</code></div><label for="study-dry-run-notes">Your dry-run notes (optional)</label><textarea id="study-dry-run-notes" rows="3" placeholder="Initial state → next move → updated values → answer"></textarea><details id="study-dry-run-answer"><summary>Reveal expected output</summary><div class="study-case"><code id="study-dry-run-expected">&quot;/y&quot;</code></div></details></section>
+<section id="study-practice" aria-labelledby="study-practice-heading">
+  <h2 id="study-practice-heading">Prediction puzzles &amp; flashcards</h2>
+  <article class="study-practice-card" aria-labelledby="study-puzzle-heading">
+    <div class="study-practice-header">
+      <h3 id="study-puzzle-heading">Predict the next operation</h3>
+      <small id="study-puzzle-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Predict the next state and why.</p>
+    <div id="study-puzzle-current">
+      <div id="study-puzzle-view" class="study-puzzle-view"></div>
+      <div id="study-puzzle-facts" class="facts"></div>
+      <p class="study-puzzle-state"><b>Current state:</b> <span id="study-puzzle-context"></span></p>
+    </div>
+    <label for="study-puzzle-prediction"><b>Your prediction</b> (think aloud or write it down)</label>
+    <textarea id="study-puzzle-prediction" rows="2" placeholder="What changes next? Why?"></textarea>
+    <div id="study-puzzle-answer" class="study-practice-answer" hidden>
+      <h4 id="study-puzzle-result-title"></h4>
+      <div id="study-puzzle-result" class="study-puzzle-view"></div>
+      <div id="study-puzzle-result-facts" class="facts"></div>
+      <p id="study-puzzle-result-calc" class="calc"></p>
+      <p id="study-puzzle-result-why"></p>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-puzzle-reveal" type="button" aria-controls="study-puzzle-answer" aria-expanded="false">Reveal next state</button>
+      <button id="study-puzzle-reset" type="button">Try again</button>
+      <button id="study-puzzle-switch" type="button">Try optimized puzzle →</button>
+    </div>
+  </article>
+  <article class="study-practice-card" aria-labelledby="study-flash-heading">
+    <div class="study-practice-header">
+      <h3 id="study-flash-heading">Active-recall flashcards</h3>
+      <small id="study-flash-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Recall the answer before revealing it.</p>
+    <div class="study-flashcard">
+      <small id="study-flash-kind"></small>
+      <p id="study-flash-question" tabindex="-1"></p>
+      <div id="study-flash-answer" class="study-practice-answer" hidden></div>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-flash-prev" type="button">← Previous</button>
+      <button id="study-flash-reveal" type="button" aria-controls="study-flash-answer" aria-expanded="false">Reveal answer</button>
+      <button id="study-flash-next" type="button">Next card →</button>
+    </div>
+  </article>
+</section>
+<section class="study-stage" id="study-why"><h2>Why the algorithm works</h2><div class="study-why-grid"><div class="study-reason"><h3>Brute force</h3><p id="study-why-brute">Each round removes one part that changes nothing, or a folder together with the &quot;..&quot; that leaves it.</p></div><div class="study-reason"><h3>Optimized approach</h3><p id="study-why-fast">The stack is always the folder we are in now, written from the root. &quot;..&quot; leaves the folder entered last, which is the one on top. An empty part or &quot;.&quot; means staying here. At the root there is nothing to leave, so &quot;..&quot; is ignored.</p></div></div></section><section><h2>Edge cases</h2><ul><li>Repeated slashes collapse.</li><li>Parent steps cannot go above root.</li><li>Names like ... are ordinary directory names.</li></ul></section><section class="study-stage" id="study-source"><h2>Python solutions</h2><details id="study-source-brute"><summary>Brute force — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Split the path into components and repeatedly delete empty, dot, or parent-plus-predecessor components.</p><h3>Python implementation</h3><pre><code>def simplifyPath(path):
     parts=path.split(&quot;/&quot;)
     index=0
     while index&lt;len(parts):
@@ -84,7 +173,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
             if index:
                 parts.pop(index-1)
                 index-=1</code></pre><p>Delete the dots and also the folder before them. At the root there is no such folder, so only the dots go.</p></details><details class="code-part" open><summary>Part 4 · lines 12–13</summary><pre><code>        else:
-            index+=1</code></pre><p>A real name stays. Move on.</p></details><details class="code-part" open><summary>Part 5 · lines 14–14</summary><pre><code>    return &quot;/&quot;+&quot;/&quot;.join(parts)</code></pre><p>Put a slash in front and between the names. With no names left the result is just &quot;/&quot;.</p></details><h3>Complexity</h3><p>O(n²) time due to repeated list removal, O(n) space.</p></section><section><h2>Optimized approach</h2><h3>Thought process</h3><p>Use a stack: ignore empty/dot, pop for parent if possible, otherwise push the name. Join the remaining components.</p><h3>Python implementation</h3><pre><code>def simplifyPath(path):
+            index+=1</code></pre><p>A real name stays. Move on.</p></details><details class="code-part" open><summary>Part 5 · lines 14–14</summary><pre><code>    return &quot;/&quot;+&quot;/&quot;.join(parts)</code></pre><p>Put a slash in front and between the names. With no names left the result is just &quot;/&quot;.</p></details><h3>Complexity</h3><p>O(n²) time due to repeated list removal, O(n) space.</p></details><details id="study-source-fast"><summary>Optimized approach — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Use a stack: ignore empty/dot, pop for parent if possible, otherwise push the name. Join the remaining components.</p><h3>Python implementation</h3><pre><code>def simplifyPath(path):
     stack=[]
     for part in path.split(&quot;/&quot;):
         if part in (&quot;&quot;,&quot;.&quot;):
@@ -100,7 +189,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
             continue</code></pre><p>Empty pieces and single dots do not change the folder.</p></details><details class="code-part" open><summary>Part 3 · lines 6–8</summary><pre><code>        if part==&quot;..&quot;:
             if stack:
                 stack.pop()</code></pre><p>Leave the latest folder. At the root there is nothing to leave.</p></details><details class="code-part" open><summary>Part 4 · lines 9–10</summary><pre><code>        else:
-            stack.append(part)</code></pre><p>Enter the folder.</p></details><details class="code-part" open><summary>Part 5 · lines 11–11</summary><pre><code>    return &quot;/&quot;+&quot;/&quot;.join(stack)</code></pre><p>Read the stack from the bottom to get the path.</p></details><h3>Complexity</h3><p>O(n) time, O(n) space; n characters.</p></section><section><h2>Test cases</h2><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;path&quot;: &quot;/a/./b/../../../c//d&quot;}</code></td><td><code>&quot;/c/d&quot;</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;path&quot;: &quot;/a/./b/../../c/&quot;}</code></td><td><code>&quot;/c&quot;</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;path&quot;: &quot;/../&quot;}</code></td><td><code>&quot;/&quot;</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;path&quot;: &quot;/...//a/&quot;}</code></td><td><code>&quot;/.../a&quot;</code></td><td class="answer">Pass</td></tr></tbody></table></div></section><section><h2>Interview check</h2><p>Why ignore .. at an empty stack?</p><details><summary>Reveal answer</summary><p>The stack represents root when empty; Unix simplification never moves above root.</p></details></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="b-49-1249.html">Next: Minimum Remove to Make Valid Parentheses →</a></nav></main><script>"use strict";
+            stack.append(part)</code></pre><p>Enter the folder.</p></details><details class="code-part" open><summary>Part 5 · lines 11–11</summary><pre><code>    return &quot;/&quot;+&quot;/&quot;.join(stack)</code></pre><p>Read the stack from the bottom to get the path.</p></details><h3>Complexity</h3><p>O(n) time, O(n) space; n characters.</p></details></section><section class="study-stage"><h2>Test cases</h2><details id="study-tests"><summary>Reveal verified test cases</summary><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;path&quot;: &quot;/a/./b/../../../c//d&quot;}</code></td><td><code>&quot;/c/d&quot;</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;path&quot;: &quot;/a/./b/../../c/&quot;}</code></td><td><code>&quot;/c&quot;</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;path&quot;: &quot;/../&quot;}</code></td><td><code>&quot;/&quot;</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;path&quot;: &quot;/...//a/&quot;}</code></td><td><code>&quot;/.../a&quot;</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;path&quot;: &quot;/x/../y//./z/..&quot;}</code></td><td><code>&quot;/y&quot;</code></td><td class="answer">Pass</td></tr></tbody></table></div></details></section><section><h2>Interview check</h2><p>Why ignore .. at an empty stack?</p><details><summary>Reveal answer</summary><p>The stack represents root when empty; Unix simplification never moves above root.</p></details></section><section class="study-stage" id="study-implement"><h2>Implement it independently</h2><p>Solve it from memory and test your solution.</p><p><a href="https://leetcode.com/problems/simplify-path/">Write and submit your own solution on LeetCode</a></p></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="b-49-1249.html">Next: Minimum Remove to Make Valid Parentheses →</a></nav></main><script>"use strict";
 const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function theme(){const root=document.documentElement,light=root.dataset.theme==="light";root.dataset.theme=light?"dark":"light";$("theme").textContent=light?"☀":"☾";$("theme").setAttribute("aria-label",light?"Switch to light theme":"Switch to dark theme")}
@@ -362,6 +451,30 @@ function stage(frame,W,prev){
  const one=(p,w,s)=>'<div class="panel panel-'+p.t+'"><div class="cap">'+esc(p.label)+'</div>'+draw[p.t](p,w,old(p),s)+'</div>';
  return '<div class="cols'+(split?' split':'')+'"><div class="main">'+main.map(p=>one(p,mw,false)).join('')+'</div>'+(side.length?'<div class="side">'+side.map(p=>one(p,sw,split)).join('')+'</div>':'')+'</div>';
 }
+
+/* Ask for a mental prediction from the currently visible state, never the
+   unseen next state. Next still advances the real authored frame. The question
+   may only use room the explanation already has: it is shortened or left out
+   rather than making the walkthrough taller than the screen. */
+function askPrediction(f,data,i,room){
+ const p=$('story').querySelector('.now p');if(!p)return;
+ const ask=document.createElement('span');ask.id='study-predict';p.append(' ',ask);
+ for(const text of [studyPrediction(f,data,i),i===0?'First move?':'What next?']){ask.textContent=text;if($('story').offsetHeight<=room)return}
+ ask.remove();
+}
+function studyPrediction(f,data,i){
+ const last=data.frames.length-1;
+ if(i===last)return 'Can you explain the result?';
+ if(i===0)return 'What is your first move?';
+ const kinds=new Set(f.view.map(p=>p.t));
+ if(['linked','pairs'].some(t=>kinds.has(t)))return 'Next pointer or link change?';
+ if(['tree','nary','graph'].some(t=>kinds.has(t)))return 'Which node or value is next?';
+ if(['map','stack','heap','queue'].some(t=>kinds.has(t)))return 'What changes in storage next?';
+ if(['grid','matrix','table'].some(t=>kinds.has(t)))return 'What cell or value changes next?';
+ if(['array','bars','numline','lane'].some(t=>kinds.has(t)))return 'Which position or value is next?';
+ return 'What happens next, and why?';
+}
+
 function story(f,data,i){
  const n=data.plan.length,facts=f.facts||[];
  return (facts.length?'<div class="facts">'+facts.map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+'</div>':'')
@@ -369,7 +482,7 @@ function story(f,data,i){
  +'<ol class="plan" aria-label="Algorithm outline">'+data.plan.map((t,k)=>'<li value="'+(k+1)+'"'+(k===f.plan?' class="on" aria-current="step"':'')+'>'+esc(t)+'</li>').join('')+'</ol></div>';
 }
 function lesson(data){
- let mode='brute',pos=0,width=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
+ let mode='brute',pos=0,width=0,room=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
  const W=()=>Math.max(260,Math.floor(($('visual').clientWidth||900)));
  function aim(){for(const s of $('visual').querySelectorAll('.scroll')){if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;const o=s.dataset.op&&s.querySelector('.now');if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}}}
  /* One node size per panel for the whole walkthrough: the largest that fits every frame. */
@@ -384,12 +497,12 @@ function lesson(data){
   const w=W(),fs=now(),gap=Math.ceil(fs.length/70);width=w;fit(fs,w);$('visual').style.minHeight=$('story').style.minHeight='';
   const m=$('measure');m.style.width=$('visual').clientWidth+'px';let a=0,b=0;
   const each=(make)=>{let h=0;for(let i=0;i<fs.length;i+=gap){m.innerHTML=make(fs[i],i);h=Math.max(h,m.offsetHeight)}m.innerHTML=make(fs.at(-1),fs.length-1);h=Math.max(h,m.offsetHeight);m.innerHTML='';return h};
-  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';$('story').style.minHeight=b+'px';
+  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';const asked=each((f,i)=>story(f,data[mode],i).replace(/<\/p><\/div>(?=<ol)/,' <span class="ask">'+studyPrediction(f,data[mode],i)+'</span></p></div>')),top=$('visual').getBoundingClientRect().top-$('walk').getBoundingClientRect().top;room=Math.max(b,Math.min(asked,Math.floor(window.innerHeight-top-a-document.querySelector('.dock').offsetHeight)-3));$('story').style.minHeight=room+'px';
  }
  function render(){
   const fs=now(),f=fs[pos],last=fs.length-1;
   $('brute').setAttribute('aria-pressed',mode==='brute');$('fast').setAttribute('aria-pressed',mode==='fast');
-  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);aim();
+  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);askPrediction(f,data[mode],pos,room);aim();
   $('step').textContent='Step '+(pos+1)+' of '+fs.length;$('progress').max=last;$('progress').value=pos;$('progress').style.setProperty('--at',last?pos/last*100+'%':'100%');
   $('prev').disabled=pos===0;$('next').disabled=pos===last;$('reset').disabled=pos===0;
   if($('historyBox').open)history();
@@ -404,5 +517,98 @@ function lesson(data){
  let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(W()!==width){reserve();render()}},120)});
  pick('brute');
 }
+
+/* Active recall uses authored adjacent scenes, never a parallel algorithm. */
+(function(){
+ const practice={"puzzles": [{"before": {"title": "Delete \"..\"", "say": "Two dots step up one folder. Remove them, and then the \"a\" before them.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["a", "..", "..", "c", "\"\"", "d"], "ptr": [["index", 1, "bad"]], "mark": {"0": "done", "1": "bad"}}], "tone": "bad", "plan": 2, "facts": [["parts", "6 entries", "alt"], ["index", "1", "info"]]}, "after": {"title": "Also delete \"a\"", "say": "\"a\" was the folder just left. Deleting it shifts everything after it one place, so the walk steps back too.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["a", "..", "c", "\"\"", "d"], "ptr": [["index − 1", 0, "bad"]], "mark": {"0": "bad"}}], "tone": "bad", "plan": 2, "facts": [["parts", "5 entries", "alt"], ["index", "1", "info"]]}, "step": 8, "total": 14, "label": "Brute force"}, {"before": {"title": "\"..\": already at the root", "say": "There is no folder to leave, and nothing exists above the root. The piece is ignored.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["\"\"", "a", ".", "b", "..", "..", "..", "c", "\"\"", "d"], "ptr": [["part", 6, "active"]], "mark": {"0": "done", "1": "done", "2": "done", "3": "done", "4": "done", "5": "done", "6": "active"}, "idx": 0}, {"t": "stack", "label": "Folders on the way to here (the right end is the current one)", "side": false, "v": []}], "tone": "info", "plan": 2, "facts": [["stack", "0 entries", "alt"], ["part", "..", "info"]]}, "after": {"title": "Enter \"c\"", "say": "\"c\" goes on top of the stack. The path so far is /c.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["\"\"", "a", ".", "b", "..", "..", "..", "c", "\"\"", "d"], "ptr": [["part", 7, "active"]], "mark": {"0": "done", "1": "done", "2": "done", "3": "done", "4": "done", "5": "done", "6": "done", "7": "active"}, "idx": 0}, {"t": "stack", "label": "Folders on the way to here (the right end is the current one)", "side": false, "v": ["c"]}], "tone": "good", "plan": 3, "facts": [["stack", "1 entry", "alt"], ["part", "c", "info"]]}, "step": 8, "total": 12, "label": "Optimized"}], "flash": [{"kind": "Key idea", "question": "What is the key idea behind the optimized approach to Simplify Path?", "answer": "Use a stack: ignore empty/dot, pop for parent if possible, otherwise push the name. Join the remaining components."}, {"kind": "Brute force", "question": "Can you explain the brute force algorithm for Simplify Path, in order, without code?", "answer": ["Walk the pieces of the path", "Delete empty pieces and single dots", "Delete two dots and the folder before them", "Keep every real name"]}, {"kind": "Optimized", "question": "Can you explain the optimized algorithm for Simplify Path, in order, without code?", "answer": ["Read one piece at a time", "Empty or \".\" changes nothing", "\"..\" leaves the latest folder", "A name enters a new folder"]}, {"kind": "Interview check", "question": "Why ignore .. at an empty stack?", "answer": "The stack represents root when empty; Unix simplification never moves above root."}]};
+ const puzzleView=$('study-puzzle-view'),prediction=$('study-puzzle-prediction'),
+       puzzleAnswer=$('study-puzzle-answer'),puzzleReveal=$('study-puzzle-reveal'),
+       flashAnswer=$('study-flash-answer'),flashReveal=$('study-flash-reveal');
+ let puzzleIndex=0,cardIndex=0;
+ const current=()=>practice.puzzles[puzzleIndex];
+ function paint(el,frame,previous){
+   const w=Math.max(260,Math.floor(el.clientWidth||260));
+   // Fit N-ary scenes at native text size, as the walkthrough does.
+   for(const p of frame.view){
+     if(p.t==='nary'&&p.nodes.length){
+       const inner=p.side&&w>=820?240:w>=820&&frame.view.some(q=>q.side)?w-268:w;
+       let k=0;while(k<NARY.length-1&&!draw.nary({...p,size:k,probe:1},inner))k++;
+       p.size=k;
+     }
+   }
+   el.innerHTML=stage(frame,w,previous);
+   for(const s of el.querySelectorAll('.scroll')){
+     if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;
+     const o=s.dataset.op&&s.querySelector('.now');
+     if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}
+   }
+ }
+ function facts(el,frame){
+   el.innerHTML=(frame.facts||[]).map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
+ }
+ function paintPuzzle(){
+   const p=current();
+   paint(puzzleView,p.before);
+   facts($('study-puzzle-facts'),p.before);
+   $('study-puzzle-context').textContent=p.before.title;
+   if(!puzzleAnswer.hidden){
+     paint($('study-puzzle-result'),p.after,p.before);
+     facts($('study-puzzle-result-facts'),p.after);
+   }
+ }
+ function resetPuzzle(){
+   const p=current();
+   prediction.value='';
+   puzzleAnswer.hidden=true;puzzleReveal.disabled=false;
+   puzzleReveal.setAttribute('aria-expanded','false');
+   $('study-puzzle-result-title').textContent='';
+   $('study-puzzle-result').replaceChildren();$('study-puzzle-result-facts').replaceChildren();
+   $('study-puzzle-result-calc').textContent='';$('study-puzzle-result-why').textContent='';
+   $('study-puzzle-progress').textContent=p.label+' · State '+p.step+' of '+p.total;
+   $('study-puzzle-switch').textContent=puzzleIndex===0?'Try optimized puzzle →':'← Try '+practice.puzzles[0].label.toLowerCase()+' puzzle';
+   paintPuzzle();
+ }
+ puzzleReveal.onclick=()=>{
+   const p=current();
+   puzzleAnswer.hidden=false;puzzleReveal.disabled=true;puzzleReveal.setAttribute('aria-expanded','true');
+   $('study-puzzle-result-title').textContent='Actual next state: '+p.after.title;
+   $('study-puzzle-result-calc').textContent=p.after.calc||'';
+   $('study-puzzle-result-why').textContent=(p.after.gap?'In between, not drawn: '+p.after.gap+' ':'')+(p.after.skipped?p.after.skipped+' similar steps skipped. ':'')+p.after.say;
+   paintPuzzle();
+   $('study-puzzle-result-title').tabIndex=-1;
+   $('study-puzzle-result-title').focus({preventScroll:true});
+ };
+ $('study-puzzle-reset').onclick=()=>{resetPuzzle();prediction.focus({preventScroll:true})};
+ $('study-puzzle-switch').onclick=()=>{puzzleIndex=1-puzzleIndex;resetPuzzle()};
+ function showCard(){
+   const c=practice.flash[cardIndex];
+   $('study-flash-progress').textContent='Card '+(cardIndex+1)+' of '+practice.flash.length;
+   $('study-flash-kind').textContent=c.kind;
+   $('study-flash-question').textContent=c.question;
+   flashAnswer.hidden=true;flashAnswer.replaceChildren();
+   flashReveal.textContent='Reveal answer';flashReveal.setAttribute('aria-expanded','false');
+   $('study-flash-prev').disabled=cardIndex===0;
+   $('study-flash-next').disabled=cardIndex===practice.flash.length-1;
+ }
+ flashReveal.onclick=()=>{
+   const c=practice.flash[cardIndex],show=flashAnswer.hidden;
+   flashAnswer.hidden=!show;
+   flashReveal.textContent=show?'Hide answer':'Reveal answer';
+   flashReveal.setAttribute('aria-expanded',String(show));
+   flashAnswer.replaceChildren();
+   if(!show)return;
+   if(Array.isArray(c.answer)){
+     const ol=document.createElement('ol');
+     for(const step of c.answer){const li=document.createElement('li');li.textContent=step;ol.append(li)}
+     flashAnswer.append(ol);
+   }else{
+     const p=document.createElement('p');p.textContent=c.answer;flashAnswer.append(p);
+   }
+ };
+ $('study-flash-prev').onclick=()=>{if(cardIndex>0){cardIndex--;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ $('study-flash-next').onclick=()=>{if(cardIndex<practice.flash.length-1){cardIndex++;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(paintPuzzle,120)});
+ resetPuzzle();showCard();
+})();
 
 lesson({"brute": {"plan": ["Walk the pieces of the path", "Delete empty pieces and single dots", "Delete two dots and the folder before them", "Keep every real name"], "frames": [{"title": "Start", "say": "Split the path at each slash, then edit that list in place: delete the pieces that do nothing, and let each \"..\" also delete the folder before it.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["\"\"", "a", ".", "b", "..", "..", "..", "c", "\"\"", "d"]}], "facts": []}, {"title": "Delete \"\"", "say": "An empty piece comes from the leading slash or a doubled slash. It names nothing, so delete it.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["\"\"", "a", ".", "b", "..", "..", "..", "c", "\"\"", "d"], "ptr": [["index", 0, "bad"]], "mark": {"0": "bad"}}], "tone": "bad", "plan": 1, "facts": [["parts", "10 entries", "alt"], ["index", "0", "info"]]}, {"title": "Keep \"a\"", "say": "\"a\" is an ordinary folder name. It stays unless a later \"..\" removes it.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["a", ".", "b", "..", "..", "..", "c", "\"\"", "d"], "ptr": [["index", 0, "good"]], "mark": {"0": "good"}}], "tone": "good", "plan": 3, "facts": [["parts", "9 entries", "alt"], ["index", "0", "info"]]}, {"title": "Delete \".\"", "say": "A single dot means this same folder, so it changes nothing. Delete it.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["a", ".", "b", "..", "..", "..", "c", "\"\"", "d"], "ptr": [["index", 1, "bad"]], "mark": {"0": "done", "1": "bad"}}], "tone": "bad", "plan": 1, "facts": [["parts", "9 entries", "alt"], ["index", "1", "info"]]}, {"title": "Keep \"b\"", "say": "\"b\" is an ordinary folder name. It stays unless a later \"..\" removes it.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["a", "b", "..", "..", "..", "c", "\"\"", "d"], "ptr": [["index", 1, "good"]], "mark": {"0": "done", "1": "good"}}], "tone": "good", "plan": 3, "facts": [["parts", "8 entries", "alt"], ["index", "1", "info"]]}, {"title": "Delete \"..\"", "say": "Two dots step up one folder. Remove them, and then the \"b\" before them.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["a", "b", "..", "..", "..", "c", "\"\"", "d"], "ptr": [["index", 2, "bad"]], "mark": {"0": "done", "1": "done", "2": "bad"}}], "tone": "bad", "plan": 2, "facts": [["parts", "8 entries", "alt"], ["index", "2", "info"]]}, {"title": "Also delete \"b\"", "say": "\"b\" was the folder just left. Deleting it shifts everything after it one place, so the walk steps back too.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["a", "b", "..", "..", "c", "\"\"", "d"], "ptr": [["index − 1", 1, "bad"]], "mark": {"0": "done", "1": "bad"}}], "tone": "bad", "plan": 2, "facts": [["parts", "7 entries", "alt"], ["index", "2", "info"]]}, {"title": "Delete \"..\"", "say": "Two dots step up one folder. Remove them, and then the \"a\" before them.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["a", "..", "..", "c", "\"\"", "d"], "ptr": [["index", 1, "bad"]], "mark": {"0": "done", "1": "bad"}}], "tone": "bad", "plan": 2, "facts": [["parts", "6 entries", "alt"], ["index", "1", "info"]]}, {"title": "Also delete \"a\"", "say": "\"a\" was the folder just left. Deleting it shifts everything after it one place, so the walk steps back too.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["a", "..", "c", "\"\"", "d"], "ptr": [["index − 1", 0, "bad"]], "mark": {"0": "bad"}}], "tone": "bad", "plan": 2, "facts": [["parts", "5 entries", "alt"], ["index", "1", "info"]]}, {"title": "Delete \"..\"", "say": "Two dots ask for the parent folder, but we are already at the root. Only the dots are removed.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["..", "c", "\"\"", "d"], "ptr": [["index", 0, "bad"]], "mark": {"0": "bad"}}], "tone": "bad", "plan": 2, "facts": [["parts", "4 entries", "alt"], ["index", "0", "info"]]}, {"title": "Keep \"c\"", "say": "\"c\" is an ordinary folder name. It stays unless a later \"..\" removes it.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["c", "\"\"", "d"], "ptr": [["index", 0, "good"]], "mark": {"0": "good"}}], "tone": "good", "plan": 3, "facts": [["parts", "3 entries", "alt"], ["index", "0", "info"]]}, {"title": "Delete \"\"", "say": "An empty piece comes from the leading slash or a doubled slash. It names nothing, so delete it.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["c", "\"\"", "d"], "ptr": [["index", 1, "bad"]], "mark": {"0": "done", "1": "bad"}}], "tone": "bad", "plan": 1, "facts": [["parts", "3 entries", "alt"], ["index", "1", "info"]]}, {"title": "Keep \"d\"", "say": "\"d\" is an ordinary folder name. It stays unless a later \"..\" removes it.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["c", "d"], "ptr": [["index", 1, "good"]], "mark": {"0": "done", "1": "good"}}], "tone": "good", "plan": 3, "facts": [["parts", "2 entries", "alt"], ["index", "1", "info"]]}, {"title": "Done", "say": "Joining what is left gives \"/c/d\". Each deletion in the middle shifts the rest of the list, which a stack avoids.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["c", "d"], "mark": {"0": "good", "1": "good"}, "idx": 0}], "tone": "good", "facts": [["Answer", "/c/d", "good"]]}]}, "fast": {"plan": ["Read one piece at a time", "Empty or \".\" changes nothing", "\"..\" leaves the latest folder", "A name enters a new folder"], "frames": [{"title": "Start", "say": "A path is a walk through folders, and \"..\" always undoes the latest one still open. Undoing the latest thing first is exactly what a stack does.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["\"\"", "a", ".", "b", "..", "..", "..", "c", "\"\"", "d"], "idx": 0}, {"t": "stack", "label": "Folders on the way to here (the right end is the current one)", "side": false, "v": []}], "facts": []}, {"title": "Skip \"\"", "say": "The empty piece before the first slash names no folder.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["\"\"", "a", ".", "b", "..", "..", "..", "c", "\"\"", "d"], "ptr": [["part", 0, "active"]], "mark": {"0": "active"}, "idx": 0}, {"t": "stack", "label": "Folders on the way to here (the right end is the current one)", "side": false, "v": []}], "tone": "info", "plan": 1, "facts": [["stack", "0 entries", "alt"], ["part", "\"\"", "info"]]}, {"title": "Enter \"a\"", "say": "\"a\" goes on top of the stack. The path so far is /a.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["\"\"", "a", ".", "b", "..", "..", "..", "c", "\"\"", "d"], "ptr": [["part", 1, "active"]], "mark": {"0": "done", "1": "active"}, "idx": 0}, {"t": "stack", "label": "Folders on the way to here (the right end is the current one)", "side": false, "v": ["a"]}], "tone": "good", "plan": 3, "facts": [["stack", "1 entry", "alt"], ["part", "a", "info"]]}, {"title": "Skip \".\"", "say": "A single dot means stay here. Nothing happens.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["\"\"", "a", ".", "b", "..", "..", "..", "c", "\"\"", "d"], "ptr": [["part", 2, "active"]], "mark": {"0": "done", "1": "done", "2": "active"}, "idx": 0}, {"t": "stack", "label": "Folders on the way to here (the right end is the current one)", "side": false, "v": ["a"]}], "tone": "info", "plan": 1, "facts": [["stack", "1 entry", "alt"], ["part", ".", "info"]]}, {"title": "Enter \"b\"", "say": "\"b\" goes on top of the stack. The path so far is /a/b.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["\"\"", "a", ".", "b", "..", "..", "..", "c", "\"\"", "d"], "ptr": [["part", 3, "active"]], "mark": {"0": "done", "1": "done", "2": "done", "3": "active"}, "idx": 0}, {"t": "stack", "label": "Folders on the way to here (the right end is the current one)", "side": false, "v": ["a", "b"]}], "tone": "good", "plan": 3, "facts": [["stack", "2 entries", "alt"], ["part", "b", "info"]]}, {"title": "\"..\": leave \"b\"", "say": "The newest folder, \"b\", is popped. We are now inside \"a\".", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["\"\"", "a", ".", "b", "..", "..", "..", "c", "\"\"", "d"], "ptr": [["part", 4, "active"]], "mark": {"0": "done", "1": "done", "2": "done", "3": "done", "4": "active"}, "idx": 0}, {"t": "stack", "label": "Folders on the way to here (the right end is the current one)", "side": false, "v": ["a"]}], "tone": "bad", "plan": 2, "facts": [["stack", "1 entry", "alt"], ["part", "..", "info"]]}, {"title": "\"..\": leave \"a\"", "say": "The newest folder, \"a\", is popped. We are back at the root.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["\"\"", "a", ".", "b", "..", "..", "..", "c", "\"\"", "d"], "ptr": [["part", 5, "active"]], "mark": {"0": "done", "1": "done", "2": "done", "3": "done", "4": "done", "5": "active"}, "idx": 0}, {"t": "stack", "label": "Folders on the way to here (the right end is the current one)", "side": false, "v": []}], "tone": "bad", "plan": 2, "facts": [["stack", "0 entries", "alt"], ["part", "..", "info"]]}, {"title": "\"..\": already at the root", "say": "There is no folder to leave, and nothing exists above the root. The piece is ignored.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["\"\"", "a", ".", "b", "..", "..", "..", "c", "\"\"", "d"], "ptr": [["part", 6, "active"]], "mark": {"0": "done", "1": "done", "2": "done", "3": "done", "4": "done", "5": "done", "6": "active"}, "idx": 0}, {"t": "stack", "label": "Folders on the way to here (the right end is the current one)", "side": false, "v": []}], "tone": "info", "plan": 2, "facts": [["stack", "0 entries", "alt"], ["part", "..", "info"]]}, {"title": "Enter \"c\"", "say": "\"c\" goes on top of the stack. The path so far is /c.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["\"\"", "a", ".", "b", "..", "..", "..", "c", "\"\"", "d"], "ptr": [["part", 7, "active"]], "mark": {"0": "done", "1": "done", "2": "done", "3": "done", "4": "done", "5": "done", "6": "done", "7": "active"}, "idx": 0}, {"t": "stack", "label": "Folders on the way to here (the right end is the current one)", "side": false, "v": ["c"]}], "tone": "good", "plan": 3, "facts": [["stack", "1 entry", "alt"], ["part", "c", "info"]]}, {"title": "Skip \"\"", "say": "Two slashes in a row leave an empty piece. Nothing happens.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["\"\"", "a", ".", "b", "..", "..", "..", "c", "\"\"", "d"], "ptr": [["part", 8, "active"]], "mark": {"0": "done", "1": "done", "2": "done", "3": "done", "4": "done", "5": "done", "6": "done", "7": "done", "8": "active"}, "idx": 0}, {"t": "stack", "label": "Folders on the way to here (the right end is the current one)", "side": false, "v": ["c"]}], "tone": "info", "plan": 1, "facts": [["stack", "1 entry", "alt"], ["part", "\"\"", "info"]]}, {"title": "Enter \"d\"", "say": "\"d\" goes on top of the stack. The path so far is /c/d.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["\"\"", "a", ".", "b", "..", "..", "..", "c", "\"\"", "d"], "ptr": [["part", 9, "active"]], "mark": {"0": "done", "1": "done", "2": "done", "3": "done", "4": "done", "5": "done", "6": "done", "7": "done", "8": "done", "9": "active"}, "idx": 0}, {"t": "stack", "label": "Folders on the way to here (the right end is the current one)", "side": false, "v": ["c", "d"]}], "tone": "good", "plan": 3, "facts": [["stack", "2 entries", "alt"], ["part", "d", "info"]]}, {"title": "Done", "say": "Joining the stack from the bottom gives \"/c/d\". Each piece was handled once, with no shifting.", "view": [{"t": "array", "label": "Pieces between the slashes (\"\" is an empty piece)", "side": false, "v": ["\"\"", "a", ".", "b", "..", "..", "..", "c", "\"\"", "d"], "mark": {"0": "done", "1": "done", "2": "done", "3": "done", "4": "done", "5": "done", "6": "done", "7": "done", "8": "done", "9": "done"}, "idx": 0}, {"t": "stack", "label": "Folders on the way to here (the right end is the current one)", "side": false, "v": ["c", "d"]}], "tone": "good", "facts": [["Answer", "/c/d", "good"]]}]}});</script></body></html>

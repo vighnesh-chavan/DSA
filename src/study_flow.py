@@ -11,7 +11,7 @@ import re
 
 # The study habit is stated once on the roadmap, not on every lesson.
 STUDY_GUIDANCE = (
-    '<p class="muted" id="study-guidance"><strong>Groups A and B:</strong> Try each problem for '
+    '<p class="muted" id="study-guidance"><strong>Groups A to C:</strong> Try each problem for '
     '15–20 minutes before revealing the intuition.</p>'
 )
 
