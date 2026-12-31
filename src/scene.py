@@ -343,15 +343,16 @@ def bars(label, values, ptr=None, mark=None, water=None, box=None, level=None, t
                   level=list(level) if level and level[0] is not None else None)
 
 
-def grid(label, rows, mark=None, ptr=None, rows_head=None, cols_head=None, arrows=None, blocks=None, axis=True, side=False, cell=None):
+def grid(label, rows, mark=None, ptr=None, rows_head=None, cols_head=None, arrows=None, blocks=None, axis=True, side=False, cell=None, plain=False):
     """Matrix or DP table. None cells render as not computed yet.
-    mark={(r, c): token}, arrows=[((r, c), (r, c), token)], blocks=3 for Sudoku lines, cell=largest cell size in px."""
+    mark={(r, c): token}, arrows=[((r, c), (r, c), token)], blocks=3 for Sudoku lines, cell=largest cell size in px,
+    plain=True draws the arrows as lines, for links that hold both ways."""
     return _panel('grid', label, side, v=[[None if x is None else fmt(x) for x in row] for row in rows or []],
                   mark=_marks(mark, lambda k: f'{k[0]},{k[1]}'), ptr=[[n, list(t), k] for n, t, k in _ptrs(ptr)],
                   rh=[fmt(x) for x in rows_head] if rows_head is not None else None,
                   ch=[fmt(x) for x in cols_head] if cols_head is not None else None,
                   arrows=[[list(a), list(b), t[0] if t else 'info'] for a, b, *t in arrows or [] if a and b],
-                  blocks=blocks, axis=None if axis else 0, cell=cell)
+                  blocks=blocks, axis=None if axis else 0, cell=cell, plain=1 if plain else None)
 
 
 def linked(label, s, rows=None, ptr=None, mark=None, none=None, left_none=False, dummy=None, fields=('next',), changed=True, side=False, sub=None, text=None, hide=None, fresh=None, null_random=False, tight=False):

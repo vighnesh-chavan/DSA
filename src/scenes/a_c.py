@@ -127,7 +127,7 @@ def xor268(s):
     return f'Neither {i} nor {x} has appeared before, so both stay unpaired for now.'
 scene(268, 'fast', view=xview, start='for index',
       plan=['Start the total at n', 'XOR in each position and its value', 'What never pairs up is the answer'],
-      intro=lambda s: f'XOR cancels equal numbers. Mix all positions and values: only the missing one stays.',
+      intro=lambda s: f'XOR compares two numbers bit by bit: equal bits give 0, different bits give 1. So equal numbers cancel to 0. Mix all positions and values: only the missing one stays.',
       steps=[step('missing ^= index', plan=1, tone='move', title=lambda s: f'Mix in position {s.index} and value {s.number}',
                   calc=lambda s: f'{before268(s)} XOR {s.index} XOR {s.number} = {s.missing}', say=xor268)],
       outro=lambda s: f'Only {s._result} never found a partner. One pass and a single number of memory, with no searching and no extra list.')
@@ -288,12 +288,17 @@ scene(383, 'fast', view=cnt383, start='for char',
 
 # ---------------------------------------------------------------- 205 Isomorphic Strings
 example(205, {'s': 'paper', 't': 'titli'}, False)
+def clash205(s):
+    return next((i, j) for i in range(len(s.s)) for j in range(i) if (s.s[i] == s.s[j]) != (s.t[i] == s.t[j]))
 def two205(s, mark1, mark2, ptr=()):
     return [array('first word: s', list(s.s), mark=mark1, ptr=[(n, i, t) for n, i, t in ptr]),
             array('second word: t', list(s.t), mark=mark2)]
 def view(s):
     i, j = s.index, s.other
-    if s._phase == 'end' or i is None or j is None: return two205(s, {}, {})
+    if s._phase == 'end':
+        i, j = clash205(s)
+        return two205(s, {i: 'bad', j: 'bad'}, {i: 'bad', j: 'bad'})
+    if i is None or j is None: return two205(s, {}, {})
     bad = s._branch
     return two205(s, {i: 'bad' if bad else 'active', j: 'bad' if bad else 'info'}, {i: 'bad' if bad else 'active', j: 'bad' if bad else 'info'},
                   [('earlier', j, 'info'), ('now', i, 'bad' if bad else 'active')])
@@ -320,13 +325,14 @@ scene(205, 'brute', view=view, start='for index',
                   calc=lambda s: f's: {s.s[s.other]} {"=" if s.s[s.other] == s.s[s.index] else "≠"} {s.s[s.index]} · t: {s.t[s.other]} {"=" if s.t[s.other] == s.t[s.index] else "≠"} {s.t[s.index]}',
                   say=cmp205)],
       gap=lambda s: 'Position 0 has no earlier position, so there is no pair to compare for it.',
-      outro='The answer is False. Each position is compared with every earlier one until a clash, although one lookup per letter would settle it.')
+      outro='The answer is False: the red letters repeat in one word but not in the other. Each position is compared with every earlier one until a clash, although one lookup per letter would settle it.')
 
 def maps(s):
     i = s.index if s._phase != 'end' else None
     fail = i is not None and s.source is not None and (s.forward.get(s.source, s.target) != s.target or s.backward.get(s.target, s.source) != s.source)
     m = {j: 'done' for j in range(i or 0)}
     if i is not None: m[i] = 'bad' if fail else 'active'
+    if s._phase == 'end': m = {k: 'bad' for k in clash205(s)}
     fm = {s.source: 'bad' if fail and s.source in s.forward else 'active'} if i is not None else {}
     bm = {s.target: 'bad' if fail else 'active'} if i is not None else {}
     return two205(s, m, m, [('now', i, 'bad' if fail else 'active')] if i is not None else []) + [
@@ -346,7 +352,7 @@ scene(205, 'fast', view=maps, start='for index',
       intro='Each letter of s needs exactly one partner in t, and no two letters may share one. One map per direction enforces both rules.',
       steps=[step('backward[target] = source', plan=2, tone='good', title=lambda s: f'"{s.source}" pairs with "{s.target}"', say=add205),
              step('return False', plan=1, tone='bad', title=lambda s: f'"{s.target}" is already taken', say=bad205)],
-      outro='The answer is False. One pass was enough, with each pair checked by two instant lookups instead of comparing all earlier positions.')
+      outro='The answer is False: the red letters repeat in one word but not in the other. One pass was enough, with two lookups per pair.')
 
 # ---------------------------------------------------------------- 724 Find Pivot Index
 def sides724(s):
@@ -576,6 +582,7 @@ def add643(s):
     if i == s.left:
         if s.left == 0: return f'The first window covers positions 0 to {s.right}. Its total starts at zero, then takes in {x}.'
         return f'Window {s.left} to {s.right} starts again from zero. First in: {x}, which the last window had already added.'
+    if s.left > 0 and i == s.right: return f'{x} at position {i} is the only new value. The window total is now {w}.'
     if s.left > 0: return f'{x} at position {i} is added once more. The window total is now {w}.'
     return f'Add {x} from position {i}. The first window total is now {w}.'
 facts643 = lambda s: [] if s._phase == 'start' else [('window size', s.k, 'alt'), ('window sum', s.current_sum if s._phase != 'end' else None, 'info'), ('best sum', None if s.left == 0 and s._sub == 'adding' else s.max_sum, 'good')]
@@ -589,6 +596,7 @@ def why643b(s):
     if s.right == len(s.nums) - 1: return f'The last window sums to {w}, the largest of all. No further start leaves room for {k} values.'
     return f'{fmt(into)} joins and {fmt(out)} drops out: {w} beats the earlier {s._prev.max_sum}.'
 scene(643, 'brute', view=view, start='for left',
+      facts=lambda s: [('max_sum', 'hidden', 'good')] if s._phase == 'step' and s.left == 0 and s._sub == 'adding' else [],
       plan=['Take every window of k values', 'Add up its k values', 'Keep the largest sum'],
       intro=lambda s: f'Every window has the same size, {s.k}, so the largest average is simply the largest sum. Add up each window.',
       steps=[step('current_sum += nums[index]', plan=1, tone='info', expand=lambda s: ['adding'], title=lambda s: f'Window {s.left} to {s.right}: add position {s.index}',
@@ -841,7 +849,11 @@ def near16(s, a, b): return abs(a - s.target) < abs(b - s.target)
 def view(s):
     q = s.first is not None and s._phase != 'end'
     ptr = [('a', s.first, 'alt'), ('b', s.left, 'info'), ('c', s.right, 'active')] if q else []
-    return [array('nums', s.nums, ptr=ptr, mark={s.first: 'alt', s.left: 'info', s.right: 'active'} if q else {})]
+    mark = {s.first: 'alt', s.left: 'info', s.right: 'active'} if q else {}
+    if s._phase == 'end':
+        from itertools import combinations
+        mark = {i: 'good' for i in next(c for c in combinations(range(len(s.nums)), 3) if sum(s.nums[i] for i in c) == s._result)}
+    return [array('nums', s.nums, ptr=ptr, mark=mark)]
 def best16(s):
     if s.total is not None and s._phase == 'step' and near16(s, s.total, s.best): return s.total
     return s.best
@@ -860,7 +872,7 @@ def why16b(s):
     return f'{t} is {d} under, which does not beat {b}.'
 scene(16, 'brute', view=view, start='for first',
       plan=['Take every group of three', 'Measure how far its sum is from the target', 'Keep the closest sum'],
-      intro=lambda s: f'Pick three values whose sum lands closest to {s.target}. The direct way tries every group of three.',
+      intro=lambda s: f'Pick three values whose sum lands closest to {s.target}. The direct way tries every group of three. The first three values give the first sum to beat.',
       steps=[step('if abs(total-target)', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'Sum {fmt(s.total)}: ' + ('closer' if s._branch else 'no better'), calc=trip16, say=why16b)],
       facts=lambda s: [('target', s.target, 'alt'), ('best', best16(s), 'good')],
@@ -876,7 +888,7 @@ def why16(s):
     return lead + f'b is already on its smallest possible value, so {fmt(old)} can only overshoot more. Move c down to {fmt(new)}.'
 scene(16, 'fast', view=view, start='for first',
       plan=['Sort, then fix the first value', 'Add the values at both ends of the rest', 'Too small: raise b. Too big: lower c'],
-      intro=lambda s: f'The values are sorted first. That gives a direction: moving b right raises the sum and moving c left lowers it, so most triples never need testing.',
+      intro=lambda s: f'The values are sorted first. That gives a direction: moving b right raises the sum and moving c left lowers it, so most triples never need testing. The first three values give the first sum to beat.',
       steps=[step('if total<target', plan=2, tone=lambda s: 'good' if s.total == s.best and (s._prev.best != s.best or s._prev.total is None) else 'move',
                   title=lambda s: f'Sum {fmt(s.total)}: ' + ('raise b' if s._branch else 'lower c'), calc=trip16, say=why16)],
       facts=lambda s: [('target', s.target, 'alt'), ('best', best16(s), 'good')],

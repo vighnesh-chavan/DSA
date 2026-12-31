@@ -269,7 +269,7 @@ grid(p,W,old,side){
  if(rh)rh.forEach((s,r)=>out+=T(L-9,y(r)+5,s,{s:14,w:p.rh?700:500,a:'end',c:p.rh?'var(--text)':'var(--muted)'}));
  p.v.forEach((row,r)=>row.forEach((v,c)=>{const t=m[r+','+c],chg=old&&old.v[r]&&old.v[r][c]!==undefined&&old.v[r][c]!==v;if(t==='active')fx=x(c);
   out+='<g'+(t==='dim'?' opacity=".34"':'')+(chg?' class="chg"':'')+'><rect x="'+(x(c)-cw/2)+'" y="'+(y(r)-sz/2)+'" width="'+cw+'" height="'+sz+'" rx="7" fill="'+(v===null?'transparent':tokFill(t))+'" stroke="'+(t&&t!=='dim'?K(t):'var(--line)')+'" stroke-width="'+(t&&t!=='dim'?2.5:1.2)+'"'+(v===null?' stroke-dasharray="3 4"':'')+'/>'+(v===null||v===''?'':T(x(c),y(r)+fs*.36,v,{s:fs,w:700}))+'</g>'}));
- (p.arrows||[]).forEach(([a,b,t])=>{const x1=x(a[1]),y1=y(a[0]),x2=x(b[1]),y2=y(b[0]),d=Math.hypot(x2-x1,y2-y1)||1,ux=(x2-x1)/d,uy=(y2-y1)/d,k=Math.min(sz,cw)*.36;out+=arrow(x1+ux*k,y1+uy*k,x2-ux*k,y2-uy*k,t,{w:2.6,hl:9})});
+ (p.arrows||[]).forEach(([a,b,t])=>{const x1=x(a[1]),y1=y(a[0]),x2=x(b[1]),y2=y(b[0]),d=Math.hypot(x2-x1,y2-y1)||1,ux=(x2-x1)/d,uy=(y2-y1)/d,k=Math.min(sz,cw)*.36;out+=p.plain?'<line x1="'+(x1+ux*k)+'" y1="'+(y1+uy*k)+'" x2="'+(x2-ux*k)+'" y2="'+(y2-uy*k)+'" stroke="'+K(t)+'" stroke-width="2.6"/>':arrow(x1+ux*k,y1+uy*k,x2-ux*k,y2-uy*k,t,{w:2.6,hl:9})});
  let extra=0;for(const [k,ps] of Object.entries(by)){const [r,c]=k.split(',').map(Number);if(r<0||c<0||r>=R||c>=C)continue;fx??=x(c);const s=ps.map(q=>q[0]).join('/');out+='<rect x="'+(x(c)-cw/2-2)+'" y="'+(y(r)-sz/2-2)+'" width="'+(cw+4)+'" height="'+(sz+4)+'" rx="8" fill="none" stroke="'+K(ps[0][2])+'" stroke-width="2.5"/>'+T(x(c),y(r)+sz/2-2,s,{s:11,w:800,c:K(ps[0][2]),halo:1})}
  return svg(x(C-1)+cw/2+4,y(R-1)+sz/2+4+extra,out,p.label,fx);
 },

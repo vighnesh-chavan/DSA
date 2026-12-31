@@ -56,7 +56,7 @@ def view108(range_of, copies=False):
         ptr = [('left', s.left, 'info'), ('right', s.right, 'info'), ('mid', s.mid, 'active')] if cur is not None and not copies else [('mid', lo + s.mid, 'active')] if cur is not None else None
         return [array('Sorted values (band = range of this call)', nums, window=(lo, hi, 'info') if lo is not None else None,
                       mark=used, ptr=ptr),
-                tree('Tree built so far', None, roots=built108(s), ptr=[('this root', cur, 'active')] if cur is not None else [], mark=marks)]
+                tree('Pieces built so far (joined once a side is finished)', None, roots=built108(s), ptr=[('this root', cur, 'active')] if cur is not None else [], mark=marks)]
     return view
 def kind108(k, side=None):
     def where(s):
@@ -502,7 +502,7 @@ def pop1971(s):
     if n == s._args['destination']: return f'{n} is the goal, so the search stops here at once. A path exists.'
     if n == s._args['source']: return f'All {len(s._args["edges"])} edges are already filed under both of their ends. Start at the source: its neighbours {listed_c(adj[n])} are looked up directly.'
     fresh = [v for v in adj[n] if v not in s.visited]
-    if not fresh: return f'Every neighbour of {n} is already marked: a dead end. Nothing is added, and the stack offers the next vertex.'
+    if not fresh: return f'Take {n} from the top. ' + (f'Its only neighbour is {adj[n][0]}, so check that one.' if len(adj[n]) == 1 else f'Check its neighbours, {listed_c(adj[n])}, one by one.')
     return f'Take {n} from the top. Only its own neighbour list is read, and {listed_c(fresh)} has not been seen.'
 def seen1971(s):
     n, v = s.node, s.neighbor
@@ -589,12 +589,16 @@ def segment437(s):
     return [nodes[j:] for j in range(len(nodes)) if totals[j] == need], totals[1:]
 def found437f(s):
     return sum(p._hits437 for p in [s] + list(history_c(s)) if p._phase == 'step')
+def paths437f(s):
+    frames = [p for p in [s] + list(history_c(s)) if p._phase == 'step' and not p._leave437]
+    return [seg for p in reversed(frames) for seg in segment437(p)[0]]
 def view437f(s):
     nodes = path437(s)
     leaving = s._phase == 'step' and s._hits437 == 0 and s._leave437
     segments, totals = segment437(s) if nodes else ([], [])
     sub = {n.id: fmt(t) for n, t in zip(nodes, totals)}
     marks = {n.id: 'info' for n in nodes}
+    if s._phase == 'end': segments = paths437f(s)
     if not leaving:
         for seg in segments: marks.update({n.id: 'good' for n in seg})
     if nodes and marks[nodes[-1].id] != 'good': marks[nodes[-1].id] = 'dim' if leaving else 'active'
@@ -609,7 +613,16 @@ def leave437(s):
     parent = lineage_c(s)[-2].args.get('node')
     s.__dict__.update(_hits437=0, _leave437=True)
     return parent is not None and parent.right is not None and parent.left == s.node
-def say437f(s):
+def back437(s):
+    """Totals removed on the way back up since the previous frame."""
+    p = s._prev
+    if p is None or p._phase != 'step': return ''
+    now = {n.id for n in path437(s)}
+    gone = [n for n in path437(p) if n.id not in now and not (p._leave437 and n.id == p.node.id)][::-1]
+    if s._leave437: gone = [n for n in gone if n.id != s.node.id]
+    return f'Back up from {listed_c([n.val for n in gone])}: {"that total is" if len(gone) == 1 else "those totals are"} removed. ' if gone else ''
+def say437f(s): return back437(s) + look437(s)
+def look437(s):
     t, v = s._args['targetSum'], s.node.val
     need = s.total - t
     segments, totals = segment437(s)
@@ -617,19 +630,16 @@ def say437f(s):
     if segments: return f'Total {fmt(need)} was passed earlier on this path, so the stretch below it, {arrow_path_c([n.val for n in segments[0]])}, adds to {t}.'
     return f'No earlier total on this path is {fmt(need)}, so no path ends here. Store {fmt(s.total)} for the nodes below.'
 def undo437(s):
-    told = {p.node.id for p in history_c(s) if p._phase == 'step' and p._leave437}
-    quiet = [fmt(n.val) for n in nodes_c(s.node)[1:] if n.id not in told]
-    if quiet: return f'The totals for {listed_c(quiet)} were already removed. Now everything under {fmt(s.node.val)} is done, so remove {fmt(s.total)} too.'
-    return f'Everything under {fmt(s.node.val)} is done. Remove its total {fmt(s.total)}, or another branch could use a node not above it.'
+    return back437(s) + f'Everything under {fmt(s.node.val)} is done. Remove its total {fmt(s.total)} too: the other branch is not below it.'
 scene(437, 'fast', view=view437f,
       plan=['Extend the running total', 'Look up total − target in the map', 'Add this total, then go to the children', 'Remove it when leaving the branch'],
-      intro='A downward path is one total from the root minus an earlier one. So remember the totals on the current path.',
+      intro='A downward path is one total from the root minus an earlier one. So remember the totals on this path.',
       steps=[step('counts[total]=counts.get', plan=1, where=arrive437, tone=lambda s: 'good' if s.answer else 'info',
                   title=lambda s: f'At {fmt(s.node.val)}: total {fmt(s.total)}' + (', path found' if s.answer else ''),
                   calc=lambda s: f'{fmt(s.total)} − {s._args["targetSum"]} = {fmt(s.total - s._args["targetSum"])}', say=say437f),
              step('counts[total]-=1', plan=3, tone='move', where=leave437, title=lambda s: f'Leave {fmt(s.node.val)}: forget {fmt(s.total)}', say=undo437)],
       facts=lambda s: [('targetSum', s._args['targetSum'], 'info')] + ([('counts', count_c(len(s.counts) - (s.counts[s.total] == 0)), 'alt')] if s._phase == 'step' and s._leave437 else []),
-      outro=lambda s: f'{s._result} paths. Every node was visited once with one lookup, in place of a fresh walk from each starting node.')
+      outro=lambda s: f'{s._result} paths: {listed_c([arrow_path_c([n.val for n in seg]) for seg in paths437f(s)])}. Every node was visited once with one lookup, not walked again from each start.')
 
 # ---------------------------------------------------------------- 450 Delete Node in a BST
 example(450, {'root': [5, 2, 8, 1, 4, None, 9, None, None, 3], 'key': 2}, [5, 3, 8, 1, 4, None, 9])
@@ -995,8 +1005,8 @@ def view337b(s):
     marks = {i: 'done' for i in got}
     if cur is not None: marks[cur.id] = 'active'
     if s._phase == 'end': marks = {i: 'good' for i in chosen337(root)}
-    sub = {i: f'{v[-1]}, solved {len(v)}×' for i, v in got.items()}
-    return [tree('Under each node: best loot below it, and times solved', root, ptr=[('solving', cur, 'active')] if cur is not None else [], mark=marks, sub=sub)]
+    sub = {i: f'{v[-1]}' for i, v in got.items()}
+    return [tree('Under each node: best loot from it downward', root, ptr=[('solving', cur, 'active')] if cur is not None else [], mark=marks, sub=sub)]
 def say337b(s):
     n = s.root
     times = len(calls337(s)[n.id])
@@ -1210,8 +1220,8 @@ def view310f(s):
     if step_ and s._kind310 == 'peel':
         mark[s.leaf] = 'bad'; mark[s.neighbor] = 'active'; edge[s.leaf, s.neighbor] = 'bad'
     if s._phase == 'end': mark = {**{v: 'dim' for v in range(s._args['n'])}, **{v: 'good' for v in s._result}}
-    return [graph('Under each vertex: links it still has (blue = leaf)', range(s._args['n']), s._args['edges'], mark=mark, edge_mark=edge, pos=POS310,
-                  sub={v: f'{deg[v]} link' + ('' if deg[v] == 1 else 's') for v in range(s._args['n']) if v not in gone},
+    return [graph('Beside each vertex: links it still has (blue = leaf)', range(s._args['n']), s._args['edges'], mark=mark, edge_mark=edge, pos=POS310,
+                  sub={v: f'{deg[v]} counted' if s._phase == 'step' and s._kind310 == 'count' else f'{deg[v]} link' + ('' if deg[v] == 1 else 's') for v in range(s._args['n']) if v not in gone and s._phase != 'start'},
                   ptr=[('a', s.a, 'active'), ('b', s.b, 'active')] if step_ and s._kind310 == 'count' else [('leaf', s.leaf, 'bad'), ('neighbor', s.neighbor, 'active')] if step_ and s._kind310 == 'peel' else []),
             queue('Leaves waiting to be removed', leaves)]
 def kind310(k):
@@ -1337,7 +1347,7 @@ def view752f(s):
     elif s._phase == 'end': cur = s._prev.candidate
     order = lambda codes, seed: [seed] + sorted(codes - {seed})
     a, b = order(start, '0000'), order(goal, s._args['target'])
-    hot = lambda codes: {codes.index(s.candidate): 'good' if s._kind752 == 'meet' else 'active'} if step_ and s._kind752 in ('add', 'meet') and s.candidate in codes else {}
+    hot = lambda codes: {codes.index(cur): 'good'} if s._phase == 'end' and cur in codes else {codes.index(s.candidate): 'good' if s._kind752 == 'meet' else 'active'} if step_ and s._kind752 in ('add', 'meet') and s.candidate in codes else {}
     return [wheels752('Code being looked at (colored = the wheel just turned)', cur, changed, 'good' if s._phase == 'end' or step_ and s._kind752 == 'meet' else 'bad' if step_ and s._kind752 == 'skip' else 'active'),
             chips('Reached from the start, 0000', a, mark=hot(a)),
             chips(f'Reached from the target, {s._args["target"]}', b, mark=hot(b))]
@@ -1454,7 +1464,7 @@ def board947(s, label, mark, arrows):
     stones = s._args['stones']
     rows = [['' for _ in range(1 + max(c for _, c in stones))] for _ in range(1 + max(r for r, _ in stones))]
     for i, (r, c) in enumerate(stones): rows[r][c] = chr(65 + i)
-    return grid(label, rows, mark=mark, arrows=arrows)
+    return grid(label, rows, mark=mark, arrows=arrows, plain=True)
 def name947(i): return chr(65 + i)
 def named947(s, *names):
     """Value cards that give the position and the letter drawn on the board."""
@@ -1885,7 +1895,7 @@ def say1293b(s):
     weak = [(r, c) for r, c, left in queued if len(before.get((r, c), [])) > 0]
     extra = f' ({weak[0][0]},{weak[0][1]}) is queued again only because the number left differs.' if weak else ''
     return f'From ({s.row},{s.col}) queue {told1293(queued)}.' + extra
-scene(1293, 'brute', view=view1293('■ obstacle; numbers = removals left', held1293b), start='while queue',
+scene(1293, 'brute', view=view1293('■ = obstacle, number = removals left on arrival', held1293b), start='while queue',
       plan=['Take the oldest state: a cell and removals left', 'Try the four neighbours', 'An obstacle costs one removal', 'Queue each pair of cell and removals once'],
       intro=lambda s: f'Fewest moves to the bottom right, removing at most {s._args["k"]} obstacle. First idea: each cell and removal count is its own state.',
       steps=[step('row,col,remaining,steps=queue.popleft', plan=lambda s: 0 if s.steps == 0 or goal1293(s) else 1, tone=lambda s: 'good' if goal1293(s) else 'info',
@@ -1911,7 +1921,7 @@ def say1293f(s):
     if better: return f'({better[0][0]},{better[0][1]}) was seen with nothing to spare. This route keeps its removal, so the cell is worth queueing again.'
     if not queued: return f'No neighbour of ({s.row},{s.col}) gains anything, so this state ends here.'
     return f'({s.row},{s.col}) is the first to reach {told1293(queued)}.'
-scene(1293, 'fast', view=view1293('■ obstacle; number = best removals left', held1293f), start='while queue',
+scene(1293, 'fast', view=view1293('■ = obstacle, number = most removals left on arrival', held1293f), start='while queue',
       plan=['Take the oldest state', 'Try the four neighbours', 'Queue a cell only with more removals than before', 'The first arrival at the goal wins'],
       intro='A later arrival at a cell, with no more removals left than an earlier one, can be thrown away.',
       steps=[step('row,col,remaining,steps=queue.popleft', plan=lambda s: 3 if goal1293(s) else 0 if s.steps == 0 else 2, tone=lambda s: 'good' if goal1293(s) else 'info',

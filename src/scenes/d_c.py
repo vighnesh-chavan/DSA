@@ -177,7 +177,7 @@ def cur211(s):
     if s._phase == 'end': return len(s._args['operations'])
     return len(s.results) if s._sub and s._sub[0] == 'try' else len(s.results) - 1
 def view(s):
-    words = sorted(s.words or [])
+    words = stored211(s)
     rows, mark = [], {}
     pat, word = None, None
     if s._phase == 'step' and s.action == 'search' and s._sub and s._sub[0] == 'try':
@@ -191,8 +191,11 @@ def view(s):
     return [calls211(s, cur211(s)), chips('Stored words', words, mark=wmark, empty='none yet'),
             grid('Pattern compared with one word, letter by letter', rows, mark=mark, rows_head=['pattern', 'word'][:len(rows)] if rows else None, axis=False)]
 fits211 = lambda p, w: len(p) == len(w) and all(a == '.' or a == b for a, b in zip(p, w))
+def stored211(s):
+    """Stored words in the order they were added."""
+    return [w for a, w in s._args['operations'] if a == 'addWord' and w in (s.words or ())]
 def tries211(s):
-    words, out = sorted(s.words), []
+    words, out = stored211(s), []
     if not any(len(w) == len(s.pattern) for w in words): return [('try', None)]
     for w in words:
         out.append(('try', w))
@@ -203,12 +206,12 @@ def try211(s):
     if w is None: return f'Every stored word has 3 letters and "{p}" has {len(p)}. A word must have the same length, so none can match.'
     if fits211(p, w): return f'Every position agrees, with "." accepting any letter. The search stops here and returns True.'
     bad = next(i for i, (a, b) in enumerate(zip(p, w)) if a != '.' and a != b)
-    left = sorted(s.words)
+    left = stored211(s)
     if w == left[-1]: return f'Position {bad} differs as well, and there are no words left to try. The answer is False.'
     return f'Position {bad} differs: "{p[bad]}" against "{w[bad]}". Drop this word and start the comparison again on the next one.'
 scene(211, 'brute', view=view,
       plan=['Store each added word in a set', 'For a search, try the words one at a time', 'A "." accepts any letter'],
-      intro='Words are added and then searched for, and a "." in a search stands for any one letter. The direct way: keep a list of words and compare the pattern with each.',
+      intro='Words are added and then searched for, and a "." in a search stands for any one letter. The direct way: keep all the words and compare the pattern with each.',
       steps=[step('words.add(pattern)', plan=0, tone='move', title=lambda s: f'Add "{s.pattern}"',
                   say=lambda s: ['Adding is cheap: the word simply goes into the collection.',
                                  'It shares "ba" with "bat", but this method stores the two words completely separately.',
@@ -415,12 +418,12 @@ def view(s):
 def build307(s):
     b = s._sub[1]
     cover = lowbit(b)
-    if b == 1: return 'Block numbers start at 1. A block covers as many positions as the largest power of two that divides its number, ending at its own.'
+    if b == 1: return 'The blue cells show what a block covers. A block with an odd number covers one position. If its number divides by 2 it covers two, by 4 it covers four.'
     if b == 2: return 'Two divides 2, so block 2 covers two positions: 0 and 1.'
     if b == 3: return 'Block 3 is odd, so it covers just one position.'
     if b == 4: return 'Four divides 4, so this block covers the first four positions at once.'
     if b == 5: return 'Block 5 is odd again: only position 4.'
-    return f'Two is the largest power of two dividing {b}, so it covers positions 4 and 5. Every position is now inside a few blocks.'
+    return f'{b} divides by 2 but not by 4, so it covers two positions: 4 and 5. Every position is now inside a few blocks.'
 def query307(s):
     start = s._call.args['index'] + 1
     b = s.index
@@ -699,7 +702,7 @@ def view(s):
         mark = {(r, c): 'active', **{k: 'info' for k in kids}}
         w = pick120(tri, r, c); mark[w] = 'good'; edges = {((r, c), w): 'good'}
     if s._phase == 'end': mark, edges = path120(tri)
-    return [draw120(tri, 'Number below each circle: cheapest path down from it', mark, sub, edges)]
+    return [draw120(tri, 'Number beside each circle: cheapest path down from it', mark, sub, edges)]
 def say120(s):
     r, c, t = s.row, s.col, s.triangle
     a, b = best120(t, r + 1, c), best120(t, r + 1, c + 1)
@@ -733,7 +736,7 @@ def view(s):
     if s._phase == 'end':
         sub = {(r, c): best120(tri, r, c) for r in range(n) for c in range(r + 1)}
         mark, edges = path120(tri); amark = {0: 'good'}
-    return [draw120(tri, 'Number below each circle: cheapest path down from it', mark, sub, edges, 312),
+    return [draw120(tri, 'Number beside each circle: cheapest path down from it', mark, sub, edges, 312),
             array('One working list, one slot per column', dp, mark=amark)]
 def old120(s):
     t, r, c = s.triangle, s.row, s.col
@@ -1188,7 +1191,18 @@ def view(s):
             j = values.index(s.value); mark = {j: 'good'}; ptr = [('start', i, 'info'), ('value', j, 'active')]
     row = [counts.get(v, 0) for v in values] if s.counts is not None else []
     return [array('Hand as dealt', s._args['hand'], small=True, index=False),
+            chips('Runs built', runs846(s), empty='none yet'),
             array('Copies left of each card value', row, heads=values if row else None, ptr=ptr if row else [], mark=mark if row else {})]
+def runs846(s):
+    """Runs started so far; equal runs are built together, one value at a time."""
+    out, p, frames = [], s, []
+    while p is not None:
+        if p._phase == 'step' and p._sub == 'take': frames.append(p)
+        p = p._prev
+    for f in reversed(frames):
+        if f.value == f.start: out += [[] for _ in range(f.copies)]
+        for run in out[-f.copies:]: run.append(f.value)
+    return [' '.join(map(str, r)) for r in out]
 def take846f(s):
     k = s.value - s.start
     if k == 0:
@@ -1500,7 +1514,7 @@ def say123f(s):
     return f'Sell at {price}. The first trade alone gives {s.sell1}; adding the second reaches {s.sell2}.'
 scene(123, 'fast', view=view,
       plan=['Track four situations: after each buy and sale', 'Each day, either do nothing or act', 'The last row is the answer'],
-      intro='There are only four situations to be in after trading starts. For each, remember the most cash you could be holding, and update all four every day.',
+      intro='There are only four situations to be in after trading starts. buy1 and sell1 are the most cash after the first buy and sale, buy2 and sell2 after the second. Update all four every day.',
       steps=[step('sell2=max', plan=1, tone='info', title=lambda s: f'Day {len(s._prev._hist123 or [])}, price {s.price}',
                   calc=lambda s: ('changed: ' + ', '.join(changed123(s))) if changed123(s) else 'nothing changes', say=say123f)],
       outro=lambda s: f'The answer is {s._result}. One pass over the prices with four numbers, instead of a new search for every cut.')
@@ -1656,8 +1670,8 @@ def add315(s):
     return f'Block {b} also covers the value {v}, so its total goes up too.'
 scene(315, 'fast', view=view,
       plan=['Give each value a place in sorted order', 'Right to left: count smaller values seen', 'Then record the current value'],
-      intro='Walking from the right, the question becomes: how many values seen so far are smaller than this one? A Fenwick tree answers that without rescanning.',
-      steps=[step('answer=[0]*len(nums)', plan=0, tone='move', title='One column per distinct value', say='The values in sorted order become columns. Each block keeps the number of seen values in the columns it covers.'),
+      intro='Walking from the right, the question becomes: how many values seen so far are smaller than this one? Totals of blocks of values answer that without rescanning (a Fenwick tree).',
+      steps=[step('answer=[0]*len(nums)', plan=0, tone='move', title='One column per distinct value', say='The values in sorted order become columns. Blue cells show what each block covers: block 1 the first column, block 2 the first two, block 4 all four. A block counts the seen values in its columns.'),
              step('answer[index]=count', expand=lambda s: [query315(s)], plan=1, tone='good', title=lambda s: f'{s.nums[s.index]}: {s.count} smaller to the right',
                   calc=lambda s: 'count = ' + (' + '.join(str(s.bit[b]) for b in chain315(s.rank - 1)) or '0'), say=ask315),
              step('bit[position]+=1', expand=lambda s: [('active', [s.position])], plan=2, tone='move', title=lambda s: f'Add {s.nums[s.index]} to block {s.position}',

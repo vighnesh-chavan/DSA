@@ -157,7 +157,7 @@ scene(876, 'fast', view=view, start='while fast',
       plan=['Move slow one step', 'Move fast two steps', 'When fast cannot continue, slow is the middle'],
       intro='Send two pointers from the head, one moving twice as fast. When the fast one runs out of list, the slow one has covered exactly half of it.',
       steps=[step('slow=slow.next', plan=0, tone='move', title=lambda s: f'slow takes one step to {fmt(s.slow)}',
-                  say=lambda s: f'slow has now moved {plural(pos(s, s.slow), "step")}. fast is about to move twice for this one move.'),
+                  say=lambda s: f'slow moves first, so for a moment it is ahead. Next, fast takes its two steps.' if pos(s, s.slow) > pos(s, s.fast) else f'slow has now moved {plural(pos(s, s.slow), "step")}. fast is about to move twice for this one move.'),
              step('fast=fast.next.next', plan=1, tone='move', title=lambda s: 'fast jumps off the end' if s.fast is None else f'fast takes two steps to {fmt(s.fast)}',
                   say=lambda s: f'There is no room for another jump, so the walk ends with slow on {fmt(s.slow)}.' if s.fast is None else
                       f'fast is {pos(s, s.fast)} steps from the head and slow is {pos(s, s.slow)}: still exactly double.')],
