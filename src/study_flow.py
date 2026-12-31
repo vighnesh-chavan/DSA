@@ -217,8 +217,6 @@ def apply_study_flow(page):
     )
     body = _once(body, '<section class="walk" id="walk">',
                  intuition + '<section class="walk" id="walk">')
-    body = _once(body, '<button id="next" class="primary">Next step →</button>',
-                 '<button id="next" class="primary" title="Reveal the next state after predicting">Reveal next →</button>')
     # Keep the prompt within the existing story paragraph and use the same
     # reserve() height measurement. No additional dock, controls or canvas.
     body = _once(body, "</style>", _STUDY_CSS + "</style>")

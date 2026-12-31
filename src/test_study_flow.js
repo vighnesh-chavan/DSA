@@ -61,6 +61,7 @@ function inspect(){
   'study-flash-question','study-flash-answer','study-flash-reveal','study-flash-next','study-flash-prev','study-flash-progress'];
  const missing=required.filter(id=>!$(id));
  if(missing.length)return {errors:['Missing required study controls/sections: '+missing.join(', ')],steps:0};
+ check($('next').textContent.trim()==='Next step →','Keep original walkthrough Next button label');
  check(!$('study-attempt')&&!document.querySelector('.study-flow-route')&&!document.querySelector('main').textContent.includes('15–20 minutes'),'Repeated study guidance belongs on roadmap');
  // Preserve the approved learning order, with both approaches' Python last.
  for(const [first,second] of order.slice(1).map((id,i)=>[order[i],id]))

@@ -39,6 +39,7 @@ function staticCheck(html,original){
  for(const t of all)if(t.attrs.id){assert(!byId.has(t.attrs.id),'duplicate id '+t.attrs.id);byId.set(t.attrs.id,t)}
  const find=id=>{assert(byId.has(id),'missing #'+id);return byId.get(id)};
  const before=(a,b)=>assert(find(a).start<find(b).start,a+' must precede '+b);
+ const nextButton=find('next');assert.equal(plain(m.slice(nextButton.end,m.indexOf('</button>',nextButton.end))),'Next step →','Keep original walkthrough Next button label');
  assert(!byId.has('study-attempt')&&!m.includes('study-flow-route')&&!m.includes('15–20 minutes'),'repeated study guidance belongs on the roadmap');
  for(const [a,b] of [['study-intuition','walk'],['walk','study-dry-run'],['study-dry-run','study-practice'],['study-practice','study-why'],['study-why','study-source'],['study-source','study-implement'],['visual','story'],['story','next']])before(a,b);
  for(const id of ['study-intuition-brute','study-intuition-fast','study-dry-run-answer','study-source-brute','study-source-fast','study-tests']){

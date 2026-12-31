@@ -8,7 +8,7 @@
 
 ## Walkthrough layout
 
-Order is fixed: diagram, then current values, then the explanation, then the Previous / Next controls. **Controls always go below the diagram and explanation, never on top.** To make everything fit on screen, remove wasted space; do not move the controls or shrink the data.
+Order is fixed: diagram, then current values, then the explanation, then the Previous / Next controls. **Controls always go below the diagram and explanation, never on top.** Keep the normal walkthrough button label “Next step →”; do not rename it to “Reveal next”. To make everything fit on screen, remove wasted space; do not move the controls or shrink the data.
 
 ## Who this is for
 
