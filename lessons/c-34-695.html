@@ -62,7 +62,96 @@ summary{cursor:pointer;font-weight:650}
 .pill{font-size:.78rem;border:1px solid var(--border);border-radius:99px;padding:3px 10px}.pill.done{color:var(--green)}.check{width:22px;height:22px;min-height:0;accent-color:var(--green)}
 footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 @media(max-width:500px){.list li{gap:8px}.toolbar button,.tabs button{padding:8px 11px}}
-</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="c-35-721.html">Next: Accounts Merge →</a></nav><header><div class="eyebrow">C. Trees &amp; Graphs · Group B · Sr no. 34 · LC #695</div><h1>Max Area of Island</h1><p class="muted">Medium · Graph / Grid DFS-BFS</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Find the greatest area of a four-connected island in a binary grid.</p><div class="example"><b>Input</b><code>{&quot;grid&quot;: [[1, 1, 0, 0, 1], [0, 0, 0, 1, 0], [0, 1, 1, 1, 0], [0, 0, 1, 0, 0]]}</code><b>Output</b><code>5</code></div><p><a href="https://leetcode.com/problems/max-area-of-island/">Practice on LeetCode</a></p><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section><h2>Edge cases</h2><ul><li>An all-water grid has maximum area zero.</li><li>Diagonal land is disconnected.</li></ul></section><section><h2>Brute force</h2><h3>Thought process</h3><p>For every land cell, independently traverse its reachable island and measure its area.</p><h3>Python implementation</h3><pre><code>def maxAreaOfIsland(grid):
+
+/* Active study stages; all content remains in the offline lesson. */
+.study-stage{scroll-margin-top:12px}
+.study-stage details{background:var(--bg);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:10px 14px}
+.study-stage summary{color:var(--text);padding:3px 0}
+.study-stage details[open]>summary{margin-bottom:10px}
+.study-stage ol,.study-stage ul{padding-left:22px;margin:6px 0 10px}
+.study-stage li+li{margin-top:4px}
+.study-stage textarea{display:block;width:100%;min-height:76px;resize:vertical;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;font:inherit}
+.study-stage textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.study-stage label{display:block;margin:12px 0 6px;font-weight:650}
+.study-case{display:block;padding:10px 12px;border-radius:10px;border:1px solid var(--border);overflow-wrap:anywhere;background:var(--bg)}
+.study-case code{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.study-why-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.study-reason{min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.study-reason h3{margin:4px 0 6px}
+.study-reason .eyebrow{color:var(--accent)}
+#study-source .code-part{background:var(--surface)}
+#study-source .code-part pre{background:var(--bg)}
+#study-predict,.ask{display:inline;font-weight:700;color:var(--accent)}
+@media(max-width:700px){.study-why-grid{grid-template-columns:1fr;gap:10px}.study-stage details{padding:10px 12px}}
+
+/* Active recall practice */
+#study-practice .study-practice-card{border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:clamp(12px,2vw,20px);margin-top:14px;min-width:0}
+#study-practice .study-practice-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#study-practice .study-practice-header h3{margin:0}
+#study-practice .study-practice-header small{font-variant-numeric:tabular-nums}
+#study-practice .study-puzzle-view{display:grid;align-items:start;min-width:0;overflow:hidden}
+#study-practice #study-puzzle-current{border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:10px;margin:12px 0;min-width:0}
+#study-practice .study-puzzle-state{margin:10px 0 0;color:var(--muted);font-size:.95rem}
+#study-practice textarea{display:block;width:100%;resize:vertical;min-height:72px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:9px 12px;font:inherit;margin:4px 0 10px}
+#study-practice .study-practice-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#study-practice .study-practice-actions button{flex:1;min-width:max-content}
+#study-practice .study-practice-answer{background:var(--surface);border-left:3px solid var(--k-good);padding:12px;border-radius:8px;margin-top:12px;min-width:0;overflow-wrap:anywhere}
+#study-practice .study-practice-answer h4{margin:0 0 8px;color:var(--green)}
+#study-practice .study-practice-answer p:last-child{margin-bottom:0}
+#study-practice .study-practice-answer ol{margin:0;padding-left:1.4em}
+#study-practice .study-flashcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+#study-practice #study-flash-kind{color:var(--accent);font-weight:650}
+#study-practice #study-flash-question{font-size:1.05rem;font-weight:650;margin:6px 0}
+#study-practice #study-puzzle-reveal,#study-practice #study-flash-reveal{background:var(--active);border-color:var(--accent)}
+@media(max-width:500px){#study-practice .study-practice-actions button{flex-basis:100%;min-width:0}}
+</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="c-35-721.html">Next: Accounts Merge →</a></nav><header><div class="eyebrow">C. Trees &amp; Graphs · Group B · Sr no. 34 · LC #695</div><h1>Max Area of Island</h1><p class="muted">Medium · Graph / Grid DFS-BFS</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Find the greatest area of a four-connected island in a binary grid.</p><div class="example"><b>Input</b><code>{&quot;grid&quot;: [[1, 1, 0, 0, 1], [0, 0, 0, 1, 0], [0, 1, 1, 1, 0], [0, 0, 1, 0, 0]]}</code><b>Output</b><code>5</code></div><p><a href="https://leetcode.com/problems/max-area-of-island/">Practice on LeetCode</a></p><section class="study-stage" id="study-intuition"><h2>Reveal the intuition</h2><details id="study-intuition-brute"><summary>Brute force</summary><p>An island is land joined side by side; its area is the number of cells. The direct way: from every land cell, explore its island and count.</p><ol><li>Pick each land cell as a start</li><li>Flood its whole island and count it</li><li>Keep the largest count</li></ol></details><details id="study-intuition-fast"><summary>Optimized approach</summary><p>Once an island has been explored, none of its cells needs to start another search. So keep one shared record of visited cells.</p><ol><li>Scan for land not yet visited</li><li>Flood from it, marking each cell once</li><li>Compare the island&#x27;s area with the best</li></ol></details></section><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section class="study-stage" id="study-dry-run"><h2>Dry-run a different input</h2><p>Dry-run the optimized approach and predict the output.</p><div class="study-case"><strong>Input</strong><code id="study-dry-run-input">{&quot;grid&quot;: [[1, 0, 1], [1, 0, 0], [1, 1, 0]]}</code></div><label for="study-dry-run-notes">Your dry-run notes (optional)</label><textarea id="study-dry-run-notes" rows="3" placeholder="Initial state → next move → updated values → answer"></textarea><details id="study-dry-run-answer"><summary>Reveal expected output</summary><div class="study-case"><code id="study-dry-run-expected">4</code></div></details></section>
+<section id="study-practice" aria-labelledby="study-practice-heading">
+  <h2 id="study-practice-heading">Prediction puzzles &amp; flashcards</h2>
+  <article class="study-practice-card" aria-labelledby="study-puzzle-heading">
+    <div class="study-practice-header">
+      <h3 id="study-puzzle-heading">Predict the next operation</h3>
+      <small id="study-puzzle-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Predict the next state and why.</p>
+    <div id="study-puzzle-current">
+      <div id="study-puzzle-view" class="study-puzzle-view"></div>
+      <div id="study-puzzle-facts" class="facts"></div>
+      <p class="study-puzzle-state"><b>Current state:</b> <span id="study-puzzle-context"></span></p>
+    </div>
+    <label for="study-puzzle-prediction"><b>Your prediction</b> (think aloud or write it down)</label>
+    <textarea id="study-puzzle-prediction" rows="2" placeholder="What changes next? Why?"></textarea>
+    <div id="study-puzzle-answer" class="study-practice-answer" hidden>
+      <h4 id="study-puzzle-result-title"></h4>
+      <div id="study-puzzle-result" class="study-puzzle-view"></div>
+      <div id="study-puzzle-result-facts" class="facts"></div>
+      <p id="study-puzzle-result-calc" class="calc"></p>
+      <p id="study-puzzle-result-why"></p>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-puzzle-reveal" type="button" aria-controls="study-puzzle-answer" aria-expanded="false">Reveal next state</button>
+      <button id="study-puzzle-reset" type="button">Try again</button>
+      <button id="study-puzzle-switch" type="button">Try optimized puzzle →</button>
+    </div>
+  </article>
+  <article class="study-practice-card" aria-labelledby="study-flash-heading">
+    <div class="study-practice-header">
+      <h3 id="study-flash-heading">Active-recall flashcards</h3>
+      <small id="study-flash-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Recall the answer before revealing it.</p>
+    <div class="study-flashcard">
+      <small id="study-flash-kind"></small>
+      <p id="study-flash-question" tabindex="-1"></p>
+      <div id="study-flash-answer" class="study-practice-answer" hidden></div>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-flash-prev" type="button">← Previous</button>
+      <button id="study-flash-reveal" type="button" aria-controls="study-flash-answer" aria-expanded="false">Reveal answer</button>
+      <button id="study-flash-next" type="button">Next card →</button>
+    </div>
+  </article>
+</section>
+<section class="study-stage" id="study-why"><h2>Why the algorithm works</h2><div class="study-why-grid"><div class="study-reason"><h3>Brute force</h3><p id="study-why-brute">The island around each land cell is measured in full, so the largest one is found.</p></div><div class="study-reason"><h3>Optimized approach</h3><p id="study-why-fast">A search from one land cell covers its whole island and nothing else, so its count is the exact area. Every cell is marked when found, so it adds to only one count. Later cells of the same island would only give the same area again.</p></div></div></section><section><h2>Edge cases</h2><ul><li>An all-water grid has maximum area zero.</li><li>Diagonal land is disconnected.</li></ul></section><section class="study-stage" id="study-source"><h2>Python solutions</h2><details id="study-source-brute"><summary>Brute force — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>For every land cell, independently traverse its reachable island and measure its area.</p><h3>Python implementation</h3><pre><code>def maxAreaOfIsland(grid):
     rows,cols=len(grid),len(grid[0])
     best=0
     for row in range(rows):
@@ -89,7 +178,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
                 for nr,nc in ((r-1,c),(r+1,c),(r,c-1),(r,c+1)):
                     if 0&lt;=nr&lt;rows and 0&lt;=nc&lt;cols and grid[nr][nc]==1 and (nr,nc) not in seen:
                         seen.add((nr,nc))
-                        stack.append((nr,nc))</code></pre><p>Look at the four side neighbors. Only land inside the grid that has not been seen joins the stack, and it is marked at once so it cannot be added twice.</p></details><details class="code-part" open><summary>Part 5 · lines 16–16</summary><pre><code>            best=max(best,len(seen))</code></pre><p>seen holds the whole island, so its size is the area.</p></details><details class="code-part" open><summary>Part 6 · lines 17–17</summary><pre><code>    return best</code></pre><p>Return the largest area.</p></details><h3>Complexity</h3><p>O((RC)²) time, O(RC) per-search space.</p></section><section><h2>Optimized approach</h2><h3>Thought process</h3><p>Scan once, flood-fill every unvisited island, and track its area while marking visited cells globally.</p><h3>Python implementation</h3><pre><code>def maxAreaOfIsland(grid):
+                        stack.append((nr,nc))</code></pre><p>Look at the four side neighbors. Only land inside the grid that has not been seen joins the stack, and it is marked at once so it cannot be added twice.</p></details><details class="code-part" open><summary>Part 5 · lines 16–16</summary><pre><code>            best=max(best,len(seen))</code></pre><p>seen holds the whole island, so its size is the area.</p></details><details class="code-part" open><summary>Part 6 · lines 17–17</summary><pre><code>    return best</code></pre><p>Return the largest area.</p></details><h3>Complexity</h3><p>O((RC)²) time, O(RC) per-search space.</p></details><details id="study-source-fast"><summary>Optimized approach — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Scan once, flood-fill every unvisited island, and track its area while marking visited cells globally.</p><h3>Python implementation</h3><pre><code>def maxAreaOfIsland(grid):
     rows,cols=len(grid),len(grid[0])
     visited=set()
     best=0
@@ -122,7 +211,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
                 for nr,nc in ((r-1,c),(r+1,c),(r,c-1),(r,c+1)):
                     if 0&lt;=nr&lt;rows and 0&lt;=nc&lt;cols and grid[nr][nc]==1 and (nr,nc) not in visited:
                         visited.add((nr,nc))
-                        stack.append((nr,nc))</code></pre><p>Count each cell when it is taken off the stack. Mark new land neighbors immediately, so each is stacked and counted once.</p></details><details class="code-part" open><summary>Part 5 · lines 19–19</summary><pre><code>            best=max(best,area)</code></pre><p>The stack is empty, so the island is complete. Keep the larger area.</p></details><details class="code-part" open><summary>Part 6 · lines 20–20</summary><pre><code>    return best</code></pre><p>Return the largest area.</p></details><h3>Complexity</h3><p>O(RC) time and O(RC) visited/stack.</p></section><section><h2>Test cases</h2><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;grid&quot;: [[1, 1, 0, 0, 1], [0, 0, 0, 1, 0], [0, 1, 1, 1, 0], [0, 0, 1, 0, 0]]}</code></td><td><code>5</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;grid&quot;: [[0, 1, 0], [1, 1, 0], [0, 0, 1]]}</code></td><td><code>3</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;grid&quot;: [[0, 0]]}</code></td><td><code>0</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;grid&quot;: [[1, 1], [1, 1]]}</code></td><td><code>4</code></td><td class="answer">Pass</td></tr></tbody></table></div></section><section><h2>Interview check</h2><p>Why does global visited avoid repeated work?</p><details><summary>Reveal answer</summary><p>Every land cell belongs to exactly one connected component and is counted once.</p></details></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="c-35-721.html">Next: Accounts Merge →</a></nav></main><script>"use strict";
+                        stack.append((nr,nc))</code></pre><p>Count each cell when it is taken off the stack. Mark new land neighbors immediately, so each is stacked and counted once.</p></details><details class="code-part" open><summary>Part 5 · lines 19–19</summary><pre><code>            best=max(best,area)</code></pre><p>The stack is empty, so the island is complete. Keep the larger area.</p></details><details class="code-part" open><summary>Part 6 · lines 20–20</summary><pre><code>    return best</code></pre><p>Return the largest area.</p></details><h3>Complexity</h3><p>O(RC) time and O(RC) visited/stack.</p></details></section><section class="study-stage"><h2>Test cases</h2><details id="study-tests"><summary>Reveal verified test cases</summary><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;grid&quot;: [[1, 1, 0, 0, 1], [0, 0, 0, 1, 0], [0, 1, 1, 1, 0], [0, 0, 1, 0, 0]]}</code></td><td><code>5</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;grid&quot;: [[0, 1, 0], [1, 1, 0], [0, 0, 1]]}</code></td><td><code>3</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;grid&quot;: [[0, 0]]}</code></td><td><code>0</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;grid&quot;: [[1, 1], [1, 1]]}</code></td><td><code>4</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;grid&quot;: [[1, 0, 1], [1, 0, 0], [1, 1, 0]]}</code></td><td><code>4</code></td><td class="answer">Pass</td></tr></tbody></table></div></details></section><section><h2>Interview check</h2><p>Why does global visited avoid repeated work?</p><details><summary>Reveal answer</summary><p>Every land cell belongs to exactly one connected component and is counted once.</p></details></section><section class="study-stage" id="study-implement"><h2>Implement it independently</h2><p>Solve it from memory and test your solution.</p><p><a href="https://leetcode.com/problems/max-area-of-island/">Write and submit your own solution on LeetCode</a></p></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="c-35-721.html">Next: Accounts Merge →</a></nav></main><script>"use strict";
 const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function theme(){const root=document.documentElement,light=root.dataset.theme==="light";root.dataset.theme=light?"dark":"light";$("theme").textContent=light?"☀":"☾";$("theme").setAttribute("aria-label",light?"Switch to light theme":"Switch to dark theme")}
@@ -384,6 +473,30 @@ function stage(frame,W,prev){
  const one=(p,w,s)=>'<div class="panel panel-'+p.t+'"><div class="cap">'+esc(p.label)+'</div>'+draw[p.t](p,w,old(p),s)+'</div>';
  return '<div class="cols'+(split?' split':'')+'"><div class="main">'+main.map(p=>one(p,mw,false)).join('')+'</div>'+(side.length?'<div class="side">'+side.map(p=>one(p,sw,split)).join('')+'</div>':'')+'</div>';
 }
+
+/* Ask for a mental prediction from the currently visible state, never the
+   unseen next state. Next still advances the real authored frame. The question
+   may only use room the explanation already has: it is shortened or left out
+   rather than making the walkthrough taller than the screen. */
+function askPrediction(f,data,i,room){
+ const p=$('story').querySelector('.now p');if(!p)return;
+ const ask=document.createElement('span');ask.id='study-predict';p.append(' ',ask);
+ for(const text of [studyPrediction(f,data,i),i===0?'First move?':'What next?']){ask.textContent=text;if($('story').offsetHeight<=room)return}
+ ask.remove();
+}
+function studyPrediction(f,data,i){
+ const last=data.frames.length-1;
+ if(i===last)return 'Can you explain the result?';
+ if(i===0)return 'What is your first move?';
+ const kinds=new Set(f.view.map(p=>p.t));
+ if(['linked','pairs'].some(t=>kinds.has(t)))return 'Next pointer or link change?';
+ if(['tree','nary','graph'].some(t=>kinds.has(t)))return 'Which node or value is next?';
+ if(['map','stack','heap','queue'].some(t=>kinds.has(t)))return 'What changes in storage next?';
+ if(['grid','matrix','table'].some(t=>kinds.has(t)))return 'What cell or value changes next?';
+ if(['array','bars','numline','lane'].some(t=>kinds.has(t)))return 'Which position or value is next?';
+ return 'What happens next, and why?';
+}
+
 function story(f,data,i){
  const n=data.plan.length,facts=f.facts||[];
  return (facts.length?'<div class="facts">'+facts.map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+'</div>':'')
@@ -391,7 +504,7 @@ function story(f,data,i){
  +'<ol class="plan" aria-label="Algorithm outline">'+data.plan.map((t,k)=>'<li value="'+(k+1)+'"'+(k===f.plan?' class="on" aria-current="step"':'')+'>'+esc(t)+'</li>').join('')+'</ol></div>';
 }
 function lesson(data){
- let mode='brute',pos=0,width=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
+ let mode='brute',pos=0,width=0,room=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
  const W=()=>Math.max(260,Math.floor(($('visual').clientWidth||900)));
  function aim(){for(const s of $('visual').querySelectorAll('.scroll')){if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;const o=s.dataset.op&&s.querySelector('.now');if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}}}
  /* One node size per panel for the whole walkthrough: the largest that fits every frame. */
@@ -406,12 +519,12 @@ function lesson(data){
   const w=W(),fs=now(),gap=Math.ceil(fs.length/70);width=w;fit(fs,w);$('visual').style.minHeight=$('story').style.minHeight='';
   const m=$('measure');m.style.width=$('visual').clientWidth+'px';let a=0,b=0;
   const each=(make)=>{let h=0;for(let i=0;i<fs.length;i+=gap){m.innerHTML=make(fs[i],i);h=Math.max(h,m.offsetHeight)}m.innerHTML=make(fs.at(-1),fs.length-1);h=Math.max(h,m.offsetHeight);m.innerHTML='';return h};
-  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';$('story').style.minHeight=b+'px';
+  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';const asked=each((f,i)=>story(f,data[mode],i).replace(/<\/p><\/div>(?=<ol)/,' <span class="ask">'+studyPrediction(f,data[mode],i)+'</span></p></div>')),top=$('visual').getBoundingClientRect().top-$('walk').getBoundingClientRect().top;room=Math.max(b,Math.min(asked,Math.floor(window.innerHeight-top-a-document.querySelector('.dock').offsetHeight)-3));$('story').style.minHeight=room+'px';
  }
  function render(){
   const fs=now(),f=fs[pos],last=fs.length-1;
   $('brute').setAttribute('aria-pressed',mode==='brute');$('fast').setAttribute('aria-pressed',mode==='fast');
-  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);aim();
+  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);askPrediction(f,data[mode],pos,room);aim();
   $('step').textContent='Step '+(pos+1)+' of '+fs.length;$('progress').max=last;$('progress').value=pos;$('progress').style.setProperty('--at',last?pos/last*100+'%':'100%');
   $('prev').disabled=pos===0;$('next').disabled=pos===last;$('reset').disabled=pos===0;
   if($('historyBox').open)history();
@@ -426,5 +539,98 @@ function lesson(data){
  let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(W()!==width){reserve();render()}},120)});
  pick('brute');
 }
+
+/* Active recall uses authored adjacent scenes, never a parallel algorithm. */
+(function(){
+ const practice={"puzzles": [{"before": {"title": "From row 2, column 2: area 5", "say": "This is the same island again, now measured 3 times. Starting from another of its cells cannot give a new size.", "view": [{"t": "grid", "label": "Grid (1 = land) · blue = island being measured", "side": false, "v": [["1", "1", "0", "0", "1"], ["0", "0", "0", "1", "0"], ["0", "1", "1", "1", "0"], ["0", "0", "1", "0", "0"]], "mark": {"1,3": "info", "2,1": "info", "2,2": "info", "2,3": "info", "3,2": "info"}, "ptr": [["start", [2, 2], "active"]]}], "tone": "bad", "plan": 2, "facts": [["seen", "5 entries", "alt"], ["stack", "0 entries", "alt"], ["best", "5", "info"], ["row", "2", "info"], ["col", "2", "info"]]}, "after": {"title": "From row 2, column 3: area 5", "say": "This is the same island again, now measured 4 times. Starting from another of its cells cannot give a new size.", "view": [{"t": "grid", "label": "Grid (1 = land) · blue = island being measured", "side": false, "v": [["1", "1", "0", "0", "1"], ["0", "0", "0", "1", "0"], ["0", "1", "1", "1", "0"], ["0", "0", "1", "0", "0"]], "mark": {"1,3": "info", "2,1": "info", "2,2": "info", "2,3": "info", "3,2": "info"}, "ptr": [["start", [2, 3], "active"]]}], "tone": "bad", "plan": 2, "facts": [["seen", "5 entries", "alt"], ["stack", "0 entries", "alt"], ["best", "5", "info"], ["row", "2", "info"], ["col", "3", "info"]]}, "step": 7, "total": 10, "label": "Brute force"}, {"before": {"title": "Add row 3, column 2", "say": "It shares a side with row 2, column 2, so it is part of the same island.", "view": [{"t": "grid", "label": "Grid · blue = this island, purple = waiting, green = counted", "side": false, "v": [["1", "1", "0", "0", "1"], ["0", "0", "0", "1", "0"], ["0", "1", "1", "1", "0"], ["0", "0", "1", "0", "0"]], "mark": {"0,0": "done", "0,1": "done", "0,4": "done", "1,3": "info", "2,2": "info", "2,3": "info", "3,2": "active"}, "ptr": [["scan", [1, 3], "active"]], "arrows": [[[2, 2], [3, 2], "active"]]}, {"t": "stack", "label": "Cells to expand", "side": true, "v": []}], "tone": "info", "plan": 1, "gap": "2 side checks added nothing (off grid, water or marked).", "facts": [["visited", "7 entries", "alt"], ["stack", "0 entries", "alt"], ["best", "2", "info"], ["row", "1", "info"], ["col", "3", "info"]]}, "after": {"title": "Add row 2, column 1", "say": "It shares a side with row 2, column 2, so it is part of the same island.", "view": [{"t": "grid", "label": "Grid · blue = this island, purple = waiting, green = counted", "side": false, "v": [["1", "1", "0", "0", "1"], ["0", "0", "0", "1", "0"], ["0", "1", "1", "1", "0"], ["0", "0", "1", "0", "0"]], "mark": {"0,0": "done", "0,1": "done", "0,4": "done", "1,3": "info", "2,1": "active", "2,2": "info", "2,3": "info", "3,2": "alt"}, "ptr": [["scan", [1, 3], "active"]], "arrows": [[[2, 2], [2, 1], "active"]]}, {"t": "stack", "label": "Cells to expand", "side": true, "v": ["row 3, col 2"]}], "tone": "info", "plan": 1, "facts": [["visited", "8 entries", "alt"], ["stack", "1 entry", "alt"], ["best", "2", "info"], ["row", "1", "info"], ["col", "3", "info"]]}, "step": 11, "total": 14, "label": "Optimized"}], "flash": [{"kind": "Key idea", "question": "What is the key idea behind the optimized approach to Max Area of Island?", "answer": "Scan once, flood-fill every unvisited island, and track its area while marking visited cells globally."}, {"kind": "Brute force", "question": "Can you explain the brute force algorithm for Max Area of Island, in order, without code?", "answer": ["Pick each land cell as a start", "Flood its whole island and count it", "Keep the largest count"]}, {"kind": "Optimized", "question": "Can you explain the optimized algorithm for Max Area of Island, in order, without code?", "answer": ["Scan for land not yet visited", "Flood from it, marking each cell once", "Compare the island's area with the best"]}, {"kind": "Interview check", "question": "Why does global visited avoid repeated work?", "answer": "Every land cell belongs to exactly one connected component and is counted once."}]};
+ const puzzleView=$('study-puzzle-view'),prediction=$('study-puzzle-prediction'),
+       puzzleAnswer=$('study-puzzle-answer'),puzzleReveal=$('study-puzzle-reveal'),
+       flashAnswer=$('study-flash-answer'),flashReveal=$('study-flash-reveal');
+ let puzzleIndex=0,cardIndex=0;
+ const current=()=>practice.puzzles[puzzleIndex];
+ function paint(el,frame,previous){
+   const w=Math.max(260,Math.floor(el.clientWidth||260));
+   // Fit N-ary scenes at native text size, as the walkthrough does.
+   for(const p of frame.view){
+     if(p.t==='nary'&&p.nodes.length){
+       const inner=p.side&&w>=820?240:w>=820&&frame.view.some(q=>q.side)?w-268:w;
+       let k=0;while(k<NARY.length-1&&!draw.nary({...p,size:k,probe:1},inner))k++;
+       p.size=k;
+     }
+   }
+   el.innerHTML=stage(frame,w,previous);
+   for(const s of el.querySelectorAll('.scroll')){
+     if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;
+     const o=s.dataset.op&&s.querySelector('.now');
+     if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}
+   }
+ }
+ function facts(el,frame){
+   el.innerHTML=(frame.facts||[]).map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
+ }
+ function paintPuzzle(){
+   const p=current();
+   paint(puzzleView,p.before);
+   facts($('study-puzzle-facts'),p.before);
+   $('study-puzzle-context').textContent=p.before.title;
+   if(!puzzleAnswer.hidden){
+     paint($('study-puzzle-result'),p.after,p.before);
+     facts($('study-puzzle-result-facts'),p.after);
+   }
+ }
+ function resetPuzzle(){
+   const p=current();
+   prediction.value='';
+   puzzleAnswer.hidden=true;puzzleReveal.disabled=false;
+   puzzleReveal.setAttribute('aria-expanded','false');
+   $('study-puzzle-result-title').textContent='';
+   $('study-puzzle-result').replaceChildren();$('study-puzzle-result-facts').replaceChildren();
+   $('study-puzzle-result-calc').textContent='';$('study-puzzle-result-why').textContent='';
+   $('study-puzzle-progress').textContent=p.label+' · State '+p.step+' of '+p.total;
+   $('study-puzzle-switch').textContent=puzzleIndex===0?'Try optimized puzzle →':'← Try '+practice.puzzles[0].label.toLowerCase()+' puzzle';
+   paintPuzzle();
+ }
+ puzzleReveal.onclick=()=>{
+   const p=current();
+   puzzleAnswer.hidden=false;puzzleReveal.disabled=true;puzzleReveal.setAttribute('aria-expanded','true');
+   $('study-puzzle-result-title').textContent='Actual next state: '+p.after.title;
+   $('study-puzzle-result-calc').textContent=p.after.calc||'';
+   $('study-puzzle-result-why').textContent=(p.after.gap?'In between, not drawn: '+p.after.gap+' ':'')+(p.after.skipped?p.after.skipped+' similar steps skipped. ':'')+p.after.say;
+   paintPuzzle();
+   $('study-puzzle-result-title').tabIndex=-1;
+   $('study-puzzle-result-title').focus({preventScroll:true});
+ };
+ $('study-puzzle-reset').onclick=()=>{resetPuzzle();prediction.focus({preventScroll:true})};
+ $('study-puzzle-switch').onclick=()=>{puzzleIndex=1-puzzleIndex;resetPuzzle()};
+ function showCard(){
+   const c=practice.flash[cardIndex];
+   $('study-flash-progress').textContent='Card '+(cardIndex+1)+' of '+practice.flash.length;
+   $('study-flash-kind').textContent=c.kind;
+   $('study-flash-question').textContent=c.question;
+   flashAnswer.hidden=true;flashAnswer.replaceChildren();
+   flashReveal.textContent='Reveal answer';flashReveal.setAttribute('aria-expanded','false');
+   $('study-flash-prev').disabled=cardIndex===0;
+   $('study-flash-next').disabled=cardIndex===practice.flash.length-1;
+ }
+ flashReveal.onclick=()=>{
+   const c=practice.flash[cardIndex],show=flashAnswer.hidden;
+   flashAnswer.hidden=!show;
+   flashReveal.textContent=show?'Hide answer':'Reveal answer';
+   flashReveal.setAttribute('aria-expanded',String(show));
+   flashAnswer.replaceChildren();
+   if(!show)return;
+   if(Array.isArray(c.answer)){
+     const ol=document.createElement('ol');
+     for(const step of c.answer){const li=document.createElement('li');li.textContent=step;ol.append(li)}
+     flashAnswer.append(ol);
+   }else{
+     const p=document.createElement('p');p.textContent=c.answer;flashAnswer.append(p);
+   }
+ };
+ $('study-flash-prev').onclick=()=>{if(cardIndex>0){cardIndex--;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ $('study-flash-next').onclick=()=>{if(cardIndex<practice.flash.length-1){cardIndex++;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(paintPuzzle,120)});
+ resetPuzzle();showCard();
+})();
 
 lesson({"brute": {"plan": ["Pick each land cell as a start", "Flood its whole island and count it", "Keep the largest count"], "frames": [{"title": "Start", "say": "An island is land joined side by side; its area is the number of cells. The direct way: from every land cell, explore its island and count.", "view": [{"t": "grid", "label": "Grid (1 = land) · blue = island being measured", "side": false, "v": [["1", "1", "0", "0", "1"], ["0", "0", "0", "1", "0"], ["0", "1", "1", "1", "0"], ["0", "0", "1", "0", "0"]]}], "facts": []}, {"title": "From row 0, column 0: area 2", "say": "Flooding from this cell reaches 2 land cells, the largest area so far.", "view": [{"t": "grid", "label": "Grid (1 = land) · blue = island being measured", "side": false, "v": [["1", "1", "0", "0", "1"], ["0", "0", "0", "1", "0"], ["0", "1", "1", "1", "0"], ["0", "0", "1", "0", "0"]], "mark": {"0,0": "info", "0,1": "info"}, "ptr": [["start", [0, 0], "active"]]}], "tone": "good", "plan": 2, "facts": [["seen", "2 entries", "alt"], ["stack", "0 entries", "alt"], ["best", "2", "info"], ["row", "0", "info"], ["col", "0", "info"]]}, {"title": "From row 0, column 1: area 2", "say": "This is the same island again, now measured 2 times. Starting from another of its cells cannot give a new size.", "view": [{"t": "grid", "label": "Grid (1 = land) · blue = island being measured", "side": false, "v": [["1", "1", "0", "0", "1"], ["0", "0", "0", "1", "0"], ["0", "1", "1", "1", "0"], ["0", "0", "1", "0", "0"]], "mark": {"0,0": "info", "0,1": "info"}, "ptr": [["start", [0, 1], "active"]]}], "tone": "bad", "plan": 2, "facts": [["seen", "2 entries", "alt"], ["stack", "0 entries", "alt"], ["best", "2", "info"], ["row", "0", "info"], ["col", "1", "info"]]}, {"title": "From row 0, column 4: area 1", "say": "Flooding from this cell reaches 1 land cell. The record stays 2.", "view": [{"t": "grid", "label": "Grid (1 = land) · blue = island being measured", "side": false, "v": [["1", "1", "0", "0", "1"], ["0", "0", "0", "1", "0"], ["0", "1", "1", "1", "0"], ["0", "0", "1", "0", "0"]], "mark": {"0,4": "info"}, "ptr": [["start", [0, 4], "active"]]}], "tone": "bad", "plan": 2, "gap": "The scan also stepped over 2 water cells, which start nothing.", "facts": [["seen", "1 entry", "alt"], ["stack", "0 entries", "alt"], ["best", "2", "info"], ["row", "0", "info"], ["col", "4", "info"]]}, {"title": "From row 1, column 3: area 5", "say": "Flooding from this cell reaches 5 land cells, the largest area so far.", "view": [{"t": "grid", "label": "Grid (1 = land) · blue = island being measured", "side": false, "v": [["1", "1", "0", "0", "1"], ["0", "0", "0", "1", "0"], ["0", "1", "1", "1", "0"], ["0", "0", "1", "0", "0"]], "mark": {"1,3": "info", "2,1": "info", "2,2": "info", "2,3": "info", "3,2": "info"}, "ptr": [["start", [1, 3], "active"]]}], "tone": "good", "plan": 2, "gap": "The scan also stepped over 3 water cells, which start nothing.", "facts": [["seen", "5 entries", "alt"], ["stack", "0 entries", "alt"], ["best", "5", "info"], ["row", "1", "info"], ["col", "3", "info"]]}, {"title": "From row 2, column 1: area 5", "say": "This is the same island again, now measured 2 times. Starting from another of its cells cannot give a new size.", "view": [{"t": "grid", "label": "Grid (1 = land) · blue = island being measured", "side": false, "v": [["1", "1", "0", "0", "1"], ["0", "0", "0", "1", "0"], ["0", "1", "1", "1", "0"], ["0", "0", "1", "0", "0"]], "mark": {"1,3": "info", "2,1": "info", "2,2": "info", "2,3": "info", "3,2": "info"}, "ptr": [["start", [2, 1], "active"]]}], "tone": "bad", "plan": 2, "gap": "The scan also stepped over 2 water cells, which start nothing.", "facts": [["seen", "5 entries", "alt"], ["stack", "0 entries", "alt"], ["best", "5", "info"], ["row", "2", "info"], ["col", "1", "info"]]}, {"title": "From row 2, column 2: area 5", "say": "This is the same island again, now measured 3 times. Starting from another of its cells cannot give a new size.", "view": [{"t": "grid", "label": "Grid (1 = land) · blue = island being measured", "side": false, "v": [["1", "1", "0", "0", "1"], ["0", "0", "0", "1", "0"], ["0", "1", "1", "1", "0"], ["0", "0", "1", "0", "0"]], "mark": {"1,3": "info", "2,1": "info", "2,2": "info", "2,3": "info", "3,2": "info"}, "ptr": [["start", [2, 2], "active"]]}], "tone": "bad", "plan": 2, "facts": [["seen", "5 entries", "alt"], ["stack", "0 entries", "alt"], ["best", "5", "info"], ["row", "2", "info"], ["col", "2", "info"]]}, {"title": "From row 2, column 3: area 5", "say": "This is the same island again, now measured 4 times. Starting from another of its cells cannot give a new size.", "view": [{"t": "grid", "label": "Grid (1 = land) · blue = island being measured", "side": false, "v": [["1", "1", "0", "0", "1"], ["0", "0", "0", "1", "0"], ["0", "1", "1", "1", "0"], ["0", "0", "1", "0", "0"]], "mark": {"1,3": "info", "2,1": "info", "2,2": "info", "2,3": "info", "3,2": "info"}, "ptr": [["start", [2, 3], "active"]]}], "tone": "bad", "plan": 2, "facts": [["seen", "5 entries", "alt"], ["stack", "0 entries", "alt"], ["best", "5", "info"], ["row", "2", "info"], ["col", "3", "info"]]}, {"title": "From row 3, column 2: area 5", "say": "This is the same island again, now measured 5 times. Starting from another of its cells cannot give a new size.", "view": [{"t": "grid", "label": "Grid (1 = land) · blue = island being measured", "side": false, "v": [["1", "1", "0", "0", "1"], ["0", "0", "0", "1", "0"], ["0", "1", "1", "1", "0"], ["0", "0", "1", "0", "0"]], "mark": {"1,3": "info", "2,1": "info", "2,2": "info", "2,3": "info", "3,2": "info"}, "ptr": [["start", [3, 2], "active"]]}], "tone": "bad", "plan": 2, "gap": "The scan also stepped over 3 water cells, which start nothing.", "facts": [["seen", "5 entries", "alt"], ["stack", "0 entries", "alt"], ["best", "5", "info"], ["row", "3", "info"], ["col", "2", "info"]]}, {"title": "Done", "say": "The largest area is 5. An island of size k was flooded k times, once from each of its cells.", "view": [{"t": "grid", "label": "Grid (1 = land) · blue = island being measured", "side": false, "v": [["1", "1", "0", "0", "1"], ["0", "0", "0", "1", "0"], ["0", "1", "1", "1", "0"], ["0", "0", "1", "0", "0"]], "mark": {"1,3": "good", "2,1": "good", "2,2": "good", "2,3": "good", "3,2": "good"}}], "tone": "good", "facts": [["Answer", "5", "good"]], "gap": "The scan also stepped over 2 water cells, which start nothing."}]}, "fast": {"plan": ["Scan for land not yet visited", "Flood from it, marking each cell once", "Compare the island's area with the best"], "frames": [{"title": "Start", "say": "Once an island has been explored, none of its cells needs to start another search. So keep one shared record of visited cells.", "view": [{"t": "grid", "label": "Grid · blue = this island, purple = waiting, green = counted", "side": false, "v": [["1", "1", "0", "0", "1"], ["0", "0", "0", "1", "0"], ["0", "1", "1", "1", "0"], ["0", "0", "1", "0", "0"]]}, {"t": "stack", "label": "Cells to expand", "side": true, "v": []}], "facts": []}, {"title": "New island at row 0, column 0", "say": "No earlier flood reached this land, so it is a new island. Its count starts from zero.", "view": [{"t": "grid", "label": "Grid · blue = this island, purple = waiting, green = counted", "side": false, "v": [["1", "1", "0", "0", "1"], ["0", "0", "0", "1", "0"], ["0", "1", "1", "1", "0"], ["0", "0", "1", "0", "0"]], "mark": {"0,0": "alt"}, "ptr": [["scan", [0, 0], "active"]]}, {"t": "stack", "label": "Cells to expand", "side": true, "v": ["row 0, col 0"]}], "tone": "move", "plan": 0, "facts": [["visited", "1 entry", "alt"], ["stack", "1 entry", "alt"], ["best", "0", "info"], ["row", "0", "info"], ["col", "0", "info"]]}, {"title": "Add row 0, column 1", "say": "Land next to row 0, column 0. Mark it as it is stacked, so no other neighbor can add it twice.", "view": [{"t": "grid", "label": "Grid · blue = this island, purple = waiting, green = counted", "side": false, "v": [["1", "1", "0", "0", "1"], ["0", "0", "0", "1", "0"], ["0", "1", "1", "1", "0"], ["0", "0", "1", "0", "0"]], "mark": {"0,0": "info", "0,1": "active"}, "ptr": [["scan", [0, 0], "active"]], "arrows": [[[0, 0], [0, 1], "active"]]}, {"t": "stack", "label": "Cells to expand", "side": true, "v": []}], "tone": "info", "plan": 1, "gap": "3 side checks added nothing (off grid, water or marked).", "facts": [["visited", "2 entries", "alt"], ["stack", "0 entries", "alt"], ["best", "0", "info"], ["row", "0", "info"], ["col", "0", "info"]]}, {"title": "Island measured: area 2", "say": "The stack is empty, so the island is fully counted: 2 cells, a new record.", "view": [{"t": "grid", "label": "Grid · blue = this island, purple = waiting, green = counted", "side": false, "v": [["1", "1", "0", "0", "1"], ["0", "0", "0", "1", "0"], ["0", "1", "1", "1", "0"], ["0", "0", "1", "0", "0"]], "mark": {"0,0": "info", "0,1": "info"}, "ptr": [["scan", [0, 0], "active"]]}, {"t": "stack", "label": "Cells to expand", "side": true, "v": []}], "tone": "good", "plan": 2, "gap": "5 side checks added nothing (off grid, water or marked).", "facts": [["visited", "2 entries", "alt"], ["stack", "0 entries", "alt"], ["best", "2", "info"], ["row", "0", "info"], ["col", "0", "info"]]}, {"title": "Row 0, column 1 is already counted", "say": "The scan meets land that a flood has marked, and passes over it at once. The same happens for every later counted cell.", "view": [{"t": "grid", "label": "Grid · blue = this island, purple = waiting, green = counted", "side": false, "v": [["1", "1", "0", "0", "1"], ["0", "0", "0", "1", "0"], ["0", "1", "1", "1", "0"], ["0", "0", "1", "0", "0"]], "mark": {"0,0": "done", "0,1": "active"}, "ptr": [["scan", [0, 1], "active"]]}, {"t": "stack", "label": "Cells to expand", "side": true, "v": []}], "tone": "info", "plan": 0, "facts": [["visited", "2 entries", "alt"], ["stack", "0 entries", "alt"], ["best", "2", "info"], ["row", "0", "info"], ["col", "1", "info"]]}, {"title": "New island at row 0, column 4", "say": "This land is not among the 2 cells already visited, so it cannot belong to an island already measured.", "view": [{"t": "grid", "label": "Grid · blue = this island, purple = waiting, green = counted", "side": false, "v": [["1", "1", "0", "0", "1"], ["0", "0", "0", "1", "0"], ["0", "1", "1", "1", "0"], ["0", "0", "1", "0", "0"]], "mark": {"0,0": "done", "0,1": "done", "0,4": "alt"}, "ptr": [["scan", [0, 4], "active"]]}, {"t": "stack", "label": "Cells to expand", "side": true, "v": ["row 0, col 4"]}], "tone": "move", "plan": 0, "gap": "The scan passed 2 cells: water or already counted.", "facts": [["visited", "3 entries", "alt"], ["stack", "1 entry", "alt"], ["best", "2", "info"], ["row", "0", "info"], ["col", "4", "info"]]}, {"title": "Island measured: area 1", "say": "The island is fully counted: 1 cell. That does not beat 2.", "view": [{"t": "grid", "label": "Grid · blue = this island, purple = waiting, green = counted", "side": false, "v": [["1", "1", "0", "0", "1"], ["0", "0", "0", "1", "0"], ["0", "1", "1", "1", "0"], ["0", "0", "1", "0", "0"]], "mark": {"0,0": "done", "0,1": "done", "0,4": "info"}, "ptr": [["scan", [0, 4], "active"]]}, {"t": "stack", "label": "Cells to expand", "side": true, "v": []}], "tone": "bad", "plan": 2, "gap": "5 side checks added nothing (off grid, water or marked).", "facts": [["visited", "3 entries", "alt"], ["stack", "0 entries", "alt"], ["best", "2", "info"], ["row", "0", "info"], ["col", "4", "info"]]}, {"title": "New island at row 1, column 3", "say": "This land is not among the 3 cells already visited, so it cannot belong to an island already measured.", "view": [{"t": "grid", "label": "Grid · blue = this island, purple = waiting, green = counted", "side": false, "v": [["1", "1", "0", "0", "1"], ["0", "0", "0", "1", "0"], ["0", "1", "1", "1", "0"], ["0", "0", "1", "0", "0"]], "mark": {"0,0": "done", "0,1": "done", "0,4": "done", "1,3": "alt"}, "ptr": [["scan", [1, 3], "active"]]}, {"t": "stack", "label": "Cells to expand", "side": true, "v": ["row 1, col 3"]}], "tone": "move", "plan": 0, "gap": "The scan passed 3 cells: water or already counted.", "facts": [["visited", "4 entries", "alt"], ["stack", "1 entry", "alt"], ["best", "2", "info"], ["row", "1", "info"], ["col", "3", "info"]]}, {"title": "Add row 2, column 3", "say": "It shares a side with row 1, column 3, so it is part of the same island.", "view": [{"t": "grid", "label": "Grid · blue = this island, purple = waiting, green = counted", "side": false, "v": [["1", "1", "0", "0", "1"], ["0", "0", "0", "1", "0"], ["0", "1", "1", "1", "0"], ["0", "0", "1", "0", "0"]], "mark": {"0,0": "done", "0,1": "done", "0,4": "done", "1,3": "info", "2,3": "active"}, "ptr": [["scan", [1, 3], "active"]], "arrows": [[[1, 3], [2, 3], "active"]]}, {"t": "stack", "label": "Cells to expand", "side": true, "v": []}], "tone": "info", "plan": 1, "gap": "1 side check added nothing (off grid, water or marked).", "facts": [["visited", "5 entries", "alt"], ["stack", "0 entries", "alt"], ["best", "2", "info"], ["row", "1", "info"], ["col", "3", "info"]]}, {"title": "Add row 2, column 2", "say": "It shares a side with row 2, column 3, so it is part of the same island.", "view": [{"t": "grid", "label": "Grid · blue = this island, purple = waiting, green = counted", "side": false, "v": [["1", "1", "0", "0", "1"], ["0", "0", "0", "1", "0"], ["0", "1", "1", "1", "0"], ["0", "0", "1", "0", "0"]], "mark": {"0,0": "done", "0,1": "done", "0,4": "done", "1,3": "info", "2,2": "active", "2,3": "info"}, "ptr": [["scan", [1, 3], "active"]], "arrows": [[[2, 3], [2, 2], "active"]]}, {"t": "stack", "label": "Cells to expand", "side": true, "v": []}], "tone": "info", "plan": 1, "gap": "4 side checks added nothing (off grid, water or marked).", "facts": [["visited", "6 entries", "alt"], ["stack", "0 entries", "alt"], ["best", "2", "info"], ["row", "1", "info"], ["col", "3", "info"]]}, {"title": "Add row 3, column 2", "say": "It shares a side with row 2, column 2, so it is part of the same island.", "view": [{"t": "grid", "label": "Grid · blue = this island, purple = waiting, green = counted", "side": false, "v": [["1", "1", "0", "0", "1"], ["0", "0", "0", "1", "0"], ["0", "1", "1", "1", "0"], ["0", "0", "1", "0", "0"]], "mark": {"0,0": "done", "0,1": "done", "0,4": "done", "1,3": "info", "2,2": "info", "2,3": "info", "3,2": "active"}, "ptr": [["scan", [1, 3], "active"]], "arrows": [[[2, 2], [3, 2], "active"]]}, {"t": "stack", "label": "Cells to expand", "side": true, "v": []}], "tone": "info", "plan": 1, "gap": "2 side checks added nothing (off grid, water or marked).", "facts": [["visited", "7 entries", "alt"], ["stack", "0 entries", "alt"], ["best", "2", "info"], ["row", "1", "info"], ["col", "3", "info"]]}, {"title": "Add row 2, column 1", "say": "It shares a side with row 2, column 2, so it is part of the same island.", "view": [{"t": "grid", "label": "Grid · blue = this island, purple = waiting, green = counted", "side": false, "v": [["1", "1", "0", "0", "1"], ["0", "0", "0", "1", "0"], ["0", "1", "1", "1", "0"], ["0", "0", "1", "0", "0"]], "mark": {"0,0": "done", "0,1": "done", "0,4": "done", "1,3": "info", "2,1": "active", "2,2": "info", "2,3": "info", "3,2": "alt"}, "ptr": [["scan", [1, 3], "active"]], "arrows": [[[2, 2], [2, 1], "active"]]}, {"t": "stack", "label": "Cells to expand", "side": true, "v": ["row 3, col 2"]}], "tone": "info", "plan": 1, "facts": [["visited", "8 entries", "alt"], ["stack", "1 entry", "alt"], ["best", "2", "info"], ["row", "1", "info"], ["col", "3", "info"]]}, {"title": "Island measured: area 5", "say": "The stack is empty, so the island is fully counted: 5 cells, a new record.", "view": [{"t": "grid", "label": "Grid · blue = this island, purple = waiting, green = counted", "side": false, "v": [["1", "1", "0", "0", "1"], ["0", "0", "0", "1", "0"], ["0", "1", "1", "1", "0"], ["0", "0", "1", "0", "0"]], "mark": {"0,0": "done", "0,1": "done", "0,4": "done", "1,3": "info", "2,1": "info", "2,2": "info", "2,3": "info", "3,2": "info"}, "ptr": [["scan", [1, 3], "active"]]}, {"t": "stack", "label": "Cells to expand", "side": true, "v": []}], "tone": "good", "plan": 2, "gap": "10 side checks added nothing (off grid, water or marked).", "facts": [["visited", "8 entries", "alt"], ["stack", "0 entries", "alt"], ["best", "5", "info"], ["row", "1", "info"], ["col", "3", "info"]]}, {"title": "Done", "say": "The largest area is 5. Every cell was flooded at most once.", "view": [{"t": "grid", "label": "Grid · blue = this island, purple = waiting, green = counted", "side": false, "v": [["1", "1", "0", "0", "1"], ["0", "0", "0", "1", "0"], ["0", "1", "1", "1", "0"], ["0", "0", "1", "0", "0"]], "mark": {"1,3": "good", "2,1": "good", "2,2": "good", "2,3": "good", "3,2": "good"}}, {"t": "stack", "label": "Cells to expand", "side": true, "v": []}], "tone": "good", "facts": [["Answer", "5", "good"]], "gap": "The scan passed 11 cells: water or already counted."}]}});</script></body></html>

@@ -62,7 +62,96 @@ summary{cursor:pointer;font-weight:650}
 .pill{font-size:.78rem;border:1px solid var(--border);border-radius:99px;padding:3px 10px}.pill.done{color:var(--green)}.check{width:22px;height:22px;min-height:0;accent-color:var(--green)}
 footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 @media(max-width:500px){.list li{gap:8px}.toolbar button,.tabs button{padding:8px 11px}}
-</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="c-32-399.html">Next: Evaluate Division →</a></nav><header><div class="eyebrow">C. Trees &amp; Graphs · Group B · Sr no. 31 · LC #114</div><h1>Flatten Binary Tree to Linked List</h1><p class="muted">Medium · Binary Tree / DFS</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Flatten a binary tree into a right-only chain in preorder, changing original node links.</p><div class="example"><b>Input</b><code>{&quot;root&quot;: [1, 2, 5, 3, 4, null, 6]}</code><b>Output</b><code>[1, null, 2, null, 3, null, 4, null, 5, null, 6]</code></div><p><a href="https://leetcode.com/problems/flatten-binary-tree-to-linked-list/">Practice on LeetCode</a></p><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section><h2>Edge cases</h2><ul><li>Every left pointer becomes null.</li><li>Empty tree stays empty.</li></ul></section><section><h2>Brute force</h2><h3>Thought process</h3><p>Collect preorder node references using a stack, then link each node&#x27;s right to the next and clear left.</p><h3>Python implementation</h3><pre><code>def flatten(root):
+
+/* Active study stages; all content remains in the offline lesson. */
+.study-stage{scroll-margin-top:12px}
+.study-stage details{background:var(--bg);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:10px 14px}
+.study-stage summary{color:var(--text);padding:3px 0}
+.study-stage details[open]>summary{margin-bottom:10px}
+.study-stage ol,.study-stage ul{padding-left:22px;margin:6px 0 10px}
+.study-stage li+li{margin-top:4px}
+.study-stage textarea{display:block;width:100%;min-height:76px;resize:vertical;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;font:inherit}
+.study-stage textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.study-stage label{display:block;margin:12px 0 6px;font-weight:650}
+.study-case{display:block;padding:10px 12px;border-radius:10px;border:1px solid var(--border);overflow-wrap:anywhere;background:var(--bg)}
+.study-case code{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.study-why-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.study-reason{min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.study-reason h3{margin:4px 0 6px}
+.study-reason .eyebrow{color:var(--accent)}
+#study-source .code-part{background:var(--surface)}
+#study-source .code-part pre{background:var(--bg)}
+#study-predict,.ask{display:inline;font-weight:700;color:var(--accent)}
+@media(max-width:700px){.study-why-grid{grid-template-columns:1fr;gap:10px}.study-stage details{padding:10px 12px}}
+
+/* Active recall practice */
+#study-practice .study-practice-card{border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:clamp(12px,2vw,20px);margin-top:14px;min-width:0}
+#study-practice .study-practice-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#study-practice .study-practice-header h3{margin:0}
+#study-practice .study-practice-header small{font-variant-numeric:tabular-nums}
+#study-practice .study-puzzle-view{display:grid;align-items:start;min-width:0;overflow:hidden}
+#study-practice #study-puzzle-current{border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:10px;margin:12px 0;min-width:0}
+#study-practice .study-puzzle-state{margin:10px 0 0;color:var(--muted);font-size:.95rem}
+#study-practice textarea{display:block;width:100%;resize:vertical;min-height:72px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:9px 12px;font:inherit;margin:4px 0 10px}
+#study-practice .study-practice-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#study-practice .study-practice-actions button{flex:1;min-width:max-content}
+#study-practice .study-practice-answer{background:var(--surface);border-left:3px solid var(--k-good);padding:12px;border-radius:8px;margin-top:12px;min-width:0;overflow-wrap:anywhere}
+#study-practice .study-practice-answer h4{margin:0 0 8px;color:var(--green)}
+#study-practice .study-practice-answer p:last-child{margin-bottom:0}
+#study-practice .study-practice-answer ol{margin:0;padding-left:1.4em}
+#study-practice .study-flashcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+#study-practice #study-flash-kind{color:var(--accent);font-weight:650}
+#study-practice #study-flash-question{font-size:1.05rem;font-weight:650;margin:6px 0}
+#study-practice #study-puzzle-reveal,#study-practice #study-flash-reveal{background:var(--active);border-color:var(--accent)}
+@media(max-width:500px){#study-practice .study-practice-actions button{flex-basis:100%;min-width:0}}
+</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="c-32-399.html">Next: Evaluate Division →</a></nav><header><div class="eyebrow">C. Trees &amp; Graphs · Group B · Sr no. 31 · LC #114</div><h1>Flatten Binary Tree to Linked List</h1><p class="muted">Medium · Binary Tree / DFS</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Flatten a binary tree into a right-only chain in preorder, changing original node links.</p><div class="example"><b>Input</b><code>{&quot;root&quot;: [1, 2, 5, 3, 4, null, 6]}</code><b>Output</b><code>[1, null, 2, null, 3, null, 4, null, 5, null, 6]</code></div><p><a href="https://leetcode.com/problems/flatten-binary-tree-to-linked-list/">Practice on LeetCode</a></p><section class="study-stage" id="study-intuition"><h2>Reveal the intuition</h2><details id="study-intuition-brute"><summary>Brute force</summary><p>Flatten means one chain of right children, in preorder: node, left side, right side. The direct way records that order first and rewires afterwards.</p><ol><li>Save the nodes in preorder</li><li>Give each node the next one as right child</li><li>Clear every left child</li></ol></details><details id="study-intuition-fast"><summary>Optimized approach</summary><p>In the final order, a node&#x27;s right subtree comes straight after the last node of its left subtree. So hook it on there directly, one node at a time, with no list.</p><ol><li>No left child? Just step right</li><li>Find the last node of the left subtree</li><li>Hang the right subtree there, move left side over</li></ol></details></section><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section class="study-stage" id="study-dry-run"><h2>Dry-run a different input</h2><p>Dry-run the optimized approach and predict the output.</p><div class="study-case"><strong>Input</strong><code id="study-dry-run-input">{&quot;root&quot;: [1, 2, 4, 3]}</code></div><label for="study-dry-run-notes">Your dry-run notes (optional)</label><textarea id="study-dry-run-notes" rows="3" placeholder="Initial state → next move → updated values → answer"></textarea><details id="study-dry-run-answer"><summary>Reveal expected output</summary><div class="study-case"><code id="study-dry-run-expected">[1, null, 2, null, 3, null, 4]</code></div></details></section>
+<section id="study-practice" aria-labelledby="study-practice-heading">
+  <h2 id="study-practice-heading">Prediction puzzles &amp; flashcards</h2>
+  <article class="study-practice-card" aria-labelledby="study-puzzle-heading">
+    <div class="study-practice-header">
+      <h3 id="study-puzzle-heading">Predict the next operation</h3>
+      <small id="study-puzzle-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Predict the next state and why.</p>
+    <div id="study-puzzle-current">
+      <div id="study-puzzle-view" class="study-puzzle-view"></div>
+      <div id="study-puzzle-facts" class="facts"></div>
+      <p class="study-puzzle-state"><b>Current state:</b> <span id="study-puzzle-context"></span></p>
+    </div>
+    <label for="study-puzzle-prediction"><b>Your prediction</b> (think aloud or write it down)</label>
+    <textarea id="study-puzzle-prediction" rows="2" placeholder="What changes next? Why?"></textarea>
+    <div id="study-puzzle-answer" class="study-practice-answer" hidden>
+      <h4 id="study-puzzle-result-title"></h4>
+      <div id="study-puzzle-result" class="study-puzzle-view"></div>
+      <div id="study-puzzle-result-facts" class="facts"></div>
+      <p id="study-puzzle-result-calc" class="calc"></p>
+      <p id="study-puzzle-result-why"></p>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-puzzle-reveal" type="button" aria-controls="study-puzzle-answer" aria-expanded="false">Reveal next state</button>
+      <button id="study-puzzle-reset" type="button">Try again</button>
+      <button id="study-puzzle-switch" type="button">Try optimized puzzle →</button>
+    </div>
+  </article>
+  <article class="study-practice-card" aria-labelledby="study-flash-heading">
+    <div class="study-practice-header">
+      <h3 id="study-flash-heading">Active-recall flashcards</h3>
+      <small id="study-flash-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Recall the answer before revealing it.</p>
+    <div class="study-flashcard">
+      <small id="study-flash-kind"></small>
+      <p id="study-flash-question" tabindex="-1"></p>
+      <div id="study-flash-answer" class="study-practice-answer" hidden></div>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-flash-prev" type="button">← Previous</button>
+      <button id="study-flash-reveal" type="button" aria-controls="study-flash-answer" aria-expanded="false">Reveal answer</button>
+      <button id="study-flash-next" type="button">Next card →</button>
+    </div>
+  </article>
+</section>
+<section class="study-stage" id="study-why"><h2>Why the algorithm works</h2><div class="study-why-grid"><div class="study-reason"><h3>Brute force</h3><p id="study-why-brute">The nodes are listed in preorder first, so linking them in that order gives the chain.</p></div><div class="study-reason"><h3>Optimized approach</h3><p id="study-why-fast">In preorder, the right side comes just after the last node of the left side. That last node is the one furthest right in the left side, and its right link is free. Hanging the right side there keeps the order, so the left side can then move over.</p></div></div></section><section><h2>Edge cases</h2><ul><li>Every left pointer becomes null.</li><li>Empty tree stays empty.</li></ul></section><section class="study-stage" id="study-source"><h2>Python solutions</h2><details id="study-source-brute"><summary>Brute force — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Collect preorder node references using a stack, then link each node&#x27;s right to the next and clear left.</p><h3>Python implementation</h3><pre><code>def flatten(root):
     nodes=[]
     stack=[root] if root else []
     while stack:
@@ -80,7 +169,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
         if node.right:stack.append(node.right)
         if node.left:stack.append(node.left)</code></pre><p>Take a node and record it. Push the right child before the left, so that the left one is taken first.</p></details><details class="code-part" open><summary>Part 3 · lines 9–11</summary><pre><code>    for index,node in enumerate(nodes):
         node.left=None
-        node.right=nodes[index+1] if index+1&lt;len(nodes) else None</code></pre><p>Clear the left child and point right at the next node in the saved order. The last node points to None.</p></details><h3>Complexity</h3><p>O(n) time, O(n) reference collection.</p></section><section><h2>Optimized approach</h2><h3>Thought process</h3><p>At each node with a left subtree, find that subtree&#x27;s rightmost node, attach the original right subtree there, and move the left subtree to the right.</p><h3>Python implementation</h3><pre><code>def flatten(root):
+        node.right=nodes[index+1] if index+1&lt;len(nodes) else None</code></pre><p>Clear the left child and point right at the next node in the saved order. The last node points to None.</p></details><h3>Complexity</h3><p>O(n) time, O(n) reference collection.</p></details><details id="study-source-fast"><summary>Optimized approach — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>At each node with a left subtree, find that subtree&#x27;s rightmost node, attach the original right subtree there, and move the left subtree to the right.</p><h3>Python implementation</h3><pre><code>def flatten(root):
     current=root
     while current:
         if current.left:
@@ -96,7 +185,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
             while predecessor.right:
                 predecessor=predecessor.right</code></pre><p>Find the rightmost node of the left subtree. In preorder it is the last one read before the right subtree.</p></details><details class="code-part" open><summary>Part 4 · lines 8–10</summary><pre><code>            predecessor.right=current.right
             current.right=current.left
-            current.left=None</code></pre><p>Attach the right subtree there first, so it is not lost. Then move the left subtree to the right and clear the left.</p></details><details class="code-part" open><summary>Part 5 · lines 11–11</summary><pre><code>        current=current.right</code></pre><p>This node is finished. Continue with the next one in the chain.</p></details><h3>Complexity</h3><p>O(n) time amortized, O(1) space.</p></section><section><h2>Test cases</h2><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;root&quot;: [1, 2, 5, 3, 4, null, 6]}</code></td><td><code>[1, null, 2, null, 3, null, 4, null, 5, null, 6]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;root&quot;: []}</code></td><td><code>[]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;root&quot;: [1, 2]}</code></td><td><code>[1, null, 2]</code></td><td class="answer">Pass</td></tr></tbody></table></div></section><section><h2>Interview check</h2><p>Why attach the old right subtree at the rightmost node of the left subtree?</p><details><summary>Reveal answer</summary><p>Preorder visits the entire left subtree before the old right subtree.</p></details></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="c-32-399.html">Next: Evaluate Division →</a></nav></main><script>"use strict";
+            current.left=None</code></pre><p>Attach the right subtree there first, so it is not lost. Then move the left subtree to the right and clear the left.</p></details><details class="code-part" open><summary>Part 5 · lines 11–11</summary><pre><code>        current=current.right</code></pre><p>This node is finished. Continue with the next one in the chain.</p></details><h3>Complexity</h3><p>O(n) time amortized, O(1) space.</p></details></section><section class="study-stage"><h2>Test cases</h2><details id="study-tests"><summary>Reveal verified test cases</summary><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;root&quot;: [1, 2, 5, 3, 4, null, 6]}</code></td><td><code>[1, null, 2, null, 3, null, 4, null, 5, null, 6]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;root&quot;: []}</code></td><td><code>[]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;root&quot;: [1, 2]}</code></td><td><code>[1, null, 2]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;root&quot;: [1, 2, 4, 3]}</code></td><td><code>[1, null, 2, null, 3, null, 4]</code></td><td class="answer">Pass</td></tr></tbody></table></div></details></section><section><h2>Interview check</h2><p>Why attach the old right subtree at the rightmost node of the left subtree?</p><details><summary>Reveal answer</summary><p>Preorder visits the entire left subtree before the old right subtree.</p></details></section><section class="study-stage" id="study-implement"><h2>Implement it independently</h2><p>Solve it from memory and test your solution.</p><p><a href="https://leetcode.com/problems/flatten-binary-tree-to-linked-list/">Write and submit your own solution on LeetCode</a></p></section><nav class="nav"><a href="../index.html">← Roadmap</a><a href="c-32-399.html">Next: Evaluate Division →</a></nav></main><script>"use strict";
 const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function theme(){const root=document.documentElement,light=root.dataset.theme==="light";root.dataset.theme=light?"dark":"light";$("theme").textContent=light?"☀":"☾";$("theme").setAttribute("aria-label",light?"Switch to light theme":"Switch to dark theme")}
@@ -358,6 +447,30 @@ function stage(frame,W,prev){
  const one=(p,w,s)=>'<div class="panel panel-'+p.t+'"><div class="cap">'+esc(p.label)+'</div>'+draw[p.t](p,w,old(p),s)+'</div>';
  return '<div class="cols'+(split?' split':'')+'"><div class="main">'+main.map(p=>one(p,mw,false)).join('')+'</div>'+(side.length?'<div class="side">'+side.map(p=>one(p,sw,split)).join('')+'</div>':'')+'</div>';
 }
+
+/* Ask for a mental prediction from the currently visible state, never the
+   unseen next state. Next still advances the real authored frame. The question
+   may only use room the explanation already has: it is shortened or left out
+   rather than making the walkthrough taller than the screen. */
+function askPrediction(f,data,i,room){
+ const p=$('story').querySelector('.now p');if(!p)return;
+ const ask=document.createElement('span');ask.id='study-predict';p.append(' ',ask);
+ for(const text of [studyPrediction(f,data,i),i===0?'First move?':'What next?']){ask.textContent=text;if($('story').offsetHeight<=room)return}
+ ask.remove();
+}
+function studyPrediction(f,data,i){
+ const last=data.frames.length-1;
+ if(i===last)return 'Can you explain the result?';
+ if(i===0)return 'What is your first move?';
+ const kinds=new Set(f.view.map(p=>p.t));
+ if(['linked','pairs'].some(t=>kinds.has(t)))return 'Next pointer or link change?';
+ if(['tree','nary','graph'].some(t=>kinds.has(t)))return 'Which node or value is next?';
+ if(['map','stack','heap','queue'].some(t=>kinds.has(t)))return 'What changes in storage next?';
+ if(['grid','matrix','table'].some(t=>kinds.has(t)))return 'What cell or value changes next?';
+ if(['array','bars','numline','lane'].some(t=>kinds.has(t)))return 'Which position or value is next?';
+ return 'What happens next, and why?';
+}
+
 function story(f,data,i){
  const n=data.plan.length,facts=f.facts||[];
  return (facts.length?'<div class="facts">'+facts.map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+'</div>':'')
@@ -365,7 +478,7 @@ function story(f,data,i){
  +'<ol class="plan" aria-label="Algorithm outline">'+data.plan.map((t,k)=>'<li value="'+(k+1)+'"'+(k===f.plan?' class="on" aria-current="step"':'')+'>'+esc(t)+'</li>').join('')+'</ol></div>';
 }
 function lesson(data){
- let mode='brute',pos=0,width=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
+ let mode='brute',pos=0,width=0,room=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
  const W=()=>Math.max(260,Math.floor(($('visual').clientWidth||900)));
  function aim(){for(const s of $('visual').querySelectorAll('.scroll')){if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;const o=s.dataset.op&&s.querySelector('.now');if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}}}
  /* One node size per panel for the whole walkthrough: the largest that fits every frame. */
@@ -380,12 +493,12 @@ function lesson(data){
   const w=W(),fs=now(),gap=Math.ceil(fs.length/70);width=w;fit(fs,w);$('visual').style.minHeight=$('story').style.minHeight='';
   const m=$('measure');m.style.width=$('visual').clientWidth+'px';let a=0,b=0;
   const each=(make)=>{let h=0;for(let i=0;i<fs.length;i+=gap){m.innerHTML=make(fs[i],i);h=Math.max(h,m.offsetHeight)}m.innerHTML=make(fs.at(-1),fs.length-1);h=Math.max(h,m.offsetHeight);m.innerHTML='';return h};
-  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';$('story').style.minHeight=b+'px';
+  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';const asked=each((f,i)=>story(f,data[mode],i).replace(/<\/p><\/div>(?=<ol)/,' <span class="ask">'+studyPrediction(f,data[mode],i)+'</span></p></div>')),top=$('visual').getBoundingClientRect().top-$('walk').getBoundingClientRect().top;room=Math.max(b,Math.min(asked,Math.floor(window.innerHeight-top-a-document.querySelector('.dock').offsetHeight)-3));$('story').style.minHeight=room+'px';
  }
  function render(){
   const fs=now(),f=fs[pos],last=fs.length-1;
   $('brute').setAttribute('aria-pressed',mode==='brute');$('fast').setAttribute('aria-pressed',mode==='fast');
-  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);aim();
+  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);askPrediction(f,data[mode],pos,room);aim();
   $('step').textContent='Step '+(pos+1)+' of '+fs.length;$('progress').max=last;$('progress').value=pos;$('progress').style.setProperty('--at',last?pos/last*100+'%':'100%');
   $('prev').disabled=pos===0;$('next').disabled=pos===last;$('reset').disabled=pos===0;
   if($('historyBox').open)history();
@@ -400,5 +513,98 @@ function lesson(data){
  let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(W()!==width){reserve();render()}},120)});
  pick('brute');
 }
+
+/* Active recall uses authored adjacent scenes, never a parallel algorithm. */
+(function(){
+ const practice={"puzzles": [{"before": {"title": "Link 1 to 2", "say": "The right arrow of 1 now points at 2 and its left is cleared. The old right branch is cut loose, but the saved list still holds it.", "view": [{"t": "tree", "label": "The tree being rewired", "side": false, "nodes": [{"id": "t3", "v": "3", "l": null, "r": null}, {"id": "t4", "v": "4", "l": null, "r": null}, {"id": "t1", "v": "2", "l": "t3", "r": "t4"}, {"id": "t0", "v": "1", "l": null, "r": "t1"}, {"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}], "roots": ["t0", "t2"], "mark": {"t0": "active", "t1": "info"}}, {"t": "array", "label": "Saved order (node, then left, then right)", "side": false, "v": ["1", "2", "3", "4", "5", "6"], "mark": {"0": "active", "1": "info"}, "idx": 0}], "tone": "move", "plan": 1, "facts": [["nodes", "6 entries", "alt"], ["stack", "0 entries", "alt"], ["node", "node 1", "info"], ["index", "0", "info"]]}, "after": {"title": "Link 2 to 3", "say": "3 follows 2 in the saved order, so it becomes the right child, whatever it was before.", "view": [{"t": "tree", "label": "The tree being rewired", "side": false, "nodes": [{"id": "t3", "v": "3", "l": null, "r": null}, {"id": "t1", "v": "2", "l": null, "r": "t3"}, {"id": "t0", "v": "1", "l": null, "r": "t1"}, {"id": "t4", "v": "4", "l": null, "r": null}, {"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}], "roots": ["t0", "t4", "t2"], "mark": {"t0": "done", "t1": "active", "t3": "info"}}, {"t": "array", "label": "Saved order (node, then left, then right)", "side": false, "v": ["1", "2", "3", "4", "5", "6"], "mark": {"1": "active", "2": "info"}, "idx": 0}], "tone": "move", "plan": 1, "facts": [["nodes", "6 entries", "alt"], ["stack", "0 entries", "alt"], ["node", "node 2", "info"], ["index", "1", "info"]]}, "step": 8, "total": 14, "label": "Brute force"}, {"before": {"title": "3 ends the left side of 2", "say": "Follow right children down from 3. In the final order, 4 must come right after 3.", "view": [{"t": "tree", "label": "The tree, rewired in place (green path = finished)", "side": false, "nodes": [{"id": "t3", "v": "3", "l": null, "r": null}, {"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}, {"id": "t4", "v": "4", "l": null, "r": "t2"}, {"id": "t1", "v": "2", "l": "t3", "r": "t4"}, {"id": "t0", "v": "1", "l": null, "r": "t1"}], "roots": ["t0"], "ptr": [["current", "t1", "active"], ["predecessor", "t3", "alt"]], "mark": {"t0": "done", "t1": "active", "t3": "alt"}}], "tone": "info", "plan": 1, "facts": [["current", "node 2", "info"], ["predecessor", "node 3", "info"]]}, "after": {"title": "Splice the left side of 2 into the chain", "say": "The old right subtree now hangs under 3. Then the left subtree moves to the right of 2, leaving its left empty.", "view": [{"t": "tree", "label": "The tree, rewired in place (green path = finished)", "side": false, "nodes": [{"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}, {"id": "t4", "v": "4", "l": null, "r": "t2"}, {"id": "t3", "v": "3", "l": null, "r": "t4"}, {"id": "t1", "v": "2", "l": null, "r": "t3"}, {"id": "t0", "v": "1", "l": null, "r": "t1"}], "roots": ["t0"], "ptr": [["current", "t1", "active"], ["predecessor", "t3", "good"]], "mark": {"t0": "done", "t1": "active", "t3": "good"}}], "tone": "good", "plan": 2, "facts": [["current", "node 2", "info"], ["predecessor", "node 3", "info"]]}, "step": 5, "total": 11, "label": "Optimized"}], "flash": [{"kind": "Key idea", "question": "What is the key idea behind the optimized approach to Flatten Binary Tree to Linked List?", "answer": "At each node with a left subtree, find that subtree's rightmost node, attach the original right subtree there, and move the left subtree to the right."}, {"kind": "Brute force", "question": "Can you explain the brute force algorithm for Flatten Binary Tree to Linked List, in order, without code?", "answer": ["Save the nodes in preorder", "Give each node the next one as right child", "Clear every left child"]}, {"kind": "Optimized", "question": "Can you explain the optimized algorithm for Flatten Binary Tree to Linked List, in order, without code?", "answer": ["No left child? Just step right", "Find the last node of the left subtree", "Hang the right subtree there, move left side over"]}, {"kind": "Interview check", "question": "Why attach the old right subtree at the rightmost node of the left subtree?", "answer": "Preorder visits the entire left subtree before the old right subtree."}]};
+ const puzzleView=$('study-puzzle-view'),prediction=$('study-puzzle-prediction'),
+       puzzleAnswer=$('study-puzzle-answer'),puzzleReveal=$('study-puzzle-reveal'),
+       flashAnswer=$('study-flash-answer'),flashReveal=$('study-flash-reveal');
+ let puzzleIndex=0,cardIndex=0;
+ const current=()=>practice.puzzles[puzzleIndex];
+ function paint(el,frame,previous){
+   const w=Math.max(260,Math.floor(el.clientWidth||260));
+   // Fit N-ary scenes at native text size, as the walkthrough does.
+   for(const p of frame.view){
+     if(p.t==='nary'&&p.nodes.length){
+       const inner=p.side&&w>=820?240:w>=820&&frame.view.some(q=>q.side)?w-268:w;
+       let k=0;while(k<NARY.length-1&&!draw.nary({...p,size:k,probe:1},inner))k++;
+       p.size=k;
+     }
+   }
+   el.innerHTML=stage(frame,w,previous);
+   for(const s of el.querySelectorAll('.scroll')){
+     if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;
+     const o=s.dataset.op&&s.querySelector('.now');
+     if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}
+   }
+ }
+ function facts(el,frame){
+   el.innerHTML=(frame.facts||[]).map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
+ }
+ function paintPuzzle(){
+   const p=current();
+   paint(puzzleView,p.before);
+   facts($('study-puzzle-facts'),p.before);
+   $('study-puzzle-context').textContent=p.before.title;
+   if(!puzzleAnswer.hidden){
+     paint($('study-puzzle-result'),p.after,p.before);
+     facts($('study-puzzle-result-facts'),p.after);
+   }
+ }
+ function resetPuzzle(){
+   const p=current();
+   prediction.value='';
+   puzzleAnswer.hidden=true;puzzleReveal.disabled=false;
+   puzzleReveal.setAttribute('aria-expanded','false');
+   $('study-puzzle-result-title').textContent='';
+   $('study-puzzle-result').replaceChildren();$('study-puzzle-result-facts').replaceChildren();
+   $('study-puzzle-result-calc').textContent='';$('study-puzzle-result-why').textContent='';
+   $('study-puzzle-progress').textContent=p.label+' · State '+p.step+' of '+p.total;
+   $('study-puzzle-switch').textContent=puzzleIndex===0?'Try optimized puzzle →':'← Try '+practice.puzzles[0].label.toLowerCase()+' puzzle';
+   paintPuzzle();
+ }
+ puzzleReveal.onclick=()=>{
+   const p=current();
+   puzzleAnswer.hidden=false;puzzleReveal.disabled=true;puzzleReveal.setAttribute('aria-expanded','true');
+   $('study-puzzle-result-title').textContent='Actual next state: '+p.after.title;
+   $('study-puzzle-result-calc').textContent=p.after.calc||'';
+   $('study-puzzle-result-why').textContent=(p.after.gap?'In between, not drawn: '+p.after.gap+' ':'')+(p.after.skipped?p.after.skipped+' similar steps skipped. ':'')+p.after.say;
+   paintPuzzle();
+   $('study-puzzle-result-title').tabIndex=-1;
+   $('study-puzzle-result-title').focus({preventScroll:true});
+ };
+ $('study-puzzle-reset').onclick=()=>{resetPuzzle();prediction.focus({preventScroll:true})};
+ $('study-puzzle-switch').onclick=()=>{puzzleIndex=1-puzzleIndex;resetPuzzle()};
+ function showCard(){
+   const c=practice.flash[cardIndex];
+   $('study-flash-progress').textContent='Card '+(cardIndex+1)+' of '+practice.flash.length;
+   $('study-flash-kind').textContent=c.kind;
+   $('study-flash-question').textContent=c.question;
+   flashAnswer.hidden=true;flashAnswer.replaceChildren();
+   flashReveal.textContent='Reveal answer';flashReveal.setAttribute('aria-expanded','false');
+   $('study-flash-prev').disabled=cardIndex===0;
+   $('study-flash-next').disabled=cardIndex===practice.flash.length-1;
+ }
+ flashReveal.onclick=()=>{
+   const c=practice.flash[cardIndex],show=flashAnswer.hidden;
+   flashAnswer.hidden=!show;
+   flashReveal.textContent=show?'Hide answer':'Reveal answer';
+   flashReveal.setAttribute('aria-expanded',String(show));
+   flashAnswer.replaceChildren();
+   if(!show)return;
+   if(Array.isArray(c.answer)){
+     const ol=document.createElement('ol');
+     for(const step of c.answer){const li=document.createElement('li');li.textContent=step;ol.append(li)}
+     flashAnswer.append(ol);
+   }else{
+     const p=document.createElement('p');p.textContent=c.answer;flashAnswer.append(p);
+   }
+ };
+ $('study-flash-prev').onclick=()=>{if(cardIndex>0){cardIndex--;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ $('study-flash-next').onclick=()=>{if(cardIndex<practice.flash.length-1){cardIndex++;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(paintPuzzle,120)});
+ resetPuzzle();showCard();
+})();
 
 lesson({"brute": {"plan": ["Save the nodes in preorder", "Give each node the next one as right child", "Clear every left child"], "frames": [{"title": "Start", "say": "Flatten means one chain of right children, in preorder: node, left side, right side. The direct way records that order first and rewires afterwards.", "view": [{"t": "tree", "label": "The tree being rewired", "side": false, "nodes": [{"id": "t3", "v": "3", "l": null, "r": null}, {"id": "t4", "v": "4", "l": null, "r": null}, {"id": "t1", "v": "2", "l": "t3", "r": "t4"}, {"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}, {"id": "t0", "v": "1", "l": "t1", "r": "t2"}], "roots": ["t0"]}, {"t": "array", "label": "Saved order (node, then left, then right)", "side": false, "v": [], "idx": 0}], "facts": []}, {"title": "Record 1", "say": "Record 1. Next comes its whole left side, starting at 2, and only then its right side, starting at 5.", "view": [{"t": "tree", "label": "The tree being rewired", "side": false, "nodes": [{"id": "t3", "v": "3", "l": null, "r": null}, {"id": "t4", "v": "4", "l": null, "r": null}, {"id": "t1", "v": "2", "l": "t3", "r": "t4"}, {"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}, {"id": "t0", "v": "1", "l": "t1", "r": "t2"}], "roots": ["t0"], "mark": {"t0": "active"}}, {"t": "array", "label": "Saved order (node, then left, then right)", "side": false, "v": ["1"], "mark": {"0": "good"}, "idx": 0}], "tone": "info", "plan": 0, "facts": [["nodes", "1 entry", "alt"], ["stack", "0 entries", "alt"], ["node", "node 1", "info"]]}, {"title": "Record 2", "say": "Record 2. Next comes its whole left side, starting at 3, and only then its right side, starting at 4.", "view": [{"t": "tree", "label": "The tree being rewired", "side": false, "nodes": [{"id": "t3", "v": "3", "l": null, "r": null}, {"id": "t4", "v": "4", "l": null, "r": null}, {"id": "t1", "v": "2", "l": "t3", "r": "t4"}, {"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}, {"id": "t0", "v": "1", "l": "t1", "r": "t2"}], "roots": ["t0"], "mark": {"t0": "done", "t1": "active"}}, {"t": "array", "label": "Saved order (node, then left, then right)", "side": false, "v": ["1", "2"], "mark": {"1": "good"}, "idx": 0}], "tone": "info", "plan": 0, "facts": [["nodes", "2 entries", "alt"], ["stack", "1 entry", "alt"], ["node", "node 2", "info"]]}, {"title": "Record 3", "say": "3 is a leaf, so the next one comes from a branch still waiting higher up.", "view": [{"t": "tree", "label": "The tree being rewired", "side": false, "nodes": [{"id": "t3", "v": "3", "l": null, "r": null}, {"id": "t4", "v": "4", "l": null, "r": null}, {"id": "t1", "v": "2", "l": "t3", "r": "t4"}, {"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}, {"id": "t0", "v": "1", "l": "t1", "r": "t2"}], "roots": ["t0"], "mark": {"t0": "done", "t1": "done", "t3": "active"}}, {"t": "array", "label": "Saved order (node, then left, then right)", "side": false, "v": ["1", "2", "3"], "mark": {"2": "good"}, "idx": 0}], "tone": "info", "plan": 0, "facts": [["nodes", "3 entries", "alt"], ["stack", "2 entries", "alt"], ["node", "node 3", "info"]]}, {"title": "Record 4", "say": "4 is a leaf, so the next one comes from a branch still waiting higher up.", "view": [{"t": "tree", "label": "The tree being rewired", "side": false, "nodes": [{"id": "t3", "v": "3", "l": null, "r": null}, {"id": "t4", "v": "4", "l": null, "r": null}, {"id": "t1", "v": "2", "l": "t3", "r": "t4"}, {"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}, {"id": "t0", "v": "1", "l": "t1", "r": "t2"}], "roots": ["t0"], "mark": {"t0": "done", "t1": "done", "t3": "done", "t4": "active"}}, {"t": "array", "label": "Saved order (node, then left, then right)", "side": false, "v": ["1", "2", "3", "4"], "mark": {"3": "good"}, "idx": 0}], "tone": "info", "plan": 0, "facts": [["nodes", "4 entries", "alt"], ["stack", "1 entry", "alt"], ["node", "node 4", "info"]]}, {"title": "Record 5", "say": "5 is recorded, and its only child 6 is next.", "view": [{"t": "tree", "label": "The tree being rewired", "side": false, "nodes": [{"id": "t3", "v": "3", "l": null, "r": null}, {"id": "t4", "v": "4", "l": null, "r": null}, {"id": "t1", "v": "2", "l": "t3", "r": "t4"}, {"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}, {"id": "t0", "v": "1", "l": "t1", "r": "t2"}], "roots": ["t0"], "mark": {"t0": "done", "t1": "done", "t2": "active", "t3": "done", "t4": "done"}}, {"t": "array", "label": "Saved order (node, then left, then right)", "side": false, "v": ["1", "2", "3", "4", "5"], "mark": {"4": "good"}, "idx": 0}], "tone": "info", "plan": 0, "facts": [["nodes", "5 entries", "alt"], ["stack", "0 entries", "alt"], ["node", "node 5", "info"]]}, {"title": "Record 6", "say": "6 is a leaf and nothing is waiting: the order is complete.", "view": [{"t": "tree", "label": "The tree being rewired", "side": false, "nodes": [{"id": "t3", "v": "3", "l": null, "r": null}, {"id": "t4", "v": "4", "l": null, "r": null}, {"id": "t1", "v": "2", "l": "t3", "r": "t4"}, {"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}, {"id": "t0", "v": "1", "l": "t1", "r": "t2"}], "roots": ["t0"], "mark": {"t0": "done", "t1": "done", "t2": "done", "t3": "done", "t4": "done", "t5": "active"}}, {"t": "array", "label": "Saved order (node, then left, then right)", "side": false, "v": ["1", "2", "3", "4", "5", "6"], "mark": {"5": "good"}, "idx": 0}], "tone": "info", "plan": 0, "facts": [["nodes", "6 entries", "alt"], ["stack", "0 entries", "alt"], ["node", "node 6", "info"]]}, {"title": "Link 1 to 2", "say": "The right arrow of 1 now points at 2 and its left is cleared. The old right branch is cut loose, but the saved list still holds it.", "view": [{"t": "tree", "label": "The tree being rewired", "side": false, "nodes": [{"id": "t3", "v": "3", "l": null, "r": null}, {"id": "t4", "v": "4", "l": null, "r": null}, {"id": "t1", "v": "2", "l": "t3", "r": "t4"}, {"id": "t0", "v": "1", "l": null, "r": "t1"}, {"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}], "roots": ["t0", "t2"], "mark": {"t0": "active", "t1": "info"}}, {"t": "array", "label": "Saved order (node, then left, then right)", "side": false, "v": ["1", "2", "3", "4", "5", "6"], "mark": {"0": "active", "1": "info"}, "idx": 0}], "tone": "move", "plan": 1, "facts": [["nodes", "6 entries", "alt"], ["stack", "0 entries", "alt"], ["node", "node 1", "info"], ["index", "0", "info"]]}, {"title": "Link 2 to 3", "say": "3 follows 2 in the saved order, so it becomes the right child, whatever it was before.", "view": [{"t": "tree", "label": "The tree being rewired", "side": false, "nodes": [{"id": "t3", "v": "3", "l": null, "r": null}, {"id": "t1", "v": "2", "l": null, "r": "t3"}, {"id": "t0", "v": "1", "l": null, "r": "t1"}, {"id": "t4", "v": "4", "l": null, "r": null}, {"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}], "roots": ["t0", "t4", "t2"], "mark": {"t0": "done", "t1": "active", "t3": "info"}}, {"t": "array", "label": "Saved order (node, then left, then right)", "side": false, "v": ["1", "2", "3", "4", "5", "6"], "mark": {"1": "active", "2": "info"}, "idx": 0}], "tone": "move", "plan": 1, "facts": [["nodes", "6 entries", "alt"], ["stack", "0 entries", "alt"], ["node", "node 2", "info"], ["index", "1", "info"]]}, {"title": "Link 3 to 4", "say": "4 follows 3 in the saved order, so it becomes the right child, whatever it was before.", "view": [{"t": "tree", "label": "The tree being rewired", "side": false, "nodes": [{"id": "t4", "v": "4", "l": null, "r": null}, {"id": "t3", "v": "3", "l": null, "r": "t4"}, {"id": "t1", "v": "2", "l": null, "r": "t3"}, {"id": "t0", "v": "1", "l": null, "r": "t1"}, {"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}], "roots": ["t0", "t2"], "mark": {"t0": "done", "t1": "done", "t3": "active", "t4": "info"}}, {"t": "array", "label": "Saved order (node, then left, then right)", "side": false, "v": ["1", "2", "3", "4", "5", "6"], "mark": {"2": "active", "3": "info"}, "idx": 0}], "tone": "move", "plan": 1, "facts": [["nodes", "6 entries", "alt"], ["stack", "0 entries", "alt"], ["node", "node 3", "info"], ["index", "2", "info"]]}, {"title": "Link 4 to 5", "say": "5 follows 4 in the saved order, so it becomes the right child, whatever it was before.", "view": [{"t": "tree", "label": "The tree being rewired", "side": false, "nodes": [{"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}, {"id": "t4", "v": "4", "l": null, "r": "t2"}, {"id": "t3", "v": "3", "l": null, "r": "t4"}, {"id": "t1", "v": "2", "l": null, "r": "t3"}, {"id": "t0", "v": "1", "l": null, "r": "t1"}], "roots": ["t0"], "mark": {"t0": "done", "t1": "done", "t2": "info", "t3": "done", "t4": "active"}}, {"t": "array", "label": "Saved order (node, then left, then right)", "side": false, "v": ["1", "2", "3", "4", "5", "6"], "mark": {"3": "active", "4": "info"}, "idx": 0}], "tone": "move", "plan": 1, "facts": [["nodes", "6 entries", "alt"], ["stack", "0 entries", "alt"], ["node", "node 4", "info"], ["index", "3", "info"]]}, {"title": "Link 5 to 6", "say": "6 is already its right child, so nothing visibly moves here.", "view": [{"t": "tree", "label": "The tree being rewired", "side": false, "nodes": [{"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}, {"id": "t4", "v": "4", "l": null, "r": "t2"}, {"id": "t3", "v": "3", "l": null, "r": "t4"}, {"id": "t1", "v": "2", "l": null, "r": "t3"}, {"id": "t0", "v": "1", "l": null, "r": "t1"}], "roots": ["t0"], "mark": {"t0": "done", "t1": "done", "t2": "active", "t3": "done", "t4": "done", "t5": "info"}}, {"t": "array", "label": "Saved order (node, then left, then right)", "side": false, "v": ["1", "2", "3", "4", "5", "6"], "mark": {"4": "active", "5": "info"}, "idx": 0}], "tone": "move", "plan": 1, "facts": [["nodes", "6 entries", "alt"], ["stack", "0 entries", "alt"], ["node", "node 5", "info"], ["index", "4", "info"]]}, {"title": "End the chain at 6", "say": "6 is last, so both of its arrows are cleared.", "view": [{"t": "tree", "label": "The tree being rewired", "side": false, "nodes": [{"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}, {"id": "t4", "v": "4", "l": null, "r": "t2"}, {"id": "t3", "v": "3", "l": null, "r": "t4"}, {"id": "t1", "v": "2", "l": null, "r": "t3"}, {"id": "t0", "v": "1", "l": null, "r": "t1"}], "roots": ["t0"], "mark": {"t0": "done", "t1": "done", "t2": "done", "t3": "done", "t4": "done", "t5": "active"}}, {"t": "array", "label": "Saved order (node, then left, then right)", "side": false, "v": ["1", "2", "3", "4", "5", "6"], "mark": {"5": "active"}, "idx": 0}], "tone": "move", "plan": 1, "facts": [["nodes", "6 entries", "alt"], ["stack", "0 entries", "alt"], ["node", "node 6", "info"], ["index", "5", "info"]]}, {"title": "Done", "say": "The tree is now a single chain. It needed a list holding every node, on top of the tree itself.", "view": [{"t": "tree", "label": "The tree being rewired", "side": false, "nodes": [{"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}, {"id": "t4", "v": "4", "l": null, "r": "t2"}, {"id": "t3", "v": "3", "l": null, "r": "t4"}, {"id": "t1", "v": "2", "l": null, "r": "t3"}, {"id": "t0", "v": "1", "l": null, "r": "t1"}], "roots": ["t0"], "mark": {"t0": "good", "t1": "good", "t2": "good", "t3": "good", "t4": "good", "t5": "good"}}, {"t": "array", "label": "Saved order (node, then left, then right)", "side": false, "v": ["1", "2", "3", "4", "5", "6"], "idx": 0}], "tone": "good", "facts": [["Answer", "[1, None, 2, None, 3, None, 4, None, 5, None, 6]", "good"]]}]}, "fast": {"plan": ["No left child? Just step right", "Find the last node of the left subtree", "Hang the right subtree there, move left side over"], "frames": [{"title": "Start", "say": "In the final order, a node's right subtree comes straight after the last node of its left subtree. So hook it on there directly, one node at a time, with no list.", "view": [{"t": "tree", "label": "The tree, rewired in place (green path = finished)", "side": false, "nodes": [{"id": "t3", "v": "3", "l": null, "r": null}, {"id": "t4", "v": "4", "l": null, "r": null}, {"id": "t1", "v": "2", "l": "t3", "r": "t4"}, {"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}, {"id": "t0", "v": "1", "l": "t1", "r": "t2"}], "roots": ["t0"]}], "facts": []}, {"title": "4 ends the left side of 1", "say": "Follow right children down from 2. In the final order, 5 must come right after 4.", "view": [{"t": "tree", "label": "The tree, rewired in place (green path = finished)", "side": false, "nodes": [{"id": "t3", "v": "3", "l": null, "r": null}, {"id": "t4", "v": "4", "l": null, "r": null}, {"id": "t1", "v": "2", "l": "t3", "r": "t4"}, {"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}, {"id": "t0", "v": "1", "l": "t1", "r": "t2"}], "roots": ["t0"], "ptr": [["current", "t0", "active"], ["predecessor", "t4", "alt"]], "mark": {"t0": "active", "t4": "alt"}}], "tone": "info", "plan": 1, "gap": "The search for the last node went right from 2 to 4.", "facts": [["current", "node 1", "info"], ["predecessor", "node 4", "info"]]}, {"title": "Splice the left side of 1 into the chain", "say": "The old right subtree now hangs under 4. Then the left subtree moves to the right of 1, leaving its left empty.", "view": [{"t": "tree", "label": "The tree, rewired in place (green path = finished)", "side": false, "nodes": [{"id": "t3", "v": "3", "l": null, "r": null}, {"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}, {"id": "t4", "v": "4", "l": null, "r": "t2"}, {"id": "t1", "v": "2", "l": "t3", "r": "t4"}, {"id": "t0", "v": "1", "l": null, "r": "t1"}], "roots": ["t0"], "ptr": [["current", "t0", "active"], ["predecessor", "t4", "good"]], "mark": {"t0": "active", "t4": "good"}}], "tone": "good", "plan": 2, "facts": [["current", "node 1", "info"], ["predecessor", "node 4", "info"]]}, {"title": "Move down to 2", "say": "1 is settled: nothing hangs on its left any more. Move down to 2.", "view": [{"t": "tree", "label": "The tree, rewired in place (green path = finished)", "side": false, "nodes": [{"id": "t3", "v": "3", "l": null, "r": null}, {"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}, {"id": "t4", "v": "4", "l": null, "r": "t2"}, {"id": "t1", "v": "2", "l": "t3", "r": "t4"}, {"id": "t0", "v": "1", "l": null, "r": "t1"}], "roots": ["t0"], "ptr": [["current", "t1", "active"]], "mark": {"t0": "done", "t1": "active"}}], "tone": "move", "plan": 0, "facts": [["current", "node 2", "info"], ["predecessor", "node 4", "info"]]}, {"title": "3 ends the left side of 2", "say": "Follow right children down from 3. In the final order, 4 must come right after 3.", "view": [{"t": "tree", "label": "The tree, rewired in place (green path = finished)", "side": false, "nodes": [{"id": "t3", "v": "3", "l": null, "r": null}, {"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}, {"id": "t4", "v": "4", "l": null, "r": "t2"}, {"id": "t1", "v": "2", "l": "t3", "r": "t4"}, {"id": "t0", "v": "1", "l": null, "r": "t1"}], "roots": ["t0"], "ptr": [["current", "t1", "active"], ["predecessor", "t3", "alt"]], "mark": {"t0": "done", "t1": "active", "t3": "alt"}}], "tone": "info", "plan": 1, "facts": [["current", "node 2", "info"], ["predecessor", "node 3", "info"]]}, {"title": "Splice the left side of 2 into the chain", "say": "The old right subtree now hangs under 3. Then the left subtree moves to the right of 2, leaving its left empty.", "view": [{"t": "tree", "label": "The tree, rewired in place (green path = finished)", "side": false, "nodes": [{"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}, {"id": "t4", "v": "4", "l": null, "r": "t2"}, {"id": "t3", "v": "3", "l": null, "r": "t4"}, {"id": "t1", "v": "2", "l": null, "r": "t3"}, {"id": "t0", "v": "1", "l": null, "r": "t1"}], "roots": ["t0"], "ptr": [["current", "t1", "active"], ["predecessor", "t3", "good"]], "mark": {"t0": "done", "t1": "active", "t3": "good"}}], "tone": "good", "plan": 2, "facts": [["current", "node 2", "info"], ["predecessor", "node 3", "info"]]}, {"title": "Move down to 3", "say": "2 is settled: nothing hangs on its left any more. Move down to 3.", "view": [{"t": "tree", "label": "The tree, rewired in place (green path = finished)", "side": false, "nodes": [{"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}, {"id": "t4", "v": "4", "l": null, "r": "t2"}, {"id": "t3", "v": "3", "l": null, "r": "t4"}, {"id": "t1", "v": "2", "l": null, "r": "t3"}, {"id": "t0", "v": "1", "l": null, "r": "t1"}], "roots": ["t0"], "ptr": [["current", "t3", "active"]], "mark": {"t0": "done", "t1": "done", "t3": "active"}}], "tone": "move", "plan": 0, "facts": [["current", "node 3", "info"], ["predecessor", "node 3", "info"]]}, {"title": "Move down to 4", "say": "3 has no left child, so it is already in chain shape. Step right to 4.", "view": [{"t": "tree", "label": "The tree, rewired in place (green path = finished)", "side": false, "nodes": [{"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}, {"id": "t4", "v": "4", "l": null, "r": "t2"}, {"id": "t3", "v": "3", "l": null, "r": "t4"}, {"id": "t1", "v": "2", "l": null, "r": "t3"}, {"id": "t0", "v": "1", "l": null, "r": "t1"}], "roots": ["t0"], "ptr": [["current", "t4", "active"]], "mark": {"t0": "done", "t1": "done", "t3": "done", "t4": "active"}}], "tone": "move", "plan": 0, "facts": [["current", "node 4", "info"], ["predecessor", "node 3", "info"]]}, {"title": "Move down to 5", "say": "4 has no left child, so it is already in chain shape. Step right to 5.", "view": [{"t": "tree", "label": "The tree, rewired in place (green path = finished)", "side": false, "nodes": [{"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}, {"id": "t4", "v": "4", "l": null, "r": "t2"}, {"id": "t3", "v": "3", "l": null, "r": "t4"}, {"id": "t1", "v": "2", "l": null, "r": "t3"}, {"id": "t0", "v": "1", "l": null, "r": "t1"}], "roots": ["t0"], "ptr": [["current", "t2", "active"]], "mark": {"t0": "done", "t1": "done", "t2": "active", "t3": "done", "t4": "done"}}], "tone": "move", "plan": 0, "facts": [["current", "node 5", "info"], ["predecessor", "node 3", "info"]]}, {"title": "Move down to 6", "say": "5 has no left child, so it is already in chain shape. Step right to 6.", "view": [{"t": "tree", "label": "The tree, rewired in place (green path = finished)", "side": false, "nodes": [{"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}, {"id": "t4", "v": "4", "l": null, "r": "t2"}, {"id": "t3", "v": "3", "l": null, "r": "t4"}, {"id": "t1", "v": "2", "l": null, "r": "t3"}, {"id": "t0", "v": "1", "l": null, "r": "t1"}], "roots": ["t0"], "ptr": [["current", "t5", "active"]], "mark": {"t0": "done", "t1": "done", "t2": "done", "t3": "done", "t4": "done", "t5": "active"}}], "tone": "move", "plan": 0, "facts": [["current", "node 6", "info"], ["predecessor", "node 3", "info"]]}, {"title": "Done", "say": "One chain, with no extra list. Every right edge is walked only a few times, so the work grows with the number of nodes.", "view": [{"t": "tree", "label": "The tree, rewired in place (green path = finished)", "side": false, "nodes": [{"id": "t5", "v": "6", "l": null, "r": null}, {"id": "t2", "v": "5", "l": null, "r": "t5"}, {"id": "t4", "v": "4", "l": null, "r": "t2"}, {"id": "t3", "v": "3", "l": null, "r": "t4"}, {"id": "t1", "v": "2", "l": null, "r": "t3"}, {"id": "t0", "v": "1", "l": null, "r": "t1"}], "roots": ["t0"], "mark": {"t0": "good", "t1": "good", "t2": "good", "t3": "good", "t4": "good", "t5": "good"}}], "tone": "good", "facts": [["Answer", "[1, None, 2, None, 3, None, 4, None, 5, None, 6]", "good"]], "gap": "Node 6 has no left child either. Stepping right from it leaves the tree, so the walk ends."}]}});</script></body></html>
