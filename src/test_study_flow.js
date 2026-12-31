@@ -150,6 +150,8 @@ function inspect(){
   click('study-puzzle-reveal');
   check(visible(puzzleAnswer)&&puzzleAnswer.textContent.trim(),mode+': puzzle did not reveal an explanation');
   check(visible($('study-puzzle-result'))&&clean($('study-puzzle-result'))&&(clean($('study-puzzle-result'))!==state||$('study-puzzle-result-facts').innerHTML!==facts),mode+': puzzle did not render the next frame');
+  for(const id of ['study-puzzle-view','study-puzzle-result'])for(const c of $(id).querySelectorAll('th,td'))for(const n of c.childNodes)if(n.nodeType===3)for(const m of n.data.matchAll(/[\w'-]+/g)){const r=document.createRange();r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);if(new Set([...r.getClientRects()].map(b=>Math.round(b.top))).size>1)check(false,mode+': puzzle table word split over lines: "'+m[0]+'"')}
+  for(const id of ['study-puzzle-view','study-puzzle-result'])for(const b of $(id).querySelectorAll('table'))check(b.getBoundingClientRect().right<=$(id).getBoundingClientRect().right+1,mode+': puzzle table is cut off at the right');
   layout(mode+' puzzle reveal');
   click('study-puzzle-reset');
   check(!visible(puzzleAnswer),mode+': puzzle answer visible after reset');

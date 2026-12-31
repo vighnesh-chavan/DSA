@@ -12,7 +12,7 @@ Open `index.html` in a browser. Every lesson is one self-contained HTML page wit
 
 ### Visualization-first practice
 
-For the sets listed in `src/study_sets.json`, the study sequence is: understand the problem, attempt it for 15–20 minutes, reveal the intuition without code, predict and step through both approaches, dry-run a different input, practise with prediction puzzles and flashcards, understand the reasoning, then reveal the Python and implement it independently. The 15–20 minute attempt guidance appears only on the roadmap homepage; lesson pages implement the sequence through their actual content, not repeated study instructions. The hand-written reasoning and dry-run inputs live in `src/study_notes.py`. The other priority groups retain their existing lesson layout.
+For the sets listed in `src/study_sets.json`, the study sequence is: understand the problem, attempt it for 15–20 minutes, reveal the intuition without code, predict and step through both approaches, dry-run a different input, practise with prediction puzzles and flashcards, understand the reasoning, then reveal the Python and implement it independently. The 15–20 minute attempt guidance appears only on the roadmap homepage; lesson pages implement the sequence through their actual content, not repeated study instructions. The hand-written reasoning and dry-run inputs live in `src/study_notes.py`. All four sheets and all five priority groups use this sequence.
 
 Prefer predicting a state change before revealing it. A lesson is learned when you can explain and implement the algorithm yourself, not just recognize the solution.
 

@@ -27,6 +27,7 @@ function inspect(vh){
    if(need>vh)say(mode,i,'needs '+need+'px but the screen is '+vh+'px');
    walk.scrollIntoView();const over=Math.round($('story').lastElementChild.getBoundingClientRect().bottom-document.querySelector('.dock').getBoundingClientRect().top);if(over>0)say(mode,i,'explanation hidden behind the controls by '+over+'px');
    if(document.documentElement.scrollWidth>innerWidth)say(mode,i,'page scrolls sideways');
+   for(const c of $('visual').querySelectorAll('th,td'))for(const n of c.childNodes)if(n.nodeType===3)for(const m of n.data.matchAll(/[\w'-]+/g)){const r=document.createRange();r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);if(new Set([...r.getClientRects()].map(b=>Math.round(b.top))).size>1)say(mode,i,'table word split over lines: "'+m[0]+'"')}
    for(const b of $('visual').querySelectorAll('.kv b,.op b')){const r=document.createRange();r.selectNodeContents(b);if(r.getClientRects().length>1)say(mode,i,'label broken over lines: "'+b.textContent+'"')}
    for(const s of $('visual').querySelectorAll('[data-op]')){const o=s.querySelector('.now');if(o){const a=o.getBoundingClientRect(),c=s.getBoundingClientRect();if(a.left<c.left-1||a.right>c.right+1)say(mode,i,'current call is cut off')}}
    for(const svg of $('visual').querySelectorAll('.panel-graph svg,.panel-tree svg')){const cs=[...svg.querySelectorAll('circle')].map(c=>[+c.getAttribute('cx'),+c.getAttribute('cy'),+c.getAttribute('r')]);

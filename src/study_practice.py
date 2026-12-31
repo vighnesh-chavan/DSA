@@ -153,6 +153,8 @@ _CSS = '''
 #study-practice .study-practice-header h3{margin:0}
 #study-practice .study-practice-header small{font-variant-numeric:tabular-nums}
 #study-practice .study-puzzle-view{display:grid;align-items:start;min-width:0;overflow:hidden}
+#study-practice .study-puzzle-view table{overflow-wrap:normal}
+#study-practice .study-puzzle-view :is(th,td){padding:7px 5px}
 #study-practice #study-puzzle-current{border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:10px;margin:12px 0;min-width:0}
 #study-practice .study-puzzle-state{margin:10px 0 0;color:var(--muted);font-size:.95rem}
 #study-practice textarea{display:block;width:100%;resize:vertical;min-height:72px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:9px 12px;font:inherit;margin:4px 0 10px}

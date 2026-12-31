@@ -62,7 +62,98 @@ summary{cursor:pointer;font-weight:650}
 .pill{font-size:.78rem;border:1px solid var(--border);border-radius:99px;padding:3px 10px}.pill.done{color:var(--green)}.check{width:22px;height:22px;min-height:0;accent-color:var(--green)}
 footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 @media(max-width:500px){.list li{gap:8px}.toolbar button,.tabs button{padding:8px 11px}}
-</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a></nav><header><div class="eyebrow">D. Advanced · Group E · Sr no. 100 · LC #2454</div><h1>Next Greater Element IV</h1><p class="muted">Hard · Monotonic Stack</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>For each element, find the second later element strictly greater than it, or −1.</p><div class="example"><b>Input</b><code>{&quot;nums&quot;: [2, 4, 0, 9, 6]}</code><b>Output</b><code>[9, 6, 6, -1, -1]</code></div><p><a href="https://leetcode.com/problems/next-greater-element-iv/">Practice on LeetCode</a></p><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section><h2>Edge cases</h2><ul><li>Greater elements need not be consecutive.</li><li>Equal values do not count.</li></ul></section><section><h2>Brute force</h2><h3>Thought process</h3><p>Scan suffix until seeing two strictly greater values.</p><h3>Python implementation</h3><pre><code>def secondGreaterElement(nums):
+
+/* Active study stages; all content remains in the offline lesson. */
+.study-stage{scroll-margin-top:12px}
+.study-stage details{background:var(--bg);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:10px 14px}
+.study-stage summary{color:var(--text);padding:3px 0}
+.study-stage details[open]>summary{margin-bottom:10px}
+.study-stage ol,.study-stage ul{padding-left:22px;margin:6px 0 10px}
+.study-stage li+li{margin-top:4px}
+.study-stage textarea{display:block;width:100%;min-height:76px;resize:vertical;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;font:inherit}
+.study-stage textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.study-stage label{display:block;margin:12px 0 6px;font-weight:650}
+.study-case{display:block;padding:10px 12px;border-radius:10px;border:1px solid var(--border);overflow-wrap:anywhere;background:var(--bg)}
+.study-case code{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.study-why-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.study-reason{min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.study-reason h3{margin:4px 0 6px}
+.study-reason .eyebrow{color:var(--accent)}
+#study-source .code-part{background:var(--surface)}
+#study-source .code-part pre{background:var(--bg)}
+#study-predict,.ask{display:inline;font-weight:700;color:var(--accent)}
+@media(max-width:700px){.study-why-grid{grid-template-columns:1fr;gap:10px}.study-stage details{padding:10px 12px}}
+
+/* Active recall practice */
+#study-practice .study-practice-card{border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:clamp(12px,2vw,20px);margin-top:14px;min-width:0}
+#study-practice .study-practice-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#study-practice .study-practice-header h3{margin:0}
+#study-practice .study-practice-header small{font-variant-numeric:tabular-nums}
+#study-practice .study-puzzle-view{display:grid;align-items:start;min-width:0;overflow:hidden}
+#study-practice .study-puzzle-view table{overflow-wrap:normal}
+#study-practice .study-puzzle-view :is(th,td){padding:7px 5px}
+#study-practice #study-puzzle-current{border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:10px;margin:12px 0;min-width:0}
+#study-practice .study-puzzle-state{margin:10px 0 0;color:var(--muted);font-size:.95rem}
+#study-practice textarea{display:block;width:100%;resize:vertical;min-height:72px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:9px 12px;font:inherit;margin:4px 0 10px}
+#study-practice .study-practice-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#study-practice .study-practice-actions button{flex:1;min-width:max-content}
+#study-practice .study-practice-answer{background:var(--surface);border-left:3px solid var(--k-good);padding:12px;border-radius:8px;margin-top:12px;min-width:0;overflow-wrap:anywhere}
+#study-practice .study-practice-answer h4{margin:0 0 8px;color:var(--green)}
+#study-practice .study-practice-answer p:last-child{margin-bottom:0}
+#study-practice .study-practice-answer ol{margin:0;padding-left:1.4em}
+#study-practice .study-flashcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+#study-practice #study-flash-kind{color:var(--accent);font-weight:650}
+#study-practice #study-flash-question{font-size:1.05rem;font-weight:650;margin:6px 0}
+#study-practice #study-puzzle-reveal,#study-practice #study-flash-reveal{background:var(--active);border-color:var(--accent)}
+@media(max-width:500px){#study-practice .study-practice-actions button{flex-basis:100%;min-width:0}}
+</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a></nav><header><div class="eyebrow">D. Advanced · Group E · Sr no. 100 · LC #2454</div><h1>Next Greater Element IV</h1><p class="muted">Hard · Monotonic Stack</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>For each element, find the second later element strictly greater than it, or −1.</p><div class="example"><b>Input</b><code>{&quot;nums&quot;: [2, 4, 0, 9, 6]}</code><b>Output</b><code>[9, 6, 6, -1, -1]</code></div><p><a href="https://leetcode.com/problems/next-greater-element-iv/">Practice on LeetCode</a></p><section class="study-stage" id="study-intuition"><h2>Reveal the intuition</h2><details id="study-intuition-brute"><summary>Brute force</summary><p>For each number we want the second later number that is strictly greater. Direct method: scan right and count to two.</p><ol><li>Take one number</li><li>Scan right and count greater numbers</li><li>The second one is its answer</li></ol></details><details id="study-intuition-fast"><summary>Optimized approach</summary><p>A number is waiting for its first greater value, or for its second. Keep one stack for each, smallest on top.</p><ol><li>Answer those waiting for a second one</li><li>Move those meeting their first one</li><li>The new number starts waiting</li></ol></details></section><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section class="study-stage" id="study-dry-run"><h2>Dry-run a different input</h2><p>Dry-run the optimized approach and predict the output.</p><div class="study-case"><strong>Input</strong><code id="study-dry-run-input">{&quot;nums&quot;: [3, 1, 5, 4, 6]}</code></div><label for="study-dry-run-notes">Your dry-run notes (optional)</label><textarea id="study-dry-run-notes" rows="3" placeholder="Initial state → next move → updated values → answer"></textarea><details id="study-dry-run-answer"><summary>Reveal expected output</summary><div class="study-case"><code id="study-dry-run-expected">[4, 4, -1, -1, -1]</code></div></details></section>
+<section id="study-practice" aria-labelledby="study-practice-heading">
+  <h2 id="study-practice-heading">Prediction puzzles &amp; flashcards</h2>
+  <article class="study-practice-card" aria-labelledby="study-puzzle-heading">
+    <div class="study-practice-header">
+      <h3 id="study-puzzle-heading">Predict the next operation</h3>
+      <small id="study-puzzle-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Predict the next state and why.</p>
+    <div id="study-puzzle-current">
+      <div id="study-puzzle-view" class="study-puzzle-view"></div>
+      <div id="study-puzzle-facts" class="facts"></div>
+      <p class="study-puzzle-state"><b>Current state:</b> <span id="study-puzzle-context"></span></p>
+    </div>
+    <label for="study-puzzle-prediction"><b>Your prediction</b> (think aloud or write it down)</label>
+    <textarea id="study-puzzle-prediction" rows="2" placeholder="What changes next? Why?"></textarea>
+    <div id="study-puzzle-answer" class="study-practice-answer" hidden>
+      <h4 id="study-puzzle-result-title"></h4>
+      <div id="study-puzzle-result" class="study-puzzle-view"></div>
+      <div id="study-puzzle-result-facts" class="facts"></div>
+      <p id="study-puzzle-result-calc" class="calc"></p>
+      <p id="study-puzzle-result-why"></p>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-puzzle-reveal" type="button" aria-controls="study-puzzle-answer" aria-expanded="false">Reveal next state</button>
+      <button id="study-puzzle-reset" type="button">Try again</button>
+      <button id="study-puzzle-switch" type="button">Try optimized puzzle →</button>
+    </div>
+  </article>
+  <article class="study-practice-card" aria-labelledby="study-flash-heading">
+    <div class="study-practice-header">
+      <h3 id="study-flash-heading">Active-recall flashcards</h3>
+      <small id="study-flash-progress" aria-live="polite"></small>
+    </div>
+    <p class="muted">Recall the answer before revealing it.</p>
+    <div class="study-flashcard">
+      <small id="study-flash-kind"></small>
+      <p id="study-flash-question" tabindex="-1"></p>
+      <div id="study-flash-answer" class="study-practice-answer" hidden></div>
+    </div>
+    <div class="study-practice-actions">
+      <button id="study-flash-prev" type="button">← Previous</button>
+      <button id="study-flash-reveal" type="button" aria-controls="study-flash-answer" aria-expanded="false">Reveal answer</button>
+      <button id="study-flash-next" type="button">Next card →</button>
+    </div>
+  </article>
+</section>
+<section class="study-stage" id="study-why"><h2>Why the algorithm works</h2><div class="study-why-grid"><div class="study-reason"><h3>Brute force</h3><p id="study-why-brute">Later numbers are read in order, so the second larger one met is the answer.</p></div><div class="study-reason"><h3>Optimized approach</h3><p id="study-why-fast">The first stack holds numbers that have seen no larger number yet, and the second holds those that have seen one. A new number answers the second stack before anything is moved, so it cannot count twice for the same number. Keeping the order while moving leaves the smallest waiting number on top, so checking can stop at the first one that is not smaller.</p></div></div></section><section><h2>Edge cases</h2><ul><li>Greater elements need not be consecutive.</li><li>Equal values do not count.</li></ul></section><section class="study-stage" id="study-source"><h2>Python solutions</h2><details id="study-source-brute"><summary>Brute force — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Scan suffix until seeing two strictly greater values.</p><h3>Python implementation</h3><pre><code>def secondGreaterElement(nums):
     answer=[-1]*len(nums)
     for left,value in enumerate(nums):
         count=0
@@ -78,7 +169,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
         for right in range(left+1,len(nums)):</code></pre><p>How many greater numbers have been seen.</p></details><details class="code-part" open><summary>Part 3 · lines 6–7</summary><pre><code>            if nums[right]&gt;value:
                 count+=1</code></pre><p>An equal number does not count.</p></details><details class="code-part" open><summary>Part 4 · lines 8–9</summary><pre><code>                if count==2:
                     answer[left]=nums[right]</code></pre><p>This is the second greater number, so it is the answer.</p></details><details class="code-part" open><summary>Part 5 · lines 10–11</summary><pre><code>                    break
-    return answer</code></pre><p>Later numbers do not matter.</p></details><h3>Complexity</h3><p>O(n²) time, O(n) output.</p></section><section><h2>Optimized approach</h2><h3>Thought process</h3><p>Use first and second waiting stacks. Resolve second-waiters first, then transfer first-waiters in reverse popped order to preserve monotonic ordering.</p><h3>Python implementation</h3><pre><code>def secondGreaterElement(nums):
+    return answer</code></pre><p>Later numbers do not matter.</p></details><h3>Complexity</h3><p>O(n²) time, O(n) output.</p></details><details id="study-source-fast"><summary>Optimized approach — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Use first and second waiting stacks. Resolve second-waiters first, then transfer first-waiters in reverse popped order to preserve monotonic ordering.</p><h3>Python implementation</h3><pre><code>def secondGreaterElement(nums):
     first=[]
     second=[]
     answer=[-1]*len(nums)
@@ -96,7 +187,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
     for index,value in enumerate(nums):</code></pre><p>Positions that have seen one greater number and need another.</p></details><details class="code-part" open><summary>Part 3 · lines 6–6</summary><pre><code>        while second and nums[second[-1]]&lt;value:</code></pre><p>Serve these first, so the same value is never counted twice for one position.</p></details><details class="code-part" open><summary>Part 4 · lines 7–8</summary><pre><code>            answer[second.pop()]=value
         transfer=[]</code></pre><p>This is their second greater number.</p></details><details class="code-part" open><summary>Part 5 · lines 9–10</summary><pre><code>        while first and nums[first[-1]]&lt;value:
             transfer.append(first.pop())</code></pre><p>This value is the first greater number for these positions.</p></details><details class="code-part" open><summary>Part 6 · lines 11–11</summary><pre><code>        second.extend(reversed(transfer))</code></pre><p>Popping reversed their order. Reverse it back, so the smallest stays on top.</p></details><details class="code-part" open><summary>Part 7 · lines 12–13</summary><pre><code>        first.append(index)
-    return answer</code></pre><p>The new number has seen nothing greater yet.</p></details><h3>Complexity</h3><p>O(n) time and O(n) stacks.</p></section><section><h2>Test cases</h2><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;nums&quot;: [2, 4, 0, 9, 6]}</code></td><td><code>[9, 6, 6, -1, -1]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [3, 3]}</code></td><td><code>[-1, -1]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [1, 2, 3]}</code></td><td><code>[3, -1, -1]</code></td><td class="answer">Pass</td></tr></tbody></table></div></section><section><h2>Interview check</h2><p>Why process second-waiters before transferring first-waiters?</p><details><summary>Reveal answer</summary><p>The same current value cannot count as both first and second greater occurrence.</p></details></section><nav class="nav"><a href="../index.html">← Roadmap</a></nav></main><script>"use strict";
+    return answer</code></pre><p>The new number has seen nothing greater yet.</p></details><h3>Complexity</h3><p>O(n) time and O(n) stacks.</p></details></section><section class="study-stage"><h2>Test cases</h2><details id="study-tests"><summary>Reveal verified test cases</summary><p class="muted">Both approaches passed these checks, including the main example, during generation.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Expected</th><th>Result</th></tr></thead><tbody><tr><td><code>{&quot;nums&quot;: [2, 4, 0, 9, 6]}</code></td><td><code>[9, 6, 6, -1, -1]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [3, 3]}</code></td><td><code>[-1, -1]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [1, 2, 3]}</code></td><td><code>[3, -1, -1]</code></td><td class="answer">Pass</td></tr><tr><td><code>{&quot;nums&quot;: [3, 1, 5, 4, 6]}</code></td><td><code>[4, 4, -1, -1, -1]</code></td><td class="answer">Pass</td></tr></tbody></table></div></details></section><section><h2>Interview check</h2><p>Why process second-waiters before transferring first-waiters?</p><details><summary>Reveal answer</summary><p>The same current value cannot count as both first and second greater occurrence.</p></details></section><section class="study-stage" id="study-implement"><h2>Implement it independently</h2><p>Solve it from memory and test your solution.</p><p><a href="https://leetcode.com/problems/next-greater-element-iv/">Write and submit your own solution on LeetCode</a></p></section><nav class="nav"><a href="../index.html">← Roadmap</a></nav></main><script>"use strict";
 const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function theme(){const root=document.documentElement,light=root.dataset.theme==="light";root.dataset.theme=light?"dark":"light";$("theme").textContent=light?"☀":"☾";$("theme").setAttribute("aria-label",light?"Switch to light theme":"Switch to dark theme")}
@@ -358,6 +449,30 @@ function stage(frame,W,prev){
  const one=(p,w,s)=>'<div class="panel panel-'+p.t+'"><div class="cap">'+esc(p.label)+'</div>'+draw[p.t](p,w,old(p),s)+'</div>';
  return '<div class="cols'+(split?' split':'')+'"><div class="main">'+main.map(p=>one(p,mw,false)).join('')+'</div>'+(side.length?'<div class="side">'+side.map(p=>one(p,sw,split)).join('')+'</div>':'')+'</div>';
 }
+
+/* Ask for a mental prediction from the currently visible state, never the
+   unseen next state. Next still advances the real authored frame. The question
+   may only use room the explanation already has: it is shortened or left out
+   rather than making the walkthrough taller than the screen. */
+function askPrediction(f,data,i,room){
+ const p=$('story').querySelector('.now p');if(!p)return;
+ const ask=document.createElement('span');ask.id='study-predict';p.append(' ',ask);
+ for(const text of [studyPrediction(f,data,i),i===0?'First move?':'What next?']){ask.textContent=text;if($('story').offsetHeight<=room)return}
+ ask.remove();
+}
+function studyPrediction(f,data,i){
+ const last=data.frames.length-1;
+ if(i===last)return 'Can you explain the result?';
+ if(i===0)return 'What is your first move?';
+ const kinds=new Set(f.view.map(p=>p.t));
+ if(['linked','pairs'].some(t=>kinds.has(t)))return 'Next pointer or link change?';
+ if(['tree','nary','graph'].some(t=>kinds.has(t)))return 'Which node or value is next?';
+ if(['map','stack','heap','queue'].some(t=>kinds.has(t)))return 'What changes in storage next?';
+ if(['grid','matrix','table'].some(t=>kinds.has(t)))return 'What cell or value changes next?';
+ if(['array','bars','numline','lane'].some(t=>kinds.has(t)))return 'Which position or value is next?';
+ return 'What happens next, and why?';
+}
+
 function story(f,data,i){
  const n=data.plan.length,facts=f.facts||[];
  return (facts.length?'<div class="facts">'+facts.map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+'</div>':'')
@@ -365,7 +480,7 @@ function story(f,data,i){
  +'<ol class="plan" aria-label="Algorithm outline">'+data.plan.map((t,k)=>'<li value="'+(k+1)+'"'+(k===f.plan?' class="on" aria-current="step"':'')+'>'+esc(t)+'</li>').join('')+'</ol></div>';
 }
 function lesson(data){
- let mode='brute',pos=0,width=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
+ let mode='brute',pos=0,width=0,room=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
  const W=()=>Math.max(260,Math.floor(($('visual').clientWidth||900)));
  function aim(){for(const s of $('visual').querySelectorAll('.scroll')){if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;const o=s.dataset.op&&s.querySelector('.now');if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}}}
  /* One node size per panel for the whole walkthrough: the largest that fits every frame. */
@@ -380,12 +495,12 @@ function lesson(data){
   const w=W(),fs=now(),gap=Math.ceil(fs.length/70);width=w;fit(fs,w);$('visual').style.minHeight=$('story').style.minHeight='';
   const m=$('measure');m.style.width=$('visual').clientWidth+'px';let a=0,b=0;
   const each=(make)=>{let h=0;for(let i=0;i<fs.length;i+=gap){m.innerHTML=make(fs[i],i);h=Math.max(h,m.offsetHeight)}m.innerHTML=make(fs.at(-1),fs.length-1);h=Math.max(h,m.offsetHeight);m.innerHTML='';return h};
-  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';$('story').style.minHeight=b+'px';
+  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';const asked=each((f,i)=>story(f,data[mode],i).replace(/<\/p><\/div>(?=<ol)/,' <span class="ask">'+studyPrediction(f,data[mode],i)+'</span></p></div>')),top=$('visual').getBoundingClientRect().top-$('walk').getBoundingClientRect().top;room=Math.max(b,Math.min(asked,Math.floor(window.innerHeight-top-a-document.querySelector('.dock').offsetHeight)-3));$('story').style.minHeight=room+'px';
  }
  function render(){
   const fs=now(),f=fs[pos],last=fs.length-1;
   $('brute').setAttribute('aria-pressed',mode==='brute');$('fast').setAttribute('aria-pressed',mode==='fast');
-  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);aim();
+  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);askPrediction(f,data[mode],pos,room);aim();
   $('step').textContent='Step '+(pos+1)+' of '+fs.length;$('progress').max=last;$('progress').value=pos;$('progress').style.setProperty('--at',last?pos/last*100+'%':'100%');
   $('prev').disabled=pos===0;$('next').disabled=pos===last;$('reset').disabled=pos===0;
   if($('historyBox').open)history();
@@ -400,5 +515,98 @@ function lesson(data){
  let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(W()!==width){reserve();render()}},120)});
  pick('brute');
 }
+
+/* Active recall uses authored adjacent scenes, never a parallel algorithm. */
+(function(){
+ const practice={"puzzles": [{"before": {"title": "Is 6 greater than 4?", "say": "6 is the second number greater than 4. That is the answer for position 1.", "view": [{"t": "array", "label": "Numbers", "side": false, "v": ["2", "4", "0", "9", "6"], "ptr": [["left", 1, "active"], ["right", 4, "info"]], "mark": {"1": "active", "3": "info", "4": "good"}}, {"t": "array", "label": "Second greater number to the right", "side": false, "v": ["9", "6", "", "", ""], "mark": {"1": "good"}}], "tone": "good", "plan": 2, "facts": [["count", "2", "good"], ["answer", "5 entries", "alt"], ["left", "1", "info"], ["value", "4", "info"], ["right", "4", "info"]]}, "after": {"title": "Is 9 greater than 0?", "say": "9 beats 0, but it is only the first. One more is needed.", "view": [{"t": "array", "label": "Numbers", "side": false, "v": ["2", "4", "0", "9", "6"], "ptr": [["left", 2, "active"], ["right", 3, "info"]], "mark": {"2": "active", "3": "info"}}, {"t": "array", "label": "Second greater number to the right", "side": false, "v": ["9", "6", "", "", ""]}], "tone": "good", "plan": 1, "facts": [["count", "1", "good"], ["answer", "5 entries", "alt"], ["left", "2", "info"], ["value", "0", "info"], ["right", "3", "info"]]}, "step": 7, "total": 12, "label": "Brute force"}, {"before": {"title": "0 waits", "say": "0 is not greater than the 4 on top, so it simply waits above it.", "view": [{"t": "grid", "label": "Numbers and their answers", "side": false, "v": [["2", "4", "0", "9", "6"], ["", "", "", "", ""]], "mark": {"0,0": "alt", "0,1": "info", "0,2": "active"}, "rh": ["number", "answer"], "ch": ["0", "1", "2", "3", "4"]}, {"t": "stack", "label": "Seen no greater yet (position: number)", "side": true, "v": ["1: 4", "2: 0"]}, {"t": "stack", "label": "Seen one greater (position: number)", "side": true, "v": ["0: 2"]}], "tone": "move", "plan": 2, "facts": [["first", "2 entries", "alt"], ["second", "1 entry", "alt"], ["transfer", "0 entries", "alt"], ["index", "2", "info"], ["value", "0", "info"]]}, "after": {"title": "9 answers position 0", "say": "Position 0 already had one greater number. 9 is the second one above 2, so it is the answer.", "view": [{"t": "grid", "label": "Numbers and their answers", "side": false, "v": [["2", "4", "0", "9", "6"], ["9", "", "", "", ""]], "mark": {"0,1": "info", "0,2": "info", "0,3": "active", "1,0": "good"}, "rh": ["number", "answer"], "ch": ["0", "1", "2", "3", "4"]}, {"t": "stack", "label": "Seen no greater yet (position: number)", "side": true, "v": ["1: 4", "2: 0"]}, {"t": "stack", "label": "Seen one greater (position: number)", "side": true, "v": []}], "tone": "good", "plan": 0, "facts": [["first", "2 entries", "alt"], ["second", "0 entries", "alt"], ["index", "3", "info"], ["value", "9", "info"]]}, "step": 5, "total": 12, "label": "Optimized"}], "flash": [{"kind": "Key idea", "question": "What is the key idea behind the optimized approach to Next Greater Element IV?", "answer": "Use first and second waiting stacks. Resolve second-waiters first, then transfer first-waiters in reverse popped order to preserve monotonic ordering."}, {"kind": "Brute force", "question": "Can you explain the brute force algorithm for Next Greater Element IV, in order, without code?", "answer": ["Take one number", "Scan right and count greater numbers", "The second one is its answer"]}, {"kind": "Optimized", "question": "Can you explain the optimized algorithm for Next Greater Element IV, in order, without code?", "answer": ["Answer those waiting for a second one", "Move those meeting their first one", "The new number starts waiting"]}, {"kind": "Interview check", "question": "Why process second-waiters before transferring first-waiters?", "answer": "The same current value cannot count as both first and second greater occurrence."}]};
+ const puzzleView=$('study-puzzle-view'),prediction=$('study-puzzle-prediction'),
+       puzzleAnswer=$('study-puzzle-answer'),puzzleReveal=$('study-puzzle-reveal'),
+       flashAnswer=$('study-flash-answer'),flashReveal=$('study-flash-reveal');
+ let puzzleIndex=0,cardIndex=0;
+ const current=()=>practice.puzzles[puzzleIndex];
+ function paint(el,frame,previous){
+   const w=Math.max(260,Math.floor(el.clientWidth||260));
+   // Fit N-ary scenes at native text size, as the walkthrough does.
+   for(const p of frame.view){
+     if(p.t==='nary'&&p.nodes.length){
+       const inner=p.side&&w>=820?240:w>=820&&frame.view.some(q=>q.side)?w-268:w;
+       let k=0;while(k<NARY.length-1&&!draw.nary({...p,size:k,probe:1},inner))k++;
+       p.size=k;
+     }
+   }
+   el.innerHTML=stage(frame,w,previous);
+   for(const s of el.querySelectorAll('.scroll')){
+     if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;
+     const o=s.dataset.op&&s.querySelector('.now');
+     if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}
+   }
+ }
+ function facts(el,frame){
+   el.innerHTML=(frame.facts||[]).map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
+ }
+ function paintPuzzle(){
+   const p=current();
+   paint(puzzleView,p.before);
+   facts($('study-puzzle-facts'),p.before);
+   $('study-puzzle-context').textContent=p.before.title;
+   if(!puzzleAnswer.hidden){
+     paint($('study-puzzle-result'),p.after,p.before);
+     facts($('study-puzzle-result-facts'),p.after);
+   }
+ }
+ function resetPuzzle(){
+   const p=current();
+   prediction.value='';
+   puzzleAnswer.hidden=true;puzzleReveal.disabled=false;
+   puzzleReveal.setAttribute('aria-expanded','false');
+   $('study-puzzle-result-title').textContent='';
+   $('study-puzzle-result').replaceChildren();$('study-puzzle-result-facts').replaceChildren();
+   $('study-puzzle-result-calc').textContent='';$('study-puzzle-result-why').textContent='';
+   $('study-puzzle-progress').textContent=p.label+' · State '+p.step+' of '+p.total;
+   $('study-puzzle-switch').textContent=puzzleIndex===0?'Try optimized puzzle →':'← Try '+practice.puzzles[0].label.toLowerCase()+' puzzle';
+   paintPuzzle();
+ }
+ puzzleReveal.onclick=()=>{
+   const p=current();
+   puzzleAnswer.hidden=false;puzzleReveal.disabled=true;puzzleReveal.setAttribute('aria-expanded','true');
+   $('study-puzzle-result-title').textContent='Actual next state: '+p.after.title;
+   $('study-puzzle-result-calc').textContent=p.after.calc||'';
+   $('study-puzzle-result-why').textContent=(p.after.gap?'In between, not drawn: '+p.after.gap+' ':'')+(p.after.skipped?p.after.skipped+' similar steps skipped. ':'')+p.after.say;
+   paintPuzzle();
+   $('study-puzzle-result-title').tabIndex=-1;
+   $('study-puzzle-result-title').focus({preventScroll:true});
+ };
+ $('study-puzzle-reset').onclick=()=>{resetPuzzle();prediction.focus({preventScroll:true})};
+ $('study-puzzle-switch').onclick=()=>{puzzleIndex=1-puzzleIndex;resetPuzzle()};
+ function showCard(){
+   const c=practice.flash[cardIndex];
+   $('study-flash-progress').textContent='Card '+(cardIndex+1)+' of '+practice.flash.length;
+   $('study-flash-kind').textContent=c.kind;
+   $('study-flash-question').textContent=c.question;
+   flashAnswer.hidden=true;flashAnswer.replaceChildren();
+   flashReveal.textContent='Reveal answer';flashReveal.setAttribute('aria-expanded','false');
+   $('study-flash-prev').disabled=cardIndex===0;
+   $('study-flash-next').disabled=cardIndex===practice.flash.length-1;
+ }
+ flashReveal.onclick=()=>{
+   const c=practice.flash[cardIndex],show=flashAnswer.hidden;
+   flashAnswer.hidden=!show;
+   flashReveal.textContent=show?'Hide answer':'Reveal answer';
+   flashReveal.setAttribute('aria-expanded',String(show));
+   flashAnswer.replaceChildren();
+   if(!show)return;
+   if(Array.isArray(c.answer)){
+     const ol=document.createElement('ol');
+     for(const step of c.answer){const li=document.createElement('li');li.textContent=step;ol.append(li)}
+     flashAnswer.append(ol);
+   }else{
+     const p=document.createElement('p');p.textContent=c.answer;flashAnswer.append(p);
+   }
+ };
+ $('study-flash-prev').onclick=()=>{if(cardIndex>0){cardIndex--;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ $('study-flash-next').onclick=()=>{if(cardIndex<practice.flash.length-1){cardIndex++;showCard();$('study-flash-question').focus({preventScroll:true})}};
+ let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(paintPuzzle,120)});
+ resetPuzzle();showCard();
+})();
 
 lesson({"brute": {"plan": ["Take one number", "Scan right and count greater numbers", "The second one is its answer"], "frames": [{"title": "Start", "say": "For each number we want the second later number that is strictly greater. Direct method: scan right and count to two.", "view": [{"t": "array", "label": "Numbers", "side": false, "v": ["2", "4", "0", "9", "6"]}, {"t": "array", "label": "Second greater number to the right", "side": false, "v": ["", "", "", "", ""]}], "facts": []}, {"title": "Is 4 greater than 2?", "say": "4 beats 2, but it is only the first. One more is needed.", "view": [{"t": "array", "label": "Numbers", "side": false, "v": ["2", "4", "0", "9", "6"], "ptr": [["left", 0, "active"], ["right", 1, "info"]], "mark": {"0": "active", "1": "info"}}, {"t": "array", "label": "Second greater number to the right", "side": false, "v": ["", "", "", "", ""]}], "tone": "good", "plan": 1, "facts": [["count", "1", "good"], ["answer", "5 entries", "alt"], ["left", "0", "info"], ["value", "2", "info"], ["right", "1", "info"]]}, {"title": "Is 0 greater than 2?", "say": "0 is not greater than 2, so it does not count.", "view": [{"t": "array", "label": "Numbers", "side": false, "v": ["2", "4", "0", "9", "6"], "ptr": [["left", 0, "active"], ["right", 2, "info"]], "mark": {"0": "active", "1": "info", "2": "bad"}}, {"t": "array", "label": "Second greater number to the right", "side": false, "v": ["", "", "", "", ""]}], "tone": "bad", "plan": 1, "facts": [["count", "1", "good"], ["answer", "5 entries", "alt"], ["left", "0", "info"], ["value", "2", "info"], ["right", "2", "info"]]}, {"title": "Is 9 greater than 2?", "say": "9 is the second number greater than 2. That is the answer for position 0.", "view": [{"t": "array", "label": "Numbers", "side": false, "v": ["2", "4", "0", "9", "6"], "ptr": [["left", 0, "active"], ["right", 3, "info"]], "mark": {"0": "active", "1": "info", "3": "good"}}, {"t": "array", "label": "Second greater number to the right", "side": false, "v": ["9", "", "", "", ""], "mark": {"0": "good"}}], "tone": "good", "plan": 2, "facts": [["count", "2", "good"], ["answer", "5 entries", "alt"], ["left", "0", "info"], ["value", "2", "info"], ["right", "3", "info"]]}, {"title": "Is 0 greater than 4?", "say": "0 is not greater than 4, so it does not count.", "view": [{"t": "array", "label": "Numbers", "side": false, "v": ["2", "4", "0", "9", "6"], "ptr": [["left", 1, "active"], ["right", 2, "info"]], "mark": {"1": "active", "2": "bad"}}, {"t": "array", "label": "Second greater number to the right", "side": false, "v": ["9", "", "", "", ""]}], "tone": "bad", "plan": 1, "facts": [["count", "0", "good"], ["answer", "5 entries", "alt"], ["left", "1", "info"], ["value", "4", "info"], ["right", "2", "info"]]}, {"title": "Is 9 greater than 4?", "say": "9 beats 4, but it is only the first. One more is needed.", "view": [{"t": "array", "label": "Numbers", "side": false, "v": ["2", "4", "0", "9", "6"], "ptr": [["left", 1, "active"], ["right", 3, "info"]], "mark": {"1": "active", "3": "info"}}, {"t": "array", "label": "Second greater number to the right", "side": false, "v": ["9", "", "", "", ""]}], "tone": "good", "plan": 1, "facts": [["count", "1", "good"], ["answer", "5 entries", "alt"], ["left", "1", "info"], ["value", "4", "info"], ["right", "3", "info"]]}, {"title": "Is 6 greater than 4?", "say": "6 is the second number greater than 4. That is the answer for position 1.", "view": [{"t": "array", "label": "Numbers", "side": false, "v": ["2", "4", "0", "9", "6"], "ptr": [["left", 1, "active"], ["right", 4, "info"]], "mark": {"1": "active", "3": "info", "4": "good"}}, {"t": "array", "label": "Second greater number to the right", "side": false, "v": ["9", "6", "", "", ""], "mark": {"1": "good"}}], "tone": "good", "plan": 2, "facts": [["count", "2", "good"], ["answer", "5 entries", "alt"], ["left", "1", "info"], ["value", "4", "info"], ["right", "4", "info"]]}, {"title": "Is 9 greater than 0?", "say": "9 beats 0, but it is only the first. One more is needed.", "view": [{"t": "array", "label": "Numbers", "side": false, "v": ["2", "4", "0", "9", "6"], "ptr": [["left", 2, "active"], ["right", 3, "info"]], "mark": {"2": "active", "3": "info"}}, {"t": "array", "label": "Second greater number to the right", "side": false, "v": ["9", "6", "", "", ""]}], "tone": "good", "plan": 1, "facts": [["count", "1", "good"], ["answer", "5 entries", "alt"], ["left", "2", "info"], ["value", "0", "info"], ["right", "3", "info"]]}, {"title": "Is 6 greater than 0?", "say": "6 is the second number greater than 0. That is the answer for position 2.", "view": [{"t": "array", "label": "Numbers", "side": false, "v": ["2", "4", "0", "9", "6"], "ptr": [["left", 2, "active"], ["right", 4, "info"]], "mark": {"2": "active", "3": "info", "4": "good"}}, {"t": "array", "label": "Second greater number to the right", "side": false, "v": ["9", "6", "6", "", ""], "mark": {"2": "good"}}], "tone": "good", "plan": 2, "facts": [["count", "2", "good"], ["answer", "5 entries", "alt"], ["left", "2", "info"], ["value", "0", "info"], ["right", "4", "info"]]}, {"title": "Is 6 greater than 9?", "say": "6 is not greater than 9, so it does not count. The list is over, so 9 gets −1.", "view": [{"t": "array", "label": "Numbers", "side": false, "v": ["2", "4", "0", "9", "6"], "ptr": [["left", 3, "active"], ["right", 4, "info"]], "mark": {"3": "active", "4": "bad"}}, {"t": "array", "label": "Second greater number to the right", "side": false, "v": ["9", "6", "6", "−1", ""], "mark": {"3": "good"}}], "tone": "bad", "plan": 1, "facts": [["count", "0", "good"], ["answer", "5 entries", "alt"], ["left", "3", "info"], ["value", "9", "info"], ["right", "4", "info"]]}, {"title": "6 is last", "say": "Nothing follows the last 6, so there is nothing to scan and its answer stays −1.", "view": [{"t": "array", "label": "Numbers", "side": false, "v": ["2", "4", "0", "9", "6"], "ptr": [["left", 4, "active"]], "mark": {"4": "active"}}, {"t": "array", "label": "Second greater number to the right", "side": false, "v": ["9", "6", "6", "−1", "−1"], "mark": {"4": "good"}}], "tone": "info", "plan": 0, "facts": [["count", "0", "good"], ["answer", "5 entries", "alt"], ["left", "4", "info"], ["value", "6", "info"]]}, {"title": "Done", "say": "All answers are found, but numbers without two larger ones force a scan to the very end.", "view": [{"t": "array", "label": "Numbers", "side": false, "v": ["2", "4", "0", "9", "6"]}, {"t": "array", "label": "Second greater number to the right", "side": false, "v": ["9", "6", "6", "−1", "−1"]}], "tone": "good", "facts": [["Answer", "[9, 6, 6, −1, −1]", "good"]]}]}, "fast": {"plan": ["Answer those waiting for a second one", "Move those meeting their first one", "The new number starts waiting"], "frames": [{"title": "Start", "say": "A number is waiting for its first greater value, or for its second. Keep one stack for each, smallest on top.", "view": [{"t": "grid", "label": "Numbers and their answers", "side": false, "v": [["2", "4", "0", "9", "6"], ["", "", "", "", ""]], "rh": ["number", "answer"], "ch": ["0", "1", "2", "3", "4"]}, {"t": "stack", "label": "Seen no greater yet (position: number)", "side": true, "v": []}, {"t": "stack", "label": "Seen one greater (position: number)", "side": true, "v": []}], "facts": []}, {"title": "2 waits", "say": "2 has seen nothing greater yet, so it waits on the first stack.", "view": [{"t": "grid", "label": "Numbers and their answers", "side": false, "v": [["2", "4", "0", "9", "6"], ["", "", "", "", ""]], "mark": {"0,0": "active"}, "rh": ["number", "answer"], "ch": ["0", "1", "2", "3", "4"]}, {"t": "stack", "label": "Seen no greater yet (position: number)", "side": true, "v": ["0: 2"]}, {"t": "stack", "label": "Seen one greater (position: number)", "side": true, "v": []}], "tone": "move", "plan": 2, "facts": [["first", "1 entry", "alt"], ["second", "0 entries", "alt"], ["transfer", "0 entries", "alt"], ["index", "0", "info"], ["value", "2", "info"]]}, {"title": "4 is a first greater", "say": "4 is the first greater number for 2. It moves to the second stack and waits for one more.", "view": [{"t": "grid", "label": "Numbers and their answers", "side": false, "v": [["2", "4", "0", "9", "6"], ["", "", "", "", ""]], "mark": {"0,0": "alt", "0,1": "active"}, "rh": ["number", "answer"], "ch": ["0", "1", "2", "3", "4"]}, {"t": "stack", "label": "Seen no greater yet (position: number)", "side": true, "v": []}, {"t": "stack", "label": "Seen one greater (position: number)", "side": true, "v": ["0: 2"]}], "tone": "info", "plan": 1, "facts": [["first", "0 entries", "alt"], ["second", "1 entry", "alt"], ["transfer", "1 entry", "alt"], ["index", "1", "info"], ["value", "4", "info"]], "gap": "2 came off the first stack one at a time, since 4 beats each."}, {"title": "4 waits", "say": "No one else is waiting for a first greater number. 4 starts waiting.", "view": [{"t": "grid", "label": "Numbers and their answers", "side": false, "v": [["2", "4", "0", "9", "6"], ["", "", "", "", ""]], "mark": {"0,0": "alt", "0,1": "active"}, "rh": ["number", "answer"], "ch": ["0", "1", "2", "3", "4"]}, {"t": "stack", "label": "Seen no greater yet (position: number)", "side": true, "v": ["1: 4"]}, {"t": "stack", "label": "Seen one greater (position: number)", "side": true, "v": ["0: 2"]}], "tone": "move", "plan": 2, "facts": [["first", "1 entry", "alt"], ["second", "1 entry", "alt"], ["transfer", "1 entry", "alt"], ["index", "1", "info"], ["value", "4", "info"]]}, {"title": "0 waits", "say": "0 is not greater than the 4 on top, so it simply waits above it.", "view": [{"t": "grid", "label": "Numbers and their answers", "side": false, "v": [["2", "4", "0", "9", "6"], ["", "", "", "", ""]], "mark": {"0,0": "alt", "0,1": "info", "0,2": "active"}, "rh": ["number", "answer"], "ch": ["0", "1", "2", "3", "4"]}, {"t": "stack", "label": "Seen no greater yet (position: number)", "side": true, "v": ["1: 4", "2: 0"]}, {"t": "stack", "label": "Seen one greater (position: number)", "side": true, "v": ["0: 2"]}], "tone": "move", "plan": 2, "facts": [["first", "2 entries", "alt"], ["second", "1 entry", "alt"], ["transfer", "0 entries", "alt"], ["index", "2", "info"], ["value", "0", "info"]]}, {"title": "9 answers position 0", "say": "Position 0 already had one greater number. 9 is the second one above 2, so it is the answer.", "view": [{"t": "grid", "label": "Numbers and their answers", "side": false, "v": [["2", "4", "0", "9", "6"], ["9", "", "", "", ""]], "mark": {"0,1": "info", "0,2": "info", "0,3": "active", "1,0": "good"}, "rh": ["number", "answer"], "ch": ["0", "1", "2", "3", "4"]}, {"t": "stack", "label": "Seen no greater yet (position: number)", "side": true, "v": ["1: 4", "2: 0"]}, {"t": "stack", "label": "Seen one greater (position: number)", "side": true, "v": []}], "tone": "good", "plan": 0, "facts": [["first", "2 entries", "alt"], ["second", "0 entries", "alt"], ["index", "3", "info"], ["value", "9", "info"]]}, {"title": "9 is a first greater", "say": "9 is the first greater number for 0 and 4. Move them together, keeping their order, so the smallest stays on top.", "view": [{"t": "grid", "label": "Numbers and their answers", "side": false, "v": [["2", "4", "0", "9", "6"], ["9", "", "", "", ""]], "mark": {"0,1": "alt", "0,2": "alt", "0,3": "active", "1,0": "good"}, "rh": ["number", "answer"], "ch": ["0", "1", "2", "3", "4"]}, {"t": "stack", "label": "Seen no greater yet (position: number)", "side": true, "v": []}, {"t": "stack", "label": "Seen one greater (position: number)", "side": true, "v": ["1: 4", "2: 0"]}], "tone": "info", "plan": 1, "facts": [["first", "0 entries", "alt"], ["second", "2 entries", "alt"], ["transfer", "2 entries", "alt"], ["index", "3", "info"], ["value", "9", "info"]], "gap": "0 and then 4 came off the first stack one at a time, since 9 beats each."}, {"title": "9 waits", "say": "No one else is waiting for a first greater number. 9 starts waiting.", "view": [{"t": "grid", "label": "Numbers and their answers", "side": false, "v": [["2", "4", "0", "9", "6"], ["9", "", "", "", ""]], "mark": {"0,1": "alt", "0,2": "alt", "0,3": "active", "1,0": "good"}, "rh": ["number", "answer"], "ch": ["0", "1", "2", "3", "4"]}, {"t": "stack", "label": "Seen no greater yet (position: number)", "side": true, "v": ["3: 9"]}, {"t": "stack", "label": "Seen one greater (position: number)", "side": true, "v": ["1: 4", "2: 0"]}], "tone": "move", "plan": 2, "facts": [["first", "1 entry", "alt"], ["second", "2 entries", "alt"], ["transfer", "2 entries", "alt"], ["index", "3", "info"], ["value", "9", "info"]]}, {"title": "6 answers position 2", "say": "Position 2 already had one greater number. 6 is the second one above 0, so it is the answer.", "view": [{"t": "grid", "label": "Numbers and their answers", "side": false, "v": [["2", "4", "0", "9", "6"], ["9", "", "6", "", ""]], "mark": {"0,1": "alt", "0,3": "info", "0,4": "active", "1,0": "good", "1,2": "good"}, "rh": ["number", "answer"], "ch": ["0", "1", "2", "3", "4"]}, {"t": "stack", "label": "Seen no greater yet (position: number)", "side": true, "v": ["3: 9"]}, {"t": "stack", "label": "Seen one greater (position: number)", "side": true, "v": ["1: 4"]}], "tone": "good", "plan": 0, "facts": [["first", "1 entry", "alt"], ["second", "1 entry", "alt"], ["index", "4", "info"], ["value", "6", "info"]]}, {"title": "6 answers position 1", "say": "Position 1 already had one greater number. 6 is the second one above 4, so it is the answer.", "view": [{"t": "grid", "label": "Numbers and their answers", "side": false, "v": [["2", "4", "0", "9", "6"], ["9", "6", "6", "", ""]], "mark": {"0,3": "info", "0,4": "active", "1,0": "good", "1,1": "good", "1,2": "good"}, "rh": ["number", "answer"], "ch": ["0", "1", "2", "3", "4"]}, {"t": "stack", "label": "Seen no greater yet (position: number)", "side": true, "v": ["3: 9"]}, {"t": "stack", "label": "Seen one greater (position: number)", "side": true, "v": []}], "tone": "good", "plan": 0, "facts": [["first", "1 entry", "alt"], ["second", "0 entries", "alt"], ["index", "4", "info"], ["value", "6", "info"]]}, {"title": "6 waits", "say": "6 is not greater than the 9 on top, so it simply waits above it.", "view": [{"t": "grid", "label": "Numbers and their answers", "side": false, "v": [["2", "4", "0", "9", "6"], ["9", "6", "6", "", ""]], "mark": {"0,3": "info", "0,4": "active", "1,0": "good", "1,1": "good", "1,2": "good"}, "rh": ["number", "answer"], "ch": ["0", "1", "2", "3", "4"]}, {"t": "stack", "label": "Seen no greater yet (position: number)", "side": true, "v": ["3: 9", "4: 6"]}, {"t": "stack", "label": "Seen one greater (position: number)", "side": true, "v": []}], "tone": "move", "plan": 2, "facts": [["first", "2 entries", "alt"], ["second", "0 entries", "alt"], ["transfer", "0 entries", "alt"], ["index", "4", "info"], ["value", "6", "info"]]}, {"title": "Done", "say": "Numbers still on a stack keep −1. Each position is moved at most twice. The second stack is served first, so no value counts twice.", "view": [{"t": "grid", "label": "Numbers and their answers", "side": false, "v": [["2", "4", "0", "9", "6"], ["9", "6", "6", "−1", "−1"]], "mark": {"1,0": "good", "1,1": "good", "1,2": "good"}, "rh": ["number", "answer"], "ch": ["0", "1", "2", "3", "4"]}, {"t": "stack", "label": "Seen no greater yet (position: number)", "side": true, "v": ["3: 9", "4: 6"]}, {"t": "stack", "label": "Seen one greater (position: number)", "side": true, "v": []}], "tone": "good", "facts": [["Answer", "[9, 6, 6, −1, −1]", "good"]]}]}});</script></body></html>
