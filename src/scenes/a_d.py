@@ -28,7 +28,7 @@ scene(290, 'brute', view=view290b, start='for index',
                   title=lambda s: f'Positions {s.other} and {s.index}: ' + ('they disagree' if s._branch else 'consistent'),
                   calc=lambda s: f'letters {"match" if s.pattern[s.index] == s.pattern[s.other] else "differ"}, words {"match" if s.words[s.index] == s.words[s.other] else "differ"}',
                   say=pair290)],
-      outro='The answer is False. The pairwise check redoes the work for every new position: with many words the number of pairs grows with the square of the length.')
+      outro='The answer is False. The pairwise check redoes the work for every new position: every word is compared with all the words before it.')
 
 def view290f(s):
     i = s.index if s._phase != 'end' else 3
@@ -1087,7 +1087,7 @@ scene(229, 'brute', view=view229b, start='for index',
       steps=[step('counts[number]=', plan=0, tone='info', title=lambda s: f'Count {s.number}', say=count229),
              step('return [number', plan=1, tone='good', expand=lambda s: ['judge'], title=lambda s: f'Keep counts above {len(s.nums) // 3}',
                   say=lambda s: f'1 and 2 each reach 3 and pass. 3 appears only {s.counts[3]} times and does not.')],
-      outro=lambda s: f'The answer is {fmt(s._result)}. It needs a counter for each distinct value, which can grow with the input.')
+      outro=lambda s: f'The answer is {fmt(s._result)}. It needs a counter for each distinct value, when remembering just two candidates would do.')
 
 def view229f(s):
     end = s._phase == 'end'

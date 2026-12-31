@@ -67,7 +67,7 @@ scene(232, 'fast', view=view, start='for operation',
                       f'{s.outgoing[-1]} leaves from the top of outgoing. ' + (f'{s.outgoing[-2]} is already waiting underneath, so no move is needed.' if len(s.outgoing) > 1 else 'That empties outgoing.')),
              step('results.append(not incoming', before=True, plan=2, tone='info', title=lambda s: 'empty → True' if not s.incoming and not s.outgoing else 'empty → False',
                   say='The queue is empty only when both stacks are empty. Here neither holds anything.')],
-      outro='Each value was pushed, moved across once and popped once. Spread over all calls, every operation costs a constant amount.')
+      outro='Each value was pushed, moved across once and popped once. It never moves back, so no value is handled over and over.')
 
 # ---------------------------------------------------------------- 83 Remove Duplicates from Sorted List
 example(83, {'head': [1, 1, 1, 2, 3, 3, 4]}, [1, 2, 3, 4])
@@ -284,7 +284,7 @@ scene(69, 'brute', view=view, start='while',
                   say=lambda s: f'{(s.candidate + 1) ** 2} is not above {s.x}, so {s.candidate + 1} becomes the best root so far.' if s._branch else
                       f'Squares only grow from here, so the previous number, {s.candidate}, is the answer.')],
       facts=lambda s: [('candidate', s.candidate + (1 if s._branch else 0), 'good')] if s.candidate is not None else [],
-      outro=lambda s: f'The answer is {s._result}. Every number on the way was squared, so the work grows with the square root of the input.')
+      outro=lambda s: f'The answer is {s._result}. Every number on the way was squared, one after another, with no jumping ahead.')
 
 def view(s):
     x = s._args['x']
@@ -1072,7 +1072,7 @@ scene(973, 'fast', view=view, start='for index',
                   say=lambda s: f'The new point was the farthest itself, so the kept set does not change.' if out973(s)[1] == s.index else
                       f'With squared distance {-out973(s)[0]} it is farther than the other two, so it can never be among the closest {s.k}.')],
       facts=lambda s: [('k', s._args['k'], 'alt')],
-      outro=lambda s: f'The heap never held more than {s._args["k"] + 1} points, so each new point cost only about log k work instead of a full sort.')
+      outro=lambda s: f'The heap never held more than {s._args["k"] + 1} points, so a new point was only ever compared with the few closest ones, not with all of them.')
 
 # ---------------------------------------------------------------- 51 N-Queens
 ROWS = lambda n: list(range(n))

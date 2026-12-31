@@ -36,7 +36,7 @@ scene(303, 'brute', view=view, start='for left',
                   title=lambda s: f'Query {done303(s)}: positions {s.left} to {s.right} → {fmt(s.current_sum)}',
                   calc=lambda s: ' + '.join(f'({fmt(x)})' if x < 0 else fmt(x) for x in s.nums[s.left:s.right + 1]) + f' = {fmt(s.current_sum)}',
                   say=lambda s: 'Record it. Nothing learned here is kept for the next query.' if done303(s) == 1 else again303(s))],
-      outro=lambda s: f'{adds303(s, len(s.queries))} additions for {len(s.queries)} queries, and overlapping ranges were summed over and over. Saving running totals once removes that.')
+      outro=lambda s: f'All {len(s.queries)} queries are answered, but overlapping ranges were summed over and over. Saving running totals once removes that.')
 
 def pre303(s):
     n = len(s.nums); P = s.prefix or []
@@ -72,7 +72,7 @@ scene(303, 'fast', view=pre303, start='for index',
                   calc=lambda s: f'{fmt(s.prefix[-2])} + {fmt(s.number)} = {fmt(s.prefix[-1])}', say=build303),
              step('answer.append', plan=2, tone='good', title=lambda s: f'Positions {s.left} to {s.right} sum to {fmt(s.answer[-1])}',
                   calc=lambda s: f'{fmt(s.prefix[s.right + 1])} − {fmt(s.prefix[s.left])} = {fmt(s.answer[-1])}', say=ask303)],
-      outro=lambda s: f'Building the totals took {len(s.nums)} additions, once. Each query then cost a single subtraction, however long its range.')
+      outro=lambda s: f'The running totals were built once. Each query then cost a single subtraction, however long its range.')
 
 # ---------------------------------------------------------------- 268 Missing Number
 def view(s):
@@ -96,7 +96,7 @@ scene(268, 'brute', view=view, start='for number',
       intro=lambda s: f'The list holds {len(s.nums)} different numbers from 0 to {len(s.nums)}, so exactly one is absent. The direct way: ask for each number in turn.',
       steps=[step('if number not in nums', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'info', before=False,
                   title=lambda s: f'{s.number} is not in the list' if s.number not in s.nums else f'{s.number} is present', say=look268)],
-      outro=lambda s: f'{s._result} is missing. Each candidate restarted the search, up to about n × n looks in total.')
+      outro=lambda s: f'{s._result} is missing. Each candidate restarted the search from the beginning of the list.')
 
 def odd268(s):
     n, i = len(s.nums), s.index
@@ -320,7 +320,7 @@ scene(205, 'brute', view=view, start='for index',
                   calc=lambda s: f's: {s.s[s.other]} {"=" if s.s[s.other] == s.s[s.index] else "≠"} {s.s[s.index]} · t: {s.t[s.other]} {"=" if s.t[s.other] == s.t[s.index] else "≠"} {s.t[s.index]}',
                   say=cmp205)],
       gap=lambda s: 'Position 0 has no earlier position, so there is no pair to compare for it.',
-      outro='The answer is False. Each position is compared with every earlier one until a clash, so the work grows with the square of the length.')
+      outro='The answer is False. Each position is compared with every earlier one until a clash, although one lookup per letter would settle it.')
 
 def maps(s):
     i = s.index if s._phase != 'end' else None
@@ -735,7 +735,7 @@ scene(523, 'brute', view=view, start='for left',
                   title=lambda s: f'Run {s.left} to {s.right}: sum {s.current_sum}' + (' works' if s._branch else ''),
                   calc=lambda s: f'{s.current_sum} ÷ {s.k} leaves {s.current_sum % s.k}', say=why523b)],
       facts=lambda s: [('k', s.k, 'alt')],
-      outro=lambda s: 'Such a run exists. But every start added its runs from nothing, about n × n sums in the worst case.')
+      outro=lambda s: 'Such a run exists. But every start added its runs from nothing, repeating sums the start before it already had.')
 def two523(s):
     end = s._phase == 'end'
     i = s.index
@@ -864,7 +864,7 @@ scene(16, 'brute', view=view, start='for first',
       steps=[step('if abs(total-target)', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'Sum {fmt(s.total)}: ' + ('closer' if s._branch else 'no better'), calc=trip16, say=why16b)],
       facts=lambda s: [('target', s.target, 'alt'), ('best', best16(s), 'good')],
-      outro=lambda s: f'The closest sum is {fmt(s._result)}. All ten triples were tried; with more values the count grows with n × n × n.')
+      outro=lambda s: f'The closest sum is {fmt(s._result)}. All ten triples were tried, even those far away from the target.')
 def why16(s):
     t, goal = s.total, s.target
     low = t < goal
@@ -984,7 +984,7 @@ scene(18, 'brute', view=view, start='for first',
                   title=lambda s: f'Sum {fmt(sum(four18(s)))}: ' + ('keep it' if s._branch else 'no'), calc=lambda s: f'{signed(four18(s))} = {fmt(sum(four18(s)))}', say=why18b)],
       facts=lambda s: [('target', s.target, 'alt')],
       gap=gap18b,
-      outro=lambda s: f'{len(s._result)} quadruples. Six values already need fifteen tries, and the count grows with n to the fourth power.')
+      outro=lambda s: f'{len(s._result)} quadruples. Six values already need fifteen tries, and every extra value adds many more.')
 def look18(s):
     """'skip' for a repeated leading value, otherwise the four positions being summed."""
     return s.left is None or s.right is None or s.total is None or (s.second > 0 and s.second > s.first + 1 and s.nums[s.second] == s.nums[s.second - 1])

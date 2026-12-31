@@ -883,7 +883,7 @@ scene(77, 'brute', view=view, start='for mask',
       steps=[step('answer.append(', plan=1, tone='good', title=lambda s: f'{all77(s)} has {s.k}: keep', say=why77),
              step('if mask.bit_count()==k', plan=1, tone='bad', where=lambda s: not s._branch, title=lambda s: f'{all77(s)}: reject', say=why77)],
       facts=lambda s: [('n', s._args['n'], 'alt'), ('k', s._args['k'], 'alt'), ('mask', format(s.mask or 0, f'0{s.n}b'), 'info')],
-      outro=lambda s: f'{len(s._result)} combinations, found by building all {2 ** s.n} subsets. Every extra number doubles that count.')
+      outro=lambda s: f'{len(s._result)} combinations, found by building all {2 ** s.n} subsets. Most of them had the wrong size or the wrong sum.')
 
 def path77(s): return list(s.path or [])
 def view(s):
@@ -927,7 +927,7 @@ scene(373, 'brute', view=view, start='for left',
              step('pairs.sort()', plan=1, tone='good', title=lambda s: f'Sort all {len(s.pairs)} sums',
                   say=lambda s: f'Only the first {s.k} are needed. Computing and ordering the other {len(s.pairs) - s.k} was wasted.')],
       facts=lambda s: [('k', s._args['k'], 'alt')],
-      outro='Correct, but the work grows with the product of the two list lengths, even when k is tiny.')
+      outro='Correct, but every possible pair was built and sorted, even though only a few were asked for.')
 
 def view(s):
     taken = []
@@ -1029,7 +1029,7 @@ scene(719, 'brute', view=view, start='for left',
              step('distances.sort()', plan=1, tone='good', title=lambda s: f'Sorted: rank {s.k} is {s.distances[s.k - 1]}',
                   say=lambda s: f'All {len(s.distances)} distances had to be stored and ordered to read one of them.')],
       facts=lambda s: [('k', s._args['k'], 'alt')],
-      outro='The number of pairs grows with the square of the list length, so storing them all does not scale.')
+      outro='But every pair was built and stored just to read off one distance.')
 
 def view(s):
     top = max(s.nums) - min(s.nums); step_ = s._phase == 'step'

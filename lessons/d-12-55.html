@@ -14,6 +14,7 @@ section{background:var(--surface);border:1px solid var(--border);border-radius:1
 .eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .theme{position:absolute;right:0;top:8px;font-size:1.2rem;width:44px;padding:7px}
 .nav{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;margin:6px 0}
+.example code{white-space:pre-wrap}
 .example{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;overflow-wrap:anywhere}
 pre{overflow:auto;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px;font-size:.9rem;line-height:1.5}code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}td code{overflow-wrap:anywhere}.answer{color:var(--green);font-weight:700}
@@ -162,7 +163,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
     return visit(0)</code></pre><h3>Code breakdown</h3><details class="code-part" open><summary>Part 1 · lines 1–3</summary><pre><code>def canJump(nums):
     def visit(index):
         if index&gt;=len(nums)-1:return True</code></pre><p>The last position has been reached or passed.</p></details><details class="code-part" open><summary>Part 2 · lines 4–4</summary><pre><code>        for jump in range(1,nums[index]+1):</code></pre><p>Try every jump length allowed here.</p></details><details class="code-part" open><summary>Part 3 · lines 5–5</summary><pre><code>            if visit(index+jump):return True</code></pre><p>If one landing spot reaches the end, this position does too.</p></details><details class="code-part" open><summary>Part 4 · lines 6–7</summary><pre><code>        return False
-    return visit(0)</code></pre><p>Every jump failed. A value of 0 allows no jump, so it ends here at once.</p></details><h3>Complexity</h3><p>O(2^n) time, O(n) recursion.</p></details><details id="study-source-fast"><summary>Optimized approach — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Scan indices in order, tracking farthest reachable index; never process a position beyond that frontier.</p><h3>Python implementation</h3><pre><code>def canJump(nums):
+    return visit(0)</code></pre><p>Every jump failed. A value of 0 allows no jump, so it ends here at once.</p></details><h3>Complexity</h3><p>O(2^n) time, O(n) recursion.</p></details><details id="study-source-fast"><summary>Optimized approach — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Go left to right and remember the farthest index that can be reached. If an index lies beyond it, that index and the end cannot be reached.</p><h3>Python implementation</h3><pre><code>def canJump(nums):
     farthest=0
     for index,number in enumerate(nums):
         if index&gt;farthest:return False
@@ -235,7 +236,7 @@ array(p,W,old){
  return svg(w,base+(rows?14+rows*17:0)+2,out,p.label,fx);
 },
 bars(p,W){
- const n=p.v.length,gapMax=p.thin?92:78,g=clamp(26,(W-20)/n,gapMax),w=n*g+20,hi=Math.max(1,...p.v,...(p.level?[p.level[0]]:[]),...Object.values(p.water||{}).map(q=>q[0]),p.box?p.box[2]:0),lo=Math.min(0,...p.v);
+ const n=p.v.length,gapMax=p.thin?92:78,g=clamp(26,(W-20)/n,gapMax),w=n*g+20,hi=Math.max(1,p.hi||0,...p.v,...(p.level?[p.level[0]]:[]),...Object.values(p.water||{}).map(q=>q[0]),p.box?p.box[2]:0),lo=Math.min(0,...p.v);
  const plot=W<500?165:215,s=plot/(hi-lo),top=28,zero=top+hi*s,bot=top+plot,x=i=>10+(i+.5)*g,y=v=>zero-v*s,by=group(p.ptr),fs=g<42?14:18;let out='',late='';
  if(p.box){const [l,r,h,t,s2]=p.box,x1=p.thin?x(l):x(l)-g/2+1,x2=p.thin?x(r):x(r)+g/2-1;const b='<rect x="'+x1+'" y="'+y(h)+'" width="'+Math.max(0,x2-x1)+'" height="'+(zero-y(h))+'" fill="color-mix(in srgb,'+K(t)+' 34%,transparent)" stroke="'+K(t)+'" stroke-width="'+(p.thin?0:2)+'"/>';if(p.thin)out+=b;else late+=b;if(s2&&!p.thin)late+=T((x1+x2)/2,zero-9,s2,{s:14,w:700,c:K(t),halo:1})}
  for(const [i,[lv,t]] of Object.entries(p.water||{}))if(lv>p.v[i])out+='<rect x="'+(x(+i)-g/2)+'" y="'+y(lv)+'" width="'+g+'" height="'+(y(p.v[i])-y(lv))+'" fill="color-mix(in srgb,'+K(t)+' '+(t==='info'?34:62)+'%,transparent)"/>'+T(x(+i),(y(lv)+y(p.v[i]))/2+5,'+'+(lv-p.v[i]),{s:14,w:700,halo:1});
@@ -276,9 +277,10 @@ linked(p,W){
   const r=rows[0],lead=r.slice(0,p.ring),ring=r.slice(p.ring),k=ring.length,g2=Math.min(ga,46),rad=Math.max(k<3?64:k<5?88:96,(nw+44)*k/(2*Math.PI)),cx=6+(lead.length?lead.length*(nw+g2):84)+rad+nw/2,cy=rad*.86+nh/2+36;
   lead.forEach((n,i)=>pos[n.id]=[6+i*(nw+g2)+nw/2,cy]);ring.forEach((n,i)=>{const a=Math.PI+i*2*Math.PI/k;pos[n.id]=[cx+rad*Math.cos(a),cy+rad*.86*Math.sin(a)]});
   rowW=cx+rad+nw/2+46;y=cy+rad*.86+nh/2+44;ys=[cy];
- }else rows.forEach((r,j)=>{const [up,rnd,stub]=rises[j],rise=Math.max(up?16+up*9:0,rnd?26+rnd*9:0),dn=Math.max(0,...r.map(n=>(by[n.id]||[]).length+(drop[n.id]||0))),nl=(p.nptr||[]).length&&j===0?1:0;
+ }else rows.forEach((r,j)=>{const [up,rnd,stub]=rises[j],rise=Math.max(up?16+up*9:0,rnd?26+rnd*9:0),dn=Math.max(0,...r.map(n=>(by[n.id]||[]).length+(drop[n.id]||0))),nl=(p.nptr||[]).length&&j===0?1+(p.ln?1:0):0;
   const cy=y+Math.min(rise,70)+nh/2+2;ys.push(cy);r.forEach((n,i)=>pos[n.id]=[left+i*(nw+ga)+nw/2,cy]);
   y=cy+nh/2+Math.max(dn,nl)*17+(dn||nl?18:6)+Math.max(p.sub?16:0,dn||nl?0:stub)+(flds.has('prev')?8:0)+8;rowW=Math.max(rowW,left+r.length*(nw+ga)-ga+44+NB)});
+ const lone=(p.nptr||[]).filter(q=>q[1]==='left'),first=(by[rows[0]?.[0]?.id]||[]),dip=p.ln&&lone.length&&first.length&&!drop[rows[0][0].id]&&(Math.max(...lone.map(q=>tw(q[0],14)))+Math.max(...first.map(q=>tw(q[0],14))))/2+8>left+nw/2-6-NB/2?17*first.length+9:0;
  const box=(x,y,on)=>'<rect x="'+(x-NB/2)+'" y="'+(y-14)+'" width="'+NB+'" height="28" rx="7" fill="none" stroke="'+(on?K(on):'var(--line)')+'" stroke-width="'+(on?2.2:1.4)+'" stroke-dasharray="4 3"/>'+T(x,y+5,'None',{s:14,w:600,c:'var(--muted)'});
  const N={left:[],right:[]};(p.nptr||[]).forEach(q=>N[q[1]==='left'?'left':'right'].push([q[0],0,q[2]]));
  const row0=rows[0]||[],rx=left+Math.max(0,row0.length*(nw+ga)-ga)+36+NB/2,ry=ys[0]??30;let nullR=p.ring===undefined&&N.right.length>0;
@@ -297,7 +299,7 @@ linked(p,W){
  rows.flat().forEach(n=>{const [x,y]=pos[n.id],ps=by[n.id]||[],t=mark[n.id]||ps[0]?.[2],dm=n.v==='dummy',fs=dm?13:fs0;
   out+='<g'+(mark[n.id]==='dim'?' opacity=".4"':'')+'><rect x="'+(x-nw/2)+'" y="'+(y-nh/2)+'" width="'+nw+'" height="'+nh+'" rx="11" fill="'+(mark[n.id]?tokFill(mark[n.id]):'var(--cell)')+'" stroke="'+(t&&t!=='dim'?K(t):'var(--line)')+'" stroke-width="'+(t&&t!=='dim'?2.8:1.6)+'"'+(dm?' stroke-dasharray="5 4"':'')+'/>'+T(x,y+fs*.36,n.v,{s:fs,w:700})+'</g>';
   let o=y+nh/2+2;if(p.sub&&p.sub[n.id]!==undefined){out+=T(x,o+13,p.sub[n.id],{s:12.5,c:'var(--muted)',halo:1});o+=16}if(ps.length)lab+=p.ring===0&&n===rows[0][0]?arrow(x-nw/2-18,y,x-nw/2-3,y,ps[0][2],{w:2,hl:7})+ps.map((q,j)=>T(x-nw/2-22,y+5+(j-(ps.length-1)/2)*17,q[0],{s:14,w:700,a:'end',c:K(q[2]),halo:1})).join(''):p.ring!==undefined&&y<ys[0]-20?arrow(x,y-nh/2-14,x,y-nh/2-3,ps[0][2],{w:2,hl:7})+T(x,y-nh/2-19,ps.map(q=>q[0]).join(' · '),{s:14,w:700,c:K(ps[0][2]),halo:1}):under(x,o,ps,(drop[n.id]||0)*17)});
- if(p.ln){out+=box(6+NB/2,ry,N.left[0]?.[2]);if(N.left.length)lab+=under(6+NB/2,ry+16,N.left)}
+ if(p.ln){out+=box(6+NB/2,ry,N.left[0]?.[2]);if(N.left.length)lab+=under(6+NB/2,ry+16,N.left,dip)}
  if(nullR){out+=box(rx,ry,N.right[0]?.[2]);if(N.right.length)lab+=under(rx,ry+16,N.right)}
  else if(N.right.length)lab+=T(rowW-4,ry,N.right.map(q=>q[0]).join(', ')+' → None',{s:13,a:'end',c:K(N.right[0][2])});
  const f=(p.ptr||[]).filter(q=>pos[q[1]]).map(q=>pos[q[1]][0]);
@@ -358,7 +360,7 @@ ops(p,W){return '<div class="lane scroll" data-op="1">'+p.v.map((v,i)=>'<span cl
 table(p){return '<div class="scroll"><table><thead><tr>'+p.head.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+(p.v||[]).map((r,i)=>'<tr '+tone((p.mark||{})[i])+'>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'},
 intervals(p,W){
  const all=p.rows.flatMap(r=>r[1]);if(!all.length)return '<div class="empty">empty</div>';
- const vals=[...new Set(all.flatMap(a=>[a[0],a[1]]))].sort((a,b)=>a-b),lo=vals[0],hi=vals.at(-1),w=clamp(300,W,760),L=14,x=v=>L+8+(v-lo)*(w-2*L-16)/Math.max(1,hi-lo);let y=6,out='';
+ const vals=[...new Set(all.flatMap(a=>[a[0],a[1]]))].sort((a,b)=>a-b),[lo,hi]=p.range||[vals[0],vals.at(-1)],w=clamp(300,W,760),L=14,x=v=>L+8+(v-lo)*(w-2*L-16)/Math.max(1,hi-lo);let y=6,out='';
  p.rows.forEach(([name,items])=>{
   out+=T(L,y+12,name,{s:13,a:'start',c:'var(--muted)'});y+=20;
   const lanes=[];
@@ -427,8 +429,11 @@ bits(p,W){
 }};
 const tone=t=>t?'data-k="'+t+'" style="--k:'+K(t)+'"':'';
 
+/* At the end, a helper with nothing in it ("none yet") only distracts from the answer. */
+const blank=p=>['array','chips','map','grid','table'].includes(p.t)?!(p.v||[]).flat().some(v=>v!==''&&v!==null):p.t==='nary'&&!p.nodes.length;
 function stage(frame,W,prev){
- const wide=W>=820,side=frame.view.filter(p=>p.side),main=frame.view.filter(p=>!p.side),split=wide&&side.length&&main.length,mw=split?W-268:W,sw=split?240:W;
+ const used=frame.title==='Done'?frame.view.filter(p=>!blank(p)):frame.view,view=used.length?used:frame.view;
+ const wide=W>=820,side=view.filter(p=>p.side),main=view.filter(p=>!p.side),split=wide&&side.length&&main.length,mw=split?W-268:W,sw=split?240:W;
  const old=p=>prev&&prev.view.find(q=>q.t===p.t&&q.label===p.label);
  const one=(p,w,s)=>'<div class="panel panel-'+p.t+'"><div class="cap">'+esc(p.label)+'</div>'+draw[p.t](p,w,old(p),s)+'</div>';
  return '<div class="cols'+(split?' split':'')+'"><div class="main">'+main.map(p=>one(p,mw,false)).join('')+'</div>'+(side.length?'<div class="side">'+side.map(p=>one(p,sw,split)).join('')+'</div>':'')+'</div>';
@@ -441,13 +446,21 @@ function stage(frame,W,prev){
 function askPrediction(f,data,i,room){
  const p=$('story').querySelector('.now p');if(!p)return;
  const ask=document.createElement('span');ask.id='study-predict';p.append(' ',ask);
- for(const text of [studyPrediction(f,data,i),i===0?'First move?':'What next?']){ask.textContent=text;if($('story').offsetHeight<=room)return}
+ for(const text of [studyPrediction(f,data,i),...(i===0?['First move?']:i===data.frames.length-2?['Anything left?']:[generalQuestion(f),'What next?'])]){ask.textContent=text;if($('story').offsetHeight<=room)return}
  ask.remove();
 }
 function studyPrediction(f,data,i){
  const last=data.frames.length-1;
  if(i===last)return 'Can you explain the result?';
  if(i===0)return 'What is your first move?';
+ if(i===last-1)return 'Is there anything left to do?';
+ /* Two steps of this problem's own plan: the one that comes next and one that does not. */
+ const next=data.frames[i+1].plan,n=data.plan.length;
+ if(next===undefined||n<2)return generalQuestion(f);
+ const other=f.plan!==undefined&&f.plan!==next?f.plan:(next+1)%n;
+ return 'What comes next: “'+data.plan[Math.min(next,other)]+'” or “'+data.plan[Math.max(next,other)]+'”?';
+}
+function generalQuestion(f){
  const kinds=new Set(f.view.map(p=>p.t));
  if(['linked','pairs'].some(t=>kinds.has(t)))return 'Next pointer or link change?';
  if(['tree','nary','graph'].some(t=>kinds.has(t)))return 'Which node or value is next?';
@@ -502,7 +515,7 @@ function lesson(data){
 
 /* Active recall uses authored adjacent scenes, never a parallel algorithm. */
 (function(){
- const practice={"puzzles": [{"before": {"title": "Position 3 is a dead end", "say": "The number here is 0, so no jump can leave it.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 3, "active"]], "mark": {"3": "bad"}}, {"t": "nary", "label": "Each box: a position → can the end be reached from it?", "side": false, "nodes": [["1", null, "at 0", "info", ""], ["2", "1", "at 1", "info", ""], ["3", "2", "at 2", "info", ""], ["4", "3", "at 3 → no", "active", ""]]}], "tone": "bad", "plan": 2, "facts": [["index", "3", "info"]]}, "after": {"title": "Position 2 is a dead end", "say": "Its only jump, one step ahead, led to a dead end.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 2, "active"]], "mark": {"2": "bad", "3": "bad"}}, {"t": "nary", "label": "Each box: a position → can the end be reached from it?", "side": false, "nodes": [["1", null, "at 0", "info", ""], ["2", "1", "at 1", "info", ""], ["3", "2", "at 2 → no", "active", ""], ["4", "3", "at 3 → no", "done", ""]]}], "tone": "bad", "plan": 2, "facts": [["index", "2", "info"]]}, "step": 5, "total": 15, "label": "Brute force"}, {"before": {"title": "From 2: reach stays 3", "say": "From here a jump can get to position 3 at most.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 2, "active"], ["farthest", 3, "good"]], "win": [0, 3, "good"], "arcs": [[2, 3, "info", "+1"]]}], "calc": "max(3, 2 + 1) = 3", "tone": "info", "plan": 1, "facts": [["farthest", "3", "info"], ["index", "2", "info"], ["number", "1", "info"]]}, "after": {"title": "From 3: reach stays 3", "say": "This position allows no jump at all, so it cannot push the reach any further.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 3, "active"], ["farthest", 3, "good"]], "win": [0, 3, "good"]}], "calc": "max(3, 3 + 0) = 3", "tone": "info", "plan": 1, "facts": [["farthest", "3", "info"], ["index", "3", "info"], ["number", "0", "info"]]}, "step": 4, "total": 7, "label": "Optimized"}], "flash": [{"kind": "Key idea", "question": "What is the key idea behind the optimized approach to Jump Game?", "answer": "Scan indices in order, tracking farthest reachable index; never process a position beyond that frontier."}, {"kind": "Brute force", "question": "Can you explain the brute force algorithm for Jump Game, in order, without code?", "answer": ["At or past the last position: success", "Try every jump length from here", "All of them fail: dead end"]}, {"kind": "Optimized", "question": "Can you explain the optimized algorithm for Jump Game, in order, without code?", "answer": ["Walk forward while the position is reachable", "Stretch the farthest reachable position", "A position beyond it cannot be reached"]}, {"kind": "Interview check", "question": "Why only track farthest?", "answer": "From a reachable index, every position up to its maximum jump is also reachable."}]};
+ const practice={"puzzles": [{"before": {"title": "Position 3 is a dead end", "say": "The number here is 0, so no jump can leave it.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 3, "active"]], "mark": {"3": "bad"}}, {"t": "nary", "label": "Each box: a position → can the end be reached from it?", "side": false, "nodes": [["1", null, "at 0", "info", ""], ["2", "1", "at 1", "info", ""], ["3", "2", "at 2", "info", ""], ["4", "3", "at 3 → no", "active", ""]]}], "tone": "bad", "plan": 2, "facts": [["index", "3", "info"]]}, "after": {"title": "Position 2 is a dead end", "say": "Its only jump, one step ahead, led to a dead end.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 2, "active"]], "mark": {"2": "bad", "3": "bad"}}, {"t": "nary", "label": "Each box: a position → can the end be reached from it?", "side": false, "nodes": [["1", null, "at 0", "info", ""], ["2", "1", "at 1", "info", ""], ["3", "2", "at 2 → no", "active", ""], ["4", "3", "at 3 → no", "done", ""]]}], "tone": "bad", "plan": 2, "facts": [["index", "2", "info"]]}, "step": 5, "total": 15, "label": "Brute force"}, {"before": {"title": "From 2: reach stays 3", "say": "From here a jump can get to position 3 at most.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 2, "active"], ["farthest", 3, "good"]], "win": [0, 3, "good"], "arcs": [[2, 3, "info", "+1"]]}], "calc": "max(3, 2 + 1) = 3", "tone": "info", "plan": 1, "facts": [["farthest", "3", "info"], ["index", "2", "info"], ["number", "1", "info"]]}, "after": {"title": "From 3: reach stays 3", "say": "This position allows no jump at all, so it cannot push the reach any further.", "view": [{"t": "array", "label": "Longest jump allowed from each position", "side": false, "v": ["2", "2", "1", "0", "3", "1"], "ptr": [["index", 3, "active"], ["farthest", 3, "good"]], "win": [0, 3, "good"]}], "calc": "max(3, 3 + 0) = 3", "tone": "info", "plan": 1, "facts": [["farthest", "3", "info"], ["index", "3", "info"], ["number", "0", "info"]]}, "step": 4, "total": 7, "label": "Optimized"}], "flash": [{"kind": "Key idea", "question": "What is the key idea behind the optimized approach to Jump Game?", "answer": "Go left to right and remember the farthest index that can be reached. If an index lies beyond it, that index and the end cannot be reached."}, {"kind": "Brute force", "question": "Can you explain the brute force algorithm for Jump Game, in order, without code?", "answer": ["At or past the last position: success", "Try every jump length from here", "All of them fail: dead end"]}, {"kind": "Optimized", "question": "Can you explain the optimized algorithm for Jump Game, in order, without code?", "answer": ["Walk forward while the position is reachable", "Stretch the farthest reachable position", "A position beyond it cannot be reached"]}, {"kind": "Interview check", "question": "Why only track farthest?", "answer": "From a reachable index, every position up to its maximum jump is also reachable."}]};
  const puzzleView=$('study-puzzle-view'),prediction=$('study-puzzle-prediction'),
        puzzleAnswer=$('study-puzzle-answer'),puzzleReveal=$('study-puzzle-reveal'),
        flashAnswer=$('study-flash-answer'),flashReveal=$('study-flash-reveal');

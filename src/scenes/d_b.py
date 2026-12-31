@@ -240,7 +240,7 @@ scene(435, 'brute', view=view435b,
       steps=[step('best=max', plan=lambda s: 1, tone=lambda s: 'good' if newbest435(s) else 'info', title=keep_title435, say=keep_say435),
              step('if all(', plan=1, tone='bad', where=lambda s: not s._branch, title=lambda s: f'{listed435(s)}: overlap', say=rej_say435)],
       facts=lambda s: [('selected', count_db(s.selected), 'alt'), ('mask', mask_db(s.mask, len(s.intervals)), 'info')],
-      outro=lambda s: f'{len(s.intervals) - s._result} intervals can stay, so {s._result} must go. All {2 ** len(s.intervals)} sets were built to learn that, and the count doubles with each new interval.')
+      outro=lambda s: f'{len(s.intervals) - s._result} intervals can stay, so {s._result} must go. Every possible set was built to learn that, including the hopeless ones.')
 
 
 def view435f(s):
@@ -459,7 +459,7 @@ scene(63, 'brute', view=view63b,
                   title='Reached the finish: 1 path', say='Arriving here completes one path. Every sum is built from this 1.'),
              step('return visit(row+1,col)+visit', plan=2, tone='info', title=lambda s: f'Row {s.row}, column {s.col}: {times_db(s._ret, "path")}',
                   calc=lambda s: ' + '.join(fmt(x) for x in kids_db(s)) + f' = {s._ret}', say=sum_say63)],
-      outro=lambda s: f'{s._result} paths, but {len(s._calls) - 1} calls for {s.rows * s.cols} cells.')
+      outro=lambda s: f'{s._result} paths. But some cells were counted again on every route through them.')
 
 
 def view63f(s):
@@ -544,7 +544,7 @@ scene(64, 'brute', view=view64b,
                   title=lambda s: f'At the finish: cost {s.grid[s.row][s.col]}', say='The last cell costs just itself.'),
              step('return grid[row][col]+min', plan=2, tone='info', title=lambda s: f'Row {s.row}, column {s.col}: cost {s._ret}',
                   calc=lambda s: f'{s.grid[s.row][s.col]} + min(' + ', '.join(fmt(x) for x in kids_db(s)) + f') = {s._ret}', say=best_say64)],
-      outro=lambda s: f'Cost {s._result}, but {len(s._calls) - 1} calls for {s.rows * s.cols} cells.')
+      outro=lambda s: f'The cheapest path, in green, costs {s._result}. But some cells were priced again on every route through them.')
 
 
 def route64(s):
@@ -590,7 +590,7 @@ scene(64, 'fast', view=view64f, start='for row in range(rows)',
       intro='Instead of exploring whole paths, record the cheapest total that reaches each cell. A best path to a cell must extend a best path to a neighbour.',
       steps=[step('dp[row][col]=grid', plan=1, tone='good', title=lambda s: f'Row {s.row}, column {s.col}: cheapest is {s.dp[s.row][s.col]}',
                   calc=lambda s: f'{s.grid[s.row][s.col]} + min({fmt(s.above)}, {fmt(s.left)}) = {s.dp[s.row][s.col]}', say=fill_say64)],
-      outro=lambda s: f'Cheapest total {s._result}, traced in green. Each cell was solved once, so the work grows with the number of cells, not the number of paths.')
+      outro=lambda s: f'Cheapest total {s._result}, traced in green. Each cell was solved once, no matter how many paths run through it.')
 
 
 # ---------------------------------------------------------------- 213 House Robber II
@@ -667,7 +667,7 @@ scene(213, 'brute', view=view213b,
                   title=title213, say=say213)],
       facts=lambda s: [('best', s._result if s._phase == 'end' else max(best213(s.nums, s.mask), 0 if clashes213(s.nums, s.mask) else total213(s.nums, s.mask)) if s._phase == 'step' else None, 'good'),
                        ('total', None if s.mask is None else '–' if clashes213(s.nums, s.mask) else total213(s.nums, s.mask), 'info'), ('mask', mask_db(s.mask, len(s.nums)), 'alt'), ('n', 'hidden', 'info')],
-      outro=lambda s: f'The best plan takes {s._result}. All {2 ** len(s.nums)} sets were examined, and each extra house doubles that number.')
+      outro=lambda s: f'The best plan takes {s._result}. Every set of houses was examined, including those with neighbours that can never be robbed together.')
 
 
 def pass_rows213(s):
@@ -791,7 +791,7 @@ scene(279, 'brute', view=view279b, start='if remaining==0', gap=gap279,
                   title=lambda s: f'{s._call.remaining} needs {s._ret}',
                   calc=lambda s: '1 + min(' + ', '.join(str(q) for _, q in options279(s)) + f') = {s._ret}', say=say279)],
       facts=lambda s: [('n', s.n, 'alt'), ('root', 'hidden', 'info')],
-      outro=lambda s: f'{s._result} squares (4 + 4 + 4). It took {len(s._calls) - 1} calls for only {s._args["n"] + 1} different amounts, so most of the work was repeated.')
+      outro=lambda s: f'{s._result} squares (4 + 4 + 4). The same leftover amounts were solved again and again, so most of the work was repeated.')
 
 
 def upto279(s):
@@ -1053,7 +1053,7 @@ scene(518, 'brute', view=view518b, start='if index==len(coins)', gap=gap518,
                   title=lambda s: f'{s.remaining} from coin {s.coins[s.index]} onward: {s._ret} way' + ('' if s._ret == 1 else 's'),
                   calc=lambda s: ' + '.join(str(x) for x in kids_db(s)) + f' = {s._ret}' if len(kids_db(s)) > 1 else None, say=node_say518)],
       facts=lambda s: [('amount', s.amount, 'alt')],
-      outro=lambda s: f'{s._result} combinations, after {len(s._calls) - 1} calls. Deeper finished calls are not drawn, and some questions, like "pay 1 using only 5s", were asked twice or more.')
+      outro=lambda s: f'{s._result} combinations. Deeper finished calls are not drawn, and some questions, like "pay 1 using only 5s", were asked twice or more.')
 
 
 def view518f(s):
@@ -1130,7 +1130,7 @@ scene(45, 'brute', view=view45b, start='if index>=len(nums)-1',
              step('return min(', plan=2, tone='info', where=first45, title=lambda s: f'Position {pos45(s)} needs {s._ret}',
                   calc=lambda s: '1 + min(' + ', '.join(str(x - 0) for x in kids_db(s)) + f') = {s._ret}', say=say45b)],
       facts=lambda s: [('step', 'hidden', 'info')],
-      outro=lambda s: f'{s._result} jumps. It took {len(s._calls) - 1} calls for {len(s._args["nums"])} positions, since a position is solved again each time it is reached.')
+      outro=lambda s: f'{s._result} jumps. But a position was solved again each time it was reached.')
 
 
 def view45f(s):
@@ -1794,7 +1794,7 @@ scene(1143, 'brute', view=view1143b, start='if i==len(text1)',
                   calc=lambda s: f'1 + {kids_db(s)[0]} = {s._ret}', say=same_say1143),
              step('return max(visit(i+1,j)', plan=2, tone='info', title=lambda s: f'"{s.text1[s._call.i]}" ≠ "{s.text2[s._call.j]}": best is {s._ret}',
                   calc=lambda s: f'max({kids_db(s)[0]}, {kids_db(s)[1]}) = {s._ret}', say=diff_say1143)],
-      outro=lambda s: f'The longest common subsequence has length {s._result}. It took {len(s._calls) - 1} calls, and the worst case doubles with every letter.')
+      outro=lambda s: f'The longest common subsequence has length {s._result}. But the same leftover pieces can be compared again on different routes.')
 
 
 def view1143f(s):
@@ -1883,7 +1883,7 @@ scene(10, 'brute', view=view10b, start='if j==len(p)',
       steps=[step('if j==len(p)', plan=0, tone=lambda s: 'good' if s._ret else 'bad', where=lambda s: s._branch, title=lambda s: 'Full match' if s._ret else 'Pattern finished too early', say=end_say10),
              step('return visit(i,j+2)', where=lambda s: s._ret is not None, plan=1, tone=lambda s: 'good' if s._ret else 'bad', title=lambda s: f'"{s.p[s._call.j]}*" on "{rest(s.s, s._call.i)}": ' + ('works' if s._ret else 'fails'), say=star_say10),
              step('return first and visit(i+1,j+1)', where=lambda s: s._ret is not None, plan=2, tone=lambda s: 'good' if s._ret else 'bad', title=lambda s: f'"{s.p[s._call.j]}" against "{rest(s.s, s._call.i)}": ' + ('works' if s._ret else 'fails'), say=plain_say10)],
-      outro=lambda s: f'The answer is {s._result}. Here {len(s._calls) - 1} calls were enough, but several stars in a row can make the number of routes explode.')
+      outro=lambda s: f'The answer is {s._result}. This one was short, but with several stars in a row the same leftovers would be tried again and again.')
 
 
 def view10f(s):
@@ -1965,7 +1965,7 @@ scene(115, 'brute', view=view115b, start='if j==len(t)',
              step('if i==len(s)', plan=1, tone='bad', where=lambda s: s._branch and first_base115(s, False), title='Out of letters: 0 ways', say=base_say115),
              step('return count', plan=2, tone='info', title=lambda s: f'"{rest(s.s, s._call.i)}" spells "{s.t[s._call.j:]}" in {s._ret} way' + ('' if s._ret == 1 else 's'),
                   calc=lambda s: ' + '.join(str(x) for x in kids_db(s)) + f' = {s._ret}' if len(kids_db(s)) > 1 else None, say=node_say115)],
-      outro=lambda s: f'{s._result} ways. It took {len(s._calls) - 1} calls, and the same pair of endings was often solved more than once.')
+      outro=lambda s: f'{s._result} ways. But the same pair of endings was often solved more than once.')
 
 
 def view115f(s):

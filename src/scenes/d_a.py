@@ -99,7 +99,7 @@ scene(70, 'fast', view=view, start='for step',
                   calc=lambda s: f'{fmt(s._prev.current)} + {fmt(s._prev.previous)} = {fmt(s.current)}',
                   say=lambda s: f'Step {s.step} is reached from step {s.step - 1} by one step, or from step {s.step - 2} by two. Add those two counts, then slide both cells one step forward.')],
       facts=lambda s: [('n', s.n, 'alt')],
-      outro=lambda s: f'Step {s.n} has {s._result} ways. The loop kept only two numbers at a time, so memory stays fixed while the work grows with the steps.')
+      outro=lambda s: f'Step {s.n} has {s._result} ways. The loop kept only two numbers at a time, because older ones are never needed again.')
 
 
 # ---------------------------------------------------------------- 62 Unique Paths
@@ -125,7 +125,7 @@ scene(62, 'brute', view=view, start='if row==m-1',
                   calc=lambda s: ' + '.join(fmt(x) for x in kids(s)) + f' = {fmt(s._ret)}',
                   say=fork_say)],
       facts=lambda s: [('m', s.m, 'alt'), ('n', s.n, 'alt')],
-      outro=lambda s: f'{s._result} paths. {len([c for c in s._calls if c.id])} calls were made, and {len([c for c in s._calls if c.id]) - len({(c.row, c.col) for c in s._calls if c.id})} of them recounted a cell that had already been visited.')
+      outro=lambda s: f'{s._result} paths. Several cells were counted again from the beginning, because no answer was saved.')
 
 
 def cell_values(s):
@@ -149,7 +149,7 @@ def view(s):
     cur = (s.row, s.col) if s._phase == 'step' and s.row is not None and s.col is not None else None
     arrows = [((cur[0] - 1, cur[1]), cur, 'alt'), ((cur[0], cur[1] - 1), cur, 'info')] if cur else []
     gone = {(r, c): 'dim' for r in range(cur[0]) for c in range(n) if r < cur[0] - 1 or c < cur[1]} if cur else {}
-    mark = {**gone, cur: 'active'} if cur else ({(m - 1, n - 1): 'good'} if s._phase == 'end' else {})
+    mark = {**gone, cur: 'active'} if cur else ({**{(r, c): 'dim' for r in range(m - 1) for c in range(n)}, (m - 1, n - 1): 'good'} if s._phase == 'end' else {})
     return [grid('Paths into each cell. Only one row is stored: faded values are overwritten', [[value(vals, r, c) for c in range(n)] for r in range(m)],
                  mark=mark, arrows=arrows, rows_head=[f'row {r}' for r in range(m)], cols_head=[f'col {c}' for c in range(n)])]
 scene(62, 'fast', view=view, start='for row in range(1,m)',
@@ -206,7 +206,7 @@ scene(72, 'brute', view=view, start='if i==len(word1)', condense=(34, 10, omitte
              step('return 1+min', plan=1, tone='good', title=lambda s: f'"{s.word1[s.i]}" ≠ "{s.word2[s.j]}": cheapest is {fmt(s._ret)}',
                   calc=lambda s: '1 + min(' + ', '.join(fmt(x) for x in kids(s)) + f') = {fmt(s._ret)}',
                   say=three_say)],
-      outro=lambda s: f'{plural(s._result, "edit")}. It took {len(s._calls) - 1} calls for only {(len(s.word1) + 1) * (len(s.word2) + 1)} possible pairs of positions: the same pairs are solved again and again.')
+      outro=lambda s: f'{plural(s._result, "edit")}. The same pairs of leftover letters were solved again and again.')
 
 
 def grid_view(s):
@@ -432,7 +432,7 @@ scene(198, 'brute', view=view, start='return visit(0)',
              step('return max', plan=1, tone='good', title=lambda s: f'Houses {" ".join(map(str, s.nums[s.index:]))}: best is {s._ret}',
                   calc=lambda s: f'max(skip {kids(s)[0]}, take {s.nums[s.index]} + {kids(s)[1]}) = {s._ret}',
                   say=rob_say)],
-      outro=lambda s: f'{s._result} is the most possible. It took {len(s._calls) - 1} calls for only {len(s.nums)} houses, because the same house is solved from many routes.')
+      outro=lambda s: f'{s._result} is the most possible. But the same house was solved again from many different routes.')
 
 def rob_best(s):
     """Best total up to each house, read from the frames so far."""
@@ -601,7 +601,7 @@ scene(416, 'brute', view=view, start='for mask',
                   calc=lambda s: (' + '.join(str(x) for i, x in enumerate(s.nums) if s.mask >> i & 1) or 'no numbers') + f' = {s.selected}',
                   say=set_say)],
       facts=lambda s: [('mask', None if s.mask is None else f'{s.mask:0{len(s.nums)}b}', 'info')],
-      outro=lambda s: f'True: an equal split exists. Up to {2 ** len(s.nums)} sets may need to be summed, and the number doubles with each extra item.')
+      outro=lambda s: f'True: an equal split exists. But every item can be in or out, so there are many sets to add up one by one.')
 
 def sub_new(s): return s._phase == 'step' and s.subtotal is not None and s.dp[s.subtotal] and s._prev is not None and s._prev.dp is not None and not s._prev.dp[s.subtotal]
 def view(s):
@@ -888,12 +888,12 @@ scene(122, 'brute', view=view, start='return visit(0',
              step('return max(visit(day+1,False)', plan=2, tone='good', title=lambda s: f'Day {s.day}, free: {money(s._ret)}',
                   calc=lambda s: f'max(wait {money(kids(s)[0])}, buy −{s.prices[s.day]} + {money(kids(s)[1])}) = {money(s._ret)}',
                   say=free_say)],
-      outro=lambda s: f'Best profit {s._result}. It took {len(s._calls) - 1} calls for {len(s.prices)} days, and each extra day doubles them.')
+      outro=lambda s: f'Best profit {s._result}. But the same day was solved again on every route that reached it.')
 
 def view(s):
     d = s.day if s._phase == 'step' else None
-    return [bars('Price on each day (green pair: a rise that is collected)', s.prices, ptr=[('yesterday', d - 1 if d else None, 'info'), ('today', d, 'active')],
-                 mark={} if d is None else ({d - 1: 'good', d: 'good'} if s.prices[d] > s.prices[d - 1] else {d - 1: 'bad', d: 'bad'}))]
+    return [bars('Price on each day (green: a rise that is collected)', s.prices, ptr=[('yesterday', d - 1 if d else None, 'info'), ('today', d, 'active')],
+                 mark={k: 'good' for k, p in enumerate(s.prices) if k and p > s.prices[k - 1] or k + 1 < len(s.prices) and s.prices[k + 1] > p} if s._phase == 'end' else {} if d is None else ({d - 1: 'good', d: 'good'} if s.prices[d] > s.prices[d - 1] else {d - 1: 'bad', d: 'bad'}))]
 scene(122, 'fast', view=view, start='for day',
       plan=['Look at each pair of neighbouring days', 'Price rose: collect the rise', 'Price fell: collect nothing'],
       intro='Any long climb equals the sum of its daily rises, and a fall can always be skipped. So just add up every rise from one day to the next.',
@@ -1243,19 +1243,23 @@ def view(s):
     hs = list(s.heights) + [0]; st_ = s.stack or []
     i = s.index if live else None
     box = None
+    if s._phase == 'end':
+        h = s.heights
+        _, a, b = max((min(h[a:b + 1]) * (b - a + 1), a, b) for a in range(len(h)) for b in range(a, len(h)))
+        box = (a, b, min(h[a:b + 1]), 'good')
     if live and s._sub == 'pop': box = (s.left, s.right, s.heights[s.bar], 'good' if s.heights[s.bar] * (s.right - s.left + 1) == s.best else 'info')
-    return [bars('Bar heights (the extra 0 at the end flushes the stack)', hs, ptr=[('now', i, 'active')] + ([('popped', s.bar, 'bad')] if live and s._sub == 'pop' else []),
+    return [bars('Bar heights (an extra 0 is added at the end to close every bar)', hs, ptr=[('now', i, 'active')] + ([('popped', s.bar, 'bad')] if live and s._sub == 'pop' else []),
                  mark={k: 'info' for k in st_}, box=box),
             stack('Bars still able to widen (position: height)', st_, show=lambda k: f'{k}: {hs[k]}')]
 def shut_say(s):
     h = s.heights[s.bar]; i = s.index
     if s._prev.best == 0: return f'The {s.heights[i]} at position {i} is lower than {h}, so this bar stops there. Nothing lower is on its left, so it reaches the start.'
-    lead = 'The final 0' if i == len(s.heights) else f'The {s.heights[i]} at position {i}'
+    lead = 'The extra 0 at the end' if i == len(s.heights) else f'The {s.heights[i]} at position {i}'
     left = f'the {s.heights[s.left - 1]} at position {s.left - 1} blocks the left' if s.left else 'nothing blocks the left'
     return f'{lead} ends height {h} on the right, and {left}.'
 def join_say(s):
     i = s.index
-    if i == len(s.heights): return 'The closing 0 has emptied the stack of all real bars.'
+    if i == len(s.heights): return 'The extra 0 has emptied the stack of all real bars.'
     h = s.heights[i]
     if not i: return f'Height {h} has no right edge yet, so it waits for a lower bar. Waiting heights never drop.'
     if len(s.stack) == 1: return f'Nothing lower than {h} is to its left, so it could reach back to the start.'
@@ -1264,7 +1268,7 @@ def join_say(s):
     return f'{h} is not lower than {below}, so nothing closes. It waits on top.'
 scene(84, 'fast', view=view, start='for index',
       plan=['Bars wait while heights do not drop', 'A lower bar arrives: close taller ones', 'Width reaches back to the bar below'],
-      intro='Ask, for each bar, how wide a rectangle of its full height can be. It ends where a lower bar appears on each side, and a stack finds both.',
+      intro='Ask, for each bar, how wide a rectangle of its full height can be. It ends where a lower bar appears on each side, and a stack finds both. An extra bar of height 0 is added at the end, so that every bar gets closed.',
       steps=[step('best=max', plan=2, tone=lambda s: 'good' if s.best > (s._prev.best or 0) else 'info', expand=lambda s: ['pop'],
                   title=lambda s: f'Close height {s.heights[s.bar]}: width {s.right - s.left + 1}',
                   calc=lambda s: f'{s.heights[s.bar]} × {s.right - s.left + 1} = {s.heights[s.bar] * (s.right - s.left + 1)}  →  best {s.best}',

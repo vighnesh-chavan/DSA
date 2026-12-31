@@ -859,6 +859,28 @@ def _card_arrows(view, s, wanted, hidden):
         panel.setdefault('ptr', []).append([name, place, 'active' if tone in ('dim', 'plain') else tone])
 
 
+def _settle_panels(out):
+    """Keep one scale per bar chart and time line, and point out the map entry a step changed."""
+    same = defaultdict(list)
+    for i, fr in enumerate(out):
+        for p in fr['view']: same[p['t'], p['label'], p['side']].append((i, p))
+    for (kind, *_), found in same.items():
+        panels = [p for _, p in found]
+        if kind == 'bars':
+            tops = [max([1, *p['v'], *[w[0] for w in p.get('water', {}).values()], *p.get('level', [0])[:1], *([p['box'][2]] if p.get('box') else [])]) for p in panels]
+            for p, top in zip(panels, tops):
+                if top < max(tops): p['hi'] = max(tops)
+        elif kind == 'intervals':
+            ends = [[x for _, items in p['rows'] for a, b, *_ in items for x in (a, b)] for p in panels]
+            every = [x for e in ends for x in e]
+            for p, e in zip(panels, ends):
+                if e and (min(e), max(e)) != (min(every), max(every)): p['range'] = [min(every), max(every)]
+        elif kind == 'map':
+            for (_, old), (i, p) in zip(found, found[1:]):
+                new = [k for k, v in p['v'] if [k, v] not in old['v']]
+                if 0 < len(new) <= 2 and not p.get('mark') and i < len(out) - 1: p['mark'] = {k: 'active' for k in new}
+
+
 def frames(id, kind, code, args, result, audit=None):
     """Build the serialisable frames for one approach."""
     sc = SCENES[id, kind]; boot, events = trace(id, code, args, sc)
@@ -924,6 +946,7 @@ def frames(id, kind, code, args, result, audit=None):
                 out[head]['gap'] = ' '.join(filter(None, (text, out[head].get('gap'))))
             else:
                 out[head]['skipped'] = len(omitted)
+    _settle_panels(out)
     names = POINTER_NAMES.get((id, kind), {})
     for fr in out:
         for key in ('title', 'say', 'calc', 'gap'):

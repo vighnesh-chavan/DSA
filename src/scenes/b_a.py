@@ -15,9 +15,9 @@ def advance(plan=0): return step('current=current.next', plan=plan, tone='move',
 def view(s):
     row = chain(s._init.head); i = s.index
     saved = {n: 'info' for n in s.nodes or []}
-    done = {n: 'done' for n in (s.nodes or [])[i:]} if i is not None else {}
+    done = {n: 'done' for n in (s.nodes or [])[0 if s._tag == 'tail' else i:]} if i is not None else {}
     if s._phase == 'end': return [linked('List', s, rows=[row], left_none=True, ptr=[('new head', s._ret, 'good')], mark={n: 'done' for n in row})]
-    return [linked('List', s, rows=[row], left_none=True, ptr=[('current', s.current if i is None and s.current else None, 'active')] if i is None and s.current else [('rewire', s.nodes[i], 'active')] if i is not None else [],
+    return [linked('List', s, rows=[row], left_none=True, ptr=[('current', s.current if i is None and s.current else None, 'active')] if i is None and s.current else [('rewire', s.nodes[0 if s._tag == 'tail' else i], 'active')] if i is not None else [],
                    mark={**saved, **done}, sub={n: 'saved' for n in saved if n not in done})]
 def flip206(s):
     n, i = s.nodes, s.index
@@ -36,7 +36,7 @@ scene(206, 'brute', view=view, start='while current',
       steps=[step('nodes.append', plan=0, tone='info', title=lambda s: f'Save node {fmt(s.current)}', say=save206),
              advance(),
              step('nodes[index].next', plan=1, tone='move', title=lambda s: f'Point {fmt(s.nodes[s.index])} back to {fmt(s.nodes[s.index - 1])}', calc=lambda s: f'{fmt(s.nodes[s.index])} → {fmt(s.nodes[s.index - 1])}', say=flip206),
-             step('nodes[0].next', plan=2, tone='move', title=lambda s: f'{fmt(s.nodes[0])} now ends the list', calc=lambda s: f'{fmt(s.nodes[0])} → None',
+             step('nodes[0].next', where=tag('tail'), plan=2, tone='move', title=lambda s: f'{fmt(s.nodes[0])} now ends the list', calc=lambda s: f'{fmt(s.nodes[0])} → None',
                   say=lambda s: f'{fmt(s.nodes[0])} still pointed to {fmt(s.nodes[1])}. Clearing that arrow breaks the loop and gives the list a proper end.')],
       facts=lambda s: cards(s, 'current:active nodes index'),
       outro=lambda s: f'Reading from {fmt(s._ret)} gives the reversed list. It cost one saved reference per node; three pointers can do the same job.')
@@ -568,7 +568,7 @@ scene(75, 'fast', view=view, start='while mid<=high',
              step('high-=1', plan=1, tone='move', title=lambda s: f'high moves to {s.high}', say=lambda s: f'The back zone grows by one. mid stays on position {s.mid}, because the value there is new.' if s.mid <= s.high else 'The blue was already at the back, and nothing unknown is left.'),
              step('mid+=1', plan=lambda s: 0 if red75(s) else 2, tone='move', title=lambda s: f'mid moves to {s.mid}' if red75(s) else f'White at position {s.mid - 1} stays: mid moves to {s.mid}', say=move75)],
       facts=lambda s: cards(s, 'low mid:active high'),
-      outro='Reds are at the front, blues at the back and whites in between. One pass, constant extra space and no counting.')
+      outro='Reds are at the front, blues at the back and whites in between. Three pointers did it in one walk, with no counting and no second list.')
 
 # ---------------------------------------------------------------- 153 Find Minimum in Rotated Sorted Array
 def view(s):
@@ -735,7 +735,7 @@ def fail_at(choices):
     return None
 example(22, {'n': 3}, ['((()))', '(()())', '(())()', '()(())', '()()()'])
 def view(s):
-    ch = list(s.choices or ()); good = bool(s.answer) and s.answer[-1] == cand(s) and s._phase == 'step'
+    ch = list(s.choices or ()) if s._phase != 'end' else []; good = bool(s.answer) and s.answer[-1] == cand(s) and s._phase == 'step'
     k = fail_at(ch) if ch else None
     unclosed = s.balance is not None and s.balance > 0 and s._branch is not None and k is None
     waiting = []
@@ -1272,7 +1272,7 @@ def merge4(s):
             3: 'Now the waiting 3 is the smaller front, so the first list gives it up.',
             4: '5 beats 8, so the second list supplies the next value.',
             5: '7 also beats the waiting 8: two in a row from the second list.',
-            6: f'8 is number {k} of {total}: the first of the two middle values. A plain merge carries on regardless.',
+            6: f'8 is number {k} of {total}: the first of the two middle values. The merge still carries on.',
             7: f'10 is number {k}, so both middle values are now known. The merge still runs to the end.',
             8: '12 is below 14, although neither can change the median any more.',
             9: 'The fronts are now 14 and 15, and 14 goes first.',

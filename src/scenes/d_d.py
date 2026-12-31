@@ -281,7 +281,7 @@ scene(368, 'brute', view=view, start='for length',
       steps=[step('if all(', plan=lambda s: 3 if s._branch else 2, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'{fmt(list(s.candidate))} ' + ('works' if s._branch else 'fails'), say=brute368)],
       facts=lambda s: [('candidate', ', '.join(map(str, s.candidate)) if s.candidate else None, 'active'), ('best', count_dd(s.candidate if stepping(s) and s._branch else s.best, 'number', 'numbers'), 'good')],
-      outro=lambda s: f'Largest group: {fmt(s._result)}. With n numbers there are about 2 to the power n groups. Extending the best smaller chain avoids testing them all.')
+      outro=lambda s: f'Largest group: {fmt(s._result)}. Every possible group was built and tested. Extending the best smaller chain avoids testing them all.')
 
 def view(s):
     nums = sorted(s._args['nums']); n = len(nums)
@@ -760,7 +760,7 @@ scene(630, 'brute', view=view, start='for size',
                   title=lambda s: (f'{s.size} courses fit' if s.size > 1 else '1 course fits') if s.valid else f'{s.size} courses: this group fails', say=brute630)],
       routine={'for duration,deadline in candidate': 'adds the days of one group in order; the timeline shows the whole group and the text states the result'},
       facts=lambda s: [('candidate', ', '.join(f'C{sorted630(s).index(list(c)) + 1}' for c in s.candidate) if s.candidate else None, 'active')],
-      outro=lambda s: f'At most {s._result} courses. The number of groups doubles with each extra course.')
+      outro=lambda s: f'At most {s._result} courses. Every possible group of courses was scheduled to be sure.')
 
 def view(s):
     cs = sorted630(s); step_ = s._phase == 'step'
@@ -1000,7 +1000,7 @@ scene(188, 'brute', view=view,
       steps=[step('if holding:return max', where=lambda s: s.holding, plan=2, tone='good', title=title188, say=brute188),
              step('return max(best,-', plan=2, tone='good', title=title188, say=brute188)],
       facts=lambda s: [('k', s._args['k'], 'info'), ('day', s.day, 'active'), ('best', f'{fmt(s.best)} by waiting' if s.best is not None else None, 'good')],
-      outro=lambda s: f'Best profit {s._result}. The tree doubles with every extra day, though only day, trades left and ownership really matter.')
+      outro=lambda s: f'Best profit {s._result}. Only the day, the trades left and ownership matter, yet the same combinations were solved on several branches.')
 
 def hist188(p, k=2):
     buy, sell = [-10**9] * (k + 1), [0] * (k + 1); cols = []
@@ -1400,7 +1400,7 @@ scene(327, 'brute', view=view, start='for left',
       intro=lambda s: f'Count the contiguous pieces whose sum is from {fmt(s._args["lower"])} to {s._args["upper"]}. Directly: add up every piece.',
       steps=[step('if lower<=total<=upper', plan=2, tone=lambda s: 'good' if s.lower <= s.total <= s.upper else 'bad',
                   title=lambda s: f'Sum of {listing(s.nums[s.left:s.right + 1])}', calc=lambda s: f'sum = {fmt(s.total)}', say=brute327)],
-      outro=lambda s: f'{s._result} pieces. Ten sums for four numbers; the count of pieces grows with the square of the length.')
+      outro=lambda s: f'{s._result} pieces. Every piece was added up, even though many of them overlap.')
 
 def view(s):
     step_ = s._phase == 'step'
@@ -1461,7 +1461,7 @@ scene(493, 'brute', view=view, start='for left',
       steps=[step('if nums[left]>2*nums[right]', plan=lambda s: 2 if s.nums[s.left] > 2 * s.nums[s.right] else 1, tone=lambda s: 'good' if s.nums[s.left] > 2 * s.nums[s.right] else 'bad',
                   title=lambda s: f'Positions {s.left} and {s.right}', calc=lambda s: f'{s.nums[s.left]} {">" if s.nums[s.left] > 2 * s.nums[s.right] else "≤"} 2 × {s.nums[s.right]}', say=brute493)],
       gap=lambda s: f'Position {len(s.nums) - 1} holds the last number, so there is no later number to compare.',
-      outro=lambda s: f'{s._result} reverse pairs after checking all 10. The work grows with the square of the length.')
+      outro=lambda s: f'{s._result} reverse pairs after checking all 10. Every number was compared with all the later ones.')
 
 def view(s):
     a = s._args['nums']; step_ = s._phase == 'step'

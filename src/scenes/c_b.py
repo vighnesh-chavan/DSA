@@ -300,7 +300,7 @@ scene(110, 'fast', view=view110f,
                   calc=lambda s: f'1 + max({s.left}, {s.right}) = {s._ret}', say=good_say110),
              step('return-1', plan=1, tone='bad', title=lambda s: f'Node {s._call.args["node"].val} reports −1',
                   calc=lambda s: f'left {fmt(s.left)}, right {fmt(s.right)}', say=fail_say110)],
-      outro=lambda s: f'Not balanced. Each node was measured exactly once, {len(ids_under(s._init.root))} visits in all, with the verdict carried up alongside the height.')
+      outro=lambda s: f'Not balanced. Each node was measured exactly once, with the verdict carried up alongside the height.')
 
 # ---------------------------------------------------------------- 112 Path Sum
 example(112, {'root': [5, 4, 8, 11, None, 13, 4, 7, 2, None, None, None, 1], 'targetSum': 26}, True)
@@ -587,7 +587,7 @@ scene(572, 'fast', view=view572f,
                   title=scan_title572, say=scan_say572)],
       routine={'for index in range(1,len(pattern))': 'fills the fallback table; the Prepare for mismatches step shows and describes the whole table',
                'while matched and token!=pattern[matched]': 'uses the fallback table on the current item; the mismatch frame names the old match and where it resets'},
-      outro='Found. After writing each tree once, the big text was read a single time: the work grows with tree size plus pattern size.')
+      outro='Found. After writing each tree once, the big text was read a single time, and the pointer in it never moved back.')
 
 # ---------------------------------------------------------------- 102 Binary Tree Level Order Traversal
 example(102, {'root': [3, 9, 20, 4, None, 15, 7]}, [[3], [9, 20], [4, 15, 7]])
@@ -631,7 +631,7 @@ scene(102, 'brute', view=view102b, start='for depth',
              step('answer.append(level)', plan=2, tone='info', where=kind102('save'), title=lambda s: f'Level {len(s.answer) - 1} is {fmt(s.answer[-1])}',
                   say=lambda s: f'Left children were walked before right ones, so {listed(s.answer[-1])} {"is" if len(s.answer[-1]) == 1 else "are"} in left-to-right order.')],
       facts=lambda s: [('depth', len(s.answer), 'info')] if s._kind102 == 'take' else [],
-      outro=lambda s: f'Three passes made {visits102(s)} node visits for {len(ids_under(s._init.root))} nodes. A tall, thin tree would revisit its top nodes on every single pass.')
+      outro=lambda s: f'Every level started again from the root. A tall, thin tree would revisit its top nodes on every single pass.')
 
 def view102f(s):
     step_ = s._phase == 'step'
@@ -748,7 +748,7 @@ scene(235, 'fast', view=view235f, start='while node',
       steps=[step('node=node.left', plan=0, tone='move', where=move235('left'), title=lambda s: f'Go left, to {s.node.val}', calc=lambda s: f'{s.p.val} < {before235(s).val} and {s.q.val} < {before235(s).val}', say=left_say235),
              step('node=node.right', plan=1, tone='move', where=move235('right'), title=lambda s: f'Go right, to {s.node.val}', calc=lambda s: f'{s.p.val} > {before235(s).val} and {s.q.val} > {before235(s).val}', say=right_say235),
              step('return node', plan=2, tone='good', where=move235('split'), title=lambda s: f'The paths split at {s.node.val}', say=split_say235)],
-      outro=lambda s: f'The answer is {s._result}. Only one path from the root was walked, so the work grows with the height of the tree, not its size.')
+      outro=lambda s: f'The answer is {s._result}. Only one path from the root was walked, and everything off that path was ignored.')
 
 # ---------------------------------------------------------------- 547 Number of Provinces
 # Three groups of different shapes: a chain 0-2-4, a pair 1-5 and city 3 on its own.
@@ -1024,7 +1024,7 @@ scene(114, 'fast', view=view114f, start='while current',
                   say=lambda s: f'The old right subtree now hangs under {s.predecessor.val}. Then the left subtree moves to the right of {s.current.val}, leaving its left empty.'),
              step('current=current.right', plan=0, tone='move', where=step114, title=lambda s: f'Move down to {s.current.val}', say=move_say114)],
       gap=gap114f,
-      outro='One chain, with no extra list. Every right edge is walked only a few times, so the work grows with the number of nodes.')
+      outro='One chain, with no extra list. The tree was rewired in place, without storing the visiting order.')
 
 # ---------------------------------------------------------------- 399 Evaluate Division
 # Two separate families of variables, so one query has no answer even though both names exist.

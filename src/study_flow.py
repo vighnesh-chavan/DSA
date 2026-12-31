@@ -47,13 +47,21 @@ _PREDICTION_JS = r"""
 function askPrediction(f,data,i,room){
  const p=$('story').querySelector('.now p');if(!p)return;
  const ask=document.createElement('span');ask.id='study-predict';p.append(' ',ask);
- for(const text of [studyPrediction(f,data,i),i===0?'First move?':'What next?']){ask.textContent=text;if($('story').offsetHeight<=room)return}
+ for(const text of [studyPrediction(f,data,i),...(i===0?['First move?']:i===data.frames.length-2?['Anything left?']:[generalQuestion(f),'What next?'])]){ask.textContent=text;if($('story').offsetHeight<=room)return}
  ask.remove();
 }
 function studyPrediction(f,data,i){
  const last=data.frames.length-1;
  if(i===last)return 'Can you explain the result?';
  if(i===0)return 'What is your first move?';
+ if(i===last-1)return 'Is there anything left to do?';
+ /* Two steps of this problem's own plan: the one that comes next and one that does not. */
+ const next=data.frames[i+1].plan,n=data.plan.length;
+ if(next===undefined||n<2)return generalQuestion(f);
+ const other=f.plan!==undefined&&f.plan!==next?f.plan:(next+1)%n;
+ return 'What comes next: “'+data.plan[Math.min(next,other)]+'” or “'+data.plan[Math.max(next,other)]+'”?';
+}
+function generalQuestion(f){
  const kinds=new Set(f.view.map(p=>p.t));
  if(['linked','pairs'].some(t=>kinds.has(t)))return 'Next pointer or link change?';
  if(['tree','nary','graph'].some(t=>kinds.has(t)))return 'Which node or value is next?';

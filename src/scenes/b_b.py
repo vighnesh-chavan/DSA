@@ -16,7 +16,7 @@ def view(s):
     if s._phase == 'end':
         ptr = [('head', s._ret, 'good')]
     elif i is not None:
-        ptr = [('from', nodes[i], 'active'), ('to', nodes[i + 1], 'info')]
+        mark = {nodes[i]: 'active', nodes[i + 1]: 'info'}
     elif s.head is not None and s.head in nodes:
         mark = {s.head: 'active'}
     return [linked('List 1 (top) and list 2 (bottom)', s, rows=[a, b], fields=ARCS, ptr=ptr, mark=mark),
@@ -75,7 +75,7 @@ scene(21, 'fast', view=view, start='while list1 and list2',
                   calc=lambda s: f'fronts: {s.tail.val} and {(s.list2 if from1(s) else s.list1).val}', say=say21),
              step('tail.next=list1 or list2', plan=2, tone='good', title='One list is empty: attach the rest',
                   say=lambda s: f'The rest of {"list 1" if s.list1 else "list 2"} is already sorted and no smaller than {s.tail.val}. One arrow adds all of it.')],
-      outro='Every node was looked at once and no node was copied: only arrows changed. That is n + m steps with constant extra space.')
+      outro='Every node was looked at once and no node was copied: only arrows changed. No second list was built.')
 
 # ---------------------------------------------------------------- 704 Binary Search
 example(704, {'nums': [1, 3, 4, 6, 8, 9, 11, 14, 17], 'target': 9}, 5)
@@ -152,7 +152,7 @@ scene(160, 'brute', view=view, start='a=headA',
       steps=[step('if a is b', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: 'The same node: found the join' if s._branch else f'{s.a.val} and {s.b.val} are not the same node',
                   say=say160)],
-      outro=lambda s: f'The join is the node holding {s._result}. B was walked again for every node of A, so the work is about n × m.')
+      outro=lambda s: f'The join is the node holding {s._result}. B was walked again from its start for every node of A.')
 
 def view(s):
     a, b = s.a, s.b
@@ -189,7 +189,7 @@ scene(160, 'fast', view=view, start='while a is not b',
                   tone=lambda s: 'good' if s.a == s.b else 'move',
                   title=lambda s: 'a and b meet' if s.a == s.b else 'a switches to list B' if s._prev.a is None else 'b switches to list A' if s._prev.b is None else f'Step: a → {name160(s.a)}, b → {name160(s.b)}',
                   say=say160f)],
-      outro=lambda s: f'They met on the node holding {s._result}. Each walked at most both lists once: n + m steps, and no extra memory.')
+      outro=lambda s: f'They met on the node holding {s._result}. Each walked at most both lists once, and nothing had to be stored.')
 
 # ---------------------------------------------------------------- 234 Palindrome Linked List
 example(234, {'head': [1, 2, 3, 3, 2, 1]}, True)
@@ -316,7 +316,7 @@ scene(24, 'fast', view=view, start='while previous.next',
              step('previous=first', plan=3, tone='move', title=lambda s: f'prev moves to {s.previous.val}',
                   say=lambda s: 'Two more nodes follow, so another swap is possible.' if s.previous.next and s.previous.next.next else
                       f'Only {s.previous.next.val} remains after prev. A single node has no partner, so it stays.')],
-      outro='Three arrow changes per pair and two or three named nodes at a time: one pass and constant extra space.')
+      outro='Three arrow changes per pair and two or three named nodes at a time: one walk did it, with no second list.')
 
 # ---------------------------------------------------------------- 34 Find First and Last Position
 example(34, {'nums': [2, 4, 6, 6, 6, 6, 9, 11, 13], 'target': 6}, [2, 5])

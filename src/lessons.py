@@ -82,7 +82,7 @@ def isPalindrome(s):
 add(121,"Find the maximum profit from buying once and selling on a later day, or return zero.",{"prices":[7,1,5,3,6,4]},5,
 ["Descending prices yield zero.","A single day cannot produce a profit."],
 "Compare every possible buy day with each later sell day and retain the largest nonnegative profit.",
-"Track the cheapest price seen so far. For each sell day the best purchase is the lowest earlier price. Update the maximum profit, then update the minimum price.",
+"Remember the cheapest price so far. For each day, selling today earns today’s price minus that cheapest price. Keep the largest profit seen.",
 "O(n²) time and O(1) auxiliary space; n is the number of days.","O(n) time and O(1) auxiliary space.",
 '''
 def maxProfit(prices):
@@ -107,7 +107,7 @@ def maxProfit(prices):
 add(49,"Group words that are anagrams of one another; group and item ordering do not matter.",{"strs":["eat","tea","tan","ate","nat","bat"]},[["eat","tea","ate"],["tan","nat"],["bat"]],
 ["Empty strings belong in a single group.","Identical words must retain their multiplicity."],
 "Keep groups with a representative; sort the current word and compare against each group's sorted representative.",
-"Use a 26-entry frequency tuple as a hash key. Two lowercase words are anagrams exactly when their frequency vectors match.",
+"Count how often each of the 26 letters appears in a word. Two words are anagrams exactly when all 26 counts match, so those counts are the group label.",
 "O(n² k log k) upper-bound time, O(nk) output plus O(k) temporary space; n words, max length k.","O(n(k+26)) expected time and O(26n) auxiliary key/group storage, excluding output words.",
 '''
 def groupAnagrams(strs):
@@ -132,12 +132,12 @@ def groupAnagrams(strs):
         groups.setdefault(key, []).append(word)
     return list(groups.values())
 ''',[({"strs":[""]},[[""]]),({"strs":["ab","ba","ab"]},[["ab","ba","ab"]])],
-["Why convert counts to a tuple?","A tuple of integers is immutable and hashable; a list cannot be a dictionary key."])
+["Why convert counts to a tuple?","A tuple cannot change, so Python accepts it as a dictionary key. A list can change, so it is not accepted."])
 
 add(238,"For each index, return the product of all other values without division.",{"nums":[1,2,3,4]},[24,12,8,6],
 ["One zero gives nonzero product only at the zero index.","Two zeros make every output zero.","Negative numbers affect sign."],
 "For every index multiply every other value; this repeats almost all computations.",
-"First store the product strictly to the left of each position. Traverse backward multiplying by a running suffix product that contains only values to its right.",
+"First store the product of everything to the left of each position. Then go from right to left and multiply by the product of everything to the right.",
 "O(n²) time; O(1) auxiliary space excluding the result.","O(n) time and O(1) auxiliary space excluding the result; n is the array length.",
 '''
 def productExceptSelf(nums):
@@ -167,7 +167,7 @@ def productExceptSelf(nums):
 add(128,"Find the length of the longest consecutive integer sequence, regardless of array order.",{"nums":[100,4,200,1,3,2]},4,
 ["Empty input returns zero.","Duplicates do not extend a sequence.","Negative integers can be consecutive."],
 "Start at every value and repeatedly check for its next integer using a linear list scan. This repeats work for every suffix of a sequence.",
-"Build a set. Only start counting at a value with no predecessor; every consecutive run is traversed once.",
+"Put all values in a set. Start counting only at a value whose previous number is missing, because that is where a run begins. Each run is then counted once.",
 "O(n³) worst-case time (n starts, n extensions, n membership scan), O(1) auxiliary space.","O(n) expected time and O(n) space for the set; hash lookup is expected O(1), not guaranteed.",
 '''
 def longestConsecutive(nums):
@@ -199,7 +199,7 @@ def longestConsecutive(nums):
 add(560,"Count contiguous subarrays whose sum equals k, including arrays with negative values.",{"nums":[1,2,3,-2,2],"k":3},4,
 ["Zero can produce many overlapping subarrays.","Negative numbers invalidate a monotonic sliding-window strategy.","Initialize the empty prefix with count one."],
 "Choose each starting index and extend the ending index while maintaining the sum. Count every matching interval.",
-"If current prefix sum is P, any earlier prefix equal to P-k defines a qualifying subarray. Store counts rather than just existence because many earlier prefixes may match.",
+"Keep the running sum. If it is P now, every earlier running sum equal to P − k marks a subarray that adds up to k. Store how many times each running sum appeared, because each one counts.",
 "O(n²) time and O(1) auxiliary space.","O(n) expected time and O(n) auxiliary space for prefix frequencies.",
 '''
 def subarraySum(nums, k):
@@ -330,7 +330,7 @@ def lengthOfLongestSubstring(s):
 add(424,"Return the longest substring that can be made uniform with at most k replacements.",{"s":"AABABBA","k":1},4,
 ["k=0 means longest existing uniform run.","If k is at least the string length, the entire string fits."],
 "Extend each possible start, track counts, and evaluate how many characters differ from the most frequent letter.",
-"Maintain a sliding window and historical maximum frequency. If window length minus max frequency exceeds k, shrink from left. A stale maximum can retain an invalid current window, but never falsely improve the best length: a window of that size with that historical frequency was already reachable.",
+"Grow a window to the right and remember the highest letter count seen. If window length minus that count is more than k, move left forward by one. An old high count is harmless: the window only gets longer when some letter beats that count.",
 "O(n²) time and O(1) auxiliary space. n is the string length, and the count table has at most 26 entries.","O(n) time and O(1) auxiliary space. n is the string length, each pointer advances at most n times, and the count table has at most 26 entries.",
 '''
 def characterReplacement(s, k):
@@ -365,7 +365,7 @@ def characterReplacement(s, k):
 add(209,"Return the minimum length of a contiguous subarray with sum at least target, or zero if none exists. Values are positive.",{"target":7,"nums":[2,3,1,2,4,3]},2,
 ["No qualifying interval → 0.","An individual value at least target → 1.","Positivity is essential to the sliding window."],
 "Extend every starting position until the sum reaches target, keeping the shortest qualifying interval.",
-"Expand right to grow the sum. While the sum is at least target, record the length and remove the left element. Positivity ensures removing a left value cannot increase the sum.",
+"Move right to grow the sum. While the sum is at least the target, record the length and drop the leftmost value. All values are positive, so dropping one always makes the sum smaller.",
 "O(n²) time, O(1) space.","O(n) time because each pointer moves at most n times; O(1) extra space.",
 '''
 def minSubArrayLen(target, nums):
@@ -396,7 +396,7 @@ def minSubArrayLen(target, nums):
 add(53,"Find the largest sum of any non-empty contiguous subarray.",{"nums":[-2,1,-3,4,-1,2,1,-5,4]},6,
 ["All-negative input: return the largest element, not zero.","A single element is the answer."],
 "Consider every starting index and extend the end, accumulating each candidate sum.",
-"Kadane's algorithm tracks the best sum ending at the current index. Either extend the previous subarray or start fresh at the current number. Taking the maximum over all endings covers every optimal interval.",
+"At each number, keep the best sum that ends exactly there: either add the number to the previous sum or start again from it. The largest of these sums is the answer. This is called Kadane’s algorithm.",
 "O(n²) time, O(1) auxiliary space.","O(n) time and O(1) space.",
 '''
 def maxSubArray(nums):
@@ -422,7 +422,7 @@ def maxSubArray(nums):
 add(48,"Rotate a square matrix clockwise by 90 degrees in place.",{"matrix":[[1,2,3],[4,5,6],[7,8,9]]},[[7,4,1],[8,5,2],[9,6,3]],
 ["A 1×1 matrix stays unchanged.","Transpose across the main diagonal, not the anti-diagonal."],
 "Copy the matrix and place every old cell (row,col) at (col,n-1-row). This uses extra storage and is not the required constant-space solution.",
-"Transpose the matrix by swapping cells above the main diagonal with their mirrors, then reverse every row. This maps (r,c) → (c,r) → (c,n-1-r). Both operations mutate the input.",
+"Swap each cell above the main diagonal with its mirror cell below it, then reverse every row. The two moves together turn the grid 90 degrees clockwise, inside the same grid.",
 "O(n²) time and O(n²) auxiliary space; n is matrix side length.","O(n²) time and O(1) auxiliary space.",
 '''
 def rotate(matrix):
@@ -505,7 +505,7 @@ def topKFrequent(nums, k):
 add(380,"Design a set supporting insert, remove and uniformly random selection in expected constant time.",{"operations":[["insert",1],["insert",2],["remove",1],["getRandom",None],["insert",2],["remove",3]]},[True,True,True,2,False,False],
 ["Inserting an existing value or removing a missing value returns False.","getRandom is called only on a nonempty set.","Deleting the last element must not leave a stale map entry."],
 "Keep values in a list. Membership checks and middle deletions scan or shift elements. Random indexing is constant time.",
-"Keep a dense values list and a value-to-index map. Swap the last value into the removed position, update its index, pop the last slot and delete the removed key. Uniform random index means uniform random value.",
+"Keep the values in a list and remember each value’s position in a map. To remove a value, move the last value into its place, update that position, then drop the last slot. A random position then gives every value the same chance.",
 "Insert/remove O(n) time, getRandom O(1), O(n) storage for n current elements.","Insert/remove/getRandom expected amortized O(1); O(n) storage. Hash collisions or list resizing can make individual operations slower.",
 '''
 def run_operations(operations):
@@ -562,7 +562,7 @@ def run_operations(operations):
 add(42,"Compute how many unit squares of rain water are trapped between elevation bars.",{"height":[0,1,0,2,1,0,1,3,2,1,2,1]},6,
 ["A monotonic elevation profile traps no water.","The first and last bars cannot trap water themselves.","A valley may trap multiple units at one index."],
 "For each index scan left and right for the tallest boundary on each side. Water is the smaller boundary height minus the current bar height. Sum those nonnegative quantities.",
-"Maintain left and right maximum heights. Process the side with the smaller current maximum; the opposite side already guarantees a boundary at least that high. After updating the chosen maximum, compute local water and advance that pointer.",
+"Keep the highest wall seen from each side. Work on the side whose highest wall is lower: the other side is already high enough, so this wall sets the water level.",
 "O(n²) time, O(1) extra space; n bars.","O(n) time and O(1) extra space.",
 '''
 def trap(height):
@@ -600,7 +600,7 @@ def trap(height):
 add(76,"Find the shortest substring of s that contains every character of t, including duplicates; return empty if impossible.",{"s":"ADOBECODEBANC","t":"ABC"},"BANC",
 ["Target duplicates count: AAB requires two As.","If no covering substring exists, return an empty string.","A target longer than source cannot be covered."],
 "Try each start and extend until the substring covers all required character counts. Keep the shortest qualifying interval.",
-"Maintain required counts, window counts, and the number of distinct requirements satisfied. Expand right until all are satisfied; shrink left until a requirement breaks. Each right endpoint's shortest valid window is considered.",
+"Move right until the window has every needed letter. Then move left to shrink it until a needed letter is lost, saving the shortest window each time.",
 "O(n²u + m) time and O(n+u) auxiliary space for substring copies and count tables. n and m are the source and target lengths, and u is the number of distinct target letters.","O(n+m) time for the fixed English-letter alphabet and O(u) auxiliary space excluding the returned substring. n and m are the source and target lengths, and u is the number of distinct target letters.",
 '''
 def minWindow(s, t):
@@ -3069,7 +3069,7 @@ def reverseList(head):
 add(141,"Detect whether a linked list contains a cycle. pos is the test fixture's zero-based tail connection, not a function parameter.",{"head":[3,2,0,-4],"pos":1},True,
 ["pos=-1 means no cycle.","A single node may link to itself.","Compare node identity, not values."],
 "Visit nodes and store their references. Seeing a reference again proves a cycle.",
-"Use Floyd's slow and fast pointers. Slow advances one link per round, fast advances two. In a cycle, relative distance decreases by one modulo the cycle length until they meet; in a finite chain, fast reaches None.",
+"Move slow one link and fast two links per round. In a cycle fast gets one node closer to slow every round until they meet. Without a cycle, fast reaches None.",
 "O(n) time and O(n) extra space.","O(n) time and O(1) extra space.",
 '''
 def hasCycle(head):
@@ -3090,7 +3090,7 @@ def hasCycle(head):
         if slow is fast:
             return True
     return False
-''',[({"head":[1,2],"pos":-1},False),({"head":[1],"pos":0},True),({"head":[],"pos":-1},False)],["Why must the pointers meet in a cycle?","Once both are inside, fast gains exactly one position relative to slow each round, modulo cycle length."])
+''',[({"head":[1,2],"pos":-1},False),({"head":[1],"pos":0},True),({"head":[],"pos":-1},False)],["Why must the pointers meet in a cycle?","Once both are inside the cycle, the gap from fast to slow shrinks by exactly one each round, so it must reach zero."])
 
 add(20,"Check whether opening and closing brackets are properly nested and matched.",{"s":"{[()]}"},True,
 ["A closing bracket cannot precede its matching opener.","Odd lengths are invalid unless empty.","Mixed bracket types must close in reverse nesting order."],
@@ -3122,7 +3122,7 @@ def isValid(s):
 add(19,"Remove the nth node from the end of a nonempty linked list and return its head.",{"head":[1,2,3,4,5],"n":2},[1,2,3,5],
 ["n can equal the list length, so the head is removed.","A single-node list becomes empty.","A dummy node simplifies deletion of the head."],
 "Count nodes, then walk from a dummy node to the predecessor of the target and bypass it.",
-"Start fast and slow at a dummy. Move fast n+1 links ahead, then advance both until fast is None. Slow is the predecessor of the target; bypass its next node.",
+"Start fast and slow at a dummy node before the head. Move fast n+1 links ahead, then move both until fast is None. Slow is now just before the node to delete, so link it past that node.",
 "O(n) time, O(1) auxiliary space; two passes.","O(n) time, O(1) auxiliary space; one coordinated traversal.",
 '''
 def removeNthFromEnd(head,n):
@@ -3196,7 +3196,7 @@ LESSONS[138]['brute_name']='Hash map'
 add(146,"Simulate LRU cache get/put operations with a fixed positive capacity; return one response per operation.",{"capacity":2,"operations":[["put",1,1],["put",2,2],["get",1],["put",3,3],["get",2],["put",4,4],["get",1],["get",3],["get",4]]},[None,None,1,None,-1,None,-1,3,4],
 ["Getting an existing key makes it most recently used.","Updating an existing key must not evict another key.","A new key at full capacity evicts the least recently used key."],
 "Keep values in a dictionary and keys in an ordered list. Moving a key to the end may require a linear removal.",
-"Maintain a doubly linked list with LRU at the head and MRU at the tail; a hash map finds nodes by key. Unlink and append on access. Eviction removes the first real node. The operation driver exposes the data structures used by an LRUCache class.",
+"Keep the entries in a doubly linked list from least recently used to most recently used, and a map from key to node. Every use moves the node to the recent end. When the cache is full, remove the node at the old end.",
 "O(capacity) worst-case time per get/put due to list removal; O(capacity) storage.","O(1) expected time per get/put; O(capacity) storage.",
 '''
 def simulate_lru(capacity,operations):
@@ -3267,12 +3267,12 @@ def simulate_lru(capacity,operations):
             append(node)
             results.append(None)
     return results
-''',[({"capacity":1,"operations":[["put",1,5],["put",1,7],["get",1],["put",2,3],["get",1]]},[None,None,7,None,-1])],["Why combine a map and doubly linked list?","The map finds any node in constant expected time; the list moves or evicts that node without scanning."])
+''',[({"capacity":1,"operations":[["put",1,5],["put",1,7],["get",1],["put",2,3],["get",1]]},[None,None,7,None,-1])],["Why combine a map and doubly linked list?","The map finds the node straight away, and the list moves or removes it without looking at the other nodes."])
 
 add(155,"Support stack push, pop, top and getMin, returning one response per operation.",{"operations":[["push",-2],["push",0],["push",-3],["getMin"],["pop"],["top"],["getMin"]]},[None,None,None,-3,None,0,-2],
 ["Duplicate minimum values must remain valid after one is popped.","Negative values need no special handling.","Test calls top/getMin/pop only when nonempty."],
 "Use a normal stack and scan its current elements to answer getMin.",
-"Store a second stack with the minimum at each depth. Push min(value, previous minimum); pop both stacks together.",
+"Keep a second stack with the minimum at every height of the main stack. Push and pop both together, so the top of the second stack is always the current minimum.",
 "O(1) push/pop/top, O(n) getMin, O(n) storage.","O(1) all operations, O(n) storage.",
 '''
 def simulate_stack(operations):
@@ -3317,7 +3317,7 @@ def simulate_stack(operations):
 add(394,"Decode a valid nested repetition string like 3[a2[c]].",{"s":"3[a2[c]]"},"accaccacc",
 ["Multi-digit counts are possible.","Nested groups must decode inside-out.","Literal text outside a bracket remains in order."],
 "Repeatedly find the innermost opening bracket and its closing bracket, extract preceding count, and replace that group with repeated decoded text.",
-"Scan once keeping current string and count. On opening bracket, push the previous prefix and repetition; on closing bracket, pop and combine the decoded group.",
+"Read left to right. At an opening bracket, save the text so far and the repeat count on a stack. At a closing bracket, repeat the inner text and add it to the saved text.",
 "O(nL) conservative time for repeated scans/replacements, O(L) working space; L decoded length.","O(nL) conservative worst case with nested repeated string copies, O(n+L) space; each nesting level may copy output characters.",
 '''
 def decodeString(s):
@@ -3354,7 +3354,7 @@ def decodeString(s):
 add(75,"Sort an array containing only 0, 1 and 2 in place.",{"nums":[2,0,2,1,1,0]},[0,0,1,1,2,2],
 ["All equal values remain unchanged.","A swapped-in value from the right must still be examined."],
 "Count how many of each color occur, then overwrite the array with that many zeros, ones and twos.",
-"Use Dutch national flag boundaries: low is the next zero slot, mid is the current unknown value, high is the last unknown slot. Move zero left, two right, and advance over one.",
+"Keep three boundaries: low is where the next 0 goes, mid is the value being checked, and high is where the next 2 goes. Swap 0s left, swap 2s right, and step over 1s.",
 "O(n) time over two passes and O(1) auxiliary space for three counts. n is the number of values.","O(n) time over one partition pass and O(1) auxiliary space for three indices. n is the number of values.",
 '''
 def sortColors(nums):
@@ -3408,7 +3408,7 @@ def findMin(nums):
 add(33,"Return the index of target in a rotated ascending array of distinct integers, or -1.",{"nums":[4,5,6,7,0,1,2],"target":0},4,
 ["An absent target returns -1.","One-element input needs a direct comparison."],
 "Scan each index until the target matches.",
-"Check the midpoint first. If the range still has other positions, at least one side of the rotation is sorted. The target's value range determines which side to keep.",
+"Check the middle value. At least one side of it is always in sorted order. If the target fits between the ends of that side, search there; otherwise search the other side.",
 "O(n) time and O(1) auxiliary space, where n is the array length.","O(log(n+1)) time and O(1) auxiliary space, where n is the array length.",
 '''
 def search(nums,target):
@@ -3439,7 +3439,7 @@ def search(nums,target):
 add(875,"Find the smallest integer eating speed so all banana piles finish in h hours.",{"piles":[3,6,7,11],"h":8},4,
 ["One pile consumes at least one hour.","When h equals number of piles, speed must equal the largest pile."],
 "Try every speed from 1 through the largest pile. Compute total hours as the sum of ceiling divisions; return first feasible speed.",
-"Feasibility is monotonic: any speed at least as large as a feasible speed is feasible. Binary search the smallest feasible speed.",
+"If one speed is fast enough, every higher speed is too. So the speeds split into too slow and fast enough, and binary search finds the first one that is fast enough.",
 "O(nM) time, O(1) space, M=max(piles).","O(n log M) time, O(1) space.",
 '''
 def minEatingSpeed(piles,h):
@@ -3458,12 +3458,12 @@ def minEatingSpeed(piles,h):
         else:
             left=mid+1
     return left
-''',[({"piles":[30,11,23,4,20],"h":5},30),({"piles":[30,11,23,4,20],"h":6},23)],["Why binary search the answer rather than array indices?","The answer domain is a range of speeds, and feasibility changes only from false to true."])
+''',[({"piles":[30,11,23,4,20],"h":5},30),({"piles":[30,11,23,4,20],"h":6},23)],["Why binary search the answer rather than array indices?","We are looking for a speed, not a pile. The possible speeds run in order from too slow to fast enough, which is what binary search needs."])
 
 add(22,"Generate every well-formed string containing n pairs of parentheses.",{"n":3},["((()))","(()())","(())()","()(())","()()()"],
 ["An opening bracket cannot be closed before it is opened.","Exactly n opening and n closing brackets are required."],
 "Generate all length-2n strings of two bracket types and validate each using a balance counter.",
-"Backtrack only on valid prefixes: add an opener if fewer than n used; add a closer only if more openers than closers used.",
+"Build the string one bracket at a time. Add an opener while fewer than n are used. Add a closer only when some opener is still unclosed. Every finished string is then valid.",
 "O(n·4^n) time and O(n) auxiliary space excluding output, where n is the number of pairs. There are 4^n candidate strings of length 2n.","O(n·Cₙ) time, where n is the number of pairs and Cₙ is the number of valid strings. The O(n) recursive depth holds separate immutable prefixes of lengths up to 2n, for O(n²) auxiliary space excluding output.",
 '''
 def generateParenthesis(n):
@@ -3546,7 +3546,7 @@ def findKthLargest(nums,k):
 add(981,"Store timestamped values by key and query the latest value with timestamp <= query time.",{"operations":[["set","foo","bar",1],["get","foo",1],["get","foo",3],["set","foo","bar2",4],["get","foo",4],["get","foo",5]]},[None,"bar","bar",None,"bar2","bar2"],
 ["A missing key returns an empty string.","Set timestamps are strictly increasing.","A query before the earliest timestamp returns an empty string."],
 "Store pairs of timestamp and value per key. For each get, scan until timestamps exceed the query.",
-"Because timestamps increase, append on set and binary search to find the rightmost timestamp not exceeding the query.",
+"Times are added in increasing order, so each key’s list is already sorted. Binary search finds the last time that is not later than the asked time.",
 "Set O(1) amortized, get O(m), O(N) storage; m entries for key, N total entries.","Set O(1) amortized, get O(log m), O(N) storage.",
 '''
 def simulate_time_map(operations):
@@ -3596,7 +3596,7 @@ def simulate_time_map(operations):
 add(23,"Merge k sorted linked lists into one sorted list.",{"lists":[[1,4,5],[1,3,4],[2,6]]},[1,1,2,3,4,4,5,6],
 ["Some or all input lists can be empty.","Equal-valued nodes are distinct references."],
 "Collect every node value, sort the values and create a merged linked list.",
-"Keep the head of each nonempty list in a min-heap. Pop the smallest node, append it, and push its next node; a tie-break serial avoids comparing node objects.",
+"Keep the first remaining node of each list in a min-heap. Take out the smallest, add it to the answer, and put its next node in the heap. The list number breaks ties between equal values.",
 "O(k+N log(N+1)) time and O(N) auxiliary space for the value list, excluding new output nodes. N is the total node count and k is the number of input lists.","O(k+N log(k+1)) time and O(k) auxiliary space for the heap. N is the total node count and k is the number of input lists.",
 '''
 def mergeKLists(lists):
@@ -3639,7 +3639,7 @@ def mergeKLists(lists):
 add(25,"Reverse nodes in groups of k; leave a trailing group shorter than k unchanged.",{"head":[1,2,3,4,5],"k":2},[2,1,4,3,5],
 ["k=1 leaves the list unchanged.","A final incomplete group must not be reversed.","Reverse actual node links, not values."],
 "Collect node references, reverse each complete slice of k references, then reconnect in order.",
-"Use a dummy and group_prev. Find the kth node before modifying links; save group_next. Reverse this group so its tail points to group_next, then reconnect group_prev and advance.",
+"Check that k nodes are left before changing anything. Reverse those k links, connect the group to the parts before and after it, then go on to the next group.",
 "O(n) time, O(n) auxiliary references.","O(n) time, O(1) extra space.",
 '''
 def reverseKGroup(head,k):
@@ -3681,7 +3681,7 @@ def reverseKGroup(head,k):
 add(295,"Maintain a data stream and return the median whenever requested.",{"operations":[["addNum",1],["addNum",2],["findMedian"],["addNum",3],["findMedian"]]},[None,None,1.5,None,2],
 ["Even count median is the average of two center values.","Duplicate and negative numbers are valid."],
 "Keep a list of observed values. Sort it whenever median is requested.",
-"Maintain a max-heap for the smaller half (store negatives) and a min-heap for the larger half; rebalance so smaller has equal size or one extra. The median is the root or the mean of roots.",
+"Split the numbers in two: a max-heap holds the smaller half and a min-heap holds the larger half. Keep their sizes equal, or give the smaller half one extra. The middle values are then on top of the heaps.",
 "Add O(1) amortized, median O(n log n), O(n) storage.","Add O(log n), median O(1), O(n) storage.",
 '''
 def simulate_median(operations):
@@ -3715,12 +3715,12 @@ def simulate_median(operations):
         else:
             results.append((-lower[0]+upper[0])/2)
     return results
-''',[({"operations":[["addNum",-2],["findMedian"],["addNum",-1],["findMedian"]]},[None,-2,None,-1.5])],["Why rebalance the heaps?","Their sizes must differ by at most one so their roots represent the middle value(s)."])
+''',[({"operations":[["addNum",-2],["findMedian"],["addNum",-1],["findMedian"]]},[None,-2,None,-1.5])],["Why keep the two heaps almost the same size?","Only then are the values on top of the heaps the middle ones."])
 
 add(4,"Find the median of two sorted arrays; at least one is nonempty.",{"nums1":[1,3],"nums2":[2]},2,
 ["One array may be empty.","For even total length, average the two central elements."],
 "Merge the two sorted sequences then compute the middle value(s).",
-"Binary search the partition of the shorter array. The left combined half contains (m+n+1)//2 elements. A partition is valid when each left boundary is <= the opposite right boundary.",
+"Choose how many values the shorter array gives to the left half; the longer array gives the rest. The cut is right when no value on the left is larger than a value on the right. Binary search finds that cut.",
 "O(m+n) time and O(m+n) auxiliary space for the merged array, where m and n are the input lengths.","O(log(min(m,n)+2)) time and O(1) auxiliary space, where m and n are the input lengths.",
 '''
 def findMedianSortedArrays(nums1,nums2):
@@ -3759,7 +3759,7 @@ def findMedianSortedArrays(nums1,nums2):
             right=cut1-1
         else:
             left=cut1+1
-''',[({"nums1":[1,2],"nums2":[3,4]},2.5),({"nums1":[],"nums2":[1]},1)],["Why binary search the shorter array?","It minimizes iterations and ensures a complementary partition exists in the other array."])
+''',[({"nums1":[1,2],"nums2":[3,4]},2.5),({"nums1":[],"nums2":[1]},1)],["Why binary search the shorter array?","It needs fewer steps, and the longer array always has enough values to fill the rest of the left half."])
 
 add(21,"Merge two sorted linked lists into one sorted list.",{"list1":[1,2,4],"list2":[1,3,4]},[1,1,2,3,4,4],
 ["Either list may be empty.","Equal values may occur in both lists."],

@@ -133,7 +133,7 @@ scene(217, 'brute', view=view, start='for left',
       intro='A duplicate is two positions holding the same value. The direct way to find one is to compare every pair of positions.',
       steps=[step('if nums[left] == nums[right]', plan=lambda s: 2 if s._branch else 0 if s.right == s.left + 1 else 1, tone=lambda s: 'good' if s._branch else 'info',
                   title=lambda s: f'Is {s.nums[s.left]} equal to {s.nums[s.right]}? ' + ('Yes' if s._branch else 'No'), say=pair217)],
-      outro=lambda s: 'True: a repeat exists. But each value was compared against the others one by one, which grows with the square of the list length.')
+      outro=lambda s: 'True: a repeat exists. But each value was compared against the others one by one, because nothing remembers what was already seen.')
 
 def view(s):
     nums, i = s.nums, s.index
@@ -708,7 +708,7 @@ scene(189, 'brute', view=view, start='for step',
       intro='Rotate right by 3: the last 3 values should wrap around to the front. The direct way: rotate by one place, three times.',
       steps=[step('last = nums.pop()', plan=0, tone='move', title=lambda s: f'Turn {s.step + 1}: lift {s.last}', say=lift189),
              step('nums.insert', plan=1, tone='good', title=lambda s: f'Turn {s.step + 1}: {s.last} goes in front', say=drop189)],
-      outro=lambda s: 'Correct, but every turn shifted nearly the whole list, so the work grows with k times the length.')
+      outro=lambda s: 'Correct, but every turn shifted nearly the whole list, just to move everything by one place.')
 
 def whole189(s):
     old, k = list(s._init.nums), s._sub
@@ -1165,7 +1165,7 @@ scene(567, 'brute', view=view, start='for left',
       intro='Does the text contain "ab" or "ba" anywhere? In general: any rearrangement of the pattern. The direct way: sort each piece of that length and compare.',
       steps=[step('if sorted(s2[left:right + 1]) == target', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'Piece "{s.s2[s.left:s.right + 1]}"', say=look567)],
-      outro='True. But every piece was copied and sorted, and the cost grows with the pattern length.')
+      outro='True. But every piece was copied and sorted, even though neighbouring pieces differ by only two letters.')
 
 def owed567(s, lo, hi):
     part = s.s2[lo:hi + 1]

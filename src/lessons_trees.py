@@ -3,7 +3,7 @@ from lessons import add
 add(104,"Find the maximum number of nodes from a binary tree root to any leaf.",{"root":[3,9,20,None,None,15,7]},3,
 ["Empty tree has depth zero.","A single node has depth one."],
 "Enumerate root-to-leaf paths with a stack, tracking each path depth and maximum depth.",
-"Use recursive postorder: the depth of a node is one plus the larger depth of its children.",
+"Ask each child for its depth first. The depth of a node is the larger child depth plus one for the node itself.",
 "O(n) time, O(h) DFS stack; n nodes, h height.","O(n) time, O(h) recursion stack; the structural recurrence provides a simpler solution rather than an asymptotic speedup.",
 '''
 def maxDepth(root):
@@ -31,7 +31,7 @@ def maxDepth(root):
 add(543,"Find the length in edges of the longest path between any two binary tree nodes.",{"root":[1,2,3,4,5]},3,
 ["The longest path need not pass through the root.","One node has diameter zero."],
 "For every node, calculate heights of its left and right subtrees separately and compare their sum.",
-"Compute heights once using postorder recursion. At each node update global best with left+right while returning 1+max(left,right).",
+"Find each node’s height once, children first. At each node, left height plus right height is the longest path that bends there, so compare it with the best. Return only the larger height plus one.",
 "O(nh) time (O(n²) for skewed tree), O(h) stack.","O(n) time, O(h) recursion stack.",
 '''
 def diameterOfBinaryTree(root):
@@ -63,7 +63,7 @@ def diameterOfBinaryTree(root):
 add(103,"Traverse binary tree levels, alternating left-to-right and right-to-left.",{"root":[3,9,20,None,None,15,7]},[[3],[20,9],[15,7]],
 ["Empty tree returns no levels.","Direction alternates each level, not each node."],
 "Collect nodes by depth with DFS, then reverse each odd-indexed level.",
-"Use BFS in natural left-to-right order, appending values to the corresponding end of a deque depending on level direction.",
+"Visit the tree level by level, always left to right. On every second level, add each value to the front of the row instead of the back, which reverses that row.",
 "O(n) time and O(h) auxiliary space for recursion, where n is the number of nodes and h is the height.","O(n) time and O(w) auxiliary space for the queue and level deque, excluding output. n is the number of nodes and w is the maximum level width.",
 '''
 def zigzagLevelOrder(root):
@@ -103,12 +103,12 @@ def zigzagLevelOrder(root):
         answer.append(list(level))
         forward=not forward
     return answer
-''',[({"root":[]},[]),({"root":[1,2,3]},[[1],[3,2]])],["Why enqueue children in natural order even on reversed levels?","Only output orientation changes; the next level still needs normal breadth-first discovery order."])
+''',[({"root":[]},[]),({"root":[1,2,3]},[[1],[3,2]])],["Why enqueue children in natural order even on reversed levels?","Only the written order of a row changes. The next level must still be collected from left to right."])
 
 add(105,"Reconstruct a binary tree from its preorder and inorder traversal of unique values.",{"preorder":[3,9,20,15,7],"inorder":[9,3,15,20,7]},[3,9,20,None,None,15,7],
 ["Preorder starts with root; inorder splits left and right.","Values are distinct."],
 "Take first preorder value, find it by linear search in inorder, and slice traversal arrays to recursively construct the two subtrees.",
-"Map inorder values to indices and use one advancing preorder cursor with inclusive inorder boundaries; avoid search and slicing.",
+"The next preorder value is always the root of the current part. Its position in inorder splits that part into left and right. A map gives the position directly, so nothing is searched or copied.",
 "O(n²) worst-case time and slicing space; n nodes.","O(n) time, O(n) map plus O(h) recursion stack.",
 '''
 def buildTree(preorder,inorder):
@@ -141,7 +141,7 @@ def buildTree(preorder,inorder):
 add(199,"Return the visible node value at each depth when looking at a binary tree from the right.",{"root":[1,2,3,None,5,None,4]},[1,3,4],
 ["A left child can be visible if no right-side node exists at its depth.","Empty tree returns an empty list."],
 "BFS each level left to right and record its last node.",
-"DFS visit right before left, recording only the first node reached at each new depth.",
+"Visit the right child before the left. The first node reached at a new depth is the one seen from the right, so save it.",
 "O(n) time and O(w) auxiliary space for the queue and current level, where n is the number of nodes and w is the maximum level width.","O(n) time and O(h) auxiliary space for the DFS stack, where n is the number of nodes and h is the height.",
 '''
 def rightSideView(root):
@@ -208,7 +208,7 @@ def kthSmallest(root,k):
 add(236,"Find the lowest common ancestor of two existing node references in a binary tree.",{"root":[3,5,1,6,2,0,8,None,None,7,4],"p":5,"q":1},3,
 ["A node can be its own ancestor.","This is a general binary tree, not necessarily a BST."],
 "Find root-to-p and root-to-q paths, then compare references until they diverge.",
-"Postorder recursion returns a found target or ancestor. If both child calls find a target, current is LCA; otherwise return the non-null result.",
+"Each node asks both children whether they found a target. If both say yes, this node is the lowest common ancestor. If only one does, pass its answer up.",
 "O(n) time, O(h) stack and paths.","O(n) time, O(h) recursion stack, with no separate paths.",
 '''
 def lowestCommonAncestor(root,p,q):
@@ -244,7 +244,7 @@ def lowestCommonAncestor(root,p,q):
 add(133,"Deep-copy a connected undirected graph, preserving all neighbor relationships.",{"adjList":[[2,4],[1,3],[2,4],[1,3]]},[[2,4],[1,3],[2,4],[1,3]],
 ["A cycle must not cause infinite traversal.","Cloned nodes must be distinct objects.","Empty graph returns null."],
 "Traverse reachable originals, allocate all copies, then link edges by locating original neighbor references in the collected list.",
-"Use DFS with an original-to-clone map. Allocate and memoize a clone before visiting neighbors to handle cycles.",
+"Keep a map from each original node to its copy. Create the copy and save it before visiting the neighbors, so a cycle finds the saved copy instead of copying again.",
 "O(V²+VE) time with list membership/index lookup, O(V) extra references apart from output.","O(V+E) expected time, O(V) identity map and recursion stack; V vertices, E edges.",
 '''
 def cloneGraph(node):
@@ -277,12 +277,12 @@ def cloneGraph(node):
             copy.neighbors.append(clone(neighbor))
         return copy
     return clone(node)
-''',[({"adjList":[[]]},[[]]),({"adjList":[]},[])],["Why memoize before cloning neighbors?","A neighbor may lead back to the same original; the existing copy breaks the recursive cycle."])
+''',[({"adjList":[[]]},[[]]),({"adjList":[]},[])],["Why save the copy before visiting the neighbors?","A neighbor may lead back to this node. The saved copy is then reused, so the walk does not go round forever."])
 
 add(200,"Count connected islands of 1s in a grid using four-directional adjacency.",{"grid":[["1","1","0","0"],["1","0","0","1"],["0","0","1","1"]]},2,
 ["Diagonal land does not connect.","All-water grid has zero islands."],
 "Collect land coordinates and repeatedly expand a component by scanning the remaining land for adjacent cells until no new land joins.",
-"Scan cells once. When an unvisited land cell is found, run DFS/BFS flood fill and mark its entire component visited.",
+"Check the cells one by one. On finding land that has not been visited, count one island and mark every land cell connected to it, so it is never counted again.",
 "O(R·C + L³) worst-case time and O(L) auxiliary space, where R and C are grid dimensions and L is the number of land cells. The L³ term is a loose bound for repeated scans of the remaining land against the component.","O(R·C) expected time with constant-time visited-set operations and O(R·C) auxiliary space for the stack and visited cells. R and C are the grid dimensions.",
 '''
 def numIslands(grid):
@@ -326,7 +326,7 @@ def numIslands(grid):
 add(207,"Determine whether all courses can be completed given prerequisite directed edges.",{"numCourses":4,"prerequisites":[[1,0],[2,1],[3,2]]},True,
 ["A directed cycle prevents completion.","Disconnected courses are valid."],
 "Repeatedly scan all courses and finish any whose prerequisites are completed; if no progress is possible before completion, a cycle exists.",
-"Build prerequisite-to-course edges and indegrees. Use Kahn's topological BFS: process zero-indegree courses and decrement dependents.",
+"Count how many prerequisites each course still needs. Take any course that needs none, and lower the count of the courses that depend on it. If every course gets taken, the answer is true.",
 "O(V²+VE) time for repeated scans, O(V+E) space.","O(V+E) time and space.",
 '''
 def canFinish(numCourses,prerequisites):
@@ -360,12 +360,12 @@ def canFinish(numCourses,prerequisites):
             if indegree[dependent]==0:
                 queue.append(dependent)
     return len(completed)==numCourses
-''',[({"numCourses":2,"prerequisites":[[1,0],[0,1]]},False),({"numCourses":2,"prerequisites":[]},True)],["What does an unfinished graph with no zero-indegree course mean?","Every remaining vertex depends on another remaining vertex, which implies a directed cycle."])
+''',[({"numCourses":2,"prerequisites":[[1,0],[0,1]]},False),({"numCourses":2,"prerequisites":[]},True)],["What does it mean if courses remain but none has a count of zero?","Every remaining course waits for another remaining course, so there is a cycle."])
 
 add(684,"Find the redundant edge in an undirected tree with one extra edge.",{"edges":[[1,2],[1,3],[2,3]]},[2,3],
 ["Return the cycle-closing edge in input order.","Vertices are numbered 1 through n."],
 "Before adding each edge, run DFS on the previously accepted graph to check if its endpoints are already connected.",
-"Use disjoint-set union with path compression and union by size. If endpoints have the same representative before union, the edge creates a cycle.",
+"Keep connected nodes in groups, each with one leader. If both ends of a new edge already have the same leader, that edge closes a cycle. Otherwise join the two groups.",
 "O(n²) time for repeated searches, O(n) graph space.","O(n α(n)) amortized time, O(n) parent/size arrays; α is inverse Ackermann.",
 '''
 def findRedundantConnection(edges):
@@ -400,12 +400,12 @@ def findRedundantConnection(edges):
             root_a,root_b=root_b,root_a
         parent[root_b]=root_a
         size[root_a]+=size[root_b]
-''',[({"edges":[[1,2],[2,3],[3,4],[1,4],[1,5]]},[1,4])],["Why does a same-root edge create a cycle?","A preexisting path joins its endpoints; adding another connection closes that path into a cycle."])
+''',[({"edges":[[1,2],[2,3],[3,4],[1,4],[1,5]]},[1,4])],["Why does the same leader mean a cycle?","The two nodes are already connected by some path. One more edge between them closes the loop."])
 
 add(743,"Find the time for a signal to reach all nodes along directed weighted edges, or -1 if unreachable.",{"times":[[2,1,1],[2,3,1],[3,4,1]],"n":4,"k":2},2,
 ["Edge weights are nonnegative.","Every node must be reachable.","The answer is the largest shortest-path distance."],
 "Use Bellman-Ford relaxation across all edges for up to n−1 passes.",
-"Dijkstra's algorithm: repeatedly finalize the smallest tentative distance from a min-heap; relax outgoing edges and skip stale entries.",
+"Always take the unfinished node with the smallest known time from a min-heap. That time is final. Then see whether going through it gives its neighbors a smaller time. This is Dijkstra’s algorithm.",
 "O(VE) time, O(V) distance storage.","O((V+E)log(V+E)) time with heap, O(V+E) graph/heap; V nodes and E edges.",
 '''
 def networkDelayTime(times,n,k):
@@ -442,12 +442,12 @@ def networkDelayTime(times,n,k):
                 heapq.heappush(heap,(candidate,neighbor))
     answer=max(distance[1:])
     return -1 if answer==float("inf") else answer
-''',[({"times":[[1,2,1]],"n":2,"k":1},1),({"times":[[1,2,1]],"n":2,"k":2},-1)],["Why can Dijkstra trust the smallest popped distance?","With nonnegative weights, a route through a not-yet-finalized vertex cannot later improve that smallest cost."])
+''',[({"times":[[1,2,1]],"n":2,"k":1},1),({"times":[[1,2,1]],"n":2,"k":2},-1)],["Why is the smallest time in the heap final?","Travel times are never negative, so a route through any other waiting node cannot arrive earlier."])
 
 add(787,"Find the cheapest flight from src to dst with at most k intermediate stops.",{"n":4,"flights":[[0,1,100],[1,2,100],[2,0,100],[1,3,600],[2,3,200]],"src":0,"dst":3,"k":1},700,
 ["k stops permits at most k+1 edges.","A cheaper route with too many edges is invalid."],
 "Enumerate routes with at most k+1 flights via DFS, retain the lowest valid cost.",
-"Perform at most k+1 Bellman-Ford rounds. Each round reads the previous distances and writes a copy, preventing multiple extra edges in a single round.",
+"Work in rounds, at most k+1 of them. Each round reads the costs of the previous round and writes into a copy, so a route grows by at most one flight per round.",
 "O(V+E + 1+b+…+b^(k+1)) time and O(V+E+k) auxiliary space. V is the number of cities, E the number of flights, b the largest outgoing degree, and k the stop limit.","O((k+1)(V+E)) time and O(V) auxiliary space. Each of the k+1 rounds copies V city distances and scans E flights.",
 '''
 def findCheapestPrice(n,flights,src,dst,k):
@@ -476,12 +476,12 @@ def findCheapestPrice(n,flights,src,dst,k):
             updated[target]=min(updated[target],distance[source]+price)
         distance=updated
     return -1 if distance[dst]==float("inf") else distance[dst]
-''',[({"n":3,"flights":[[0,1,100],[1,2,100],[0,2,500]],"src":0,"dst":2,"k":0},500),({"n":3,"flights":[[0,1,1]],"src":0,"dst":2,"k":1},-1)],["Why copy distance before each round?","Using freshly updated entries could traverse multiple edges in a single round and violate the stop limit."])
+''',[({"n":3,"flights":[[0,1,100],[1,2,100],[0,2,500]],"src":0,"dst":2,"k":0},500),({"n":3,"flights":[[0,1,1]],"src":0,"dst":2,"k":1},-1)],["Why copy distance before each round?","Without the copy, one round could use two flights in a row and break the stop limit."])
 
 add(994,"Find minutes until all fresh oranges rot through four-neighbor infection, or -1 if impossible.",{"grid":[[2,1,1],[1,1,0],[0,1,1]]},4,
 ["All initially rotten oranges spread simultaneously.","Empty cells block infection.","No fresh oranges means zero minutes."],
 "Scan the entire grid each minute, record all fresh cells adjacent to rotten cells and rot them simultaneously.",
-"Start a multi-source BFS from every rotten cell. Each queue level advances one minute; count remaining fresh cells.",
+"Put every rotten orange in the queue at the start. Each round of the queue is one minute and rots the fresh neighbors. Count down the fresh oranges that are left.",
 "O((rows·cols)²) worst-case time, O(rows·cols) storage.","O(rows·cols) time and queue space.",
 '''
 def orangesRotting(grid):
@@ -526,12 +526,12 @@ def orangesRotting(grid):
                     queue.append((r,c))
         minutes+=1
     return minutes if fresh==0 else -1
-''',[({"grid":[[2,1,1],[0,1,1],[1,0,1]]},-1),({"grid":[[0,2]]},0)],["Why process queue levels separately?","Newly rotten oranges cannot infect others until the next minute; each level represents one simultaneous wave."])
+''',[({"grid":[[2,1,1],[0,1,1],[1,0,1]]},-1),({"grid":[[0,2]]},0)],["Why process queue levels separately?","An orange that has just rotted cannot infect others until the next minute, and each round is exactly one minute."])
 
 add(210,"Return a valid course completion order, or an empty list if a prerequisite cycle exists.",{"numCourses":4,"prerequisites":[[1,0],[2,0],[3,1],[3,2]]},[0,1,2,3],
 ["Multiple valid orders may exist.","A cycle makes ordering impossible."],
 "Repeatedly scan courses in index order, scheduling any whose prerequisites are all completed.",
-"Kahn's topological queue: process zero-indegree courses and unlock dependents when their indegrees become zero.",
+"Count how many prerequisites each course still needs. Take a course that needs none, add it to the order, and lower the count of the courses that depend on it.",
 "O(V²+VE) time for repeated scans, O(V+E) storage.","O(V+E) time and space.",
 '''
 def findOrder(numCourses,prerequisites):
@@ -567,12 +567,12 @@ def findOrder(numCourses,prerequisites):
             if indegree[dependent]==0:
                 queue.append(dependent)
     return order if len(order)==numCourses else []
-''',[({"numCourses":2,"prerequisites":[[1,0]]},[0,1]),({"numCourses":2,"prerequisites":[[1,0],[0,1]]},[])],["Why is a zero-indegree course safe to schedule?","Every prerequisite has already been completed or there were none."])
+''',[({"numCourses":2,"prerequisites":[[1,0]]},[0,1]),({"numCourses":2,"prerequisites":[[1,0],[0,1]]},[])],["Why is a course with count zero safe to take?","All its prerequisites are already in the order, or it never had any."])
 
 add(785,"Determine whether an undirected graph is bipartite, including disconnected components.",{"graph":[[1,3],[0,2],[1,3],[0,2]]},True,
 ["An odd-length cycle makes bipartition impossible.","Isolated vertices are valid."],
 "Try all 2^V assignments of vertices to two sets; check that every edge crosses sets.",
-"Color each connected component with BFS, alternating colors across every edge. Reject if neighbors share a color.",
+"Color a start node and give every neighbor the other color, spreading outward. If two neighbors ever have the same color, the split is impossible. Start again from any node without a color.",
 "O(2^V(V+E)) time, O(V) assignment space.","O(V+E) time and O(V) color/queue space.",
 '''
 def isBipartite(graph):
@@ -606,12 +606,12 @@ def isBipartite(graph):
                 elif color[neighbor]==color[node]:
                     return False
     return True
-''',[({"graph":[[1,2,3],[0,2],[0,1,3],[0,2]]},False),({"graph":[[],[]]},True)],["Why traverse every uncolored vertex?","Disconnected components may contain cycles not reachable from the first starting vertex."])
+''',[({"graph":[[1,2,3],[0,2],[0,1,3],[0,2]]},False),({"graph":[[],[]]},True)],["Why start again from every uncolored node?","The graph may be in separate pieces, and a piece not reached from the first start could still break the rule."])
 
 add(98,"Check whether a binary tree obeys strict BST ordering for every subtree.",{"root":[5,1,4,None,None,3,6]},False,
 ["Duplicates are invalid.","A deeper node must satisfy ancestor bounds, not just its direct parent."],
 "Generate inorder values and check that every consecutive pair is strictly increasing.",
-"Pass an exclusive lower and upper bound through recursion; each left child inherits the tighter upper bound, each right child the tighter lower bound.",
+"Give every node a lower and an upper limit. Going left, the node’s value becomes the upper limit. Going right, it becomes the lower limit. A value outside its limits makes the tree invalid.",
 "O(n) time, O(n) values and O(h) recursion.","O(n) time, O(h) recursion stack.",
 '''
 def isValidBST(root):
@@ -640,7 +640,7 @@ def isValidBST(root):
 add(79,"Check if a word can be formed by adjacent grid cells without reusing a cell.",{"board":[["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]],"word":"ABCCED"},True,
 ["Only four-neighbor moves count.","The same cell cannot be used twice.","Repeated letters may require different cells."],
 "Enumerate simple paths of the word length and compare the full path string.",
-"Backtrack while matching the next required character; prune mismatches and mark used cells temporarily.",
+"Follow the word one letter at a time. Stop a path as soon as a letter does not match. Mark a cell while it is on the path and unmark it when stepping back.",
 "O(R·C·L·4^L) loose time bound and O(L²) auxiliary space. R and C are board dimensions and L is the word length. Each recursive frame holds its own path string.","O(R·C·3^(L−1)) search bound with constant-time visited checks, and O(L) auxiliary space for the recursion and visited cells. R and C are board dimensions and L is the word length.",
 '''
 def exist(board,word):
@@ -676,7 +676,7 @@ def exist(board,word):
 add(124,"Find the largest sum of values along any nonempty simple path in a binary tree.",{"root":[-10,9,20,None,None,15,7]},42,
 ["A path may start and end at any nodes.","All-negative tree returns its largest single value."],
 "For every node, independently compute the best downward gain for each child and evaluate a path through that node.",
-"Use one postorder traversal. Each child returns a raw downward gain, which its parent clamps at zero before using it. Update the global best with both usable child gains, and return the node value plus only the better child gain.",
+"Each child reports the best sum of a path going down from it, and a negative sum counts as 0. At a node, value plus both sums is a path that bends there. Pass up the value plus only the better sum.",
 "O(nh) time and O(h) auxiliary space for recursion, where n is the node count and h is the tree height.","O(n) time and O(h) auxiliary space for recursion, where n is the node count and h is the tree height.",
 '''
 def maxPathSum(root):
@@ -708,7 +708,7 @@ def maxPathSum(root):
 add(127,"Find the shortest word transformation sequence changing one letter at a time using allowed dictionary words.",{"beginWord":"hit","endWord":"cog","wordList":["hot","dot","dog","lot","log","cog"]},5,
 ["Every intermediate word must be in the dictionary.","Return 0 when endWord is unreachable.","Length counts both endpoints."],
 "Build a word graph by comparing every pair for exactly one differing letter, then BFS from beginWord.",
-"Generate possible one-letter mutations during BFS and use a set for dictionary membership; remove a word when discovered.",
+"Go outward from the start word in rounds. Each round changes one letter in every possible way and keeps the results that are in the word set. Remove a word once found, so it is never queued twice.",
 "O(N²L) time and O(N²) edges; N words, L length.","O(26NL²) time including string construction and O(NL) dictionary/queue storage.",
 '''
 def ladderLength(beginWord,endWord,wordList):
@@ -752,7 +752,7 @@ def ladderLength(beginWord,endWord,wordList):
                     remaining.remove(candidate)
                     queue.append((candidate,depth+1))
     return 0
-''',[({"beginWord":"hit","endWord":"cog","wordList":["hot","dot","dog","lot","log"]},0),({"beginWord":"a","endWord":"c","wordList":["a","b","c"]},2)],["Why BFS rather than DFS?","Each transformation has equal cost, and BFS discovers vertices in increasing step distance."])
+''',[({"beginWord":"hit","endWord":"cog","wordList":["hot","dot","dog","lot","log"]},0),({"beginWord":"a","endWord":"c","wordList":["a","b","c"]},2)],["Why BFS rather than DFS?","BFS reaches words in order of distance, so the first time it reaches the end word is the shortest way."])
 
 add(94,"Return the inorder (left, node, right) traversal of a binary tree.",{"root":[1,None,2,3]},[1,3,2],
 ["Empty tree returns an empty list.","The tree need not be a BST."],

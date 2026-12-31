@@ -714,7 +714,7 @@ scene(120, 'brute', view=view,
       intro='Walk from the top to the bottom, stepping to one of the two numbers below, and make the sum as small as possible. Picking the smaller neighbour each time can fail, so try every path.',
       steps=[step('return triangle[row][col]+min', plan=1, tone='info', title=lambda s: f'Best from {s.triangle[s.row][s.col]} down: {s._ret}',
                   calc=lambda s: f'{s.triangle[s.row][s.col]} + min({best120(s.triangle, s.row + 1, s.col)}, {best120(s.triangle, s.row + 1, s.col + 1)}) = {s._ret}', say=say120)],
-      outro=lambda s: f'The cheapest path sums to {s._result}. Shared spots were recomputed, and in a tall triangle that repetition doubles with every row.')
+      outro=lambda s: f'The cheapest path sums to {s._result}. But spots shared by two routes were worked out again on each of them.')
 
 def view(s):
     tri = s._args['triangle']; n = len(tri)
@@ -929,7 +929,7 @@ scene(474, 'brute', view=view,
                   title=lambda s: f'Group of {len(s.chosen)}: ' + ('fits' if s.zeros <= s.m and s.ones <= s.n else 'over budget'),
                   calc=lambda s: f'zeros {s.zeros} of {s.m}, ones {s.ones} of {s.n}', say=say474)],
       facts=lambda s: [('mask', None if s.mask is None else f'{s.mask:0{len(s.strs)}b}', 'alt'), ('best', max(s.best or 0, len(s.chosen) if stepping(s) and s.zeros <= s.m and s.ones <= s.n else 0), 'good')],
-      outro=lambda s: f'At most {s._result} words. Every added word doubles the number of groups, so this cannot scale.')
+      outro=lambda s: f'At most {s._result} words. But every possible group of words was built, even those far over the limit.')
 
 def view(s):
     strs = s._args['strs']
@@ -1031,7 +1031,7 @@ scene(376, 'brute', view=view, gap=gap376,
                   calc=lambda s: 'steps: ' + ' '.join('↑' if b > a else '↓' if b < a else '=' for a, b in zip(s.candidate, s.candidate[1:])), say=why376)],
       facts=lambda s: [('best', len(s.candidate) if stepping(s) and wiggles376(s.candidate) else s.best, 'good')] +
                       ([('candidate', ', '.join(map(str, s.candidate)), 'info'), ('differences', ', '.join(map(fmt, s.differences)), 'info')] if stepping(s) else []),
-      outro=lambda s: f'The longest wiggle keeps {s._result} values. Only the telling choices were shown; their number doubles with every added value.')
+      outro=lambda s: f'The longest wiggle keeps {s._result} values. Only the telling choices were shown: every value could be kept or skipped.')
 
 def view(s):
     nums = s._args['nums']
@@ -1107,7 +1107,7 @@ scene(659, 'brute', view=view659g,
       steps=[step('if index==len(nums)', plan=lambda s: 2 if s.index == len(s.nums) else 1, tone=lambda s: ('good' if all(len(g) >= 3 for g in s.groups) else 'bad') if s.index == len(s.nums) else 'info',
                   title=title659, calc=lambda s: f'{s.index} of {len(s.nums)} placed', say=enter659)],
       facts=lambda s: [('groups', count_dc(s.groups, 'group', 'groups'), 'alt'), ('index', s.index, 'info')],
-      outro='A valid split exists, so the answer is True. But each choice point doubles the search, and most branches were doomed by one short run.')
+      outro='A valid split exists, so the answer is True. Every choice was tried both ways, and most branches were doomed by one short run.')
 
 def view(s):
     nums = s._args['nums']
@@ -1320,7 +1320,7 @@ scene(456, 'brute', view=view,
       intro='Look for three values in order where the first is smallest, the second largest and the third in between. The direct way tries every triple.',
       steps=[step('if nums[i]<nums[k]<nums[j]', plan=1, tone=lambda s: 'good' if s._branch else 'bad', title=lambda s: 'Pattern found' if s._branch else f'{s.nums[s.i]}, {s.nums[s.j]}, {s.nums[s.k]} is not it',
                   calc=calc456, say=say456)],
-      outro='The answer is True. In the worst case every triple is tested, which grows with the cube of the length.')
+      outro='The answer is True. Without luck, every group of three would have to be tested.')
 
 def view(s):
     nums = s._args['nums']
@@ -1521,8 +1521,6 @@ def view(s):
     mark = {q: 'good' for q in path}
     if path and s._phase == 'step': mark[path[0]] = 'active'
     return [grid('Each arrow steps to a strictly larger neighbour', m, mark=mark, arrows=arrows329(path))]
-def inside329(s, call):
-    return sum(1 for c in s._calls if c.name == 'visit' and c.id > call.id) + 1
 def say329(s):
     m, r, c = s.matrix, s.row, s.col
     nxt = up329(m, r, c)
@@ -1547,7 +1545,7 @@ scene(329, 'brute', view=view,
       intro='Find the longest path that moves up, down, left or right, always to a larger number. The direct way explores every walk from every cell.',
       steps=[step('return best', plan=lambda s: 2 if s._call.parent == 0 else 1, tone=lambda s: 'bad' if again329(s) else 'good' if s._call.parent == 0 else 'info',
                   title=lambda s: (f'From row {s.row}, column {s.col}: length {s._ret}' if s._call.parent == 0 else f'On the way: {s.row},{s.col} gives {s._ret}'),
-                  calc=lambda s: f'{inside329(s, s._call)} visit' + ('s' if inside329(s, s._call) > 1 else '') + (' for this start' if s._call.parent == 0 else ' from this cell'), say=say329)],
+                  calc=lambda s: ' → '.join(str(s.matrix[a][b]) for a, b in path329(s.matrix, s.row, s.col)), say=say329)],
       facts=lambda s: [('cols', 'hidden'), ('rows', 'hidden')],
       outro=lambda s: f'The longest path has {s._result} cells. The same climbs were walked again from several starting cells.')
 
@@ -1612,7 +1610,7 @@ scene(315, 'brute', view=view,
              step('answer.append(count)', expand=lambda s: ['save'], plan=2, tone='info', title=lambda s: f'{s.value} has {s.count} smaller to its right',
                   say=lambda s: 'Nothing lies to the right of the last number.' if s.index == len(s.nums) - 1 else f'Every later number has been checked, so position {s.index} is final.')],
       facts=lambda s: [('answer', count_dc(s.answer), 'good')],
-      outro='The counts are complete, but each number rescanned the whole tail of the list, which grows with the square of the length.')
+      outro='The counts are complete, but each number rescanned the whole tail of the list, although the tails overlap almost completely.')
 
 def view(s):
     nums = s._args['nums']

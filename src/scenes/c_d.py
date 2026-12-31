@@ -50,7 +50,7 @@ scene(404, 'brute', view=view404b, start='while stack',
              step('leaves.append', plan=1, tone='good', title=lambda s: f'Collect {fmt(s.node.left)}',
                   calc=lambda s: ' + '.join(fmt(v) for v in s.leaves) + f' = {sum(s.leaves)}' if len(s.leaves) > 1 else None,
                   say=lambda s: f'{fmt(s.node.left)} is the first value collected. A list is kept so that the values can be added at the end.' if len(s.leaves) == 1 else f'{fmt(s.node.left)} joins {listed(s.leaves[:-1])} in the list.')],
-      outro=lambda s: f'The left leaves add up to {s._result}. The list and the hand-made pile are extra bookkeeping: a node can simply report its own sum upward.')
+      outro=lambda s: f'The left leaves add up to {s._result}. The list and the hand-made stack are extra bookkeeping: a node can simply report its own sum upward.')
 
 def view404f(s):
     root = s._init.root
@@ -87,7 +87,7 @@ scene(404, 'fast', view=view404f, start='return visit(root',
              step('return visit(node.left', plan=2, tone='move', title=lambda s: f'Node {fmt(s._call.node)} gives {s._ret}',
                   calc=lambda s: ' + '.join(fmt(c.ret) for c in s._calls if c.parent == s._call.id and c.name == 'visit') + f' = {s._ret}',
                   say=sum404)],
-      outro=lambda s: f'The answer is {s._result}. One walk, no list and no pile to manage: each node needed only its side and its children\'s totals.')
+      outro=lambda s: f'The answer is {s._result}. One walk, no list and no stack to manage: each node needed only its side and its children\'s totals.')
 
 # ---------------------------------------------------------------- 1254 Number of Closed Islands
 example(1254, {'grid': [[1, 1, 1, 1, 1], [1, 0, 0, 1, 0], [1, 0, 1, 1, 0], [1, 1, 1, 0, 1], [0, 0, 1, 1, 1]]}, 2)
@@ -149,7 +149,7 @@ def gap1254b(s):
     return 'The row by row scan passed only water or land already explored. No new island starts there.'
 def gap1254f(s):
     kinds = {line.split()[0] + ' ' + line.split()[1] for line, _ in s._gap}
-    if 'while stack:' in kinds: return 'Each cell still on the pile was checked for new land beside it, and none was found. The scan then moved on.'
+    if 'while stack:' in kinds: return 'Each cell still on the stack was checked for new land beside it, and none was found. The scan then moved on.'
     return 'The scan passed cells where no flood starts: water, or land that does not need flooding at this stage.'
 scene(1254, 'brute', view=view1254b, start='for row in range', gap=gap1254b,
       routine={'for nr,nc': 'checking the four neighbours of one cell; the visit step says what new land touches it'},
@@ -471,13 +471,13 @@ def say700b(s):
             if p.node.val not in path and p.node.val != t: extra.append(p.node.val)
             p = p._prev
         return f'Found {t}. Checking {listed(extra[::-1])} was avoidable: the ordering of the tree already rules them out.'
-    if not s.node.left and not s.node.right: return f'{v} is a leaf and not {t}. Take the next node from the pile.'
-    if v == root.val: return f'{v} is not {t}. Ignoring the ordering, {t} could be on either side, so both children go onto the pile next.'
-    if v < root.val: return f'{v} is not {t}. It is below {root.val}, so nothing under it can reach {t}, yet its children go onto the pile anyway.'
-    return f'{v} is not {t}. Its children go onto the pile next.'
+    if not s.node.left and not s.node.right: return f'{v} is a leaf and not {t}. Take the next node from the stack.'
+    if v == root.val: return f'{v} is not {t}. Ignoring the ordering, {t} could be on either side, so both children go onto the stack next.'
+    if v < root.val: return f'{v} is not {t}. It is below {root.val}, so nothing under it can reach {t}, yet its children go onto the stack anyway.'
+    return f'{v} is not {t}. Its children go onto the stack next.'
 
 scene(700, 'brute', view=view700b, start='while stack',
-      plan=['Take a node and compare its value', 'Not it: put both children on the pile'],
+      plan=['Take a node and compare its value', 'Not it: put both children on the stack'],
       intro=lambda s: f'Find the node holding {s.val}. Treated as an ordinary tree, the only option is to check nodes one after another.',
       steps=[step('if node.val==val', plan=lambda s: 0 if s.node.val == s.val else 1, tone=lambda s: 'good' if s.node.val == s.val else 'bad',
                   title=lambda s: f'Check {fmt(s.node.val)}: ' + ('found' if s.node.val == s.val else 'not the target'), say=say700b)],
@@ -521,7 +521,7 @@ scene(700, 'fast', view=view700f, start='while node',
                   title=lambda s: f'At {fmt(s.node.val)}: ' + ('found' if s.node.val == s.val else 'go right' if s.val > s.node.val else 'go left'),
                   calc=lambda s: f'{s.val} {">" if s.val > s.node.val else "<" if s.val < s.node.val else "="} {s.node.val}', say=say700f)],
       facts=lambda s: [('val', s._args['val'], 'good')],
-      outro=lambda s: f'Four comparisons, one per level. The work follows one path down, so it grows with the height of the tree, not its size.')
+      outro=lambda s: f'Four comparisons, one per level. Each one ruled out a whole side of the tree.')
 
 # ---------------------------------------------------------------- 653 Two Sum IV
 example(653, {'root': [5, 3, 6, 2, 4, None, 7], 'k': 10}, True)
@@ -560,7 +560,7 @@ scene(653, 'brute', view=view653b, start='while stack',
              step('if values[left]+values[right]==k', plan=lambda s: 2 if s._branch else 1, tone=lambda s: 'good' if s._branch else 'bad',
                   title=lambda s: f'Try {s.values[s.left]} + {s.values[s.right]}', calc=lambda s: f'{s.values[s.left] + s.values[s.right]} ' + ('=' if s._branch else '≠') + f' {s.k}', say=pair653)],
       facts=lambda s: [('k', s._args['k'], 'good')] + ([('stack', 'hidden', 'info')] if s.left is not None else []),
-      outro='Such a pair exists. The work can grow with the square of the node count, because each value re-scans the rest of the list for its partner.')
+      outro='Such a pair exists. But each value scanned the rest of the list again to look for its partner.')
 
 def view653f(s):
     root = s._init.root
@@ -1322,13 +1322,13 @@ def open841(s):
 
 scene(841, 'fast', view=view841f, start='while stack',
       plan=['Open a room that is waiting', 'New key: mark its room and set it aside', 'Stop when nothing is waiting'],
-      intro='A room never gives different keys the second time. So read each room once, and keep a pile of rooms that can be opened but have not been yet.',
+      intro='A room never gives different keys the second time. So read each room once, and keep a stack of rooms that can be opened but have not been yet.',
       steps=[step('room=stack.pop', plan=0, tone='info', title=lambda s: f'Open room {s.room}', say=open841),
              step('stack.append(key)', plan=1, tone='good', title=lambda s: f'Key {s.key} is new',
                   say=lambda s: f'Room {s.key} is marked now, before it is opened, so a second key to it will be ignored.' if len(s.visited) == 2 else f'Room {s.key} can now be opened. It goes on the pile.'),
              step('if key not in visited', plan=1, tone='bad', where=lambda s: not s._branch, title=lambda s: f'Key {s.key} is already known',
                   say=lambda s: 'Room 0 was where we started. Following this key again would loop forever.' if s.key == 0 else f'Room {s.key} is already marked, so it is not queued a second time.')],
-      outro='The pile is empty and only 5 of 6 rooms were marked: no reachable room holds a key to room 5. Each room and each key was handled once.')
+      outro='The stack is empty and only 5 of 6 rooms were marked: no reachable room holds a key to room 5. Each room and each key was handled once.')
 
 # ---------------------------------------------------------------- 886 Possible Bipartition
 example(886, {'n': 5, 'dislikes': [[1, 2], [2, 3], [3, 4], [1, 4], [4, 5]]}, True)
@@ -1375,7 +1375,7 @@ scene(886, 'brute', view=view886b, start='for mask',
              step('if((mask', where=lambda s: not s._branch and [s.a, s.b] == s._args['dislikes'][-1], plan=2, tone='good',
                   title=lambda s: f'Split {s.mask + 1}: no clash', say=try886)],
       facts=lambda s: [('mask', f'{s.mask:0{s._args["n"]}b}' + (f' (B: {listed([p for p in range(1, s._args["n"] + 1) if side886(s.mask, p)])})' if s.mask else ' (all in A)'), 'alt')] if s._phase == 'step' else [],
-      outro='Found on the 11th of 32 splits. Every extra person doubles the number of splits, yet each dislike pair already forces who must be where.')
+      outro='Found on the 11th of 32 splits. Most splits were hopeless from the start: each dislike pair already forces who must be where.')
 
 def view886f(s):
     color = s.color or []
@@ -1714,7 +1714,7 @@ def down1376(s):
 
 def gap1376(s):
     if any(line.startswith('for employee') for line, _ in s._gap): return 'First, each person was filed under their manager, so every manager has a list of reports.'
-    return 'The reports were put on the pile one at a time, each with the same arrival minute.'
+    return 'The reports were put on the stack one at a time, each with the same arrival minute.'
 
 scene(1376, 'fast', view=view1376f, start='while stack', gap=gap1376,
       plan=['Start at the head with minute 0', 'Hand each report its arrival minute', 'The latest arrival is the answer'],

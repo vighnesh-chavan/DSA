@@ -646,7 +646,7 @@ scene(93, 'fast', view=view, start='backtrack(0)',
                   calc=lambda s: f'after {".".join(s.path)}' if s.path else 'as the first part',
                   say=lambda s: ('Only a lone "0" may start with zero. Longer parts here would start with it too.' if s.piece[0] == '0' and len(s.piece) > 1 else
                                  f'Over 255, and already 3 digits, the longest allowed. This level is finished.'))],
-      outro=lambda s: f'{len(s._result)} addresses. A bad part or an impossible remainder stops a branch before the rest is built. On 6 digits the saving is small; it grows with longer strings.')
+      outro=lambda s: f'{len(s._result)} addresses. A bad part or an impossible remainder stops a branch before the rest is built. Those branches were never explored.')
 
 # ---------------------------------------------------------------- 216 Combination Sum III
 example(216, {'k': 3, 'n': 8}, [[1, 2, 5], [1, 3, 4]])
@@ -1200,7 +1200,7 @@ scene(52, 'fast', view=view, start='return search(0,0,0)',
              step('if columns==full', where=lambda s: s._branch, plan=3, tone='good', title=lambda s: f'All {s.n} rows filled',
                   calc=lambda s: f'columns {" ".join(str(c) for c in s.path)}', say=lambda s: 'Every row has a queen and each was safe when placed, so this board counts.')],
       facts=lambda s: [(n, format(s[n], 'b').zfill(s._args['n']), 'info') for n in ('columns', 'descending', 'ascending', 'available') if s.has(n)],
-      outro=lambda s: f'{s._result} solutions from {sum(c.name == "search" for c in s._calls)} positions visited, against 24 full boards. A clash in an early row cuts off every board beneath it.')
+      outro=lambda s: f'{s._result} solutions. A clash in an early row cuts off every board beneath it.')
 
 # ---------------------------------------------------------------- 2402 Meeting Rooms III
 example(2402, {'n': 2, 'meetings': [[0, 10], [1, 5], [2, 7], [3, 4], [12, 15]]}, 0)
@@ -1265,4 +1265,4 @@ scene(2402, 'fast', view=view, start='for start,end',
              step('counts[room]+=1', expand=lambda s: ['sit'], plan=lambda s: 1 if s.actual_start == s.start else 2, tone=lambda s: 'good' if s.actual_start == s.start else 'move',
                   title=lambda s: f'Room {s.room} takes it, {s.actual_start}→{s.finish}',
                   calc=lambda s: f'room {s.room} now has {s.counts[s.room]}', say=say2402f)],
-      outro=lambda s: f'Room {s._result} held the most meetings. Each meeting cost a few heap moves, and that cost grows only with the log of the number of rooms.')
+      outro=lambda s: f'Room {s._result} held the most meetings. The two heaps always had the lowest free room and the earliest ending meeting ready.')

@@ -398,7 +398,7 @@ scene(649, 'fast', view=view, start='while radiant and dire',
                   calc=lambda s: f'turn {s.r} < turn {s.d}; re-queue at {s.r + len(s._init.senate)}', say=duel649),
              step('dire.append(d+size)', plan=2, tone='good', title=lambda s: f'Seat {s.d % len(s._init.senate)} bans seat {s.r % len(s._init.senate)}',
                   calc=lambda s: f'turn {s.d} < turn {s.r}; re-queue at {s.d + len(s._init.senate)}', say=duel649)],
-      outro=lambda s: f'{s._result} wins. Each duel removes one senator in constant time, so there are fewer duels than seats.')
+      outro=lambda s: f'{s._result} wins. Each duel removes one senator, so there are fewer duels than seats.')
 
 # ---------------------------------------------------------------- 720 Longest Word in Dictionary
 example(720, {'words': ['a', 'bat', 'app', 'appl', 'ap', 'apply', 'apple']}, 'apple')
@@ -1180,7 +1180,7 @@ scene(715, 'brute', view=view, start='for action',
       steps=[step('answer.append', plan=lambda s: 2 if s.answer[-1] is not None else 1, tone=lambda s: 'bad' if s.answer[-1] is False else 'good' if s.answer[-1] else 'info',
                   title=lambda s: (lambda o: f'{VERB715[o[0]].title()} {o[1]}–{o[2]}')(s._init.operations[len(s.answer) - 1]), say=unit715)],
       facts=lambda s: [('answer', count_de(s.answer), 'alt')],
-      outro='The answers are right, but time and memory grow with the length of the ranges. A range of a million units means a million pieces.')
+      outro='The answers are right, but every unit is stored on its own. A range of a million units would need a million pieces.')
 
 def view(s):
     o = s._init.operations; step_ = s._phase == 'step'
@@ -1305,7 +1305,7 @@ scene(2281, 'brute', view=view, start='for left',
       intro='Every contiguous group of wizards is worth its weakest strength times the sum of strengths. Direct method: visit every group.',
       steps=[step('total=(total+', plan=2, tone='info', title=lambda s: f'Positions {s.left} to {s.right}',
                   calc=lambda s: f'{s.minimum} × {s.running} = {s.minimum * s.running}', say=brute2281)],
-      outro=lambda s: f'The total is {s._result}. The number of groups grows with the square of the number of wizards.')
+      outro=lambda s: f'The total is {s._result}. Every group was added up and searched for its weakest member from the beginning.')
 
 def sums2281(s):
     h = s._init.strength

@@ -1249,7 +1249,7 @@ scene(924, 'fast', view=view924f, start='for start', gap=lambda s: skip924(s),
              step('saved=sizes[label]', where=lambda s: s.saved > 0, plan=2, tone='good', title=lambda s: f'Removing {s.node} saves {s.saved}', say=judge924),
              step('if infected[label]==1', where=lambda s: not s._branch, plan=2, tone='bad', title=lambda s: f'Removing {s.node} saves nothing', say=judge924)],
       facts=lambda s: [('stack', 'hidden', 'info'), ('label', 'hidden', 'info')] + ([('node', 'hidden', 'info')] if s.saved is None else [('component', 'hidden', 'info'), ('=answer', s.answer, 'good'), ('infected', count_e(len(s.infected)), 'alt'), ('saved', s.saved, 'good'), ('node', s.node, 'info')]),
-      outro=lambda s: f'Remove {s._result}. The groups were found once, and each infected node was judged in constant time.')
+      outro=lambda s: f'Remove {s._result}. The groups were found once, and each infected node was judged by looking only at its own group.')
 
 # ---------------------------------------------------------------- 1192 Critical Connections in a Network
 E1192 = [[0, 1], [1, 2], [2, 0], [1, 3], [3, 4], [4, 5], [5, 3]]
@@ -1471,7 +1471,7 @@ scene(1579, 'brute', view=view1579b, start='for mask', gap=gap1579,
                   tone=lambda s: 'good' if len(s.seen) == 4 else 'bad', title=lambda s: f'Set {s.mask + 1}: check {WHO1579[s.person]}', say=check1579),
              step('if valid:best=kept', where=lambda s: s._branch, expand=lambda s: ['best'], plan=3, tone='good', title=lambda s: f'{count1579(s)} edges are enough', say=ok1579)],
       facts=lambda s: [('mask', None if s.mask is None else f'{s.mask:06b}', 'alt'), ('kept', s.kept, 'info'), ('person', None if s.person is None else f'{s.person} ({WHO1579[s.person]})', 'info')] + [('graph', 'hidden', 'info'), ('stack', 'hidden', 'info')],
-      outro=lambda s: f'At most {s._result} edges can be removed. There are 64 subsets of 6 edges, and every extra edge doubles that number.')
+      outro=lambda s: f'At most {s._result} edges can be removed. To be sure, all 64 subsets of the 6 edges had to be considered.')
 
 def root1579(p, x):
     while p[x] != x: x = p[x]

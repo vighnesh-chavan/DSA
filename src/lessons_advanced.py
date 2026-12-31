@@ -3,7 +3,7 @@ from lessons import add
 add(70,"Count ways to climb n stairs by taking one or two steps at a time.",{"n":5},8,
 ["Order matters.","One stair has one route."],
 "Recursively branch into the final one-step and two-step choices.",
-"Use the recurrence ways(i)=ways(i−1)+ways(i−2), retaining only the last two counts.",
+"The last move to a step is either one step or two. So the ways to reach it are the ways for the previous step plus the ways for the one before. Only those two counts are kept.",
 "O(2^n) time, O(n) stack.","O(n) time, O(1) auxiliary space.",
 '''
 def climbStairs(n):
@@ -15,12 +15,12 @@ def climbStairs(n):
     for step in range(2,n+1):
         previous,current=current,previous+current
     return current
-''',[({"n":1},1),({"n":2},2)],["Why add the two counts?","Every route ends with either a one-step or a two-step move, and the sets are disjoint."])
+''',[({"n":1},1),({"n":2},2)],["Why add the two counts?","Every route ends with a one-step or a two-step move, and no route ends with both."])
 
 add(62,"Count paths from the top-left to bottom-right of an m×n grid moving only right or down.",{"m":3,"n":7},28,
 ["A single row or column has one path.","No obstacles."],
 "Recursively enumerate right/down choices.",
-"Fill a one-dimensional DP row; each cell receives paths from above and left, with the first row and column initialized to one.",
+"A cell can be entered only from above or from the left, so its number of paths is the sum of those two cells. The first row and column are all 1. One row is enough, because it is updated in place.",
 "O(2^(m+n)) loose time, O(m+n) recursion.","O(mn) time, O(n) DP space.",
 '''
 def uniquePaths(m,n):
@@ -40,7 +40,7 @@ def uniquePaths(m,n):
 add(72,"Find minimum insertions, deletions and replacements to transform word1 into word2.",{"word1":"horse","word2":"ros"},3,
 ["An empty prefix needs one edit per remaining character.","Equal last letters require no extra edit."],
 "Recursively try all three edit operations when the next characters differ.",
-"Fill a DP table of minimum costs for every pair of prefixes. Matching characters inherit the diagonal; otherwise add one to the minimum of deletion, insertion, replacement.",
+"Each cell holds the fewest edits between the start of one word and the start of the other. If the letters match, copy the diagonal cell. Otherwise take the smallest of the three neighbors and add one.",
 "O(3^(m+n)) loose time, O(m+n) recursion.","O(mn) time and space; m,n word lengths.",
 '''
 def minDistance(word1,word2):
@@ -68,7 +68,7 @@ def minDistance(word1,word2):
 add(91,"Count decodings of digits into letters using 1→A through 26→Z.",{"s":"226"},3,
 ["A zero cannot stand alone.","Only 10–26 are valid two-digit codes."],
 "Recursively try valid one-digit and two-digit codes at each position.",
-"Compute suffix DP from right to left; add the count at index+1 and, if valid, index+2.",
+"Work from the end of the string. The ways from a position are the ways after using one digit, plus the ways after using two digits when they form 10 to 26. A 0 cannot start a letter.",
 "O(2^n) time, O(n) recursion.","O(n) time, O(n) DP space; two rolling values can reduce it to O(1).",
 '''
 def numDecodings(s):
@@ -90,12 +90,12 @@ def numDecodings(s):
             if index+1<len(s) and 10<=int(s[index:index+2])<=26:
                 dp[index]+=dp[index+2]
     return dp[0]
-''',[({"s":"06"},0),({"s":"10"},1)],["Why dp[n]=1?","An already fully consumed valid decoding contributes one completed interpretation."])
+''',[({"s":"06"},0),({"s":"10"},1)],["Why dp[n]=1?","When every digit is used, exactly one decoding has been completed."])
 
 add(139,"Check whether a string can be segmented into dictionary words, allowing reuse.",{"s":"leetcode","wordDict":["leet","code"]},True,
 ["Matching words may share prefixes.","Words can be reused."],
 "Try every possible dictionary prefix and recurse on the remainder.",
-"Use DP of reachable prefix endpoints. From each reachable endpoint, mark every dictionary word that matches there.",
+"Mark the positions where a split can end, starting with position 0. From each marked position, every dictionary word that fits there marks a new position. The answer is whether the end is marked.",
 "O(b^n) loose branching bound, O(n) recursion; b dictionary size.","O(n·D·L) time, O(n) DP; D number of words, L max word length.",
 '''
 def wordBreak(s,wordDict):
@@ -113,12 +113,12 @@ def wordBreak(s,wordDict):
             if s.startswith(word,start):
                 dp[start+len(word)]=True
     return dp[-1]
-''',[({"s":"catsandog","wordDict":["cats","dog","sand","and","cat"]},False),({"s":"appleapple","wordDict":["apple"]},True)],["Why mark prefix endpoints rather than store full segmentations?","Only existence of a valid prefix matters for subsequent choices."])
+''',[({"s":"catsandog","wordDict":["cats","dog","sand","and","cat"]},False),({"s":"appleapple","wordDict":["apple"]},True)],["Why save only positions and not the full splits?","The rest of the string depends only on where we are, not on how we got there."])
 
 add(198,"Maximize stolen money without selecting adjacent houses.",{"nums":[2,7,9,3,1]},12,
 ["Skipping all houses is allowed.","A single house can be robbed."],
 "Branch between robbing each house and skipping it, recursively maximizing the remaining suffix.",
-"Track the best totals for the previous two prefixes. Current best is max(skip previous, rob current plus two-back).",
+"Keep the best totals for the last two houses. For each house, choose the larger: skip it and keep the previous best, or rob it and add the best from two houses back.",
 "O(2^n) time, O(n) stack.","O(n) time, O(1) space.",
 '''
 def rob(nums):
@@ -133,12 +133,12 @@ def rob(nums):
         current=max(previous,two_back+number)
         two_back,previous=previous,current
     return previous
-''',[({"nums":[1,2,3,1]},4),({"nums":[5]},5)],["Why use two_back for robbery?","Robbing the current house excludes its immediate predecessor."])
+''',[({"nums":[1,2,3,1]},4),({"nums":[5]},5)],["Why use two_back for robbery?","Robbing this house rules out the house right before it."])
 
 add(300,"Find the length of the longest strictly increasing subsequence.",{"nums":[10,9,2,5,3,7,101,18]},4,
 ["Subsequence preserves original order but may skip values.","Equal values cannot extend a strictly increasing sequence."],
 "Use DP: for every endpoint compare all earlier smaller values and extend their best sequence.",
-"Maintain smallest possible tail for every subsequence length. Binary search the first tail at least current and replace it, or append.",
+"For each length, keep the smallest last value of an increasing subsequence of that length. Each new number replaces the first last value that is not smaller, or is added at the end.",
 "O(n²) time, O(n) DP.","O(n log n) time, O(n) tails.",
 '''
 def lengthOfLIS(nums):
@@ -164,7 +164,7 @@ def lengthOfLIS(nums):
 add(322,"Find the fewest coins needed to reach amount using unlimited coins, or -1.",{"coins":[1,3,4],"amount":6},2,
 ["Amount zero needs zero coins.","Some amounts are impossible."],
 "Recursively try all coin choices until reaching zero or an invalid negative remainder.",
-"Bottom-up DP stores the minimum coins for each smaller amount; extend reachable amounts by each coin.",
+"Find the fewest coins for every amount from 1 up. For each amount, try each coin as the last one and add 1 to the answer for what is left.",
 "O(c^A) loose time, O(A) stack; c coin types, A amount.","O(cA) time, O(A) space.",
 '''
 def coinChange(coins,amount):
@@ -183,12 +183,12 @@ def coinChange(coins,amount):
             if coin<=total:
                 dp[total]=min(dp[total],1+dp[total-coin])
     return -1 if dp[amount]==float("inf") else dp[amount]
-''',[({"coins":[2],"amount":3},-1),({"coins":[1],"amount":0},0)],["Why isn't greedy largest coin always correct?","Coin denominations may force extra smaller coins; DP considers every possible final denomination."])
+''',[({"coins":[2],"amount":3},-1),({"coins":[1],"amount":0},0)],["Why isn't greedy largest coin always correct?","Taking the largest coin first can leave a remainder that needs many small coins. DP tries every coin as the last one."])
 
 add(416,"Check whether the array can be split into two subsets with equal sums.",{"nums":[1,5,11,5]},True,
 ["Odd total sum is impossible.","Each element can be used once."],
 "Enumerate all index subsets; check whether any sums to half the total.",
-"Use boolean 0/1-knapsack DP up to target. Process sums backward to avoid using the same element repeatedly.",
+"Half of the total is the target. Mark which sums can be made, adding one number at a time. Go through the sums from high to low so a number is not used twice.",
 "O(n·2^n) time, O(n) temporary space.","O(nT) time, O(T) space; T half the sum.",
 '''
 def canPartition(nums):
@@ -209,12 +209,12 @@ def canPartition(nums):
         for subtotal in range(target,number-1,-1):
             dp[subtotal]=dp[subtotal] or dp[subtotal-number]
     return dp[target]
-''',[({"nums":[1,2,3,5]},False),({"nums":[2,2]},True)],["Why iterate sums descending?","The source state must come from before this item, otherwise the item could be reused."])
+''',[({"nums":[1,2,3,5]},False),({"nums":[2,2]},True)],["Why go through the sums from high to low?","The smaller sum we read must not include this number yet; otherwise it would be used twice."])
 
 add(494,"Count assignments of plus/minus signs to all nums so the final sum equals target.",{"nums":[1,1,1,1,1],"target":3},5,
 ["Zeros double choices without changing sum.","Different sign assignments count separately."],
 "Recursively branch into plus and minus for each element.",
-"Track a dictionary of sum→assignment count. For every number, distribute each prior count to both new signed sums.",
+"Keep a map from each sum to the number of ways to reach it. Each new number sends every sum to two new sums, one with plus and one with minus, and carries the ways along.",
 "O(2^n) time, O(n) recursion.","O(nS) time, O(S) state; S=sum(nums)+1, using possible signed totals.",
 '''
 def findTargetSumWays(nums,target):
@@ -232,12 +232,12 @@ def findTargetSumWays(nums,target):
             following[total-number]=following.get(total-number,0)+count
         counts=following
     return counts.get(target,0)
-''',[({"nums":[0,0,1],"target":1},4),({"nums":[1],"target":2},0)],["Why use counts instead of a set?","Several sign assignments may reach the same sum; all their multiplicities must be preserved."])
+''',[({"nums":[0,0,1],"target":1},4),({"nums":[1],"target":2},0)],["Why use counts instead of a set?","Several choices of signs can reach the same sum, and each of them must be counted."])
 
 add(516,"Find the length of the longest palindromic subsequence.",{"s":"bbbab"},4,
 ["A single letter is always palindromic.","Subsequence does not require adjacent characters."],
 "Recursively compare endpoints: matching endpoints contribute two; otherwise explore dropping either endpoint.",
-"Fill interval DP by increasing length, taking two plus interior length for equal endpoints or max of the shorter intervals.",
+"Solve short pieces of the string first. If the two ends match, take 2 plus the answer for the inside. Otherwise drop one end and keep the better answer.",
 "O(2^n) time, O(n) recursion.","O(n²) time and space.",
 '''
 def longestPalindromeSubseq(s):
@@ -259,12 +259,12 @@ def longestPalindromeSubseq(s):
             else:
                 dp[left][right]=max(dp[left+1][right],dp[left][right-1])
     return dp[0][-1]
-''',[({"s":"cbbd"},2),({"s":"a"},1)],["Why fill left from right to left?","The recurrence reads intervals starting at left+1, which must already be calculated."])
+''',[({"s":"cbbd"},2),({"s":"a"},1)],["Why fill left from right to left?","A piece needs the answers of pieces that start one place later, so those must be ready first."])
 
 add(55,"Determine whether the last index is reachable using each value as maximum jump length.",{"nums":[2,3,1,1,4]},True,
 ["A zero may block further movement.","A one-element array is already at the goal."],
 "Recursively try every possible forward jump.",
-"Scan indices in order, tracking farthest reachable index; never process a position beyond that frontier.",
+"Go left to right and remember the farthest index that can be reached. If an index lies beyond it, that index and the end cannot be reached.",
 "O(2^n) time, O(n) recursion.","O(n) time, O(1) space.",
 '''
 def canJump(nums):
@@ -287,7 +287,7 @@ def canJump(nums):
 add(122,"Maximize profit with unlimited stock transactions, holding at most one share.",{"prices":[7,1,5,3,6,4]},7,
 ["No transaction is required.","A share must be sold before another purchase."],
 "Branch at every day into hold, buy or sell when legal; maximize final profit.",
-"Collect every positive adjacent price difference. Together these represent buying at each valley and selling at each peak.",
+"Add every rise from one day to the next and ignore every fall. A long climb is just the sum of its daily rises.",
 "O(2^n) time, O(n) recursion.","O(n) time, O(1) space.",
 '''
 def maxProfit(prices):
@@ -302,12 +302,12 @@ def maxProfit(prices):
     for day in range(1,len(prices)):
         profit+=max(0,prices[day]-prices[day-1])
     return profit
-''',[({"prices":[1,2,3,4,5]},4),({"prices":[7,6,4,3,1]},0)],["Why can positive adjacent gains be added?","The gains telescope across an ascending run, equaling one purchase at its start and one sale at its end."])
+''',[({"prices":[1,2,3,4,5]},4),({"prices":[7,6,4,3,1]},0)],["Why can positive adjacent gains be added?","The daily rises between a low and a high add up to exactly the high price minus the low price."])
 
 add(621,"Find minimum CPU intervals to execute tasks with cooldown n between identical tasks.",{"tasks":["A","A","A","B","B","B"],"n":2},8,
 ["Different task types may run consecutively.","Idle intervals may be required."],
 "Simulate scheduling with remaining counts and next-available times, choosing the available task with greatest remaining count.",
-"Count frequencies. Let f be the maximum count and c the number of tasks tied at f. Minimum time is max(total tasks,(f−1)(n+1)+c).",
+"The most frequent task sets the frame. If it appears f times, there are f−1 groups of n+1 slots, plus one final slot for each task that also appears f times. The answer is never less than the number of tasks.",
 "O(T·U) time with scan and jumps over idle chunks, O(U) state; T tasks, U types.","O(T+U) time, O(U) frequency storage.",
 '''
 def leastInterval(tasks,n):
@@ -338,7 +338,7 @@ def leastInterval(tasks,n):
 add(208,"Implement insertion, exact search and prefix search over lowercase words.",{"operations":[["insert","apple"],["search","apple"],["search","app"],["startsWith","app"],["insert","app"],["search","app"]]},[None,True,False,True,None,True],
 ["A prefix may exist without being a complete word.","Duplicate insertions are harmless."],
 "Store complete words in a set; prefix queries scan all stored words.",
-"Use a trie of nested maps, with a terminal marker distinguishing full words from prefixes.",
+"Store words letter by letter in nested maps, so words with the same start share a path. Mark the place where a full word ends.",
 "Insert/search O(L) expected, prefix O(NL) worst case; N stored words, L relevant length.","O(L) expected time per operation, O(total inserted characters) nodes.",
 '''
 def simulate_trie(operations):
@@ -369,12 +369,12 @@ def simulate_trie(operations):
                 node=node[char]
             results.append(found and (action=="startsWith" or "#" in node))
     return results
-''',[({"operations":[["search","a"],["insert","a"],["startsWith","a"],["search","a"]]},[False,None,True,True])],["Why is a terminal marker necessary?","A path such as app can exist because apple was inserted, even if app was never inserted."])
+''',[({"operations":[["search","a"],["insert","a"],["startsWith","a"],["search","a"]]},[False,None,True,True])],["Why mark where a word ends?","A path such as app can exist because apple was inserted, even if app was never inserted."])
 
 add(739,"For every daily temperature return days until a strictly warmer future day, or zero.",{"temperatures":[73,74,75,71,69,72,76,73]},[1,1,4,2,1,1,0,0],
 ["Equal temperatures do not count.","Days with no warmer future return zero."],
 "Scan future days for each starting day until finding the first warmer value.",
-"Maintain a decreasing stack of unresolved indices. A warmer incoming day resolves every smaller temperature on top.",
+"Keep a stack of days still waiting for a warmer day. When a warmer day comes, it answers every colder day on top of the stack, and those days are removed.",
 "O(n²) time, O(1) auxiliary space excluding result.","O(n) time, O(n) stack.",
 '''
 def dailyTemperatures(temperatures):
@@ -426,10 +426,10 @@ def merge(intervals):
     return answer
 ''',[({"intervals":[[1,4],[4,5]]},[[1,5]]),({"intervals":[[1,4],[2,3]]},[[1,4]])],["Why is comparison with only the last interval sufficient?","Sorted starts ensure any older merged interval already ends before the current start."])
 
-add(253,"Find the minimum meeting rooms needed for half-open meeting intervals.",{"intervals":[[0,30],[5,10],[15,20]]},2,
+add(253,"Find the fewest meeting rooms needed for all meetings. A meeting that ends at 10 frees its room for one that starts at 10.",{"intervals":[[0,30],[5,10],[15,20]]},2,
 ["A room is reusable when a meeting starts exactly at previous end.","Zero meetings need zero rooms."],
 "Sort meetings by start; scan the room end-time list for a room that can be reused, or allocate another.",
-"Sort start and end arrays. Sweep starts and ends, releasing meetings ending before or at the next start, tracking maximum concurrency.",
+"Sort the start times and the end times. At each start, first free the rooms whose meetings have ended, then take one room. The largest number of rooms in use is the answer.",
 "O(n²+n log n) time, O(n) room storage.","O(n log n) time, O(n) sorted endpoints.",
 '''
 def minMeetingRooms(intervals):
@@ -451,12 +451,12 @@ def minMeetingRooms(intervals):
         active+=1
         best=max(best,active)
     return best
-''',[({"intervals":[[7,10],[2,4]]},1),({"intervals":[]},0)],["Why release before processing equal start times?","Intervals are half-open, so an ending meeting no longer occupies its room at that moment."])
+''',[({"intervals":[[7,10],[2,4]]},1),({"intervals":[]},0)],["Why free rooms before giving one to a meeting that starts at the same time?","A meeting that ends at 10 no longer needs its room at 10, so a meeting starting at 10 can use it."])
 
 add(84,"Find largest rectangular area within a histogram of unit-width bars.",{"heights":[2,1,5,6,2,3]},10,
 ["Rectangle height is limited by the shortest bar it spans.","Zero-height bars split candidates."],
 "Enumerate every interval and track its minimum height, calculating width times minimum.",
-"Use an increasing stack of bar indices. When a shorter bar arrives, pop each taller bar and compute its maximal width between smaller boundaries; append a sentinel zero.",
+"Keep a stack of bars with rising heights. When a shorter bar comes, each taller bar on the stack cannot extend further, so remove it and measure its rectangle. An extra bar of height 0 at the end clears the stack.",
 "O(n²) time, O(1) auxiliary space.","O(n) time, O(n) stack.",
 '''
 def largestRectangleArea(heights):
@@ -479,12 +479,12 @@ def largestRectangleArea(heights):
             best=max(best,heights[bar]*(right-left+1))
         stack.append(index)
     return best
-''',[({"heights":[2,4]},4),({"heights":[0]},0)],["Why compute width after popping?","The current index is the first shorter right boundary; the new stack top identifies the preceding allowable left boundary."])
+''',[({"heights":[2,4]},4),({"heights":[0]},0)],["Why compute width after popping?","The current bar is the first shorter one on the right. After the pop, the new top is the nearest bar on the left that stops the rectangle."])
 
 add(239,"Return the maximum of every contiguous window of length k.",{"nums":[1,3,-1,-3,5,3,6,7],"k":3},[3,3,5,5,6,7],
 ["k=1 returns input values.","Indices distinguish duplicates."],
 "Scan all k values of every window to find its maximum.",
-"Maintain a deque of decreasing candidate values' indices. Evict expired front indices and remove smaller/equal back indices before appending current.",
+"Keep the positions of values that can still become the maximum, largest first. Remove the front when it leaves the window. Remove smaller values from the back before adding the new one.",
 "O(nk) time, O(1) auxiliary excluding result.","O(n) time, O(k) deque.",
 '''
 def maxSlidingWindow(nums,k):
@@ -505,7 +505,7 @@ def maxSlidingWindow(nums,k):
         queue.append(right)
         if left>=0:answer.append(nums[queue[0]])
     return answer
-''',[({"nums":[1],"k":1},[1]),({"nums":[4,4,1],"k":2},[4,4])],["Why discard smaller back indices?","The newer larger value outlives each older smaller value, making it useless as a future maximum."])
+''',[({"nums":[1],"k":1},[1]),({"nums":[4,4,1],"k":2},[4,4])],["Why discard smaller back indices?","The newer value is larger and stays in the window longer, so the smaller one can never be the maximum again."])
 
 add(496,"For each nums1 value, find its first greater value to the right in nums2, or -1.",{"nums1":[4,1,2],"nums2":[1,3,4,2]},[-1,3,-1],
 ["Values are distinct.","nums1 is a subset of nums2."],
@@ -1184,7 +1184,7 @@ def simulate(nums,operations):
     return results
 ''',[({"nums":[-2],"operations":[["sumRange",0,0],["update",0,7],["sumRange",0,0]]},[-2,None,7])],["Why use a value difference for updates?","Stored partial sums already include the old value, so add only the change."])
 
-add(729,"Book half-open calendar intervals only if they do not overlap existing bookings.",{"operations":[[10,20],[15,25],[20,30]]},[True,False,True],
+add(729,"Accept each booking only if it does not overlap an accepted one. The end time is not included, so [10, 20] and [20, 30] do not overlap.",{"operations":[[10,20],[15,25],[20,30]]},[True,False,True],
 ["Touching endpoints are legal.","Rejected bookings leave calendar unchanged."],
 "Scan every accepted interval for overlap before inserting new booking.",
 "Maintain intervals sorted by start. Binary search the insertion position, compare only predecessor/successor and insert when valid.",
@@ -1627,7 +1627,7 @@ def replaceWords(dictionary,sentence):
     return " ".join(answer)
 ''',[({"dictionary":["a","aa"],"sentence":"aaa b"},"a b")],["Why stop at the first terminal?","Trie traversal visits prefixes in increasing length order."])
 
-add(731,"Accept a half-open booking if it never creates a triple overlap.",{"operations":[[10,20],[50,60],[10,40],[5,15],[5,10],[25,55]]},[True,True,True,False,True,True],["Rejected bookings must not change the calendar.","Touching endpoints do not overlap."],"For every proposed booking, test every pair of previous bookings for a nonempty triple intersection.","Maintain accepted intervals and their pairwise overlaps; reject a booking intersecting any double-booked interval.","O(n³) total, O(n) storage.","O(n²) total scanning, O(n²) loose storage bound; accepted double-booked intervals cannot overlap internally.",
+add(731,"Accept each booking unless three bookings would then overlap at the same time. The end time is not included, so [10, 20] and [20, 30] do not overlap.",{"operations":[[10,20],[50,60],[10,40],[5,15],[5,10],[25,55]]},[True,True,True,False,True,True],["Rejected bookings must not change the calendar.","Touching endpoints do not overlap."],"For every proposed booking, test every pair of previous bookings for a nonempty triple intersection.","Maintain accepted intervals and their pairwise overlaps; reject a booking intersecting any double-booked interval.","O(n³) total, O(n) storage.","O(n²) total scanning, O(n²) loose storage bound; accepted double-booked intervals cannot overlap internally.",
 '''
 def simulate(operations):
     booked=[]
@@ -2356,7 +2356,7 @@ def maximumSumOfHeights(maxHeights):
     return max(a+b-h for a,b,h in zip(left,right,maxHeights))
 ''',[({"maxHeights":[3,2,5,5,2,3]},18),({"maxHeights":[7]},7)],["Why compress equal-height spans?","All popped higher towers must be clipped to the newer lower bound, so their combined width can be processed once."])
 
-add(732,"After each half-open calendar booking, return maximum simultaneous bookings so far.",{"operations":[[10,20],[50,60],[10,40],[5,15],[5,10],[25,55]]},[1,1,2,3,3,3],["Endpoints touching do not overlap.","All bookings are accepted."],"At every start endpoint count all bookings covering that point.","Maintain sweep-line endpoint deltas; scan sorted endpoints and compute peak prefix count.","O(n³) total time, O(n) bookings.","O(n² log n) total using sorted Python keys, O(n) endpoints.",
+add(732,"After each booking, return the largest number of bookings that overlap at one time so far. The end time is not included, so [10, 20] and [20, 30] do not overlap.",{"operations":[[10,20],[50,60],[10,40],[5,15],[5,10],[25,55]]},[1,1,2,3,3,3],["Endpoints touching do not overlap.","All bookings are accepted."],"At every start endpoint count all bookings covering that point.","Maintain sweep-line endpoint deltas; scan sorted endpoints and compute peak prefix count.","O(n³) total time, O(n) bookings.","O(n² log n) total using sorted Python keys, O(n) endpoints.",
 '''
 def simulate(operations):
     booked=[]
@@ -2383,7 +2383,7 @@ def simulate(operations):
             best=max(best,active)
         answer.append(best)
     return answer
-''',[({"operations":[[1,2],[2,3],[1,3]]},[1,1,2])],["Why aggregate starts and ends at identical coordinates?","A half-open interval ends exactly when a new one may start, so net change gives the correct active count."])
+''',[({"operations":[[1,2],[2,3],[1,3]]},[1,1,2])],["Why aggregate starts and ends at identical coordinates?","A booking that ends at 10 is over when another starts at 10, so adding both changes together gives the right count."])
 
 add(330,"Given sorted positive nums, add the fewest numbers so every sum from one through n is constructible.",{"nums":[1,3],"n":6},1,["Each input number can be used once per subset.","New numbers may repeat input values."],"Maintain all reachable subset sums, adding the smallest missing positive value when existing values cannot cover it.","Track first missing sum x: covered interval is 1 through x−1; consume an input ≤x or patch with x to double coverage.","O(n·(m+log n)) loose time and O(n) reachable sums, m input length.","O(m+log n) time, O(1) space.",
 '''
@@ -2492,7 +2492,7 @@ def simulate(words,queries):
     return answer
 ''',[({"words":["a","a"],"queries":[["a","a"],["b","a"]]},[1,-1])],["Why overwrite matching pair entries?","Words are processed in increasing index order, so the latest match is always the requested largest index."])
 
-add(715,"Support adding, removing and querying coverage of half-open ranges.",{"operations":[["addRange",10,20],["removeRange",14,16],["queryRange",10,14],["queryRange",13,15],["queryRange",16,17]]},[None,None,True,False,True],["Queries require full coverage.","Adjacent intervals can merge; endpoints are integer."],"Track each covered unit interval in a set (useful only for small integer domains).","Maintain sorted disjoint covered ranges; merge on add, split on remove, and binary-search predecessor on query.","O(U) per range operation, O(U) covered units; U width or domain size.","O(t) add/remove and O(log t) query, O(t) interval storage for t ranges.",
+add(715,"Support adding a range, removing a range, and asking whether a range is fully covered. The left end is included and the right end is not.",{"operations":[["addRange",10,20],["removeRange",14,16],["queryRange",10,14],["queryRange",13,15],["queryRange",16,17]]},[None,None,True,False,True],["Queries require full coverage.","Adjacent intervals can merge; endpoints are integer."],"Track each covered unit interval in a set (useful only for small integer domains).","Maintain sorted disjoint covered ranges; merge on add, split on remove, and binary-search predecessor on query.","O(U) per range operation, O(U) covered units; U width or domain size.","O(t) add/remove and O(log t) query, O(t) interval storage for t ranges.",
 '''
 def simulate(operations):
     covered=set()

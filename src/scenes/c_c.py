@@ -575,7 +575,7 @@ scene(437, 'brute', view=view437b,
                   tone=lambda s: 'good' if any(t == s._args['targetSum'] for _, t, _ in sums437(s.node)) else 'info',
                   title=lambda s: f'Paths that start at {fmt(s.node.val)}', say=say437b)],
       facts=lambda s: [('targetSum', s._args['targetSum'], 'info')],
-      outro=lambda s: f'{s._result} paths. But each node was added again for every start above it: {sum(len(sums437(s._nodes[i])) for i in starts437(s))} additions for {len(under_c(s._init.root))} nodes.')
+      outro=lambda s: f'{s._result} paths. But each node was added again for every start above it.')
 
 def path437(s):
     return [c.args['node'] for c in lineage_c(s) if c.name == 'visit' and c.args['node'] is not None] if s._phase == 'step' else []
@@ -707,7 +707,7 @@ scene(450, 'fast', view=view450,
                   title=lambda s: f'{s.key} > {s.root.val}: go right' if s._branch else f'Found {s.key}', say=side450f)]
             + common450((1, 2, 3)),
       facts=lambda s: [('key', s.key if s._phase == 'step' else s._args['key'], 'bad')],
-      outro=lambda s: f'{s._args["key"]} is deleted. The walk followed one path down, so the work grows with the height of the tree and not with its size.')
+      outro=lambda s: f'{s._args["key"]} is deleted. The walk followed one path down, and the rest of the tree was never touched.')
 
 # ---------------------------------------------------------------- 1584 Min Cost to Connect All Points
 def cost1584(p, q):
@@ -773,7 +773,7 @@ scene(1584, 'brute', view=view1584b,
       gap=lambda s: f'{chr(65 + s.a)} has no later partner.' if any(h.startswith('for a in range(n)') for h, _ in s._gap) else '',
       routine={'while node!=parent': 'following parent links inside one group lookup; the step says whether the two points are already connected'},
       facts=lambda s: [('parent', 'hidden', 'alt'), ('total', s.total, 'good')] + ([] if s._phase != 'step' else [('cost', 'hidden', 'info')] if s._kind1584 == 'sort' else named1584(s, 'a', 'b')),
-      outro=lambda s: f'Total {s._result} with {len(s._args["points"]) - 1} links. All {len(s.edges)} pairs were priced and sorted, and pairs grow with the square of the points.')
+      outro=lambda s: f'Total {s._result} with {len(s._args["points"]) - 1} links. All {len(s.edges)} pairs were priced and sorted first, although only a few were used.')
 
 def view1584f(s):
     n = len(s._args['points'])

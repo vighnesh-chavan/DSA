@@ -35,23 +35,23 @@ def popped104(s):
 def view104b(s):
     cur = s.node if s._phase == 'step' else None
     done, wait = popped104(s) if s.stack is not None else set(), waiting104(s)
-    return [tree('Tree · blue = waiting in the pile', s._init.root, ptr=[('here', cur, 'active')] if cur else [],
+    return [tree('Tree · blue = waiting on the stack', s._init.root, ptr=[('here', cur, 'active')] if cur else [],
                  mark={**{i: 'done' for i in done}, **{i: 'info' for i in wait}, **({cur.id: 'active'} if cur else {})}),
-            stack('Pile (last in, first out)', s.stack or [], show=lambda x: f'{fmt(x[0].val)} at depth {x[1]}', side=True)]
+            stack('Stack (last in, first out)', s.stack or [], show=lambda x: f'{fmt(x[0].val)} at depth {x[1]}', side=True)]
 def deeper104(s): return s.best > (s._prev.best or 0)
 scene(104, 'brute', view=view104b, start='while stack',
-      plan=['Take a node off the pile and record its depth', 'Put its children on the pile, one level deeper'],
-      intro='Walk the whole tree with an explicit pile. Each waiting node carries its own depth, so nothing else has to remember how far down it is.',
+      plan=['Take a node off the stack and record its depth', 'Put its children on the stack, one level deeper'],
+      intro='Walk the whole tree with a stack: a list where the newest entry is taken first. Each waiting node carries its own depth, so nothing else has to remember how far down it is.',
       steps=[step('best=max(best,depth)', plan=0, tone=lambda s: 'good' if deeper104(s) else 'info',
                   title=lambda s: f'Take node {fmt(s.node)}, at depth {s.depth}',
                   calc=lambda s: f'max({s._prev.best or 0}, {s.depth}) = {s.best}',
                   say=lambda s: (f'A new deepest level: {s.best}.' if deeper104(s) else f'Not deeper than {s.best}, so the record stays.') + (' It has no children, so this path ends here.' if s.node.left is None and s.node.right is None else '')),
              step('stack.append((node.left', plan=1, tone='move', where=lambda s: s.node.left is not None,
                   title=lambda s: f'Add left child {fmt(s.node.left)}', calc=lambda s: f'depth {s.depth} + 1 = {s.depth + 1}',
-                  say=lambda s: 'It waits on the pile with its depth attached.' + (' The right child goes on top of it, so that side is visited first.' if s.node.right else '')),
+                  say=lambda s: 'It waits on the stack with its depth attached.' + (' The right child goes on top of it, so that side is visited first.' if s.node.right else '')),
              step('stack.append((node.right', plan=1, tone='move', where=lambda s: s.node.right is not None,
                   title=lambda s: f'Add right child {fmt(s.node.right)}', calc=lambda s: f'depth {s.depth} + 1 = {s.depth + 1}',
-                  say=lambda s: 'The newest entry on the pile is taken next' + (', so the left child waits until this branch is finished.' if s.node.left else '.'))],
+                  say=lambda s: 'The newest entry on the stack is taken next' + (', so the left child waits until this branch is finished.' if s.node.left else '.'))],
       facts=lambda s: cards(s, 'node depth best:good stack'),
       outro=lambda s: f'The deepest node is {s._result} levels down. Every node was visited once, but each waiting node needed a hand-written depth tag.')
 
@@ -74,17 +74,29 @@ scene(104, 'fast', view=view104f, start='if not root',
                   say=lambda s: 'A leaf has two empty sides, which count as 0, so it reports 1 (itself).' if s._call.root.left is None and s._call.root.right is None else
                       f'Left side {kid104(s._call.root.left)}, right side {kid104(s._call.root.right)}' + (' (an empty side counts 0)' if not (s._call.root.left and s._call.root.right) else '') + f'. Keep the deeper one and add this node.')],
       facts=lambda s: cards(s, 'root left_depth right_depth', **({} if s._tag else dict(left_depth=None, right_depth=None))),
-      outro=lambda s: f'The root reports {s._result}. Depths were built from the leaves upward, so no depth tags or hand-made pile were needed.')
+      outro=lambda s: f'The root reports {s._result}. Depths were built from the leaves upward, so no depth tags or hand-made stack were needed.')
 
 # ---------------------------------------------------------------- 543 Diameter of Binary Tree
 example(543, {'root': [1, 2, None, 4, 5, 6, None, None, 7]}, 4)
 def ht543(n): return 0 if n is None else 1 + max(ht543(n.left), ht543(n.right))
 def thru543(n): return ht543(n.left) + ht543(n.right)
 def best543(s): return max([thru543(c.node) for c in s._calls if c.name == 'diameter' and isinstance(c.node, Node)], default=0)
+def longest543(root):
+    """The nodes on the longest path, to mark in the final picture."""
+    todo, best = [root], root
+    while todo:
+        n = todo.pop()
+        if thru543(n) > thru543(best): best = n
+        todo += kids(n)
+    out = {best: 'good'}
+    for n in (best.left, best.right):
+        while n is not None: out[n] = 'good'; n = n.left if ht543(n.left) >= ht543(n.right) else n.right
+    return out
 def view543b(s):
     cur = s._call.node if s._phase == 'step' and s._call else None
     sub = {n.id: f'height {ht543(n)}' for n in (cur.left, cur.right) if n is not None} if cur else {}
     seen = [c.node for c in s._calls if c.name == 'diameter' and c.done and isinstance(c.node, Node)]
+    if s._phase == 'end': return [tree('Tree · blue = the two branches being measured', s._init.root, mark=longest543(s._init.root))]
     return [tree('Tree · blue = the two branches being measured', s._init.root, ptr=[('here', cur, 'active')] if cur else [], sub=sub,
                  mark={**{n.id: 'done' for n in seen}, **{i: 'info' for i in sub}})]
 def inner543(s): return s._ret
@@ -114,12 +126,13 @@ scene(543, 'brute', view=view543b, start='return diameter',
                   calc=lambda s: f'max({s.through}, {max(c.ret for c in s._calls if c.parent == s._call.id and c.name == "diameter")}) = {s._ret}',
                   say=keep543)],
       facts=lambda s: cards(s, 'node through:good'),
-      outro=lambda s: f'The longest path has {s._result} edges and never touches the root. Every node re-walked its whole subtree to get heights: that repeated work is what to remove.')
+      outro=lambda s: f'The longest path, in green, has {s._result} edges and never touches the root. Every node re-walked its whole subtree to get heights: that repeated work is what to remove.')
 
 def view543f(s):
     cur = s._call.node if s._phase == 'step' and s._call else None
     back = {c.node.id: f'height {c.ret}' for c in s._calls if c.done and isinstance(c.node, Node)}
     if cur and s._ret is not None: back[cur.id] = f'height {s._ret}'
+    if s._phase == 'end': return [tree('Tree · height = nodes on the longest way down', s._init.root, sub=back, mark=longest543(s._init.root))]
     return [tree('Tree · height = nodes on the longest way down', s._init.root, ptr=[('here', cur, 'active')] if cur else [],
                  sub=back, mark={i: 'done' for i in back})]
 up543 = lambda s: s.best > (s._prev.best or 0)
@@ -156,7 +169,7 @@ scene(543, 'fast', view=view543f, start='height(root)',
                   calc=lambda s: f'1 + max({s.left}, {s.right}) = {s._ret}',
                   say=height543)],
       facts=lambda s: cards(s, 'node left right best:good', **(dict(left=None, right=None) if s._tag == 'wait' else {})),
-      outro=lambda s: f'The longest path has {s._result} edges. Each height was computed exactly once, and every bend was checked during that same walk.')
+      outro=lambda s: f'The longest path, in green, has {s._result} edges. Each height was computed exactly once, and every bend was checked during that same walk.')
 
 # ---------------------------------------------------------------- 103 Binary Tree Zigzag Level Order
 example(103, {'root': [1, 2, 3, 4, 5, None, 6, None, 7, 8]}, [[1], [3, 2], [4, 5, 6], [8, 7]])
@@ -581,7 +594,7 @@ def view236f(s):
     step_ = s._phase == 'step'
     cur = s._call.root if step_ else None
     sub = {c.root.id: (f'↑{fmt(c.ret)}' if c.ret is not None else '↑–') for c in s._calls if c.done and isinstance(c.args.get('root'), Node)} if s._phase != 'start' else {}
-    if cur: sub[cur.id] = f'↑{fmt(s._ret)}' if s._ret is not None else '↑–'
+    if cur and s._tag != 'ask': sub[cur.id] = f'↑{fmt(s._ret)}' if s._ret is not None else '↑–'
     mark = {**{i: 'done' for i in sub}, **ends236(s), **({cur.id: 'active'} if cur else {})}
     if s._phase == 'end': mark = {**ends236(s), **ans236(s)}
     return [tree('Tree · ↑ = what a node reported to its parent (– means nothing)', s._init.root, ptr=[('here', cur, 'active')] if cur else [], sub=sub, mark=mark)]
@@ -605,15 +618,18 @@ def pass236(s):
     if n.id == s._init.root.id: return f'Only the {side} side of the root found anything. So {fmt(s._ret)} travels to the top and is the answer.'
     return f'Only the {side} child of {v} found something, {fmt(s._ret)}, so {v} simply forwards it.'
 scene(236, 'fast', view=view236f, start='if not root',
-      plan=['Reached p or q: report it upward', 'Hits from both sides: this node is the ancestor', 'Otherwise pass up the single hit, if any'],
+      plan=['Not a target: ask the left side, then the right', 'Reached p or q: report it upward', 'Hits from both sides: this node is the ancestor', 'Otherwise pass up the single hit, if any'],
       intro=lambda s: f'Ask every subtree one question: did you find {fmt(s.p)} or {fmt(s.q)}? The node where the two answers first meet is the lowest common ancestor.',
-      steps=[step('return root', plan=lambda s: 0 if is_end236(s) else 1, tone='good', where=lambda s: s._call.root is not None,
+      steps=[step('left=lowestCommonAncestor(root.left', before=True, where=tag('ask', lambda s: bool(kids(s._call.root))), plan=0, tone='info',
+                  title=lambda s: f'{fmt(s._call.root)} asks its children',
+                  say=lambda s: f'{fmt(s._call.root)} is neither {fmt(s.p)} nor {fmt(s.q)}. The search goes down to {fmt(kids(s._call.root)[0])} first' + (f', and to {fmt(kids(s._call.root)[1])} afterwards.' if len(kids(s._call.root)) > 1 else '.')),
+             step('return root', plan=lambda s: 1 if is_end236(s) else 2, tone='good', where=lambda s: s._call.root is not None,
                   title=lambda s: f'Found {fmt(s._call.root)}: report it' if is_end236(s) else f'Both sides hit: {fmt(s._call.root)} is the answer',
                   say=hit236),
-             step('return left or right', where=tag('pass'), plan=2, tone=lambda s: 'move' if s._ret is not None else 'info',
+             step('return left or right', where=tag('pass'), plan=3, tone=lambda s: 'move' if s._ret is not None else 'info',
                   title=lambda s: f'{fmt(s._call.root)} passes up {fmt(s._ret)}' if s._ret is not None else f'{fmt(s._call.root)} has nothing to report',
                   say=pass236)],
-      facts=lambda s: cards(s, 'root p q left right', **(dict(left=None, right=None) if s._tag is None and is_end236(s) else {})),
+      facts=lambda s: cards(s, 'root p q left right', **(dict(left=None, right=None) if s._tag == 'ask' or s._tag is None and is_end236(s) else {})),
       outro=lambda s: f'The lowest common ancestor is {s._result}. One walk did it, with no paths stored.')
 
 # ---------------------------------------------------------------- 133 Clone Graph
@@ -1037,7 +1053,7 @@ scene(684, 'fast', view=view684f, start='for a,b',
              step('size[root_a]+=size[root_b]', plan=2, tone='good', where=tag('merge'), title=lambda s: f'Merge: {s.root_b} now follows {s.root_a}',
                   calc=lambda s: f'size of group {s.root_a}: {s.size[s.root_a] - s.size[s.root_b]} + {s.size[s.root_b]} = {s.size[s.root_a]}', say=join684)],
       gap=lambda s: f'{s._gap[0][1]["node"]} is not a leader: go up to {s.parent[s._gap[0][1]["node"]]}.',
-      facts=lambda s: cards(s, 'root_a:good root_b parent size' if s._tag == 'merge' else 'a b root_a root_b parent'),
+      facts=lambda s: cards(s, 'root_a:good root_b parent size' if s._tag == 'merge' else 'a b root_a root_b parent', **({} if s._phase == 'start' else dict(parent='6 nodes', size='6 nodes'))),
       outro=lambda s: f'Edge {s._result[0]}–{s._result[1]} is redundant. No search of the graph was ever needed, only short walks up to a leader.')
 
 # ---------------------------------------------------------------- 743 Network Delay Time
@@ -1078,7 +1094,7 @@ scene(743, 'brute', view=view743b, start='for _ in range',
                   title=lambda s: f'Link {s.source} → {s.target} does not help', calc=calc743, say=no743, where=lambda s: not s._branch),
              step('if not changed', expand=lambda s: ['end'], plan=2, tone='move', title=lambda s: 'Last round finished' if s._ == s.n - 2 else 'Round finished',
                   say=round743)],
-      facts=lambda s: cards(s, 'n k' if s._phase == 'start' else 'changed distance' if s._sub == 'end' else 'source target weight candidate:good changed'),
+      facts=lambda s: cards(s, 'n k' if s._phase == 'start' else 'changed distance' if s._sub == 'end' else 'source target weight candidate:good changed', **(dict(distance=f'{s.n} nodes') if s._sub == 'end' else {})),
       outro=lambda s: f'The last node is reached at time {s._result}. Every round rechecked every link, including ones whose start had not changed.')
 
 def entries743(s): return sorted(s.heap or [])
@@ -1155,7 +1171,7 @@ def turn787(s):
     if s.node == s.src: return f'Back at the start with no flights left: {s.cost} spent for nothing.'
     return f'No flights are left at city {s.node}, so this route is dropped, even though city {s.dst} is one flight away.'
 scene(787, 'brute', view=view787b, start='visit(src,k+1,0)',
-      plan=['Follow a flight and add its price', 'Arrived: keep the cheapest total', 'No flights left, or already too dear: turn back'],
+      plan=['Follow a flight and add its price', 'Arrived: keep the cheapest total', 'No flights left, or already too expensive: turn back'],
       intro=lambda s: f'At most {s.k} stop means at most {s.k + 1} flights. Try every route within that limit and remember the cheapest one that lands at {s.dst}.',
       steps=[step('visit(neighbor', before=True, expand=lambda s: ['fly'], plan=0, tone='move', title=lambda s: f'Fly {s.node} → {s.neighbor}', calc=lambda s: f'{s.cost} + {s.price} = {s.cost + s.price}',
                   say=fly787),
@@ -1264,6 +1280,7 @@ def view994f(s):
     mark.update({p: 'alt' for p in q})
     if s._tag in ('take', 'rot'): mark[s.row, s.col] = 'info'
     if s._tag == 'rot': mark[s.r, s.c] = 'active'
+    if s._phase == 'end': q, mark = [], {p: 'bad' for p in cells994(g, 2)}
     return [grid994(g, mark, '2 = rotten · 1 = fresh · 0 = empty · purple = waiting in the queue'), queue('Oranges that rot their neighbors next', q, show=lambda p: f'row {p[0]}, col {p[1]}')]
 def near994(p, q): return abs(p[0] - q[0]) + abs(p[1] - q[1]) == 1
 def fresh_by994(s):
@@ -1299,7 +1316,7 @@ scene(994, 'fast', view=view994f, start='queue=deque()',
       gap=lambda s: 'One scan queues rot and counts fresh.',
       routine={'for r,c in': 'checking the four neighbours of one orange; the take step names every fresh one, and each of those gets its own step'},
       facts=lambda s: cards(s, 'minutes fresh:good ' + {'take': 'row col ', 'rot': 'r c '}.get(s._tag, '') + 'queue'),
-      outro=lambda s: f'All oranges are rotten after {s._result} minutes. Each cell entered the queue at most once.')
+      outro=lambda s: f'All oranges are rotten after {s._result} minutes. Once nothing is fresh, the oranges still in the queue do not matter.')
 
 # ---------------------------------------------------------------- 210 Course Schedule II
 example(210, {'numCourses': 5, 'prerequisites': [[0, 2], [2, 4], [1, 2], [3, 1], [3, 0]]}, [4, 2, 0, 1, 3])
@@ -1428,7 +1445,7 @@ scene(785, 'brute', view=view785b, start='for mask',
       gap=gap785, routine={'for node,neighbors in': 'reading the edges of one split; the step names the first edge that fails it',
                            'for neighbor in neighbors': 'reading the edges of one split; the step names the first edge that fails it'},
       facts=lambda s: cards(s, 'mask node neighbor valid', mask=f'{s.mask} = {s.mask:07b}' if s.mask is not None else None),
-      outro='All 128 splits of seven nodes fail, so the answer is False. The count doubles with every extra node, and the triangle 4–5–6 was the cause all along.')
+      outro='All 128 splits of seven nodes fail, so the answer is False. The triangle 4–5–6 was the cause all along, and no split of the other nodes could fix it.')
 
 def view785f(s):
     step_ = s._phase == 'step'

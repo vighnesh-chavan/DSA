@@ -646,7 +646,7 @@ scene(454, 'brute', view=view, start='for a',
                   title=lambda s: f'Combination {tried454(s)}: ' + ('a match' if total454(s) == 0 else 'no match'),
                   calc=lambda s: f'{fmt(s.a)} + ({fmt(s.b)}) + ({fmt(s.c)}) + {fmt(s.d)} = {fmt(total454(s))}', say=say454b)],
       facts=lambda s: [('total', found454(s), 'good')],
-      outro=lambda s: f'{s._result} matches after all 16 combinations. With n numbers per row that is n × n × n × n sums.')
+      outro=lambda s: f'{s._result} matches after all 16 combinations. The sums of the first two rows were worked out again for every choice in the last two.')
 
 def view(s):
     mark, mm = {}, {}
