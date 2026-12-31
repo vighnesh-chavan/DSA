@@ -63,7 +63,7 @@ summary{cursor:pointer;font-weight:650}
 footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 @media(max-width:500px){.list li{gap:8px}.toolbar button,.tabs button{padding:8px 11px}}
 
-/* Group A: active study stages; all content remains in the offline lesson. */
+/* Active study stages; all content remains in the offline lesson. */
 .study-stage{scroll-margin-top:12px}
 .study-stage details{background:var(--bg);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:10px 14px}
 .study-stage summary{color:var(--text);padding:3px 0}
@@ -81,10 +81,10 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 .study-reason .eyebrow{color:var(--accent)}
 #study-source .code-part{background:var(--surface)}
 #study-source .code-part pre{background:var(--bg)}
-#study-predict{display:inline;font-weight:700;color:var(--accent)}
+#study-predict,.ask{display:inline;font-weight:700;color:var(--accent)}
 @media(max-width:700px){.study-why-grid{grid-template-columns:1fr;gap:10px}.study-stage details{padding:10px 12px}}
 
-/* Group A: active recall practice */
+/* Active recall practice */
 #study-practice .study-practice-card{border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:clamp(12px,2vw,20px);margin-top:14px;min-width:0}
 #study-practice .study-practice-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
 #study-practice .study-practice-header h3{margin:0}
@@ -151,7 +151,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
     </div>
   </article>
 </section>
-<section class="study-stage" id="study-why"><h2>Why the algorithm works</h2><div class="study-why-grid"><div class="study-reason"><div class="eyebrow">Brute force</div><h3>Thought process</h3><p>Inspect every pair of walls. Area is the distance times the smaller height, since water spills over the shorter wall.</p></div><div class="study-reason"><div class="eyebrow">Optimized approach</div><h3>Thought process</h3><p>Start with the widest pair. Move the shorter wall inward: keeping it and reducing width cannot improve its area. Moving the taller wall alone cannot raise the limiting height.</p></div></div></section><section><h2>Edge cases</h2><ul><li>Two equal walls: area is their height times distance.</li><li>Width is index distance, not number of bars between walls.</li></ul></section><section class="study-stage" id="study-source"><h2>Python solutions</h2><details id="study-source-brute"><summary>Brute force — Python, breakdown &amp; complexity</summary><h3>Python implementation</h3><pre><code>def maxArea(height):
+<section class="study-stage" id="study-why"><h2>Why the algorithm works</h2><div class="study-why-grid"><div class="study-reason"><h3>Brute force</h3><p id="study-why-brute">The best container is some pair of walls, and every pair is measured.</p></div><div class="study-reason"><h3>Optimized approach</h3><p id="study-why-fast">The shorter wall limits the water. Pair it with any wall further in and the width shrinks while the height cannot rise above that shorter wall. So its best container has already been measured, and it is safe to leave it behind.</p></div></div></section><section><h2>Edge cases</h2><ul><li>Two equal walls: area is their height times distance.</li><li>Width is index distance, not number of bars between walls.</li></ul></section><section class="study-stage" id="study-source"><h2>Python solutions</h2><details id="study-source-brute"><summary>Brute force — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Inspect every pair of walls. Area is the distance times the smaller height, since water spills over the shorter wall.</p><h3>Python implementation</h3><pre><code>def maxArea(height):
     max_area = 0
     for left in range(len(height)):
         for right in range(left + 1, len(height)):
@@ -162,7 +162,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
     return max_area</code></pre><h3>Code breakdown</h3><details class="code-part" open><summary>Part 1 · lines 1–3</summary><pre><code>def maxArea(height):
     max_area = 0
     for left in range(len(height)):</code></pre><p>Choose the left wall.</p></details><details class="code-part" open><summary>Part 2 · lines 4–4</summary><pre><code>        for right in range(left + 1, len(height)):</code></pre><p>Pair it with every wall to its right.</p></details><details class="code-part" open><summary>Part 3 · lines 5–5</summary><pre><code>            width = right - left</code></pre><p>The distance between the walls.</p></details><details class="code-part" open><summary>Part 4 · lines 6–6</summary><pre><code>            limiting_height = min(height[left], height[right])</code></pre><p>Water spills over the shorter wall.</p></details><details class="code-part" open><summary>Part 5 · lines 7–7</summary><pre><code>            area = width * limiting_height</code></pre><p>The water this pair holds.</p></details><details class="code-part" open><summary>Part 6 · lines 8–9</summary><pre><code>            max_area = max(max_area, area)
-    return max_area</code></pre><p>Keep the best pair.</p></details><h3>Complexity</h3><p>O(n²) time and O(1) auxiliary space.</p></details><details id="study-source-fast"><summary>Optimized approach — Python, breakdown &amp; complexity</summary><h3>Python implementation</h3><pre><code>def maxArea(height):
+    return max_area</code></pre><p>Keep the best pair.</p></details><h3>Complexity</h3><p>O(n²) time and O(1) auxiliary space.</p></details><details id="study-source-fast"><summary>Optimized approach — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Start with the widest pair. Move the shorter wall inward: keeping it and reducing width cannot improve its area. Moving the taller wall alone cannot raise the limiting height.</p><h3>Python implementation</h3><pre><code>def maxArea(height):
     left, right = 0, len(height) - 1
     max_area = 0
     while left &lt; right:
@@ -445,7 +445,15 @@ function stage(frame,W,prev){
 }
 
 /* Ask for a mental prediction from the currently visible state, never the
-   unseen next state. Next still advances the real authored frame. */
+   unseen next state. Next still advances the real authored frame. The question
+   may only use room the explanation already has: it is shortened or left out
+   rather than making the walkthrough taller than the screen. */
+function askPrediction(f,data,i,room){
+ const p=$('story').querySelector('.now p');if(!p)return;
+ const ask=document.createElement('span');ask.id='study-predict';p.append(' ',ask);
+ for(const text of [studyPrediction(f,data,i),i===0?'First move?':'What next?']){ask.textContent=text;if($('story').offsetHeight<=room)return}
+ ask.remove();
+}
 function studyPrediction(f,data,i){
  const last=data.frames.length-1;
  if(i===last)return 'Can you explain the result?';
@@ -462,11 +470,11 @@ function studyPrediction(f,data,i){
 function story(f,data,i){
  const n=data.plan.length,facts=f.facts||[];
  return (facts.length?'<div class="facts">'+facts.map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+'</div>':'')
- +'<div class="say'+(f.tone?' t-'+f.tone:'')+'"><div class="now">'+(f.skipped?'<span class="skip">'+f.skipped+' similar steps skipped</span>':'')+(f.gap?'<div class="gap"><b>In between, not drawn:</b> '+esc(f.gap)+'</div>':'')+'<b>'+esc(f.title)+'</b>'+(f.calc?'<div class="calc">'+esc(f.calc)+'</div>':'')+'<p>'+esc(f.say)+' <span id="study-predict">'+esc(studyPrediction(f,data,i))+'</span></p></div>'
+ +'<div class="say'+(f.tone?' t-'+f.tone:'')+'"><div class="now">'+(f.skipped?'<span class="skip">'+f.skipped+' similar steps skipped</span>':'')+(f.gap?'<div class="gap"><b>In between, not drawn:</b> '+esc(f.gap)+'</div>':'')+'<b>'+esc(f.title)+'</b>'+(f.calc?'<div class="calc">'+esc(f.calc)+'</div>':'')+'<p>'+esc(f.say)+'</p></div>'
  +'<ol class="plan" aria-label="Algorithm outline">'+data.plan.map((t,k)=>'<li value="'+(k+1)+'"'+(k===f.plan?' class="on" aria-current="step"':'')+'>'+esc(t)+'</li>').join('')+'</ol></div>';
 }
 function lesson(data){
- let mode='brute',pos=0,width=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
+ let mode='brute',pos=0,width=0,room=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
  const W=()=>Math.max(260,Math.floor(($('visual').clientWidth||900)));
  function aim(){for(const s of $('visual').querySelectorAll('.scroll')){if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;const o=s.dataset.op&&s.querySelector('.now');if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}}}
  /* One node size per panel for the whole walkthrough: the largest that fits every frame. */
@@ -481,12 +489,12 @@ function lesson(data){
   const w=W(),fs=now(),gap=Math.ceil(fs.length/70);width=w;fit(fs,w);$('visual').style.minHeight=$('story').style.minHeight='';
   const m=$('measure');m.style.width=$('visual').clientWidth+'px';let a=0,b=0;
   const each=(make)=>{let h=0;for(let i=0;i<fs.length;i+=gap){m.innerHTML=make(fs[i],i);h=Math.max(h,m.offsetHeight)}m.innerHTML=make(fs.at(-1),fs.length-1);h=Math.max(h,m.offsetHeight);m.innerHTML='';return h};
-  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';$('story').style.minHeight=b+'px';
+  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';const asked=each((f,i)=>story(f,data[mode],i).replace(/<\/p><\/div>(?=<ol)/,' <span class="ask">'+studyPrediction(f,data[mode],i)+'</span></p></div>')),top=$('visual').getBoundingClientRect().top-$('walk').getBoundingClientRect().top;room=Math.max(b,Math.min(asked,Math.floor(window.innerHeight-top-a-document.querySelector('.dock').offsetHeight)));$('story').style.minHeight=room+'px';
  }
  function render(){
   const fs=now(),f=fs[pos],last=fs.length-1;
   $('brute').setAttribute('aria-pressed',mode==='brute');$('fast').setAttribute('aria-pressed',mode==='fast');
-  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);aim();
+  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);askPrediction(f,data[mode],pos,room);aim();
   $('step').textContent='Step '+(pos+1)+' of '+fs.length;$('progress').max=last;$('progress').value=pos;$('progress').style.setProperty('--at',last?pos/last*100+'%':'100%');
   $('prev').disabled=pos===0;$('next').disabled=pos===last;$('reset').disabled=pos===0;
   if($('historyBox').open)history();

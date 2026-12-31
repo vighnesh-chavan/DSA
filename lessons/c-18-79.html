@@ -63,7 +63,7 @@ summary{cursor:pointer;font-weight:650}
 footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 @media(max-width:500px){.list li{gap:8px}.toolbar button,.tabs button{padding:8px 11px}}
 
-/* Group A: active study stages; all content remains in the offline lesson. */
+/* Active study stages; all content remains in the offline lesson. */
 .study-stage{scroll-margin-top:12px}
 .study-stage details{background:var(--bg);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:10px 14px}
 .study-stage summary{color:var(--text);padding:3px 0}
@@ -81,10 +81,10 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 .study-reason .eyebrow{color:var(--accent)}
 #study-source .code-part{background:var(--surface)}
 #study-source .code-part pre{background:var(--bg)}
-#study-predict{display:inline;font-weight:700;color:var(--accent)}
+#study-predict,.ask{display:inline;font-weight:700;color:var(--accent)}
 @media(max-width:700px){.study-why-grid{grid-template-columns:1fr;gap:10px}.study-stage details{padding:10px 12px}}
 
-/* Group A: active recall practice */
+/* Active recall practice */
 #study-practice .study-practice-card{border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:clamp(12px,2vw,20px);margin-top:14px;min-width:0}
 #study-practice .study-practice-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
 #study-practice .study-practice-header h3{margin:0}
@@ -104,7 +104,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 #study-practice #study-flash-question{font-size:1.05rem;font-weight:650;margin:6px 0}
 #study-practice #study-puzzle-reveal,#study-practice #study-flash-reveal{background:var(--active);border-color:var(--accent)}
 @media(max-width:500px){#study-practice .study-practice-actions button{flex-basis:100%;min-width:0}}
-</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="c-19-124.html">Next: Binary Tree Maximum Path Sum →</a></nav><header><div class="eyebrow">C. Trees &amp; Graphs · Group A · Sr no. 18 · LC #79</div><h1>Word Search</h1><p class="muted">Medium · Backtracking / DFS</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Check if a word can be formed by adjacent grid cells without reusing a cell.</p><div class="example"><b>Input</b><code>{&quot;board&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;C&quot;], [&quot;B&quot;, &quot;F&quot;, &quot;D&quot;]], &quot;word&quot;: &quot;ABCD&quot;}</code><b>Output</b><code>true</code></div><p><a href="https://leetcode.com/problems/word-search/">Practice on LeetCode</a></p><section class="study-stage" id="study-intuition"><h2>Reveal the intuition</h2><details id="study-intuition-brute"><summary>Brute force</summary><p>Spell out every walk of the right length that never reuses a cell, and only then compare it with the word.</p><ol><li>Walk to any unused neighbor, collecting letters</li><li>At full length, compare with the word</li><li>Step back and free the cell</li></ol></details><details id="study-intuition-fast"><summary>Optimized approach</summary><p>Check each letter as it is reached. A wrong letter ends that branch immediately, so only paths that match the start of the word are ever extended.</p><ol><li>Letter matches: take the cell and go on</li><li>Wrong letter: abandon this direction at once</li><li>No way onward: free the cell and back up</li></ol></details></section><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section class="study-stage" id="study-dry-run"><h2>Dry-run a different input</h2><p>Dry-run the optimized approach and predict the output.</p><div class="study-case"><strong>Input</strong><code id="study-dry-run-input">{&quot;board&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;E&quot;], [&quot;S&quot;, &quot;F&quot;, &quot;C&quot;, &quot;S&quot;], [&quot;A&quot;, &quot;D&quot;, &quot;E&quot;, &quot;E&quot;]], &quot;word&quot;: &quot;ABCCED&quot;}</code></div><label for="study-dry-run-notes">Your dry-run notes (optional)</label><textarea id="study-dry-run-notes" rows="3" placeholder="Initial state → next move → updated values → answer"></textarea><details id="study-dry-run-answer"><summary>Reveal expected output</summary><div class="study-case"><code id="study-dry-run-expected">true</code></div></details></section>
+</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="c-19-124.html">Next: Binary Tree Maximum Path Sum →</a></nav><header><div class="eyebrow">C. Trees &amp; Graphs · Group A · Sr no. 18 · LC #79</div><h1>Word Search</h1><p class="muted">Medium · Backtracking / DFS</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Check if a word can be formed by adjacent grid cells without reusing a cell.</p><div class="example"><b>Input</b><code>{&quot;board&quot;: [[&quot;A&quot;, &quot;B&quot;, &quot;C&quot;], [&quot;B&quot;, &quot;F&quot;, &quot;D&quot;]], &quot;word&quot;: &quot;ABCD&quot;}</code><b>Output</b><code>true</code></div><p><a href="https://leetcode.com/problems/word-search/">Practice on LeetCode</a></p><section class="study-stage" id="study-intuition"><h2>Reveal the intuition</h2><details id="study-intuition-brute"><summary>Brute force</summary><p>Spell out every walk of the right length that never reuses a cell, and only then compare it with the word.</p><ol><li>Walk to any unused neighbor, collecting letters</li><li>At full length, compare with the word</li><li>Step back and free the cell</li></ol></details><details id="study-intuition-fast"><summary>Optimized approach</summary><p>Check each letter as it is reached. A wrong letter ends that branch immediately, so only paths that match the start of the word are ever extended.</p><ol><li>Letter matches: take the cell and go on</li><li>Wrong letter: abandon this direction at once</li><li>No way onward: free the cell and back up</li></ol></details></section><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section class="study-stage" id="study-dry-run"><h2>Dry-run a different input</h2><p>Dry-run the optimized approach and predict the output.</p><div class="study-case"><strong>Input</strong><code id="study-dry-run-input">{&quot;board&quot;: [[&quot;A&quot;, &quot;B&quot;], [&quot;C&quot;, &quot;D&quot;]], &quot;word&quot;: &quot;ABDC&quot;}</code></div><label for="study-dry-run-notes">Your dry-run notes (optional)</label><textarea id="study-dry-run-notes" rows="3" placeholder="Initial state → next move → updated values → answer"></textarea><details id="study-dry-run-answer"><summary>Reveal expected output</summary><div class="study-case"><code id="study-dry-run-expected">true</code></div></details></section>
 <section id="study-practice" aria-labelledby="study-practice-heading">
   <h2 id="study-practice-heading">Prediction puzzles &amp; flashcards</h2>
   <article class="study-practice-card" aria-labelledby="study-puzzle-heading">
@@ -151,7 +151,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
     </div>
   </article>
 </section>
-<section class="study-stage" id="study-why"><h2>Why the algorithm works</h2><div class="study-why-grid"><div class="study-reason"><div class="eyebrow">Brute force</div><h3>Thought process</h3><p>Enumerate simple paths of the word length and compare the full path string.</p></div><div class="study-reason"><div class="eyebrow">Optimized approach</div><h3>Thought process</h3><p>Backtrack while matching the next required character; prune mismatches and mark used cells temporarily.</p></div></div></section><section><h2>Edge cases</h2><ul><li>Only four-neighbor moves count.</li><li>The same cell cannot be used twice.</li><li>Repeated letters may require different cells.</li></ul></section><section class="study-stage" id="study-source"><h2>Python solutions</h2><details id="study-source-brute"><summary>Brute force — Python, breakdown &amp; complexity</summary><h3>Python implementation</h3><pre><code>def exist(board,word):
+<section class="study-stage" id="study-why"><h2>Why the algorithm works</h2><div class="study-why-grid"><div class="study-reason"><h3>Brute force</h3><p id="study-why-brute">Every walk of the right length that does not reuse a cell is compared with the word.</p></div><div class="study-reason"><h3>Optimized approach</h3><p id="study-why-fast">A walk continues only while its letters match, because one wrong letter can never be fixed later. A used cell is marked only during its own walk and restored after it, so other walks can still use it. Every possible start is tried.</p></div></div></section><section><h2>Edge cases</h2><ul><li>Only four-neighbor moves count.</li><li>The same cell cannot be used twice.</li><li>Repeated letters may require different cells.</li></ul></section><section class="study-stage" id="study-source"><h2>Python solutions</h2><details id="study-source-brute"><summary>Brute force — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Enumerate simple paths of the word length and compare the full path string.</p><h3>Python implementation</h3><pre><code>def exist(board,word):
     rows,cols=len(board),len(board[0])
     used=set()
     def visit(row,col,path):
@@ -174,7 +174,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
             return path==word</code></pre><p>Collect the letter at the new cell. Wait until the path has the same length as the word before comparing them.</p></details><details class="code-part" open><summary>Part 3 · lines 10–13</summary><pre><code>        used.add((row,col))
         found=any(visit(r,c,path) for r,c in ((row-1,col),(row+1,col),(row,col-1),(row,col+1)))
         used.remove((row,col))
-        return found</code></pre><p>Mark the cell before trying adjacent moves. Remove it on return so another path can use the cell. The search stops trying neighbors after a match.</p></details><details class="code-part" open><summary>Part 4 · lines 14–14</summary><pre><code>    return any(visit(row,col,&quot;&quot;) for row in range(rows) for col in range(cols))</code></pre><p>Try every starting cell in row-major order until the first successful spelling.</p></details><h3>Complexity</h3><p>O(R·C·L·4^L) loose time bound and O(L²) auxiliary space. R and C are board dimensions and L is the word length. Each recursive frame holds its own path string.</p></details><details id="study-source-fast"><summary>Optimized approach — Python, breakdown &amp; complexity</summary><h3>Python implementation</h3><pre><code>def exist(board,word):
+        return found</code></pre><p>Mark the cell before trying adjacent moves. Remove it on return so another path can use the cell. The search stops trying neighbors after a match.</p></details><details class="code-part" open><summary>Part 4 · lines 14–14</summary><pre><code>    return any(visit(row,col,&quot;&quot;) for row in range(rows) for col in range(cols))</code></pre><p>Try every starting cell in row-major order until the first successful spelling.</p></details><h3>Complexity</h3><p>O(R·C·L·4^L) loose time bound and O(L²) auxiliary space. R and C are board dimensions and L is the word length. Each recursive frame holds its own path string.</p></details><details id="study-source-fast"><summary>Optimized approach — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Backtrack while matching the next required character; prune mismatches and mark used cells temporarily.</p><h3>Python implementation</h3><pre><code>def exist(board,word):
     rows,cols=len(board),len(board[0])
     used=set()
     def visit(row,col,index):
@@ -459,7 +459,15 @@ function stage(frame,W,prev){
 }
 
 /* Ask for a mental prediction from the currently visible state, never the
-   unseen next state. Next still advances the real authored frame. */
+   unseen next state. Next still advances the real authored frame. The question
+   may only use room the explanation already has: it is shortened or left out
+   rather than making the walkthrough taller than the screen. */
+function askPrediction(f,data,i,room){
+ const p=$('story').querySelector('.now p');if(!p)return;
+ const ask=document.createElement('span');ask.id='study-predict';p.append(' ',ask);
+ for(const text of [studyPrediction(f,data,i),i===0?'First move?':'What next?']){ask.textContent=text;if($('story').offsetHeight<=room)return}
+ ask.remove();
+}
 function studyPrediction(f,data,i){
  const last=data.frames.length-1;
  if(i===last)return 'Can you explain the result?';
@@ -476,11 +484,11 @@ function studyPrediction(f,data,i){
 function story(f,data,i){
  const n=data.plan.length,facts=f.facts||[];
  return (facts.length?'<div class="facts">'+facts.map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+'</div>':'')
- +'<div class="say'+(f.tone?' t-'+f.tone:'')+'"><div class="now">'+(f.skipped?'<span class="skip">'+f.skipped+' similar steps skipped</span>':'')+(f.gap?'<div class="gap"><b>In between, not drawn:</b> '+esc(f.gap)+'</div>':'')+'<b>'+esc(f.title)+'</b>'+(f.calc?'<div class="calc">'+esc(f.calc)+'</div>':'')+'<p>'+esc(f.say)+' <span id="study-predict">'+esc(studyPrediction(f,data,i))+'</span></p></div>'
+ +'<div class="say'+(f.tone?' t-'+f.tone:'')+'"><div class="now">'+(f.skipped?'<span class="skip">'+f.skipped+' similar steps skipped</span>':'')+(f.gap?'<div class="gap"><b>In between, not drawn:</b> '+esc(f.gap)+'</div>':'')+'<b>'+esc(f.title)+'</b>'+(f.calc?'<div class="calc">'+esc(f.calc)+'</div>':'')+'<p>'+esc(f.say)+'</p></div>'
  +'<ol class="plan" aria-label="Algorithm outline">'+data.plan.map((t,k)=>'<li value="'+(k+1)+'"'+(k===f.plan?' class="on" aria-current="step"':'')+'>'+esc(t)+'</li>').join('')+'</ol></div>';
 }
 function lesson(data){
- let mode='brute',pos=0,width=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
+ let mode='brute',pos=0,width=0,room=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
  const W=()=>Math.max(260,Math.floor(($('visual').clientWidth||900)));
  function aim(){for(const s of $('visual').querySelectorAll('.scroll')){if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;const o=s.dataset.op&&s.querySelector('.now');if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}}}
  /* One node size per panel for the whole walkthrough: the largest that fits every frame. */
@@ -495,12 +503,12 @@ function lesson(data){
   const w=W(),fs=now(),gap=Math.ceil(fs.length/70);width=w;fit(fs,w);$('visual').style.minHeight=$('story').style.minHeight='';
   const m=$('measure');m.style.width=$('visual').clientWidth+'px';let a=0,b=0;
   const each=(make)=>{let h=0;for(let i=0;i<fs.length;i+=gap){m.innerHTML=make(fs[i],i);h=Math.max(h,m.offsetHeight)}m.innerHTML=make(fs.at(-1),fs.length-1);h=Math.max(h,m.offsetHeight);m.innerHTML='';return h};
-  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';$('story').style.minHeight=b+'px';
+  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';const asked=each((f,i)=>story(f,data[mode],i).replace(/<\/p><\/div>(?=<ol)/,' <span class="ask">'+studyPrediction(f,data[mode],i)+'</span></p></div>')),top=$('visual').getBoundingClientRect().top-$('walk').getBoundingClientRect().top;room=Math.max(b,Math.min(asked,Math.floor(window.innerHeight-top-a-document.querySelector('.dock').offsetHeight)));$('story').style.minHeight=room+'px';
  }
  function render(){
   const fs=now(),f=fs[pos],last=fs.length-1;
   $('brute').setAttribute('aria-pressed',mode==='brute');$('fast').setAttribute('aria-pressed',mode==='fast');
-  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);aim();
+  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);askPrediction(f,data[mode],pos,room);aim();
   $('step').textContent='Step '+(pos+1)+' of '+fs.length;$('progress').max=last;$('progress').value=pos;$('progress').style.setProperty('--at',last?pos/last*100+'%':'100%');
   $('prev').disabled=pos===0;$('next').disabled=pos===last;$('reset').disabled=pos===0;
   if($('historyBox').open)history();

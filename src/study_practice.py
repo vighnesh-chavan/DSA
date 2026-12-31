@@ -1,4 +1,4 @@
-"""Add active-recall practice to Group A lesson pages.
+"""Add active-recall practice to lesson pages.
 
 Each puzzle uses two adjacent authored scene frames and the existing drawing
 engine. Nothing is simulated or invented, and the original walkthrough and
@@ -87,6 +87,7 @@ def _practice_data(page, lesson):
         flash.append({'kind': 'Interview check',
                       'question': _plain(interview.group(1)),
                       'answer': _plain(interview.group(2))})
+    assert len(flash) == 4, f'{title}: expected 4 flashcards, got {len(flash)}'
     return {
         'puzzles': [dict(_transition(lesson[mode]['frames']), label=labels[mode])
                     for mode in ('brute', 'fast')],
@@ -144,7 +145,7 @@ _MARKUP = r'''
 '''
 
 _CSS = '''
-/* Group A: active recall practice */
+/* Active recall practice */
 #study-practice .study-practice-card{border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:clamp(12px,2vw,20px);margin-top:14px;min-width:0}
 #study-practice .study-practice-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
 #study-practice .study-practice-header h3{margin:0}
@@ -268,7 +269,7 @@ def apply_study_practice(page):
         return page
     marker = next((m for m in _MARKERS if m in page), None)
     if not marker:
-        raise ValueError('Group A study-practice marker missing')
+        raise ValueError('Study-practice marker missing')
     _, lesson = _lesson_data(page)
     data = _practice_data(page, lesson)
     payload = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')

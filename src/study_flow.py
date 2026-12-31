@@ -1,4 +1,4 @@
-"""Visualization-first lesson layout for Priority Group A.
+"""Visualization-first lesson layout for the sets in study_sets.json.
 
 This augments the canonical lesson shell rather than changing the authored scene
 data or Python solutions. Applying it to an already-published page preserves
@@ -17,7 +17,7 @@ STUDY_GUIDANCE = (
 
 
 _STUDY_CSS = """
-/* Group A: active study stages; all content remains in the offline lesson. */
+/* Active study stages; all content remains in the offline lesson. */
 .study-stage{scroll-margin-top:12px}
 .study-stage details{background:var(--bg);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:10px 14px}
 .study-stage summary{color:var(--text);padding:3px 0}
@@ -35,13 +35,21 @@ _STUDY_CSS = """
 .study-reason .eyebrow{color:var(--accent)}
 #study-source .code-part{background:var(--surface)}
 #study-source .code-part pre{background:var(--bg)}
-#study-predict{display:inline;font-weight:700;color:var(--accent)}
+#study-predict,.ask{display:inline;font-weight:700;color:var(--accent)}
 @media(max-width:700px){.study-why-grid{grid-template-columns:1fr;gap:10px}.study-stage details{padding:10px 12px}}
 """
 
 _PREDICTION_JS = r"""
 /* Ask for a mental prediction from the currently visible state, never the
-   unseen next state. Next still advances the real authored frame. */
+   unseen next state. Next still advances the real authored frame. The question
+   may only use room the explanation already has: it is shortened or left out
+   rather than making the walkthrough taller than the screen. */
+function askPrediction(f,data,i,room){
+ const p=$('story').querySelector('.now p');if(!p)return;
+ const ask=document.createElement('span');ask.id='study-predict';p.append(' ',ask);
+ for(const text of [studyPrediction(f,data,i),i===0?'First move?':'What next?']){ask.textContent=text;if($('story').offsetHeight<=room)return}
+ ask.remove();
+}
 function studyPrediction(f,data,i){
  const last=data.frames.length-1;
  if(i===last)return 'Can you explain the result?';
@@ -125,8 +133,8 @@ def _intuition(approach, title, mode):
     )
 
 
-def apply_study_flow(page):
-    """Return Group A active-study HTML; caller decides scope.
+def apply_study_flow(page, why_texts, dry_case=None, result_note=None):
+    """Return active-study HTML; caller decides scope.
 
     Existing source and frame JSON are unchanged apart from wrapping source in
     reveal controls and inserting the study prompt. The transform is idempotent.
@@ -152,7 +160,8 @@ def apply_study_flow(page):
     approaches = list(_SECTION.finditer(original_solutions))
     if len(approaches) != 2 or "".join(m[0] for m in approaches) != original_solutions:
         raise ValueError("Expected exactly two canonical solution sections")
-    args, expected = _choose_case(body)
+    args, expected = map(lambda v: _esc(json.dumps(v, ensure_ascii=False)), dry_case) if dry_case else _choose_case(body)
+    note = f'<p class="muted">{_esc(result_note)}</p>' if result_note else ''
     titles = [m["title"] for m in approaches]
     modes = ["brute", "fast"]
 
@@ -170,7 +179,7 @@ def apply_study_flow(page):
         '<label for="study-dry-run-notes">Your dry-run notes (optional)</label>'
         '<textarea id="study-dry-run-notes" rows="3" placeholder="Initial state → next move → updated values → answer"></textarea>'
         '<details id="study-dry-run-answer"><summary>Reveal expected output</summary>'
-        f'<div class="study-case"><code id="study-dry-run-expected">{expected}</code></div>'
+        f'<div class="study-case"><code id="study-dry-run-expected">{expected}</code></div>{note}'
         '</details></section>'
     )
     why = (
@@ -178,8 +187,8 @@ def apply_study_flow(page):
         '<h2>Why the algorithm works</h2>'
         '<div class="study-why-grid">'
         + "".join(
-            f'<div class="study-reason"><div class="eyebrow">{m["title"]}</div>{m["reason"]}</div>'
-            for m in approaches
+            f'<div class="study-reason"><h3>{m["title"]}</h3><p id="study-why-{mode}">{_esc(text)}</p></div>'
+            for mode, m, text in zip(modes, approaches, why_texts)
         )
         + '</div></section>'
     )
@@ -188,7 +197,7 @@ def apply_study_flow(page):
         '<h2>Python solutions</h2>'
         + "".join(
             f'<details id="study-source-{mode}"><summary>{m["title"]} — Python, breakdown &amp; complexity</summary>'
-            f'{m["source"]}</details>'
+            f'{m["reason"]}{m["source"]}</details>'
             for mode, m in zip(modes, approaches)
         )
         + '</section>'
@@ -224,9 +233,13 @@ def apply_study_flow(page):
                  '</details></section>' + implement + '<nav class="nav">')
 
     tail = _once(tail, "function story(f,data,i){", _PREDICTION_JS + "\nfunction story(f,data,i){")
-    tail = _once(
-        tail, "<p>'+esc(f.say)+'</p>",
-        "<p>'+esc(f.say)+' <span id=\"study-predict\">'"
-        "+esc(studyPrediction(f,data,i))+'</span></p>",
-    )
+    tail = _once(tail, "$('story').innerHTML=story(f,data[mode],pos);",
+                 "$('story').innerHTML=story(f,data[mode],pos);askPrediction(f,data[mode],pos,room);")
+    # Room for the question: what the tallest question needs, but never past the bottom of the screen.
+    tail = _once(tail, "$('story').style.minHeight=b+'px';",
+                 "const asked=each((f,i)=>story(f,data[mode],i).replace(/<\\/p><\\/div>(?=<ol)/,' <span class=\"ask\">'+studyPrediction(f,data[mode],i)+'</span></p></div>')),"
+                 "top=$('visual').getBoundingClientRect().top-$('walk').getBoundingClientRect().top;"
+                 "room=Math.max(b,Math.min(asked,Math.floor(window.innerHeight-top-a-document.querySelector('.dock').offsetHeight)));"
+                 "$('story').style.minHeight=room+'px';")
+    tail = _once(tail, "let mode='brute',pos=0,width=0;", "let mode='brute',pos=0,width=0,room=0;")
     return body + tail

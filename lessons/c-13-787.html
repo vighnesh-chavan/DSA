@@ -63,7 +63,7 @@ summary{cursor:pointer;font-weight:650}
 footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 @media(max-width:500px){.list li{gap:8px}.toolbar button,.tabs button{padding:8px 11px}}
 
-/* Group A: active study stages; all content remains in the offline lesson. */
+/* Active study stages; all content remains in the offline lesson. */
 .study-stage{scroll-margin-top:12px}
 .study-stage details{background:var(--bg);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:10px 14px}
 .study-stage summary{color:var(--text);padding:3px 0}
@@ -81,10 +81,10 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 .study-reason .eyebrow{color:var(--accent)}
 #study-source .code-part{background:var(--surface)}
 #study-source .code-part pre{background:var(--bg)}
-#study-predict{display:inline;font-weight:700;color:var(--accent)}
+#study-predict,.ask{display:inline;font-weight:700;color:var(--accent)}
 @media(max-width:700px){.study-why-grid{grid-template-columns:1fr;gap:10px}.study-stage details{padding:10px 12px}}
 
-/* Group A: active recall practice */
+/* Active recall practice */
 #study-practice .study-practice-card{border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:clamp(12px,2vw,20px);margin-top:14px;min-width:0}
 #study-practice .study-practice-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
 #study-practice .study-practice-header h3{margin:0}
@@ -104,7 +104,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 #study-practice #study-flash-question{font-size:1.05rem;font-weight:650;margin:6px 0}
 #study-practice #study-puzzle-reveal,#study-practice #study-flash-reveal{background:var(--active);border-color:var(--accent)}
 @media(max-width:500px){#study-practice .study-practice-actions button{flex-basis:100%;min-width:0}}
-</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="c-14-994.html">Next: Rotting Oranges →</a></nav><header><div class="eyebrow">C. Trees &amp; Graphs · Group A · Sr no. 13 · LC #787</div><h1>Cheapest Flights Within K Stops</h1><p class="muted">Medium · Graph / Shortest Path</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Find the cheapest flight from src to dst with at most k intermediate stops.</p><div class="example"><b>Input</b><code>{&quot;n&quot;: 4, &quot;flights&quot;: [[0, 1, 100], [1, 2, 100], [2, 0, 100], [1, 3, 600], [2, 3, 200], [0, 2, 450]], &quot;src&quot;: 0, &quot;dst&quot;: 3, &quot;k&quot;: 1}</code><b>Output</b><code>650</code></div><p><a href="https://leetcode.com/problems/cheapest-flights-within-k-stops/">Practice on LeetCode</a></p><section class="study-stage" id="study-intuition"><h2>Reveal the intuition</h2><details id="study-intuition-brute"><summary>Brute force</summary><p>At most 1 stop means at most 2 flights. Try every route within that limit and remember the cheapest one that lands at 3.</p><ol><li>Follow a flight and add its price</li><li>Arrived: keep the cheapest total</li><li>No flights left, or already too dear: turn back</li></ol></details><details id="study-intuition-fast"><summary>Optimized approach</summary><p>Instead of walking routes, keep one best price per city. Round 1 knows all one-flight trips, round 2 all trips of up to two flights. Stop after 2 rounds.</p><ol><li>Copy last round: each round allows one more flight</li><li>Extend only prices from the previous round</li><li>Keep the new row and start the next round</li></ol></details></section><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section class="study-stage" id="study-dry-run"><h2>Dry-run a different input</h2><p>Dry-run the optimized approach and predict the output.</p><div class="study-case"><strong>Input</strong><code id="study-dry-run-input">{&quot;n&quot;: 3, &quot;flights&quot;: [[0, 1, 100], [1, 2, 100], [0, 2, 500]], &quot;src&quot;: 0, &quot;dst&quot;: 2, &quot;k&quot;: 0}</code></div><label for="study-dry-run-notes">Your dry-run notes (optional)</label><textarea id="study-dry-run-notes" rows="3" placeholder="Initial state → next move → updated values → answer"></textarea><details id="study-dry-run-answer"><summary>Reveal expected output</summary><div class="study-case"><code id="study-dry-run-expected">500</code></div></details></section>
+</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="c-14-994.html">Next: Rotting Oranges →</a></nav><header><div class="eyebrow">C. Trees &amp; Graphs · Group A · Sr no. 13 · LC #787</div><h1>Cheapest Flights Within K Stops</h1><p class="muted">Medium · Graph / Shortest Path</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Find the cheapest flight from src to dst with at most k intermediate stops.</p><div class="example"><b>Input</b><code>{&quot;n&quot;: 4, &quot;flights&quot;: [[0, 1, 100], [1, 2, 100], [2, 0, 100], [1, 3, 600], [2, 3, 200], [0, 2, 450]], &quot;src&quot;: 0, &quot;dst&quot;: 3, &quot;k&quot;: 1}</code><b>Output</b><code>650</code></div><p><a href="https://leetcode.com/problems/cheapest-flights-within-k-stops/">Practice on LeetCode</a></p><section class="study-stage" id="study-intuition"><h2>Reveal the intuition</h2><details id="study-intuition-brute"><summary>Brute force</summary><p>At most 1 stop means at most 2 flights. Try every route within that limit and remember the cheapest one that lands at 3.</p><ol><li>Follow a flight and add its price</li><li>Arrived: keep the cheapest total</li><li>No flights left, or already too dear: turn back</li></ol></details><details id="study-intuition-fast"><summary>Optimized approach</summary><p>Instead of walking routes, keep one best price per city. Round 1 knows all one-flight trips, round 2 all trips of up to two flights. Stop after 2 rounds.</p><ol><li>Copy last round: each round allows one more flight</li><li>Extend only prices from the previous round</li><li>Keep the new row and start the next round</li></ol></details></section><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section class="study-stage" id="study-dry-run"><h2>Dry-run a different input</h2><p>Dry-run the optimized approach and predict the output.</p><div class="study-case"><strong>Input</strong><code id="study-dry-run-input">{&quot;n&quot;: 4, &quot;flights&quot;: [[0, 1, 100], [1, 2, 100], [2, 0, 100], [1, 3, 600], [2, 3, 200]], &quot;src&quot;: 0, &quot;dst&quot;: 3, &quot;k&quot;: 1}</code></div><label for="study-dry-run-notes">Your dry-run notes (optional)</label><textarea id="study-dry-run-notes" rows="3" placeholder="Initial state → next move → updated values → answer"></textarea><details id="study-dry-run-answer"><summary>Reveal expected output</summary><div class="study-case"><code id="study-dry-run-expected">700</code></div></details></section>
 <section id="study-practice" aria-labelledby="study-practice-heading">
   <h2 id="study-practice-heading">Prediction puzzles &amp; flashcards</h2>
   <article class="study-practice-card" aria-labelledby="study-puzzle-heading">
@@ -151,7 +151,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
     </div>
   </article>
 </section>
-<section class="study-stage" id="study-why"><h2>Why the algorithm works</h2><div class="study-why-grid"><div class="study-reason"><div class="eyebrow">Brute force</div><h3>Thought process</h3><p>Enumerate routes with at most k+1 flights via DFS, retain the lowest valid cost.</p></div><div class="study-reason"><div class="eyebrow">Optimized approach</div><h3>Thought process</h3><p>Perform at most k+1 Bellman-Ford rounds. Each round reads the previous distances and writes a copy, preventing multiple extra edges in a single round.</p></div></div></section><section><h2>Edge cases</h2><ul><li>k stops permits at most k+1 edges.</li><li>A cheaper route with too many edges is invalid.</li></ul></section><section class="study-stage" id="study-source"><h2>Python solutions</h2><details id="study-source-brute"><summary>Brute force — Python, breakdown &amp; complexity</summary><h3>Python implementation</h3><pre><code>def findCheapestPrice(n,flights,src,dst,k):
+<section class="study-stage" id="study-why"><h2>Why the algorithm works</h2><div class="study-why-grid"><div class="study-reason"><h3>Brute force</h3><p id="study-why-brute">Every route with at most k + 1 flights is tried, so the cheapest is among them.</p></div><div class="study-reason"><h3>Optimized approach</h3><p id="study-why-fast">After round r, each price is the cheapest using at most r flights. Reading only the old prices means a round adds one flight at most, even when two flights could chain. So k + 1 rounds allow exactly k stops and no more.</p></div></div></section><section><h2>Edge cases</h2><ul><li>k stops permits at most k+1 edges.</li><li>A cheaper route with too many edges is invalid.</li></ul></section><section class="study-stage" id="study-source"><h2>Python solutions</h2><details id="study-source-brute"><summary>Brute force — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Enumerate routes with at most k+1 flights via DFS, retain the lowest valid cost.</p><h3>Python implementation</h3><pre><code>def findCheapestPrice(n,flights,src,dst,k):
     graph=[[] for _ in range(n)]
     for a,b,price in flights:
         graph[a].append((b,price))
@@ -177,7 +177,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
             return</code></pre><p>Record the cheapest complete route seen. At the destination, compare its total price with the best total so far.</p></details><details class="code-part" open><summary>Part 3 · lines 11–12</summary><pre><code>        if remaining==0 or cost&gt;=best:
             return</code></pre><p>Prune a route when it runs out of flights or cannot beat the best known price. Positive flight prices ensure an extension cannot lower its cost.</p></details><details class="code-part" open><summary>Part 4 · lines 13–14</summary><pre><code>        for neighbor,price in graph[node]:
             visit(neighbor,remaining-1,cost+price)</code></pre><p>Try each departure with one fewer flight and the fare added to the running total.</p></details><details class="code-part" open><summary>Part 5 · lines 15–16</summary><pre><code>    visit(src,k+1,0)
-    return -1 if best==float(&quot;inf&quot;) else best</code></pre><p>Allow up to one more flight than the number of intermediate stops. Return −1 if no route ever reached the destination.</p></details><h3>Complexity</h3><p>O(V+E + 1+b+…+b^(k+1)) time and O(V+E+k) auxiliary space. V is the number of cities, E the number of flights, b the largest outgoing degree, and k the stop limit.</p></details><details id="study-source-fast"><summary>Optimized approach — Python, breakdown &amp; complexity</summary><h3>Python implementation</h3><pre><code>def findCheapestPrice(n,flights,src,dst,k):
+    return -1 if best==float(&quot;inf&quot;) else best</code></pre><p>Allow up to one more flight than the number of intermediate stops. Return −1 if no route ever reached the destination.</p></details><h3>Complexity</h3><p>O(V+E + 1+b+…+b^(k+1)) time and O(V+E+k) auxiliary space. V is the number of cities, E the number of flights, b the largest outgoing degree, and k the stop limit.</p></details><details id="study-source-fast"><summary>Optimized approach — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Perform at most k+1 Bellman-Ford rounds. Each round reads the previous distances and writes a copy, preventing multiple extra edges in a single round.</p><h3>Python implementation</h3><pre><code>def findCheapestPrice(n,flights,src,dst,k):
     distance=[float(&quot;inf&quot;)]*n
     distance[src]=0
     for round_no in range(k+1):
@@ -454,7 +454,15 @@ function stage(frame,W,prev){
 }
 
 /* Ask for a mental prediction from the currently visible state, never the
-   unseen next state. Next still advances the real authored frame. */
+   unseen next state. Next still advances the real authored frame. The question
+   may only use room the explanation already has: it is shortened or left out
+   rather than making the walkthrough taller than the screen. */
+function askPrediction(f,data,i,room){
+ const p=$('story').querySelector('.now p');if(!p)return;
+ const ask=document.createElement('span');ask.id='study-predict';p.append(' ',ask);
+ for(const text of [studyPrediction(f,data,i),i===0?'First move?':'What next?']){ask.textContent=text;if($('story').offsetHeight<=room)return}
+ ask.remove();
+}
 function studyPrediction(f,data,i){
  const last=data.frames.length-1;
  if(i===last)return 'Can you explain the result?';
@@ -471,11 +479,11 @@ function studyPrediction(f,data,i){
 function story(f,data,i){
  const n=data.plan.length,facts=f.facts||[];
  return (facts.length?'<div class="facts">'+facts.map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+'</div>':'')
- +'<div class="say'+(f.tone?' t-'+f.tone:'')+'"><div class="now">'+(f.skipped?'<span class="skip">'+f.skipped+' similar steps skipped</span>':'')+(f.gap?'<div class="gap"><b>In between, not drawn:</b> '+esc(f.gap)+'</div>':'')+'<b>'+esc(f.title)+'</b>'+(f.calc?'<div class="calc">'+esc(f.calc)+'</div>':'')+'<p>'+esc(f.say)+' <span id="study-predict">'+esc(studyPrediction(f,data,i))+'</span></p></div>'
+ +'<div class="say'+(f.tone?' t-'+f.tone:'')+'"><div class="now">'+(f.skipped?'<span class="skip">'+f.skipped+' similar steps skipped</span>':'')+(f.gap?'<div class="gap"><b>In between, not drawn:</b> '+esc(f.gap)+'</div>':'')+'<b>'+esc(f.title)+'</b>'+(f.calc?'<div class="calc">'+esc(f.calc)+'</div>':'')+'<p>'+esc(f.say)+'</p></div>'
  +'<ol class="plan" aria-label="Algorithm outline">'+data.plan.map((t,k)=>'<li value="'+(k+1)+'"'+(k===f.plan?' class="on" aria-current="step"':'')+'>'+esc(t)+'</li>').join('')+'</ol></div>';
 }
 function lesson(data){
- let mode='brute',pos=0,width=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
+ let mode='brute',pos=0,width=0,room=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
  const W=()=>Math.max(260,Math.floor(($('visual').clientWidth||900)));
  function aim(){for(const s of $('visual').querySelectorAll('.scroll')){if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;const o=s.dataset.op&&s.querySelector('.now');if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}}}
  /* One node size per panel for the whole walkthrough: the largest that fits every frame. */
@@ -490,12 +498,12 @@ function lesson(data){
   const w=W(),fs=now(),gap=Math.ceil(fs.length/70);width=w;fit(fs,w);$('visual').style.minHeight=$('story').style.minHeight='';
   const m=$('measure');m.style.width=$('visual').clientWidth+'px';let a=0,b=0;
   const each=(make)=>{let h=0;for(let i=0;i<fs.length;i+=gap){m.innerHTML=make(fs[i],i);h=Math.max(h,m.offsetHeight)}m.innerHTML=make(fs.at(-1),fs.length-1);h=Math.max(h,m.offsetHeight);m.innerHTML='';return h};
-  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';$('story').style.minHeight=b+'px';
+  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';const asked=each((f,i)=>story(f,data[mode],i).replace(/<\/p><\/div>(?=<ol)/,' <span class="ask">'+studyPrediction(f,data[mode],i)+'</span></p></div>')),top=$('visual').getBoundingClientRect().top-$('walk').getBoundingClientRect().top;room=Math.max(b,Math.min(asked,Math.floor(window.innerHeight-top-a-document.querySelector('.dock').offsetHeight)));$('story').style.minHeight=room+'px';
  }
  function render(){
   const fs=now(),f=fs[pos],last=fs.length-1;
   $('brute').setAttribute('aria-pressed',mode==='brute');$('fast').setAttribute('aria-pressed',mode==='fast');
-  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);aim();
+  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);askPrediction(f,data[mode],pos,room);aim();
   $('step').textContent='Step '+(pos+1)+' of '+fs.length;$('progress').max=last;$('progress').value=pos;$('progress').style.setProperty('--at',last?pos/last*100+'%':'100%');
   $('prev').disabled=pos===0;$('next').disabled=pos===last;$('reset').disabled=pos===0;
   if($('historyBox').open)history();

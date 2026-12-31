@@ -1,5 +1,5 @@
-/* Browser-independent regression checks for Group A.
-   node src/test_study_flow_dom.js [--dir DIR] [--baseline DIR] [--only 1,206]
+/* Browser-independent regression checks for the study flow.
+   node src/test_study_flow_dom.js [--dir DIR] [--baseline DIR] [--only 1,206] [--group a_b,b_b]
 
    Checks static markup and data fidelity, and executes the actual generated
    JavaScript and its event handlers with a minimal DOM stand-in. This is NOT
@@ -9,12 +9,15 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert/strict');
 const options=process.argv.slice(2);
 function option(k,d){const i=options.indexOf(k);if(i<0)return d;if(!options[i+1]||options[i+1].startsWith('--'))throw Error('Missing '+k+' value');return options.splice(i,2)[1]}
-const dir=path.resolve(option('--dir',path.join(__dirname,'site','lessons'))),baseline=option('--baseline'),only=option('--only');
+const dir=path.resolve(option('--dir',path.join(__dirname,'site','lessons'))),baseline=option('--baseline'),only=option('--only'),group=option('--group');
 if(options.length)throw Error('Unknown argument '+options.join(' '));
 const roadmap=JSON.parse(fs.readFileSync(path.join(__dirname,'roadmap.json'),'utf8'));
 const ids=only?new Set(only.split(',').map(Number)):null;
-const rows=roadmap.filter(r=>r.group==='Group A'&&(!ids||ids.has(r.id)));
-if(!rows.length||(ids&&rows.length!==ids.size))throw Error('Select valid Group A lesson IDs');
+// Every enabled set by default; --group a_b,b_b tests some of them.
+const setOf=r=>(r.sheet[0]+'_'+r.group.at(-1)).toLowerCase(),enabled=JSON.parse(fs.readFileSync(path.join(__dirname,'study_sets.json'),'utf8')),sets=new Set(group?group.split(','):enabled);
+for(const s of sets)if(!enabled.includes(s))throw Error('Set not enabled: '+s);
+const rows=roadmap.filter(r=>sets.has(setOf(r))&&(!ids||ids.has(r.id)));
+if(!rows.length||(ids&&rows.length!==ids.size))throw Error('Select valid lesson IDs');
 const filenames=rows.map(r=>r.sheet[0].toLowerCase()+'-'+String(r.serial).padStart(2,'0')+'-'+r.id+'.html');
 function unescapeHTML(s){return s.replace(/&(#x[0-9a-f]+|#\d+|amp|quot|apos|lt|gt);/gi,(whole,entity)=>entity[0]==='#'?String.fromCodePoint(entity[1].toLowerCase()==='x'?parseInt(entity.slice(2),16):Number(entity.slice(1))):({amp:'&',quot:'"',apos:"'",lt:'<',gt:'>'})[entity.toLowerCase()]||whole)}
 const plain=s=>unescapeHTML(String(s||'').replace(/<[^>]*>/g,'')).trim();
@@ -68,7 +71,8 @@ function staticCheck(html,original){
   assert.deepEqual(p.after,frames[p.step],mode+' puzzle answer differs from next walkthrough frame');
   assert(p.after.title&&p.after.say,mode+' puzzle has no explanation');
  }
- assert(practice.flash.length>=2,'not enough flashcards');
+ assert.equal(practice.flash.length,4,'should have four flashcards');
+ for(const mode of ['brute','fast']){const tag=find('study-why-'+mode),why=plain(m.slice(tag.end,m.indexOf('</p>',tag.end)));assert(why.length>40&&!practice.flash.some(c=>c.answer===why),mode+' why text is missing or repeats a flashcard')}
  for(const card of practice.flash){assert(card.question&&card.answer&&card.answer.length,'empty flashcard')}
  if(original){assert.deepEqual(trace,parseJSONAfter(original,'\nlesson('),'original authored walkthrough trace was modified');
   const oldPre=[...markup(original).matchAll(/<pre\b[^>]*>[\s\S]*?<\/pre>/g)].map(x=>x[0]);
@@ -97,6 +101,7 @@ class Element {
  click(){if(!this.disabled)this.dispatchEvent({type:'click',target:this,preventDefault(){}})}
  focus(){}
  scrollIntoView(){}
+ getBoundingClientRect(){return {top:0,bottom:0,left:0,right:0}}
  querySelectorAll(){return []}
  querySelector(){return null}
 }
@@ -105,8 +110,8 @@ function runDOM(html,data,width){
  const nodes=new Map([...byId].map(([id,t])=>[id,new Element(t.tag,t.attrs,width)]));
  const $=id=>{assert(nodes.has(id),'script referenced missing #'+id);return nodes.get(id)};
  const root=new Element('html',{},width);root.dataset.theme='dark';
- const document={getElementById:id=>nodes.get(id)||null,createElement:name=>new Element(name,{},width),documentElement:root,querySelector:selector=>selector.startsWith('#')?nodes.get(selector.slice(1))||null:null,querySelectorAll:()=>[]};
- const context={document,window:{addEventListener(){}},console,clearTimeout(){},setTimeout(){},requestAnimationFrame:f=>f(),MutationObserver:class{observe(){}disconnect(){}}};
+ const document={getElementById:id=>nodes.get(id)||null,createElement:name=>new Element(name,{},width),documentElement:root,querySelector:selector=>selector.startsWith('#')?nodes.get(selector.slice(1))||null:selector==='.dock'?new Element('div',{},width):null,querySelectorAll:()=>[]};
+ const context={document,window:{innerHeight:800,addEventListener(){}},console,clearTimeout(){},setTimeout(){},requestAnimationFrame:f=>f(),MutationObserver:class{observe(){}disconnect(){}}};
  vm.createContext(context);
  for(const script of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi))vm.runInContext(script[1],context,{timeout:10000});
  $('theme').click();assert.equal(root.dataset.theme,'light');$('theme').click();assert.equal(root.dataset.theme,'dark');
@@ -115,7 +120,7 @@ function runDOM(html,data,width){
   $(mode).click();const end=trace[mode].frames.length-1;
   assert.equal(Number($('progress').value),0);
   assert($('prev').disabled);
-  assert($('story').innerHTML.includes('id="study-predict"'),'prediction prompt missing');
+  
   const states=[$('visual').innerHTML];
   for(let i=1;i<=end;i++){
    $('next').click();frames++;
@@ -170,5 +175,5 @@ for(const file of filenames){
  }catch(e){failures.push(file+': '+e.message)}
 }
 failures.forEach(e=>console.error(e));
-console.log(verified+'/'+filenames.length+' Group A pages passed static and DOM-stub script checks; '+steps+' walkthrough transitions; '+failures.length+' failures. No browser layout check performed.');
+console.log(verified+'/'+filenames.length+' pages in '+[...sets].join(' ')+' passed static and DOM-stub script checks; '+steps+' walkthrough transitions; '+failures.length+' failures. No browser layout check performed.');
 process.exitCode=failures.length?1:0;

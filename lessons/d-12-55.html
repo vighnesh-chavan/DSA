@@ -63,7 +63,7 @@ summary{cursor:pointer;font-weight:650}
 footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 @media(max-width:500px){.list li{gap:8px}.toolbar button,.tabs button{padding:8px 11px}}
 
-/* Group A: active study stages; all content remains in the offline lesson. */
+/* Active study stages; all content remains in the offline lesson. */
 .study-stage{scroll-margin-top:12px}
 .study-stage details{background:var(--bg);border:1px solid var(--border);border-radius:12px;margin:10px 0;padding:10px 14px}
 .study-stage summary{color:var(--text);padding:3px 0}
@@ -81,10 +81,10 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 .study-reason .eyebrow{color:var(--accent)}
 #study-source .code-part{background:var(--surface)}
 #study-source .code-part pre{background:var(--bg)}
-#study-predict{display:inline;font-weight:700;color:var(--accent)}
+#study-predict,.ask{display:inline;font-weight:700;color:var(--accent)}
 @media(max-width:700px){.study-why-grid{grid-template-columns:1fr;gap:10px}.study-stage details{padding:10px 12px}}
 
-/* Group A: active recall practice */
+/* Active recall practice */
 #study-practice .study-practice-card{border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:clamp(12px,2vw,20px);margin-top:14px;min-width:0}
 #study-practice .study-practice-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
 #study-practice .study-practice-header h3{margin:0}
@@ -104,7 +104,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
 #study-practice #study-flash-question{font-size:1.05rem;font-weight:650;margin:6px 0}
 #study-practice #study-puzzle-reveal,#study-practice #study-flash-reveal{background:var(--active);border-color:var(--accent)}
 @media(max-width:500px){#study-practice .study-practice-actions button{flex-basis:100%;min-width:0}}
-</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="d-13-122.html">Next: Best Time to Buy and Sell Stock II →</a></nav><header><div class="eyebrow">D. Advanced · Group A · Sr no. 12 · LC #55</div><h1>Jump Game</h1><p class="muted">Medium · Greedy</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Determine whether the last index is reachable using each value as maximum jump length.</p><div class="example"><b>Input</b><code>{&quot;nums&quot;: [2, 2, 1, 0, 3, 1]}</code><b>Output</b><code>false</code></div><p><a href="https://leetcode.com/problems/jump-game/">Practice on LeetCode</a></p><section class="study-stage" id="study-intuition"><h2>Reveal the intuition</h2><details id="study-intuition-brute"><summary>Brute force</summary><p>A number says how far one jump may go. Try every jump length from position 0, then again from each landing spot.</p><ol><li>At or past the last position: success</li><li>Try every jump length from here</li><li>All of them fail: dead end</li></ol></details><details id="study-intuition-fast"><summary>Optimized approach</summary><p>Every position up to the farthest one reached so far can also be reached, by jumping shorter. So one number, the farthest reach, is enough.</p><ol><li>Walk forward while the position is reachable</li><li>Stretch the farthest reachable position</li><li>A position beyond it cannot be reached</li></ol></details></section><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section class="study-stage" id="study-dry-run"><h2>Dry-run a different input</h2><p>Dry-run the optimized approach and predict the output.</p><div class="study-case"><strong>Input</strong><code id="study-dry-run-input">{&quot;nums&quot;: [2, 3, 1, 1, 4]}</code></div><label for="study-dry-run-notes">Your dry-run notes (optional)</label><textarea id="study-dry-run-notes" rows="3" placeholder="Initial state → next move → updated values → answer"></textarea><details id="study-dry-run-answer"><summary>Reveal expected output</summary><div class="study-case"><code id="study-dry-run-expected">true</code></div></details></section>
+</style></head><body><main><nav class="nav"><a href="../index.html">← Roadmap</a><a href="d-13-122.html">Next: Best Time to Buy and Sell Stock II →</a></nav><header><div class="eyebrow">D. Advanced · Group A · Sr no. 12 · LC #55</div><h1>Jump Game</h1><p class="muted">Medium · Greedy</p><button class="theme" id="theme" aria-label="Switch to light theme">☀</button></header><p>Determine whether the last index is reachable using each value as maximum jump length.</p><div class="example"><b>Input</b><code>{&quot;nums&quot;: [2, 2, 1, 0, 3, 1]}</code><b>Output</b><code>false</code></div><p><a href="https://leetcode.com/problems/jump-game/">Practice on LeetCode</a></p><section class="study-stage" id="study-intuition"><h2>Reveal the intuition</h2><details id="study-intuition-brute"><summary>Brute force</summary><p>A number says how far one jump may go. Try every jump length from position 0, then again from each landing spot.</p><ol><li>At or past the last position: success</li><li>Try every jump length from here</li><li>All of them fail: dead end</li></ol></details><details id="study-intuition-fast"><summary>Optimized approach</summary><p>Every position up to the farthest one reached so far can also be reached, by jumping shorter. So one number, the farthest reach, is enough.</p><ol><li>Walk forward while the position is reachable</li><li>Stretch the farthest reachable position</li><li>A position beyond it cannot be reached</li></ol></details></section><section class="walk" id="walk"><div class="walk-top"><h2>Walkthrough</h2><div class="approaches" role="group" aria-label="Choose approach"><button id="brute" aria-pressed="true">Brute force</button><button id="fast" aria-pressed="false">Optimized</button></div></div><div id="visual"></div><div id="story" aria-live="polite"></div><div class="dock"><button id="reset" title="Start again" aria-label="Reset">↺</button><button id="prev">← Previous</button><button id="next" class="primary">Next step →</button><input type="range" id="progress" min="0" max="1" value="0" aria-label="Jump to step"><small id="step"></small></div><details id="historyBox"><summary>Steps so far</summary><ol id="history"></ol></details><div id="measure" aria-hidden="true"></div></section><section class="study-stage" id="study-dry-run"><h2>Dry-run a different input</h2><p>Dry-run the optimized approach and predict the output.</p><div class="study-case"><strong>Input</strong><code id="study-dry-run-input">{&quot;nums&quot;: [3, 2, 1, 0, 4]}</code></div><label for="study-dry-run-notes">Your dry-run notes (optional)</label><textarea id="study-dry-run-notes" rows="3" placeholder="Initial state → next move → updated values → answer"></textarea><details id="study-dry-run-answer"><summary>Reveal expected output</summary><div class="study-case"><code id="study-dry-run-expected">false</code></div></details></section>
 <section id="study-practice" aria-labelledby="study-practice-heading">
   <h2 id="study-practice-heading">Prediction puzzles &amp; flashcards</h2>
   <article class="study-practice-card" aria-labelledby="study-puzzle-heading">
@@ -151,7 +151,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
     </div>
   </article>
 </section>
-<section class="study-stage" id="study-why"><h2>Why the algorithm works</h2><div class="study-why-grid"><div class="study-reason"><div class="eyebrow">Brute force</div><h3>Thought process</h3><p>Recursively try every possible forward jump.</p></div><div class="study-reason"><div class="eyebrow">Optimized approach</div><h3>Thought process</h3><p>Scan indices in order, tracking farthest reachable index; never process a position beyond that frontier.</p></div></div></section><section><h2>Edge cases</h2><ul><li>A zero may block further movement.</li><li>A one-element array is already at the goal.</li></ul></section><section class="study-stage" id="study-source"><h2>Python solutions</h2><details id="study-source-brute"><summary>Brute force — Python, breakdown &amp; complexity</summary><h3>Python implementation</h3><pre><code>def canJump(nums):
+<section class="study-stage" id="study-why"><h2>Why the algorithm works</h2><div class="study-why-grid"><div class="study-reason"><h3>Brute force</h3><p id="study-why-brute">Every jump from every position is tried, so a way to the end cannot be missed.</p></div><div class="study-reason"><h3>Optimized approach</h3><p id="study-why-fast">If the farthest reachable position is reach, every position before it can be reached too, by jumping shorter. So one number describes everything reachable. If the scan arrives beyond reach, there is a gap that no earlier jump can cross.</p></div></div></section><section><h2>Edge cases</h2><ul><li>A zero may block further movement.</li><li>A one-element array is already at the goal.</li></ul></section><section class="study-stage" id="study-source"><h2>Python solutions</h2><details id="study-source-brute"><summary>Brute force — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Recursively try every possible forward jump.</p><h3>Python implementation</h3><pre><code>def canJump(nums):
     def visit(index):
         if index&gt;=len(nums)-1:return True
         for jump in range(1,nums[index]+1):
@@ -160,7 +160,7 @@ footer{color:var(--muted);font-size:.9rem;padding:14px 0}
     return visit(0)</code></pre><h3>Code breakdown</h3><details class="code-part" open><summary>Part 1 · lines 1–3</summary><pre><code>def canJump(nums):
     def visit(index):
         if index&gt;=len(nums)-1:return True</code></pre><p>The last position has been reached or passed.</p></details><details class="code-part" open><summary>Part 2 · lines 4–4</summary><pre><code>        for jump in range(1,nums[index]+1):</code></pre><p>Try every jump length allowed here.</p></details><details class="code-part" open><summary>Part 3 · lines 5–5</summary><pre><code>            if visit(index+jump):return True</code></pre><p>If one landing spot reaches the end, this position does too.</p></details><details class="code-part" open><summary>Part 4 · lines 6–7</summary><pre><code>        return False
-    return visit(0)</code></pre><p>Every jump failed. A value of 0 allows no jump, so it ends here at once.</p></details><h3>Complexity</h3><p>O(2^n) time, O(n) recursion.</p></details><details id="study-source-fast"><summary>Optimized approach — Python, breakdown &amp; complexity</summary><h3>Python implementation</h3><pre><code>def canJump(nums):
+    return visit(0)</code></pre><p>Every jump failed. A value of 0 allows no jump, so it ends here at once.</p></details><h3>Complexity</h3><p>O(2^n) time, O(n) recursion.</p></details><details id="study-source-fast"><summary>Optimized approach — Python, breakdown &amp; complexity</summary><h3>Thought process</h3><p>Scan indices in order, tracking farthest reachable index; never process a position beyond that frontier.</p><h3>Python implementation</h3><pre><code>def canJump(nums):
     farthest=0
     for index,number in enumerate(nums):
         if index&gt;farthest:return False
@@ -433,7 +433,15 @@ function stage(frame,W,prev){
 }
 
 /* Ask for a mental prediction from the currently visible state, never the
-   unseen next state. Next still advances the real authored frame. */
+   unseen next state. Next still advances the real authored frame. The question
+   may only use room the explanation already has: it is shortened or left out
+   rather than making the walkthrough taller than the screen. */
+function askPrediction(f,data,i,room){
+ const p=$('story').querySelector('.now p');if(!p)return;
+ const ask=document.createElement('span');ask.id='study-predict';p.append(' ',ask);
+ for(const text of [studyPrediction(f,data,i),i===0?'First move?':'What next?']){ask.textContent=text;if($('story').offsetHeight<=room)return}
+ ask.remove();
+}
 function studyPrediction(f,data,i){
  const last=data.frames.length-1;
  if(i===last)return 'Can you explain the result?';
@@ -450,11 +458,11 @@ function studyPrediction(f,data,i){
 function story(f,data,i){
  const n=data.plan.length,facts=f.facts||[];
  return (facts.length?'<div class="facts">'+facts.map(([k,v,t])=>'<div class="fact" '+tone(t)+'><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+'</div>':'')
- +'<div class="say'+(f.tone?' t-'+f.tone:'')+'"><div class="now">'+(f.skipped?'<span class="skip">'+f.skipped+' similar steps skipped</span>':'')+(f.gap?'<div class="gap"><b>In between, not drawn:</b> '+esc(f.gap)+'</div>':'')+'<b>'+esc(f.title)+'</b>'+(f.calc?'<div class="calc">'+esc(f.calc)+'</div>':'')+'<p>'+esc(f.say)+' <span id="study-predict">'+esc(studyPrediction(f,data,i))+'</span></p></div>'
+ +'<div class="say'+(f.tone?' t-'+f.tone:'')+'"><div class="now">'+(f.skipped?'<span class="skip">'+f.skipped+' similar steps skipped</span>':'')+(f.gap?'<div class="gap"><b>In between, not drawn:</b> '+esc(f.gap)+'</div>':'')+'<b>'+esc(f.title)+'</b>'+(f.calc?'<div class="calc">'+esc(f.calc)+'</div>':'')+'<p>'+esc(f.say)+'</p></div>'
  +'<ol class="plan" aria-label="Algorithm outline">'+data.plan.map((t,k)=>'<li value="'+(k+1)+'"'+(k===f.plan?' class="on" aria-current="step"':'')+'>'+esc(t)+'</li>').join('')+'</ol></div>';
 }
 function lesson(data){
- let mode='brute',pos=0,width=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
+ let mode='brute',pos=0,width=0,room=0;for(const m of ['brute','fast'])data[m].frames.at(-1).view.forEach(p=>{if(p.t==='stack')p.calm=1});const now=()=>data[mode].frames;
  const W=()=>Math.max(260,Math.floor(($('visual').clientWidth||900)));
  function aim(){for(const s of $('visual').querySelectorAll('.scroll')){if(s.dataset.fx!==undefined)s.scrollLeft=+s.dataset.fx-s.clientWidth/2;const o=s.dataset.op&&s.querySelector('.now');if(o){const first=[...s.querySelectorAll('.op')].find(q=>o.offsetLeft+o.offsetWidth-q.offsetLeft<=s.clientWidth);if(first)s.scrollLeft=first.offsetLeft-s.offsetLeft}}}
  /* One node size per panel for the whole walkthrough: the largest that fits every frame. */
@@ -469,12 +477,12 @@ function lesson(data){
   const w=W(),fs=now(),gap=Math.ceil(fs.length/70);width=w;fit(fs,w);$('visual').style.minHeight=$('story').style.minHeight='';
   const m=$('measure');m.style.width=$('visual').clientWidth+'px';let a=0,b=0;
   const each=(make)=>{let h=0;for(let i=0;i<fs.length;i+=gap){m.innerHTML=make(fs[i],i);h=Math.max(h,m.offsetHeight)}m.innerHTML=make(fs.at(-1),fs.length-1);h=Math.max(h,m.offsetHeight);m.innerHTML='';return h};
-  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';$('story').style.minHeight=b+'px';
+  a=each((f,i)=>stage(f,w));b=each((f,i)=>story(f,data[mode],i));$('visual').style.minHeight=a+'px';const asked=each((f,i)=>story(f,data[mode],i).replace(/<\/p><\/div>(?=<ol)/,' <span class="ask">'+studyPrediction(f,data[mode],i)+'</span></p></div>')),top=$('visual').getBoundingClientRect().top-$('walk').getBoundingClientRect().top;room=Math.max(b,Math.min(asked,Math.floor(window.innerHeight-top-a-document.querySelector('.dock').offsetHeight)));$('story').style.minHeight=room+'px';
  }
  function render(){
   const fs=now(),f=fs[pos],last=fs.length-1;
   $('brute').setAttribute('aria-pressed',mode==='brute');$('fast').setAttribute('aria-pressed',mode==='fast');
-  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);aim();
+  $('visual').innerHTML=stage(f,width,fs[pos-1]);$('story').innerHTML=story(f,data[mode],pos);askPrediction(f,data[mode],pos,room);aim();
   $('step').textContent='Step '+(pos+1)+' of '+fs.length;$('progress').max=last;$('progress').value=pos;$('progress').style.setProperty('--at',last?pos/last*100+'%':'100%');
   $('prev').disabled=pos===0;$('next').disabled=pos===last;$('reset').disabled=pos===0;
   if($('historyBox').open)history();

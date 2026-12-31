@@ -10,9 +10,9 @@ An interactive, offline-friendly Python interview study project based on the Pro
 ## Study
 Open `index.html` in a browser. Every lesson is one self-contained HTML page with a dark and a light theme. Switch approaches, step forward or back, jump with the slider, or start again. The walkthrough shows the algorithm's real state (arrays, pointers, linked nodes, trees, graphs, tables) and explains each decision in plain words. The Python is explained separately below it.
 
-### Priority Group A: visualization-first practice
+### Visualization-first practice
 
-For the 20 Group A lessons in each of the four sheets, the study sequence is: understand the problem, attempt it for 15–20 minutes, reveal the intuition without code, predict and step through both approaches, dry-run a different input, practise with prediction puzzles and flashcards, understand the reasoning, then reveal the Python and implement it independently. The 15–20 minute attempt guidance appears only on the roadmap homepage; lesson pages implement the sequence through their actual content, not repeated study instructions. The other priority groups retain their existing lesson layout.
+For the sets listed in `src/study_sets.json`, the study sequence is: understand the problem, attempt it for 15–20 minutes, reveal the intuition without code, predict and step through both approaches, dry-run a different input, practise with prediction puzzles and flashcards, understand the reasoning, then reveal the Python and implement it independently. The 15–20 minute attempt guidance appears only on the roadmap homepage; lesson pages implement the sequence through their actual content, not repeated study instructions. The hand-written reasoning and dry-run inputs live in `src/study_notes.py`. The other priority groups retain their existing lesson layout.
 
 Prefer predicting a state change before revealing it. A lesson is learned when you can explain and implement the algorithm yourself, not just recognize the solution.
 
@@ -27,8 +27,8 @@ python3 src/test_scene_coverage.py   # loop coverage regression tests
 python3 src/check.py all             # scene checks
 node src/test_events.js              # every step changes something visible
 node src/test_visual_quality.js      # every step in a browser, desktop and phone
-node src/test_study_flow.js          # Group A study and practice UI in a browser
-node src/test_study_flow_dom.js      # Group A data and JavaScript checks (no browser)
+node src/test_study_flow.js          # study flow and practice UI in a browser (--group a_b)
+node src/test_study_flow_dom.js      # study flow data and JavaScript checks (no browser)
 cd src && node test_roadmap.js site/index.html
 ```
 

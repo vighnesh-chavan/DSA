@@ -1,8 +1,8 @@
-/* Browser regression checks for the Group A visualization-first study experience.
+/* Browser regression checks for the visualization-first study experience.
 
-   node src/test_study_flow.js [--dir DIR] [--only 1,206] [--sheet a] [--workers 4]
+   node src/test_study_flow.js [--dir DIR] [--only 1,206] [--group a_b,b_b] [--sheet a] [--workers 4]
 
-   Opens each selected Group A lesson at desktop and phone widths in real Chromium.
+   Opens each selected lesson at desktop and phone widths in real Chromium.
    Checks the intended study order, code/answer concealment, existing walkthrough
    controls in both modes, independent dry-run reveal, actual prediction practice,
    flashcard navigation, UI overflow, and uncaught browser errors. This complements
@@ -18,13 +18,16 @@ function option(key,defaultValue){
  return args.splice(i,2)[1];
 }
 const dir=path.resolve(option('--dir',path.join(__dirname,'site/lessons')));
-const only=option('--only'),sheet=option('--sheet'),workers=Number(option('--workers','4'));
+const only=option('--only'),group=option('--group'),sheet=option('--sheet'),workers=Number(option('--workers','4'));
 if(args.length||!Number.isInteger(workers)||workers<1)throw Error('Invalid arguments: '+args.join(' '));
 const ids=only?new Set(only.split(',').map(Number)):null;
 const roadmap=JSON.parse(fs.readFileSync(path.join(__dirname,'roadmap.json'),'utf8'));
-const rows=roadmap.filter(r=>r.group==='Group A'&&(!ids||ids.has(r.id))&&(!sheet||r.sheet[0].toLowerCase()===sheet.toLowerCase()));
-if(!rows.length)throw Error('No Group A lessons selected');
-if(ids&&rows.length!==ids.size)throw Error('At least one requested ID is not in the selected Group A scope');
+// Every enabled set by default; --group a_b,b_b tests some of them.
+const setOf=r=>(r.sheet[0]+'_'+r.group.at(-1)).toLowerCase(),enabled=JSON.parse(fs.readFileSync(path.join(__dirname,'study_sets.json'),'utf8')),sets=new Set(group?group.split(','):enabled);
+for(const s of sets)if(!enabled.includes(s))throw Error('Set not enabled: '+s);
+const rows=roadmap.filter(r=>sets.has(setOf(r))&&(!ids||ids.has(r.id))&&(!sheet||r.sheet[0].toLowerCase()===sheet.toLowerCase()));
+if(!rows.length)throw Error('No lessons selected');
+if(ids&&rows.length!==ids.size)throw Error('At least one requested ID is not in the selected sets');
 const files=rows.map(row=>({title:row.title,file:row.sheet[0].toLowerCase()+'-'+String(row.serial).padStart(2,'0')+'-'+row.id+'.html'}));
 const views=[[1366,768],[390,844]];
 
@@ -206,6 +209,6 @@ function inspect(){
   }));
  }finally{await b.close()}
  failures.sort().forEach(x=>console.error(x));
- console.log(done+'/'+files.length+' Group A lessons; '+viewsDone+'/'+(files.length*views.length)+' browser views; '+steps+' forward walkthrough transitions; '+(failures.length?failures.length+' failures':'no flow/interaction failures'));
+ console.log(done+'/'+files.length+' lessons in '+[...sets].join(' ')+'; '+viewsDone+'/'+(files.length*views.length)+' browser views; '+steps+' forward walkthrough transitions; '+(failures.length?failures.length+' failures':'no flow/interaction failures'));
  process.exitCode=failures.length?1:0;
 })().catch(e=>{console.error(e);process.exitCode=1});

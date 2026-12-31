@@ -10,6 +10,7 @@ from collections import deque
 from lessons import LESSONS
 from study_examples import apply_examples
 from study_flow import apply_study_flow, STUDY_GUIDANCE
+from study_notes import DRY, STUDY_SETS, WHY, add_dry_runs, study_set
 from study_practice import apply_study_practice
 import scene as scene_engine
 cli=argparse.ArgumentParser();cli.add_argument('--group');cli.add_argument('--only');cli.add_argument('--out')
@@ -18,6 +19,7 @@ apply_examples(LESSONS)
 for file in sorted((pathlib.Path(__file__).parent/'scenes').glob('?_?.py')):
     if not cli.group or file.stem==cli.group:importlib.import_module('scenes.'+file.stem)
 apply_examples(LESSONS,scene_engine.EXAMPLES)
+add_dry_runs(LESSONS)
 from explain import walkthrough
 from group_a_review import AUXILIARY_SPACE, RESULT_NOTES, REVIEWED_GROUPS, breakdown_for, group_of
 from structures import *
@@ -132,8 +134,9 @@ def lesson_page(row,lesson):
     quiz=f'<section><h2>Interview check</h2><p>{e(question)}</p><details><summary>Reveal answer</summary><p>{e(answer)}</p></details></section>'
     body=nav+goal+'<p>'+e(lesson['goal'])+'</p>'+example+f'<p><a href="{e(row["url"])}">Practice on LeetCode</a></p>'+visual+edges+sections+tests+quiz+nav
     page = shell(row['title'],body,'lesson('+dump(data).replace('</','<\\/')+');',css,stage_js,favicon_href='../favicon.svg')
-    if row['group'] == 'Group A':
-        page = apply_study_practice(apply_study_flow(page))
+    if study_set(row) in STUDY_SETS:
+        assert id in WHY, f'{id}: write its WHY text in study_notes.py'
+        page = apply_study_practice(apply_study_flow(page, WHY[id], DRY.get(id), RESULT_NOTES.get(id)))
     return page
 (OUT/'lessons').mkdir(exist_ok=True)
 only={int(x) for x in cli.only.split(',')} if cli.only else None
