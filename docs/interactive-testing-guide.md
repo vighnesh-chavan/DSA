@@ -111,6 +111,13 @@ test for that lesson, not only the reported point.
       narration) and operations that are silently omitted
       (e.g. duplicate-skipping, neighbour mismatch checks, null-pointer
       wiring, forced closing brackets).
+- [ ] **Pointers that move together are one step.** If the code moves two
+      pointers in the same round with no check between them (slow one step and
+      fast two, or both one step), show both moves in a single step and check
+      the loop condition before or after the pair, never between. Splitting them
+      looks like two rounds and breaks the gap the method relies on. Keep them
+      apart only when one move needs the other's old value, as when reversing a
+      list: `previous` takes `current`, then `current` moves on.
 - [ ] If steps are sampled or combined deliberately, the narration must say
       so. Flag any claim like "built every candidate" when only a subset is
       shown (e.g. 25 of 64 candidates).

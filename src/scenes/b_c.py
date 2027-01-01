@@ -151,16 +151,19 @@ scene(876, 'brute', view=view, start='while current',
 def view(s):
     row = chain(s._init.head)
     if s._phase == 'end': return [linked('List', s, rows=[row], ptr=[('middle', s._ret, 'good')], mark={n: 'good' for n in chain(s._ret)})]
-    return [linked('List', s, rows=[row], ptr=[('slow', s.slow, 'good'), ('fast', s.fast, 'active')])]
+    return [linked('List', s, rows=[row], ptr=[('slow', s.slow, 'good'), ('fast', s.fast, 'active')], mark={s.slow: 'good'} if s._tag == 'stop' else {})]
 def pos(s, n): return chain(s._init.head).index(n)
+def both876(s):
+    if s.fast is None: return f'fast takes its two steps and lands past the last node. slow takes its one step in the same round, to {fmt(s.slow)}.'
+    if pos(s, s.slow) == 1: return 'In each round slow takes one step and fast takes two. From the head, fast has gone 2 steps and slow 1.'
+    return f'fast is {pos(s, s.fast)} steps from the head and slow is {pos(s, s.slow)}: still exactly double. A node follows {fmt(s.fast)}, so there is one more round.'
 scene(876, 'fast', view=view, start='while fast',
-      plan=['Move slow one step', 'Move fast two steps', 'When fast cannot continue, slow is the middle'],
+      plan=['Move slow one step and fast two steps', 'When fast cannot continue, slow is the middle'],
       intro='Send two pointers from the head, one moving twice as fast. When the fast one runs out of list, the slow one has covered exactly half of it.',
-      steps=[step('slow=slow.next', plan=0, tone='move', title=lambda s: f'slow takes one step to {fmt(s.slow)}',
-                  say=lambda s: f'slow moves first, so for a moment it is ahead. Next, fast takes its two steps.' if pos(s, s.slow) > pos(s, s.fast) else f'slow has now moved {plural(pos(s, s.slow), "step")}. fast is about to move twice for this one move.'),
-             step('fast=fast.next.next', plan=1, tone='move', title=lambda s: 'fast jumps off the end' if s.fast is None else f'fast takes two steps to {fmt(s.fast)}',
-                  say=lambda s: f'There is no room for another jump, so the walk ends with slow on {fmt(s.slow)}.' if s.fast is None else
-                      f'fast is {pos(s, s.fast)} steps from the head and slow is {pos(s, s.slow)}: still exactly double.')],
+      # One round is one step: nothing is checked between the two moves.
+      steps=[step('fast=fast.next.next', plan=0, tone='move', title=lambda s: f'Both move: slow to {fmt(s.slow)}, ' + ('fast off the end' if s.fast is None else f'fast to {fmt(s.fast)}'), say=both876),
+             step('while fast', plan=1, tone='good', where=tag('stop', lambda s: not s._branch), title='fast cannot move again: stop',
+                  say=lambda s: f'fast has used up the whole list. slow moved half as far, so {fmt(s.slow)} is the middle.')],
       outro=lambda s: f'slow stopped on {fmt(s._ret)}, the second middle node. One pass, and the length was never needed.')
 
 # ---------------------------------------------------------------- 225 Implement Stack using Queues

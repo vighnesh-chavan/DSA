@@ -102,20 +102,16 @@ def gap141(s):
     node, k = s.fast, 0
     while node != s.slow and k < 10: node, k = node.next, k + 1
     return k
-def slow141(s):
-    if s.fast == s.slow: return f'slow reaches {fmt(s.slow)}, where fast still stands. This is mid-round: the two are only compared after fast has moved too.'
-    if s.fast == s._init.head: return 'slow takes one arrow. fast will take two, so it pulls ahead by one node each round.'
-    return f'slow takes one arrow to {fmt(s.slow)}. Now fast takes its two.'
 def fast141(s):
-    if s.fast == s.slow: return f'The last gap closed: both runners stand on {fmt(s.slow)}.'
+    if s.fast == s.slow: return f'The last gap closed: after this round both runners stand on {fmt(s.slow)}.'
     k = gap141(s)
-    return f'fast is {k} arrows behind slow, going round the loop. Each round closes that gap by one.' if k > 1 else f'fast is now only {k} arrow behind slow, so one more round will close it.'
+    return f'In each round slow takes one arrow and fast takes two. fast is now {k} arrows behind slow, going round the loop, and each round closes that gap by one.' if k > 1 else f'fast is now only {k} arrow behind slow, so one more round will close it.'
 scene(141, 'fast', view=view, start='while fast',
-      plan=['Move slow by one', 'Move fast by two', 'Same node? There is a cycle'],
+      plan=['Move slow by one and fast by two', 'Same node? There is a cycle'],
       intro='Send two runners from the first node: one takes single steps, the other double steps. On a loop, the fast one must catch the slow one.',
-      steps=[step('slow=slow.next', plan=0, tone='move', title=lambda s: f'slow steps to {fmt(s.slow)}', say=slow141),
-             step('fast=fast.next.next', plan=1, tone='move', title=lambda s: f'fast jumps to {fmt(s.fast)}', say=fast141),
-             step('if slow is fast', plan=2, tone=lambda s: 'good' if s._branch else 'info', where=lambda s: s._branch, title='The runners meet', say='Without a loop, fast would have reached None. Meeting is only possible on a cycle.')],
+      # One round is one step: nothing is checked between the two moves.
+      steps=[step('fast=fast.next.next', plan=0, tone='move', title=lambda s: f'slow steps to {fmt(s.slow)}, fast jumps to {fmt(s.fast)}', say=fast141),
+             step('if slow is fast', plan=1, tone=lambda s: 'good' if s._branch else 'info', where=lambda s: s._branch, title='The runners meet', say='Without a loop, fast would have reached None. Meeting is only possible on a cycle.')],
       facts=lambda s: cards(s, 'slow:good fast:active'),
       outro='There is a cycle. Two pointers were enough: no memory of visited nodes.')
 
@@ -223,7 +219,7 @@ scene(19, 'brute', view=view, start='while current',
 def view(s):
     row = chain(s._init.head)
     if s._phase == 'end': return [linked('List', s, rows=[row], fields=ARCS, ptr=[('new head', s._ret, 'good')])]
-    removed = s._prev.slow.next if s._tag != 'lead' and s._prev and s._prev.slow is not None and s.slow == s._prev.slow and s.slow.next != s._prev.slow.next else None
+    removed = s._prev.slow.next if s._prev and s._prev.slow is not None and s.slow == s._prev.slow and s.slow.next != s._prev.slow.next else None
     ptr = [('removed', removed, 'bad'), ('slow', s.slow, 'good')] if removed else [('slow', s.slow, 'good'), ('fast', s.fast, 'active')]
     return [linked('List', s, rows=[row], fields=ARCS, ptr=ptr, mark={removed: 'bad'} if removed else {})]
 def place(s, node):
@@ -245,9 +241,8 @@ scene(19, 'fast', view=view, start='for index',
       steps=[step('fast=fast.next', plan=0, tone='move', where=lambda s: s.fast is not None and place(s, s.fast) <= s.n + 1,
                   title=lambda s: f'Head start: fast to node {fmt(s.fast)}',
                   calc=lambda s: f'gap {place(s, s.fast)} of {s.n + 1}', say=lead19),
-             step('fast=fast.next', plan=1, tone='move', where=tag('lead', lambda s: s.fast is None or place(s, s.fast) > s.n + 1), title=lambda s: 'fast steps off the end' if s.fast is None else f'fast steps to {fmt(s.fast)}',
-                  say=lambda s: f'The gap is {s.n + 2} until slow takes its step too.' + (' fast is None now, so this is the last round.' if s.fast is None else '')),
-             step('slow=slow.next', plan=1, tone='move', title=lambda s: f'slow steps to {fmt(s.slow)}', say=both19),
+             # Both moves are one step: nothing is checked between them.
+             step('slow=slow.next', plan=1, tone='move', title=lambda s: ('Both move: fast off the end, ' if s.fast is None else f'Both move: fast to {fmt(s.fast)}, ') + f'slow to {name19(s, s.slow)}', say=both19),
              step('slow.next=slow.next.next', plan=2, tone='bad', title=lambda s: f'Skip over node {fmt(s._prev.slow.next)}',
                   say=lambda s: f'Slow points past the target to what follows it. Node {fmt(s._prev.slow.next)} is no longer part of the list.')],
       facts=lambda s: cards(s, 'n:alt index fast:active slow:good'),
@@ -552,21 +547,20 @@ def view(s):
     low, mid, high = s.low or 0, s.mid, s.high
     if mid is None or high is None: return [array(label, nums, mark=paint75(nums))]
     return [array(label, nums, ptr=[('low', low, 'good'), ('mid', mid, 'active'), ('high', high, 'alt')], mark=paint75(nums), window=(mid, high, 'active'))]
-def red75(s): return s._prev._tag == 'low'
+def red75(s): return (s._prev.low or 0) != s.low
 def low75(s):
-    if s.low - 1 == s.mid: return f'low and mid were both on position {s.mid}, so the red was already in place. The front zone grows by one.'
-    return f'The front zone now ends at position {s.low - 1}. The white swapped to position {s.mid} was checked before.'
+    if s.low == s.mid: return f'low and mid were both on position {s.mid - 1}, so the red was already in place. The front zone grows by one and position {s.mid - 1} is settled.'
+    return f'The front zone now ends at position {s.low - 1}. The white swapped to position {s.mid - 1} was checked before, so mid can move on too.'
 def move75(s):
     if s.mid > s.high: return 'mid is beyond high, so nothing unknown is left.'
-    return f'Position {s.mid - 1} is settled. Next, look at position {s.mid}.' if red75(s) else f'White belongs in the middle, so position {s.mid - 1} stays as it is. Next, look at position {s.mid}.'
+    return low75(s) if red75(s) else f'White belongs in the middle, so position {s.mid - 1} stays as it is. Next, look at position {s.mid}.'
 scene(75, 'fast', view=view, start='while mid<=high',
       plan=['Red at mid: swap it into the front zone', 'Blue at mid: swap it into the back zone', 'White: leave it and move mid on'],
       intro='Three pointers split the array: reds before low, blues after high, and checked whites from low up to mid. Everything from mid to high is still unknown.',
       steps=[step('nums[low],nums[mid]=', plan=0, tone='good', where=lambda s: s.low != s.mid, title=lambda s: f'Red at position {s.mid}: swap it to position {s.low}', calc=lambda s: f'swap positions {s.low} and {s.mid}', say=lambda s: f'The front zone ends just before position {s.low}, so the red goes there. A checked white comes back to mid.'),
-             step('low+=1', plan=0, tone='move', where=tag('low'), title=lambda s: f'low moves to {s.low}', say=low75),
              step('nums[mid],nums[high]=', plan=1, tone='good', where=lambda s: s.mid != s.high, title=lambda s: f'Blue at position {s.mid}: swap it to position {s.high}', calc=lambda s: f'swap positions {s.mid} and {s.high}', say=lambda s: f'The back zone starts just after position {s.high}, so the blue goes there. The {COLOR_NAMES[s.nums[s.mid]]} that came to mid has not been checked.'),
              step('high-=1', plan=1, tone='move', title=lambda s: f'high moves to {s.high}', say=lambda s: f'The back zone grows by one. mid stays on position {s.mid}, because the value there is new.' if s.mid <= s.high else 'The blue was already at the back, and nothing unknown is left.'),
-             step('mid+=1', plan=lambda s: 0 if red75(s) else 2, tone='move', title=lambda s: f'mid moves to {s.mid}' if red75(s) else f'White at position {s.mid - 1} stays: mid moves to {s.mid}', say=move75)],
+             step('mid+=1', plan=lambda s: 0 if red75(s) else 2, tone='move', title=lambda s: f'low moves to {s.low} and mid to {s.mid}' if red75(s) else f'White at position {s.mid - 1} stays: mid moves to {s.mid}', say=move75)],
       facts=lambda s: cards(s, 'low mid:active high'),
       outro='Reds are at the front, blues at the back and whites in between. Three pointers did it in one walk, with no counting and no second list.')
 
