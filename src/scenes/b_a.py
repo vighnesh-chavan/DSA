@@ -58,14 +58,14 @@ def left206(s):
     rest = chain(s.current)
     return f'{len(rest)} nodes are still unreversed: {names(rest)}.' if len(rest) > 1 else f'Only {fmt(s.current)} is still unreversed.'
 scene(206, 'fast', view=view, start='while current',
-      plan=['Save the next node', 'Flip the current arrow backwards', 'Move prev forward', 'Move curr forward'],
+      plan=['Save the next node', 'Flip the current arrow backwards', 'Move prev and curr forward together'],
       intro='Three pointers are enough. prev starts at None because nothing has been reversed yet; curr starts at the first node.',
       steps=[step('next_node=current.next', plan=0, tone='info', title=lambda s: f'Save what comes after {fmt(s.current)}', calc=lambda s: f'next is {fmt(s.next_node)}',
                   say=lambda s: f'{fmt(s.current)} is the last node, so nothing comes after it.' if s.next_node is None else 'Flipping this arrow would cut off everything after it, so hold on to the next node first.' if s.previous is None else f'Still hanging after {fmt(s.current)}: {names(chain(s.next_node))}. Holding {fmt(s.next_node)} keeps that reachable.'),
              step('current.next=previous', plan=1, tone='move', title=lambda s: f'Flip the arrow of {fmt(s.current)}', calc=lambda s: f'{fmt(s.current)} → {fmt(s.previous)}', say=flip206f),
-             step('previous=current', plan=2, tone='move', title=lambda s: f'prev moves to {fmt(s.previous)}',
-                  say=lambda s: 'prev always marks the front of the reversed part, which so far is one node.' if len(chain(s.previous)) == 1 else f'The reversed part has grown to {len(chain(s.previous))} nodes, and {fmt(s.previous)} is its front.'),
-             step('current=next_node', plan=3, tone='move', title=lambda s: f'curr moves to {fmt(s.current)}', say=left206)],
+             # Both moves are one step: nothing is checked or changed between them.
+             step('current=next_node', plan=2, tone='move', title=lambda s: f'prev moves to {fmt(s.previous)}, curr moves to {fmt(s.current)}',
+                  say=lambda s: f'Both take one step forward: prev to the node just flipped, curr to the saved node. {left206(s)}')],
       facts=lambda s: cards(s, 'previous:good current:active next_node'),
       outro=lambda s: f'curr ran off the end, and prev stands on {fmt(s._ret)}: the new head. No extra storage was needed.')
 
@@ -1140,7 +1140,7 @@ def view(s):
     if s.group_prev is None or s.group_prev == s.dummy: before = ('before', None, 'good') if s.group_prev is None else before
     ptr = {'found': [before, ('kth', s.kth_node, 'alt')], 'join': [before, ('kth', s.kth_node, 'alt')],
            'save': [('curr', s.current, 'active'), ('next', s.next_node, 'info')], 'flip': [('curr', s.current, 'active'), ('next', s.next_node, 'info')],
-           'prev': [('prev', s.previous, 'good'), ('next', s.next_node, 'info')], 'curr': [('prev', s.previous, 'good'), ('curr', s.current, 'active')],
+           'curr': [('prev', s.previous, 'good'), ('curr', s.current, 'active')],
            'enter': [('prev', s.previous, 'good'), ('curr', s.current, 'active')]}.get(t, [before] if s.group_prev is not None else [])
     return [linked('List, one group per row', s, rows=groups25(s), ptr=ptr, mark={s.current: 'active'} if t == 'flip' else {})]
 first25 = lambda s: s.group_prev not in chain(s._init.head)
@@ -1164,14 +1164,14 @@ scene(25, 'fast', view=view, start='while True',
              step('current=group_prev.next', plan=1, tone='move', where=tag('enter'), title=lambda s: f'Start at {fmt(s.current)}, with previous on {fmt(s.previous)}', say=lambda s: f'{fmt(s.current)} will become the last node of its group, so the first arrow must lead to {fmt(s.previous)}, right after the group.'),
              step('next_node=current.next', plan=1, tone='info', where=tag('save'), title=lambda s: f'Save what comes after {fmt(s.current)}', say=lambda s: f'Hold on to {fmt(s.next_node)} before the arrow of {fmt(s.current)} changes.'),
              step('current.next=previous', plan=1, tone='good', where=tag('flip'), title=lambda s: f'Point {fmt(s.current)} to {fmt(s.previous)}' if s.previous == s.group_next else f'Point {fmt(s.current)} back to {fmt(s.previous)}', say=flip25),
-             step('previous=current', plan=1, tone='move', where=tag('prev'), title=lambda s: f'previous moves to {fmt(s.previous)}', say=lambda s: f'The next node to flip will point at {fmt(s.previous)}.' if s.next_node != s.group_next else f'{fmt(s.previous)} is the new front of this group.'),
-             step('current=next_node', plan=1, tone='move', where=tag('curr'), title=lambda s: f'current moves to {fmt(s.current)}', say=lambda s: f'{fmt(s.current)} is after the group, so every arrow in the group is done.' if s.current == s.group_next else f'{fmt(s.current)} is still in the group, so its arrow is next.'),
+             step('current=next_node', plan=1, tone='move', where=tag('curr'), title=lambda s: f'previous moves to {fmt(s.previous)}, current moves to {fmt(s.current)}',
+                  say=lambda s: 'Both take one step forward. ' + (f'{fmt(s.current)} is after the group, so every arrow in the group is done and {fmt(s.previous)} is its new front.' if s.current == s.group_next else f'{fmt(s.current)} is still in the group: its arrow is next, and it will point at {fmt(s.previous)}.')),
              step('group_prev.next=kth_node', plan=2, tone='good', where=tag('join'), title=lambda s: f'Connect the front to {fmt(s.kth_node)}', say=join25),
              step('group_prev=old_start', plan=2, tone='move', where=tag('ahead'), title=lambda s: f'Next group starts after {fmt(s.group_prev)}', say=lambda s: f'{fmt(s.group_prev)} is now the last node of the finished group. The next group is counted from here.'),
              step('if not kth_node', plan=0, tone='bad', where=lambda s: s._branch, title='Not enough nodes for another group',
                   say=lambda s: f'Only {" and ".join(fmt(n) for n in chain(s.group_prev.next))} follow node {fmt(s.group_prev)}, fewer than {s.k}. Their links stay unchanged, including the tail’s next reference to None.')],
       routine={'for index in range(k)': 'counting k nodes ahead to find the end of one group; the step names that end node'},
-      facts=lambda s: cards(s, *{'found': ('k:alt group_prev kth_node group_next',), 'join': ('group_prev old_start kth_node',), 'ahead': ('group_prev old_start',)}.get(s._tag, ('group_next previous:good current:active next_node',) if s._tag in ('save', 'flip', 'prev', 'curr') else ('group_next previous:good current:active',) if s._tag == 'enter' else ('k:alt group_prev kth_node',))),
+      facts=lambda s: cards(s, *{'found': ('k:alt group_prev kth_node group_next',), 'join': ('group_prev old_start kth_node',), 'ahead': ('group_prev old_start',)}.get(s._tag, ('group_next previous:good current:active next_node',) if s._tag in ('save', 'flip', 'curr') else ('group_next previous:good current:active',) if s._tag == 'enter' else ('k:alt group_prev kth_node',))),
       outro='Each node was visited a constant number of times, using only a few pointers and no extra storage.')
 
 # ---------------------------------------------------------------- 295 Find Median from Data Stream
